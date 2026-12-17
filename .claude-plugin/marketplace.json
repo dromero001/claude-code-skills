@@ -1,0 +1,16 @@
+{
+  "name": "dromero001-skills",
+  "description": "David Romero's Claude Code skills: ask before assuming, keep scope and AI usage honest, review and tidy code.",
+  "owner": {
+    "name": "David Romero",
+    "url": "https://github.com/dromero001"
+  },
+  "plugins": [
+    {
+      "name": "david-skills",
+      "source": "./",
+      "description": "clarify-first, brief-scope, prompt-log, structural-review and diff-cleanup.",
+      "version": "1.0.0"
+    }
+  ]
+}
