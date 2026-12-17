@@ -17,6 +17,7 @@ pero funcionan igual aunque le hables en español.
 |---|---|
 | [`clarify-first`](skills/clarify-first/SKILL.md) | Te pregunta hasta resolver todos los puntos abiertos. No supone nada: cada punto acaba como **hecho** comprobado (con su fuente), **decisión** tuya o sigue **abierto** y bloquea el trabajo. Una pregunta cada vez, con su respuesta recomendada; no empieza hasta que confirmas el resumen, y las dudas que surgen durante el trabajo se preguntan, no se adivinan. |
 | [`brief-scope`](skills/brief-scope/SKILL.md) | Clasifica cada cosa propuesta como requerida, acordada, implícita, fuera de alcance, esperable en el dominio o extra, y obliga a que cada línea de una propuesta cite su fuente. Los extras se nombran y se dejan fuera hasta que los apruebes; lo que cualquier usuario del dominio espera se pregunta, nunca se descarta en silencio. |
+| [`domain-glossary`](skills/domain-glossary/SKILL.md) | Mantiene en un glosario una sola palabra acordada para cada concepto del dominio (qué significa, qué no es, qué palabras evitar y dónde vive en el código), te pregunta por cada sinónimo, ambigüedad o palabra vaga en lugar de decidirlo, y comprueba que el código y la documentación nuevos lo respetan. |
 | [`task-plan`](skills/task-plan/SKILL.md) | Convierte el trabajo acordado en un plan escrito de tareas pequeñas, cada una con sus pruebas, una orden que demuestra que está hecha y sus dependencias. |
 
 ### Mientras se construye
@@ -60,7 +61,7 @@ proyecto aparte: este repositorio solo lo configura, no incluye su código.
 
 ## Un flujo típico
 
-1. `clarify-first` hasta que no quede nada abierto → `brief-scope` sobre la propuesta → `task-plan`.
+1. `clarify-first` hasta que no quede nada abierto → `domain-glossary` para el vocabulario → `brief-scope` sobre la propuesta → `task-plan`.
 2. En cada tarea: `test-first` (con `root-cause-debugging` cuando algo falla) → `prove-it-works` → `progress-report`.
 3. Antes de la pull request: `diff-cleanup` → `functional-reviewer` y `code-reviewer`; sobre el plan entero,
    `risk-reviewer`.

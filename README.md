@@ -14,6 +14,7 @@ before it merges.**
 |---|---|
 | [`clarify-first`](skills/clarify-first/SKILL.md) | Interviews you until every open point is settled. Nothing is assumed: each point ends as a verified **fact** (with its source), your **decision**, or stays **open** and blocks the work. One question at a time, each with a recommended answer; nothing starts until you confirm the summary, and new doubts during the work are asked, not guessed. |
 | [`brief-scope`](skills/brief-scope/SKILL.md) | Classifies every proposed item as required, agreed, implied, non-goal, domain-expected or extra, and makes each line of a proposal cite its source. Extras are named and left out until you approve them; what any user of the domain expects is asked, never dropped silently. |
+| [`domain-glossary`](skills/domain-glossary/SKILL.md) | Keeps one agreed word per concept of the domain in a glossary (meaning, what it is not, words to avoid, where it lives in the code), asks you about every synonym, ambiguity or vague word instead of settling it, and checks that new code and documentation stick to it. |
 | [`task-plan`](skills/task-plan/SKILL.md) | Turns agreed work into a written plan of small tasks, each with its tests, a "done when" command and its dependencies. |
 
 ### While building
@@ -56,7 +57,7 @@ repository only configures it, it does not include its code.
 
 ## A typical flow
 
-1. `clarify-first` until nothing is open → `brief-scope` on the proposal → `task-plan`.
+1. `clarify-first` until nothing is open → `domain-glossary` for the vocabulary → `brief-scope` on the proposal → `task-plan`.
 2. For each task: `test-first` (with `root-cause-debugging` when something misbehaves) → `prove-it-works` →
    `progress-report`.
 3. Before the pull request: `diff-cleanup` → `functional-reviewer` and `code-reviewer`; on the whole plan,
