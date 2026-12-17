@@ -1,36 +1,70 @@
-# Claude Code skills
+# Claude Code development kit
 
-**A small set of [Claude Code](https://code.claude.com) skills I use in my own projects: one that asks before it
-assumes, two that keep scope and AI usage honest, and two for reviewing and tidying code.**
+**Skills and reviewer subagents for building software of any kind with [Claude Code](https://code.claude.com),
+organised by the phase of the work: settle what to build, plan it, build it test-first, prove it works, and review it
+before it merges.**
 
 > 🇪🇸 **Español:** [LEEME.md](LEEME.md)
 
-| Skill | What it does | Use it when |
-|---|---|---|
-| [`clarify-first`](skills/clarify-first/SKILL.md) | Interviews you until every open point is settled. Nothing is assumed: each point ends as a verified **fact** (with its source), your **decision**, or stays **open** and blocks the work. One question at a time, each with a recommended answer; nothing starts until you confirm the summary. | Before any non-trivial task, or to stress-test a plan |
-| [`brief-scope`](skills/brief-scope/SKILL.md) | Classifies every proposed item as required, agreed, implied, non-goal, domain-expected or extra, and makes each line of a proposal cite its source. Extras are named and left out until you approve them; what any user of the domain expects is asked, never dropped silently. | Projects with a brief or specification, especially when "make it production-like" tempts the agent to add features |
-| [`prompt-log`](skills/prompt-log/SKILL.md) | Records each prompt that changed the outcome in a per-session file, at the moment it happens, translated faithfully. | Projects that must document how AI was used (assignments, technical tests, audits) |
-| [`structural-review`](skills/structural-review/SKILL.md) | A strict maintainability review in four passes — what could be removed, where each piece should live, contracts and partial failures, and the overall design — with located findings, concrete alternatives, a cap on nits and a clear verdict. | Every code review, next to a correctness review |
-| [`diff-cleanup`](skills/diff-cleanup/SKILL.md) | Removes the noise code assistants leave in a branch (narrating comments, impossible-case guards, leftover logging, type escapes, dead options) without changing behaviour, and proves it with the tests. | Before a commit or pull request |
+## What is inside
 
-## Reviewer subagents
+### Before writing code
 
-Three [subagents](https://code.claude.com/docs/en/sub-agents), each answering **one** question — a single reviewer
-asked to check everything tends to stop at the first kind of problem it finds. They only read and run commands; they
-never edit files, and each ends with `Verdict: APPROVED` or `Verdict: CHANGES REQUIRED`.
+| Skill | What it does |
+|---|---|
+| [`clarify-first`](skills/clarify-first/SKILL.md) | Interviews you until every open point is settled. Nothing is assumed: each point ends as a verified **fact** (with its source), your **decision**, or stays **open** and blocks the work. One question at a time, each with a recommended answer; nothing starts until you confirm the summary, and new doubts during the work are asked, not guessed. |
+| [`brief-scope`](skills/brief-scope/SKILL.md) | Classifies every proposed item as required, agreed, implied, non-goal, domain-expected or extra, and makes each line of a proposal cite its source. Extras are named and left out until you approve them; what any user of the domain expects is asked, never dropped silently. |
+| [`task-plan`](skills/task-plan/SKILL.md) | Turns agreed work into a written plan of small tasks, each with its tests, a "done when" command and its dependencies. |
 
-| Reviewer | Question it answers | When |
-|---|---|---|
-| [`functional-reviewer`](agents/functional-reviewer.md) | Does the change deliver what the brief, the specification and the plan ask, with nothing missing and no unapproved extra? | After every task and on the whole plan |
-| [`code-reviewer`](agents/code-reviewer.md) | Is the code maintainable (with `structural-review`) and correct, and does it respect the architecture's boundaries? | After every task and on the whole plan |
-| [`risk-reviewer`](agents/risk-reviewer.md) | What can go wrong in production: security, data loss, silent failures, half-applied state, concurrency, resilience? | On the whole plan, before a release |
+### While building
 
-Functional and code review run per task because their problems are local and cheapest to fix early; risk review
-runs on the whole plan because operational risks usually live *between* tasks.
+| Skill | What it does |
+|---|---|
+| [`test-first`](skills/test-first/SKILL.md) | One behaviour at a time: failing test, watch it fail for the right reason, least code to pass, tidy up. Bugs start as a failing test. |
+| [`root-cause-debugging`](skills/root-cause-debugging/SKILL.md) | Reproduce, narrow down, test one written hypothesis at a time, then fix the cause — never a second guess-fix. |
+| [`prove-it-works`](skills/prove-it-works/SKILL.md) | No "done", "fixed" or "should work" without running the check now and showing its output; what could not be checked is said plainly. |
+| [`progress-report`](skills/progress-report/SKILL.md) | A daily report in the repository (done, evidence, decisions, open, next) so a dropped session or another person can carry on exactly where the work stopped. |
+| [`prompt-log`](skills/prompt-log/SKILL.md) | For projects that must document their use of AI: records each prompt that changed the outcome, when it happens, translated faithfully. |
+
+### Before merging
+
+| Skill / subagent | What it does |
+|---|---|
+| [`diff-cleanup`](skills/diff-cleanup/SKILL.md) | Removes the noise code assistants leave in a branch (narrating comments, impossible-case guards, leftover logging, type escapes, dead options) without changing behaviour, and proves it with the tests. |
+| [`structural-review`](skills/structural-review/SKILL.md) | A strict maintainability review in four passes — what could be removed, where each piece should live, contracts and partial failures, the overall design — with located findings, concrete alternatives, a cap on nits and a clear verdict. |
+| [`functional-reviewer`](agents/functional-reviewer.md) (subagent) | Does the change deliver what the brief, the specification and the plan ask, with nothing missing and no unapproved extra? |
+| [`code-reviewer`](agents/code-reviewer.md) (subagent) | Is the code maintainable (with `structural-review`) and correct, and does it respect the architecture's boundaries? |
+| [`risk-reviewer`](agents/risk-reviewer.md) (subagent) | What can go wrong in production: security, data loss, silent failures, half-applied state, concurrency, resilience, supply chain? |
+
+Each reviewer answers **one** question — a single reviewer asked to check everything tends to stop at the first kind
+of problem it finds. They only read and run commands, never edit, and end with `Verdict: APPROVED` or
+`Verdict: CHANGES REQUIRED`. Functional and code review fit after every task (their problems are local and cheapest
+to fix early); risk review fits the whole plan, because operational risks usually live *between* tasks.
+
+### Code navigation: CodeGraph
+
+The plugin declares the **[CodeGraph](https://github.com/colbymchenry/codegraph)** MCP server (by Colby McHenry, MIT
+licence, pinned to version 1.6.7), which indexes a project's code as a graph so Claude can ask where something is
+defined, who calls it and what a change affects, instead of reading files one by one. It is a separate project: this
+repository only configures it, it does not include its code.
+
+- Requires [Node.js](https://nodejs.org); the plugin starts it with `npx`, so there is nothing else to install.
+- Index each project once, from its folder: `npx @colbymchenry/codegraph init` (it creates a `.codegraph/` folder —
+  add it to `.gitignore`).
+- On Windows, if Claude Code cannot start `npx` directly, use CodeGraph's own installer instead
+  (`npx @colbymchenry/codegraph`), which configures the server for you.
+
+## A typical flow
+
+1. `clarify-first` until nothing is open → `brief-scope` on the proposal → `task-plan`.
+2. For each task: `test-first` (with `root-cause-debugging` when something misbehaves) → `prove-it-works` →
+   `progress-report`.
+3. Before the pull request: `diff-cleanup` → `functional-reviewer` and `code-reviewer`; on the whole plan,
+   `risk-reviewer`.
 
 ## Install
 
-**As a plugin** (all skills, kept up to date):
+**As a plugin** (everything, kept up to date):
 
 ```
 /plugin marketplace add dromero001/claude-code-skills
@@ -38,29 +72,30 @@ runs on the whole plan because operational risks usually live *between* tasks.
 ```
 
 **One skill by hand:** copy its folder into `~/.claude/skills/` (for all your projects) or into a project's
-`.claude/skills/` (for that project only), e.g.:
+`.claude/skills/` (for that project only); a subagent file goes into `~/.claude/agents/` or `.claude/agents/`:
 
 ```
 git clone https://github.com/dromero001/claude-code-skills
 cp -r claude-code-skills/skills/clarify-first ~/.claude/skills/
+cp claude-code-skills/agents/risk-reviewer.md ~/.claude/agents/
 ```
 
 Claude Code picks a skill up from its `description` when the situation matches, or you can ask for it by name
-("use clarify-first").
+("use clarify-first"); subagents are called by name ("ask the risk-reviewer to review this branch").
 
 ## How they are written
 
-- **One job per skill**, with the trigger in the `description` so the agent loads it at the right moment.
-- **Checkable rules over advice:** states a point can be in, an output contract, thresholds, red-flag phrases that
-  signal the rule is about to be broken.
-- **Project-neutral:** `brief-scope` and `prompt-log` started in a technical test (a flight search aggregator), where
-  they kept the scope and the AI-usage record honest under deadline pressure; these versions drop everything
-  specific to that project.
+- **One job per skill**, with the moment to use it in the `description` so the agent loads it at the right time.
+- **Checkable rules over advice:** the states a point can be in, output contracts, thresholds, and red-flag phrases that
+  signal a rule is about to be broken.
+- **Project-neutral:** `brief-scope`, `prompt-log` and the reviewers started in a technical test (a flight search
+  aggregator), where they kept scope, evidence and the AI-usage record honest under deadline pressure; these versions
+  drop everything specific to that project.
 
 ## Licence
 
-[MIT](LICENSE) © 2026 David Romero. Claude and Claude Code are products of Anthropic; this personal project is not
-affiliated with Anthropic.
+[MIT](LICENSE) © 2026 David Romero. CodeGraph is © Colby McHenry under its own MIT licence ([details](THIRD_PARTY.md)). Claude and Claude Code are
+products of Anthropic; this personal project is not affiliated with Anthropic or with CodeGraph.
 
 ## Author
 

@@ -1,40 +1,73 @@
-# Skills para Claude Code
+# Kit de desarrollo para Claude Code
 
-**Un pequeño conjunto de skills de [Claude Code](https://code.claude.com) que uso en mis proyectos: uno que pregunta
-antes de suponer, dos que mantienen honestos el alcance y el registro del uso de IA, y dos para revisar y limpiar
-código.**
+**Skills y subagentes revisores para hacer software de cualquier tipo con [Claude Code](https://code.claude.com),
+ordenados por fases del trabajo: decidir qué construir, planificarlo, construirlo con pruebas primero, demostrar que
+funciona y revisarlo antes de integrarlo.**
 
 > 🇬🇧 **English:** [README.md](README.md)
 
 Los skills están escritos en inglés (es el idioma en que Claude Code los lee mejor y el de la mayoría de proyectos),
 pero funcionan igual aunque le hables en español.
 
-| Skill | Qué hace | Cuándo usarlo |
-|---|---|---|
-| [`clarify-first`](skills/clarify-first/SKILL.md) | Te pregunta hasta resolver todos los puntos abiertos. No supone nada: cada punto acaba como **hecho** comprobado (con su fuente), **decisión** tuya o sigue **abierto** y bloquea el trabajo. Una pregunta cada vez, con su respuesta recomendada; no empieza hasta que confirmas el resumen. | Antes de cualquier tarea que no sea trivial, o para poner a prueba un plan |
-| [`brief-scope`](skills/brief-scope/SKILL.md) | Clasifica cada cosa propuesta como requerida, acordada, implícita, fuera de alcance, esperable en el dominio o extra, y obliga a que cada línea de una propuesta cite su fuente. Los extras se nombran y se dejan fuera hasta que los apruebes; lo que cualquier usuario del dominio espera se pregunta, nunca se descarta en silencio. | Proyectos con enunciado o especificación, sobre todo cuando «que parezca de producción» tienta al agente a añadir cosas |
-| [`prompt-log`](skills/prompt-log/SKILL.md) | Apunta cada mensaje que cambió el resultado en un fichero por sesión, en el momento en que ocurre, traducido con fidelidad. | Proyectos que deben documentar cómo se usó la IA (prácticas, pruebas técnicas, auditorías) |
-| [`structural-review`](skills/structural-review/SKILL.md) | Revisión estricta de mantenibilidad en cuatro pasadas (qué sobra, dónde debe vivir cada pieza, contratos y fallos a medias, y el diseño de conjunto), con hallazgos localizados, alternativas concretas, un tope de detalles menores y un veredicto claro. | En cada revisión de código, junto a la de corrección |
-| [`diff-cleanup`](skills/diff-cleanup/SKILL.md) | Quita el ruido que los asistentes de código dejan en una rama (comentarios que narran, comprobaciones de casos imposibles, logs olvidados, escapes de tipos, opciones muertas) sin cambiar el comportamiento, y lo comprueba con las pruebas. | Antes de un commit o una pull request |
+## Qué incluye
 
-## Subagentes revisores
+### Antes de escribir código
 
-Tres [subagentes](https://code.claude.com/docs/es/sub-agents), cada uno con **una** sola pregunta: un único revisor
-al que se le pide mirarlo todo suele quedarse en el primer tipo de problema que encuentra. Solo leen y ejecutan
-órdenes; nunca editan ficheros, y cada uno termina con `Verdict: APPROVED` o `Verdict: CHANGES REQUIRED`.
+| Skill | Qué hace |
+|---|---|
+| [`clarify-first`](skills/clarify-first/SKILL.md) | Te pregunta hasta resolver todos los puntos abiertos. No supone nada: cada punto acaba como **hecho** comprobado (con su fuente), **decisión** tuya o sigue **abierto** y bloquea el trabajo. Una pregunta cada vez, con su respuesta recomendada; no empieza hasta que confirmas el resumen, y las dudas que surgen durante el trabajo se preguntan, no se adivinan. |
+| [`brief-scope`](skills/brief-scope/SKILL.md) | Clasifica cada cosa propuesta como requerida, acordada, implícita, fuera de alcance, esperable en el dominio o extra, y obliga a que cada línea de una propuesta cite su fuente. Los extras se nombran y se dejan fuera hasta que los apruebes; lo que cualquier usuario del dominio espera se pregunta, nunca se descarta en silencio. |
+| [`task-plan`](skills/task-plan/SKILL.md) | Convierte el trabajo acordado en un plan escrito de tareas pequeñas, cada una con sus pruebas, una orden que demuestra que está hecha y sus dependencias. |
 
-| Revisor | Pregunta que responde | Cuándo |
-|---|---|---|
-| [`functional-reviewer`](agents/functional-reviewer.md) | ¿Hace el cambio lo que piden el enunciado, la especificación y el plan, sin que falte nada ni sobre nada sin aprobar? | Tras cada tarea y sobre el plan entero |
-| [`code-reviewer`](agents/code-reviewer.md) | ¿Es el código mantenible (con `structural-review`) y correcto, y respeta los límites de la arquitectura? | Tras cada tarea y sobre el plan entero |
-| [`risk-reviewer`](agents/risk-reviewer.md) | ¿Qué puede fallar en producción: seguridad, pérdida de datos, fallos silenciosos, cambios a medias, concurrencia, resiliencia? | Sobre el plan entero, antes de publicar |
+### Mientras se construye
 
-La revisión funcional y la de código van tras cada tarea porque sus problemas son locales y salen más baratos de
-arreglar pronto; la de riesgos va sobre el plan entero porque los riesgos de producción suelen estar *entre* tareas.
+| Skill | Qué hace |
+|---|---|
+| [`test-first`](skills/test-first/SKILL.md) | Un comportamiento cada vez: prueba que falla, verla fallar por el motivo correcto, el mínimo código para que pase, ordenar. Los fallos empiezan como una prueba que falla. |
+| [`root-cause-debugging`](skills/root-cause-debugging/SKILL.md) | Reproducir, acotar, comprobar una hipótesis escrita cada vez y después arreglar la causa; nunca un segundo arreglo a ciegas. |
+| [`prove-it-works`](skills/prove-it-works/SKILL.md) | Nada de «hecho», «arreglado» o «debería funcionar» sin ejecutar la comprobación en ese momento y enseñar su salida; lo que no se pudo comprobar se dice claramente. |
+| [`progress-report`](skills/progress-report/SKILL.md) | Un informe diario en el repositorio (hecho, pruebas, decisiones, pendiente, siguiente paso) para que una sesión cortada u otra persona sigan justo donde se quedó. |
+| [`prompt-log`](skills/prompt-log/SKILL.md) | Para proyectos que deben documentar el uso de IA: apunta cada mensaje que cambió el resultado, en el momento en que ocurre, traducido con fidelidad. |
+
+### Antes de integrar
+
+| Skill / subagente | Qué hace |
+|---|---|
+| [`diff-cleanup`](skills/diff-cleanup/SKILL.md) | Quita el ruido que los asistentes de código dejan en una rama (comentarios que narran, comprobaciones de casos imposibles, logs olvidados, escapes de tipos, opciones muertas) sin cambiar el comportamiento, y lo comprueba con las pruebas. |
+| [`structural-review`](skills/structural-review/SKILL.md) | Revisión estricta de mantenibilidad en cuatro pasadas (qué sobra, dónde debe vivir cada pieza, contratos y fallos a medias, y el diseño de conjunto), con hallazgos localizados, alternativas concretas, un tope de detalles menores y un veredicto claro. |
+| [`functional-reviewer`](agents/functional-reviewer.md) (subagente) | ¿Hace el cambio lo que piden el enunciado, la especificación y el plan, sin que falte nada ni sobre nada sin aprobar? |
+| [`code-reviewer`](agents/code-reviewer.md) (subagente) | ¿Es el código mantenible (con `structural-review`) y correcto, y respeta los límites de la arquitectura? |
+| [`risk-reviewer`](agents/risk-reviewer.md) (subagente) | ¿Qué puede fallar en producción: seguridad, pérdida de datos, fallos silenciosos, cambios a medias, concurrencia, resiliencia, dependencias? |
+
+Cada revisor responde **una** sola pregunta: un único revisor al que se le pide mirarlo todo suele quedarse en el
+primer tipo de problema que encuentra. Solo leen y ejecutan órdenes, nunca editan, y terminan con
+`Verdict: APPROVED` o `Verdict: CHANGES REQUIRED`. La revisión funcional y la de código encajan tras cada tarea (sus
+problemas son locales y salen más baratos de arreglar pronto); la de riesgos, sobre el plan entero, porque los riesgos
+de producción suelen estar *entre* tareas.
+
+### Navegar por el código: CodeGraph
+
+El plugin declara el servidor MCP **[CodeGraph](https://github.com/colbymchenry/codegraph)** (de Colby McHenry,
+licencia MIT, fijado en la versión 1.6.7), que indexa el código de un proyecto como un grafo para que Claude pueda
+preguntar dónde se define algo, quién lo llama y a qué afecta un cambio, en lugar de leer ficheros uno a uno. Es un
+proyecto aparte: este repositorio solo lo configura, no incluye su código.
+
+- Necesita [Node.js](https://nodejs.org); el plugin lo arranca con `npx`, así que no hay que instalar nada más.
+- Indexa cada proyecto una vez, desde su carpeta: `npx @colbymchenry/codegraph init` (crea una carpeta `.codegraph/`;
+  añádela a `.gitignore`).
+- En Windows, si Claude Code no consigue arrancar `npx` directamente, usa el instalador del propio CodeGraph
+  (`npx @colbymchenry/codegraph`), que configura el servidor por ti.
+
+## Un flujo típico
+
+1. `clarify-first` hasta que no quede nada abierto → `brief-scope` sobre la propuesta → `task-plan`.
+2. En cada tarea: `test-first` (con `root-cause-debugging` cuando algo falla) → `prove-it-works` → `progress-report`.
+3. Antes de la pull request: `diff-cleanup` → `functional-reviewer` y `code-reviewer`; sobre el plan entero,
+   `risk-reviewer`.
 
 ## Instalar
 
-**Como plugin** (todos los skills, siempre actualizados):
+**Como plugin** (todo, siempre actualizado):
 
 ```
 /plugin marketplace add dromero001/claude-code-skills
@@ -42,29 +75,30 @@ arreglar pronto; la de riesgos va sobre el plan entero porque los riesgos de pro
 ```
 
 **Un skill a mano:** copia su carpeta en `~/.claude/skills/` (para todos tus proyectos) o en `.claude/skills/` de un
-proyecto (solo para ese), por ejemplo:
+proyecto (solo para ese); un subagente va en `~/.claude/agents/` o `.claude/agents/`:
 
 ```
 git clone https://github.com/dromero001/claude-code-skills
 cp -r claude-code-skills/skills/clarify-first ~/.claude/skills/
+cp claude-code-skills/agents/risk-reviewer.md ~/.claude/agents/
 ```
 
 Claude Code carga un skill por su `description` cuando la situación encaja, o puedes pedírselo por su nombre
-(«usa clarify-first»).
+(«usa clarify-first»); a los subagentes se les llama por su nombre («pide al risk-reviewer que revise esta rama»).
 
 ## Cómo están escritos
 
 - **Un trabajo por skill**, con el momento de usarlo en la `description` para que el agente lo cargue cuando toca.
-- **Reglas comprobables antes que consejos:** estados posibles de cada punto, un formato de salida obligatorio,
-  umbrales y frases de alarma que avisan de que se va a romper la regla.
-- **Sin atarse a un proyecto:** `brief-scope` y `prompt-log` nacieron en una prueba técnica (un agregador de búsqueda
-  de vuelos), donde mantuvieron honestos el alcance y el registro de la IA con la fecha de entrega encima; estas
-  versiones quitan todo lo propio de aquel proyecto.
+- **Reglas comprobables antes que consejos:** los estados posibles de cada punto, formatos de salida obligatorios,
+  umbrales y frases de alarma que avisan de que se va a romper una regla.
+- **Sin atarse a un proyecto:** `brief-scope`, `prompt-log` y los revisores nacieron en una prueba técnica (un
+  agregador de búsqueda de vuelos), donde mantuvieron honestos el alcance, las pruebas y el registro de la IA con la
+  fecha de entrega encima; estas versiones quitan todo lo propio de aquel proyecto.
 
 ## Licencia
 
-[MIT](LICENSE) © 2026 David Romero. Claude y Claude Code son productos de Anthropic; este proyecto personal no tiene
-relación con Anthropic.
+[MIT](LICENSE) © 2026 David Romero. CodeGraph es © de Colby McHenry con su propia licencia MIT ([detalles](THIRD_PARTY.md)). Claude y Claude Code son
+productos de Anthropic; este proyecto personal no tiene relación con Anthropic ni con CodeGraph.
 
 ## Autor
 

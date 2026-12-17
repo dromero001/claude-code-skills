@@ -1,11 +1,11 @@
 {
-  "name": "david-skills",
-  "version": "1.1.0",
-  "description": "clarify-first, brief-scope, prompt-log, structural-review and diff-cleanup, plus functional, code and risk reviewer subagents: ask before assuming, keep scope and AI usage honest, review and tidy code.",
-  "author": {
-    "name": "David Romero",
-    "url": "https://github.com/dromero001"
-  },
-  "repository": "https://github.com/dromero001/claude-code-skills",
-  "license": "MIT"
+    "name":  "david-skills",
+    "version":  "2.0.0",
+    "description":  "A development kit for any software project: clarify-first, brief-scope, task-plan, test-first, root-cause-debugging, prove-it-works, progress-report, prompt-log, diff-cleanup and structural-review skills, functional/code/risk reviewer subagents, and the CodeGraph MCP server.",
+    "author":  {
+                   "name":  "David Romero",
+                   "url":  "https://github.com/dromero001"
+               },
+    "repository":  "https://github.com/dromero001/claude-code-skills",
+    "license":  "MIT"
 }
