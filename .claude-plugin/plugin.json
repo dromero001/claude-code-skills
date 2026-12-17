@@ -1,7 +1,7 @@
 {
   "name": "david-skills",
-  "version": "1.0.0",
-  "description": "clarify-first, brief-scope, prompt-log, structural-review and diff-cleanup: ask before assuming, keep scope and AI usage honest, review and tidy code.",
+  "version": "1.1.0",
+  "description": "clarify-first, brief-scope, prompt-log, structural-review and diff-cleanup, plus functional, code and risk reviewer subagents: ask before assuming, keep scope and AI usage honest, review and tidy code.",
   "author": {
     "name": "David Romero",
     "url": "https://github.com/dromero001"

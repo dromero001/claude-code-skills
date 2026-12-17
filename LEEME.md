@@ -17,6 +17,21 @@ pero funcionan igual aunque le hables en español.
 | [`structural-review`](skills/structural-review/SKILL.md) | Revisión estricta de mantenibilidad en cuatro pasadas (qué sobra, dónde debe vivir cada pieza, contratos y fallos a medias, y el diseño de conjunto), con hallazgos localizados, alternativas concretas, un tope de detalles menores y un veredicto claro. | En cada revisión de código, junto a la de corrección |
 | [`diff-cleanup`](skills/diff-cleanup/SKILL.md) | Quita el ruido que los asistentes de código dejan en una rama (comentarios que narran, comprobaciones de casos imposibles, logs olvidados, escapes de tipos, opciones muertas) sin cambiar el comportamiento, y lo comprueba con las pruebas. | Antes de un commit o una pull request |
 
+## Subagentes revisores
+
+Tres [subagentes](https://code.claude.com/docs/es/sub-agents), cada uno con **una** sola pregunta: un único revisor
+al que se le pide mirarlo todo suele quedarse en el primer tipo de problema que encuentra. Solo leen y ejecutan
+órdenes; nunca editan ficheros, y cada uno termina con `Verdict: APPROVED` o `Verdict: CHANGES REQUIRED`.
+
+| Revisor | Pregunta que responde | Cuándo |
+|---|---|---|
+| [`functional-reviewer`](agents/functional-reviewer.md) | ¿Hace el cambio lo que piden el enunciado, la especificación y el plan, sin que falte nada ni sobre nada sin aprobar? | Tras cada tarea y sobre el plan entero |
+| [`code-reviewer`](agents/code-reviewer.md) | ¿Es el código mantenible (con `structural-review`) y correcto, y respeta los límites de la arquitectura? | Tras cada tarea y sobre el plan entero |
+| [`risk-reviewer`](agents/risk-reviewer.md) | ¿Qué puede fallar en producción: seguridad, pérdida de datos, fallos silenciosos, cambios a medias, concurrencia, resiliencia? | Sobre el plan entero, antes de publicar |
+
+La revisión funcional y la de código van tras cada tarea porque sus problemas son locales y salen más baratos de
+arreglar pronto; la de riesgos va sobre el plan entero porque los riesgos de producción suelen estar *entre* tareas.
+
 ## Instalar
 
 **Como plugin** (todos los skills, siempre actualizados):

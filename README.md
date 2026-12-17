@@ -13,6 +13,21 @@ assumes, two that keep scope and AI usage honest, and two for reviewing and tidy
 | [`structural-review`](skills/structural-review/SKILL.md) | A strict maintainability review in four passes — what could be removed, where each piece should live, contracts and partial failures, and the overall design — with located findings, concrete alternatives, a cap on nits and a clear verdict. | Every code review, next to a correctness review |
 | [`diff-cleanup`](skills/diff-cleanup/SKILL.md) | Removes the noise code assistants leave in a branch (narrating comments, impossible-case guards, leftover logging, type escapes, dead options) without changing behaviour, and proves it with the tests. | Before a commit or pull request |
 
+## Reviewer subagents
+
+Three [subagents](https://code.claude.com/docs/en/sub-agents), each answering **one** question — a single reviewer
+asked to check everything tends to stop at the first kind of problem it finds. They only read and run commands; they
+never edit files, and each ends with `Verdict: APPROVED` or `Verdict: CHANGES REQUIRED`.
+
+| Reviewer | Question it answers | When |
+|---|---|---|
+| [`functional-reviewer`](agents/functional-reviewer.md) | Does the change deliver what the brief, the specification and the plan ask, with nothing missing and no unapproved extra? | After every task and on the whole plan |
+| [`code-reviewer`](agents/code-reviewer.md) | Is the code maintainable (with `structural-review`) and correct, and does it respect the architecture's boundaries? | After every task and on the whole plan |
+| [`risk-reviewer`](agents/risk-reviewer.md) | What can go wrong in production: security, data loss, silent failures, half-applied state, concurrency, resilience? | On the whole plan, before a release |
+
+Functional and code review run per task because their problems are local and cheapest to fix early; risk review
+runs on the whole plan because operational risks usually live *between* tasks.
+
 ## Install
 
 **As a plugin** (all skills, kept up to date):

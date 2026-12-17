@@ -9,8 +9,8 @@
     {
       "name": "david-skills",
       "source": "./",
-      "description": "clarify-first, brief-scope, prompt-log, structural-review and diff-cleanup.",
-      "version": "1.0.0"
+      "description": "clarify-first, brief-scope, prompt-log, structural-review and diff-cleanup; functional, code and risk reviewers.",
+      "version": "1.1.0"
     }
   ]
 }
