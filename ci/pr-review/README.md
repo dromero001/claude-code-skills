@@ -8,8 +8,8 @@ that reviews every pull request and keeps **one** comment on it up to date:
 1. **Architecture scan** (deterministic, no AI): [`hexagonal-check`](../../skills/hexagonal-check/README.md)'s
    `check_layers.py` with the layer config you pass. Its violations are listed, and fail the job only if you ask.
 2. **AI review** (optional): the diff goes to **any OpenAI-compatible Chat Completions endpoint** with a key you
-   store as a repository secret. The default is [Groq](https://console.groq.com) with `openai/gpt-oss-120b`, an
-   open-weights model on a free plan. The model answers JSON; every finding carries a file, a line, a claim, the
+   store as a repository secret. The default is [Groq](https://console.groq.com)'s free plan with
+   `openai/gpt-oss-safeguard-20b` and a deliberately small budget (see [Choosing the model](#choosing-the-model)). The model answers JSON; every finding carries a file, a line, a claim, the
    trigger that makes it fail, a severity, a **boolean checklist** and its own confidence.
 3. **Triage hook** (optional): a small logistic-regression weights file turns the checklist into a probability per
    finding; findings below its threshold are folded into a collapsed section, never deleted.
@@ -31,7 +31,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: dromero001/claude-code-skills/.github/workflows/pr-review.yml@<full commit SHA of v2.7.0>  # v2.7.0
+    uses: dromero001/claude-code-skills/.github/workflows/pr-review.yml@<full commit SHA of v2.7.1>  # v2.7.1
     with:
       hexagonal-config: hexagonal.json        # optional: leave out for projects without layers
     secrets:
@@ -58,13 +58,13 @@ account, the secret goes into each repository (the `gh secret set` line above, o
 | `fail-on-violations` | `false` | Fail the job when the scan finds violations. AI findings never fail the job. |
 | `ai-review` | `true` | Turn the AI part off without removing the secret. |
 | `ai-base-url` | `https://api.groq.com/openai/v1` | OpenAI-compatible base URL; the script calls `<base>/chat/completions`. |
-| `ai-model` | `openai/gpt-oss-120b` | Model id at that endpoint. |
+| `ai-model` | `openai/gpt-oss-safeguard-20b` | Model id at that endpoint (see [Choosing the model](#choosing-the-model)). |
 | `ai-reasoning-effort` | `low` | Sent as `reasoning_effort` (reasoning models such as gpt-oss); empty to omit. |
 | `ai-response-format` | `json_schema` | `json_schema` (strict structured output), `json_object` or `none`. |
-| `max-chunk-chars` | `12000` | Diff characters per request. A file bigger than this is listed as not reviewed. |
-| `max-requests` | `4` | Requests per run; files beyond them are listed as not reviewed. |
-| `max-output-tokens` | `2500` | `max_tokens` per request. |
-| `time-budget` | `300` | Seconds the AI part may take, waits for rate limits included. |
+| `max-chunk-chars` | `1300` | Diff characters per request. A file bigger than this is listed as not reviewed. |
+| `max-requests` | `3` | Requests per run; files beyond them are listed as not reviewed. |
+| `max-output-tokens` | `600` | `max_tokens` per request. |
+| `time-budget` | `240` | Seconds the AI part may take, waits for rate limits included. |
 | `triage-model` | empty | Path of a triage weights file in the caller repository (see below). |
 
 Secret: `ai-api-key` (optional).
@@ -81,16 +81,47 @@ hand, uses submitted content to improve Google's products and lets human reviewe
 you not to send confidential information ([Gemini API terms](https://aistudio.google.com/docs/terms)): do not
 point it at private code.
 
-Model ids and limits change; check the provider's model list before changing the default. On 20/12/2026 Groq's
-production models included `openai/gpt-oss-120b` and `openai/gpt-oss-20b` (both with strict structured outputs),
-and its documented limits for them were 10 requests and 8K tokens per minute, 100 requests and 200K tokens per day
-(your account's exact limits: console.groq.com → Settings → Limits). The default sizes keep one request under 8K
-tokens; a multi-request review waits for the per-minute window (`Retry-After`) within `time-budget`.
+### Choosing the model
+
+Groq's free limits are **per model and per organization**: every key of the same Groq organization draws from the
+same daily quota. Model ids and limits change; check `GET <base>/models` and console.groq.com → Settings → Limits
+before changing anything. What a free key saw on 20/12/2026 (listed by the models endpoint from a workflow run;
+limits from the response headers and Groq's docs):
+
+| Model | Tokens per minute | Requests per day | Fit for review |
+|---|---|---|---|
+| `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b` | 8K | 100 (200K tokens per day) | Good: strict structured outputs, 131K context |
+| `openai/gpt-oss-safeguard-20b` | 2K | 100 | Small diffs only (the default) |
+| `allam-2-7b` | 6K | 100 | No: 4K context, Arabic-first |
+
+(`llama-3.3-70b-versatile` and `llama-3.1-8b-instant` were shut down on 16/08/2026; `meta-models/muse-spark-open`
+and `minimaxai/minimax-m2.7` are limited preview or Enterprise only.)
+
+**Why the default is the small model.** In the author's setup other automations already use the three 8K models
+of the same Groq organization and sometimes exhaust their daily tokens, so the default stays off them:
+`openai/gpt-oss-safeguard-20b` is a gpt-oss-20b fine-tune; with 2K tokens per minute one request fits about 1.3 KB of
+diff (measured: a 1.3 KB diff with the 600-token answer cap used 1,948 tokens and found the planted bug), and a run
+makes at most three requests, a minute apart. Bigger files are listed as not reviewed. One run costs at most about
+6K tokens, so a busy PR cannot burn the day's quota.
+
+**For real capacity**, use a Groq organization of its own for CI (its own quota) or a key no other automation shares,
+and set:
+
+```yaml
+    with:
+      ai-model: openai/gpt-oss-120b
+      max-chunk-chars: 12000      # about 5K tokens per request, under the 8K tokens-per-minute limit
+      max-output-tokens: 2500
+      max-requests: 4
+      time-budget: 300
+```
+
+A multi-request review waits for the per-minute window (`Retry-After`) within `time-budget`.
 
 ## The comment
 
 One comment per PR, found again by a hidden marker
-(`<!-- pr-review:sticky checklist=v1 tool=2.7.0 -->`, which also records the checklist version) and edited on
+(`<!-- pr-review:sticky checklist=v1 tool=2.7.1 -->`, which also records the checklist version) and edited on
 each push. It shows:
 
 - the scan result (and its output, folded);
@@ -167,7 +198,7 @@ comment says why. No model is trained or shipped yet.
 ## Run it locally
 
 ```bash
-python -m unittest -v ci/pr-review/test_pr_review.py     # 30 tests, stub provider and stub GitHub on localhost
+python -m unittest -v ci/pr-review/test_pr_review.py     # 31 tests, stub provider and stub GitHub on localhost
 AI_API_KEY=... python ci/pr-review/pr_review.py --repo-dir <repo> --base-sha <base> --head-sha <head> \
     --hexagonal-config hexagonal.json --no-post --comment-out comment.md
 ```

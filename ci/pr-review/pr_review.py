@@ -35,7 +35,7 @@ import urllib.parse
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TOOL_VERSION = "2.7.0"
+TOOL_VERSION = "2.7.1"
 MARKER_PREFIX = "<!-- pr-review:sticky"
 BOT_LOGIN = "github-actions[bot]"
 MAX_COMMENT_CHARS = 60000
@@ -281,11 +281,14 @@ def chat_completion(base_url, api_key, body, timeout=120, max_wait=70, deadline=
         try:
             parsed = json.loads(raw)
             content = parsed["choices"][0]["message"]["content"]
+            finish = parsed["choices"][0].get("finish_reason")
         except (ValueError, KeyError, IndexError, TypeError):
             raise AiError("bad-response", "the endpoint answered without a chat completion: %r"
                           % redact(raw, api_key)[:80])
         if not isinstance(content, str):
             raise AiError("bad-response", "the chat completion has no text content")
+        if finish == "length" and not content.rstrip().endswith("}"):
+            raise AiError("bad-response", "the answer was cut off at max-output-tokens (%d)" % body.get("max_tokens", 0))
         return content, parsed.get("usage") or {}
     raise AiError("quota", "free quota or rate limit reached (HTTP 429)")
 
@@ -639,14 +642,14 @@ def parse_args(argv=None):
     p.add_argument("--no-ai-review", dest="ai_review", action="store_false",
                    default=env_bool("PR_REVIEW_AI_REVIEW", True))
     p.add_argument("--ai-base-url", default=e("PR_REVIEW_AI_BASE_URL") or "https://api.groq.com/openai/v1")
-    p.add_argument("--ai-model", default=e("PR_REVIEW_AI_MODEL") or "openai/gpt-oss-120b")
+    p.add_argument("--ai-model", default=e("PR_REVIEW_AI_MODEL") or "openai/gpt-oss-safeguard-20b")
     p.add_argument("--ai-reasoning-effort", default=e("PR_REVIEW_AI_REASONING_EFFORT", "low"))
     p.add_argument("--ai-response-format", choices=["json_schema", "json_object", "none"],
                    default=e("PR_REVIEW_AI_RESPONSE_FORMAT") or "json_schema")
-    p.add_argument("--max-chunk-chars", type=int, default=int(e("PR_REVIEW_MAX_CHUNK_CHARS") or 12000))
-    p.add_argument("--max-requests", type=int, default=int(e("PR_REVIEW_MAX_REQUESTS") or 4))
-    p.add_argument("--max-output-tokens", type=int, default=int(e("PR_REVIEW_MAX_OUTPUT_TOKENS") or 2500))
-    p.add_argument("--time-budget", type=int, default=int(e("PR_REVIEW_TIME_BUDGET") or 300))
+    p.add_argument("--max-chunk-chars", type=int, default=int(e("PR_REVIEW_MAX_CHUNK_CHARS") or 1300))
+    p.add_argument("--max-requests", type=int, default=int(e("PR_REVIEW_MAX_REQUESTS") or 3))
+    p.add_argument("--max-output-tokens", type=int, default=int(e("PR_REVIEW_MAX_OUTPUT_TOKENS") or 600))
+    p.add_argument("--time-budget", type=int, default=int(e("PR_REVIEW_TIME_BUDGET") or 240))
     p.add_argument("--triage-model", default=e("PR_REVIEW_TRIAGE_MODEL", ""))
     p.add_argument("--findings-out", default=e("PR_REVIEW_FINDINGS_OUT", ""))
     p.add_argument("--comment-out", default="")

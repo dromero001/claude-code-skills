@@ -298,6 +298,12 @@ class AiReviewAgainstStubServerTest(unittest.TestCase):
         result = self.run_review([(200, {"Content-Type": "text/plain"}, "OK")])
         self.assertEqual(result["errors"][0]["kind"], "bad-response")
 
+    def test_an_answer_cut_at_the_token_cap_says_so(self):
+        cut = (200, {}, {"choices": [{"message": {"content": '{"findings": [{"file": "src/a'},
+                                      "finish_reason": "length"}]})
+        result = self.run_review([cut])
+        self.assertIn("cut off at max-output-tokens", result["errors"][0]["message"])
+
     def test_the_key_never_appears_in_errors(self):
         result = self.run_review([(400, {}, {"error": "bad key " + KEY})])
         self.assertNotIn(KEY, json.dumps(result))

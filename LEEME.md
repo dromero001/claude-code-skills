@@ -92,12 +92,14 @@ trae 92 tests. En Windows define `PYTHON=python` (o `py`) para que el plugin lo 
 **[`pr-review`](ci/pr-review/README.md)**: un workflow reutilizable de GitHub Actions que deja y actualiza un único
 comentario en cada pull request: el análisis determinista de `hexagonal-check` con tu configuración de capas y una
 revisión por IA de una sola pasada contra **cualquier endpoint compatible con OpenAI** (por defecto, el plan gratuito
-de Groq con el modelo abierto `openai/gpt-oss-120b`, con la clave guardada como secreto del repositorio). Cada
+de Groq con `openai/gpt-oss-safeguard-20b` y un presupuesto pequeño que no puede agotar la cuota del día;
+`openai/gpt-oss-120b` con más presupuesto si la clave tiene una cuota propia; la clave va como secreto del
+repositorio). Cada
 hallazgo trae fichero, línea, afirmación, disparador, gravedad y una **lista de comprobación booleana** versionada,
 que es el esquema de características de un clasificador que más adelante podrá plegar las falsas alarmas probables.
 Sin cuenta de Claude, sin clave de Anthropic y sin servicios de pago; solo `on: pull_request`, permisos mínimos,
 acciones fijadas por SHA, el diff delimitado como entrada no fiable y fallo suave (sin clave o con la cuota agotada
-sale una nota en el comentario, no un job en rojo). Python estándar y 30 tests contra un proveedor simulado.
+sale una nota en el comentario, no un job en rojo). Python estándar y 31 tests contra un proveedor simulado.
 
 Para activar la IA: crea una clave en [console.groq.com](https://console.groq.com) y guárdala como secreto
 `GROQ_API_KEY` en cada repositorio (`gh secret set GROQ_API_KEY --repo <dueño>/<repo>`); en una cuenta personal
