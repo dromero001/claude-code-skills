@@ -1,0 +1,34 @@
+{
+  "layers": [
+    {
+      "name": "domain",
+      "match": ["domain"],
+      "may_depend_on": [],
+      "forbidden_imports": ["org.springframework", "jakarta.persistence", "javax.persistence", "com.fasterxml.jackson",
+                            "java.sql", "org.jetbrains.exposed", "io.ktor", "okhttp3"]
+    },
+    {
+      "name": "application",
+      "match": ["application"],
+      "may_depend_on": ["domain"],
+      "forbidden_imports": ["org.springframework.web", "org.springframework.data", "jakarta.persistence", "java.sql",
+                            "io.ktor", "okhttp3"]
+    },
+    {
+      "name": "adapter:persistence",
+      "match": ["adapter/persistence"],
+      "may_depend_on": ["application", "domain"]
+    },
+    {
+      "name": "adapter:web",
+      "match": ["adapter/web"],
+      "may_depend_on": ["application", "domain"]
+    },
+    {
+      "name": "bootstrap",
+      "match": ["config"],
+      "may_depend_on": ["*"]
+    }
+  ],
+  "exclude": ["test", "tests", "generated"]
+}

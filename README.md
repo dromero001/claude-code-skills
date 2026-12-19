@@ -42,6 +42,20 @@ of problem it finds. They only read and run commands, never edit, and end with `
 `Verdict: CHANGES REQUIRED`. Functional and code review fit after every task (their problems are local and cheapest
 to fix early); risk review fits the whole plan, because operational risks usually live *between* tasks.
 
+### Architecture
+
+| Skill | What it does |
+|---|---|
+| [`hexagonal-check`](skills/hexagonal-check/README.md) | Checks that a "hexagonal" (ports and adapters) project really is one: dependencies point inward, the domain is free of frameworks and I/O, ports belong to the inside, adapters never call each other, and nothing leaks across a boundary (entities, DTOs, framework annotations, static clocks). Ships a **dependency scanner for Java, Kotlin, TypeScript/JavaScript, Python and C#** (Python standard library only, file-and-line findings, fails CI), a ranked report with a verdict, and an architecture test (ArchUnit, Konsist, dependency-cruiser, import-linter, NetArchTest) so the rules cannot decay. [Read more →](skills/hexagonal-check/README.md) |
+
+```console
+$ python skills/hexagonal-check/scripts/check_layers.py demo-bank
+src/main/kotlin/com/bank/application/TransferMoney.kt:3: [direction] application depends on adapter:persistence (com.bank.adapter.persistence.SqlAccounts)
+src/main/kotlin/com/bank/adapter/web/AccountController.kt:3: [adapter-to-adapter] adapter:web depends on adapter:persistence (com.bank.adapter.persistence.SqlAccounts)
+src/main/kotlin/com/bank/domain/Account.kt:3: [forbidden] domain imports jakarta.persistence.Entity (forbidden in domain)
+3 violation(s)
+```
+
 ### Code navigation: CodeGraph
 
 The plugin declares the **[CodeGraph](https://github.com/colbymchenry/codegraph)** MCP server (by Colby McHenry, MIT
@@ -61,7 +75,7 @@ repository only configures it, it does not include its code.
 2. For each task: `test-first` (with `root-cause-debugging` when something misbehaves) → `prove-it-works` →
    `progress-report`.
 3. Before the pull request: `diff-cleanup` → `functional-reviewer` and `code-reviewer`; on the whole plan,
-   `risk-reviewer`.
+   `risk-reviewer`. When the change adds modules or dependencies in a ports-and-adapters project, `hexagonal-check`.
 
 ## Install
 

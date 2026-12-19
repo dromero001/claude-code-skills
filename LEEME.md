@@ -46,6 +46,12 @@ primer tipo de problema que encuentra. Solo leen y ejecutan órdenes, nunca edit
 problemas son locales y salen más baratos de arreglar pronto); la de riesgos, sobre el plan entero, porque los riesgos
 de producción suelen estar *entre* tareas.
 
+### Arquitectura
+
+| Skill | Qué hace |
+|---|---|
+| [`hexagonal-check`](skills/hexagonal-check/README.md) | Comprueba que un proyecto «hexagonal» (puertos y adaptadores) lo es de verdad: las dependencias apuntan hacia dentro, el dominio no usa frameworks ni E/S, los puertos los declara el núcleo, los adaptadores no se llaman entre sí y nada cruza los límites (entidades, DTO, anotaciones de framework, relojes estáticos). Trae un **analizador de dependencias para Java, Kotlin, TypeScript/JavaScript, Python y C#** (solo Python estándar, hallazgos con fichero y línea, falla en CI), un informe ordenado con veredicto y un test de arquitectura (ArchUnit, Konsist, dependency-cruiser, import-linter, NetArchTest) para que las reglas no se vuelvan a romper. [Más detalles →](skills/hexagonal-check/README.md) |
+
 ### Navegar por el código: CodeGraph
 
 El plugin declara el servidor MCP **[CodeGraph](https://github.com/colbymchenry/codegraph)** (de Colby McHenry,
