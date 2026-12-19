@@ -100,6 +100,9 @@ que es el esquema de características de un clasificador que más adelante podr�
 Sin cuenta de Claude, sin clave de Anthropic y sin servicios de pago; solo `on: pull_request`, permisos mínimos,
 acciones fijadas por SHA, el diff delimitado como entrada no fiable y fallo suave (sin clave o con la cuota agotada
 sale una nota en el comentario, no un job en rojo). Python estándar y 31 tests contra un proveedor simulado.
+[`triage/`](ci/pr-review/triage/) entrena ese clasificador con los hallazgos de las evaluaciones de skills, con
+características sacadas del mismo modelo que usa la CI, y solo lo publica si gana a quedarse con todo y a la propia
+confianza del modelo en casos no vistos (extracción en curso).
 
 Para activar la IA: crea una clave en [console.groq.com](https://console.groq.com) y guárdala como secreto
 `GROQ_API_KEY` en cada repositorio (`gh secret set GROQ_API_KEY --repo <dueño>/<repo>`); en una cuenta personal

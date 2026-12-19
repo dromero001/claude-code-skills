@@ -173,7 +173,53 @@ Without a triage file the comment shows the model's own `confidence`, labelled *
 (the numbers are an illustration, not a trained model), each finding gets `p = sigmoid(w · x + b)` with `x` the
 checklist booleans as 0/1. Findings with `p` below `threshold` go into a collapsed "below the triage threshold"
 section. The file must name exactly the features of the checklist version in use; otherwise it is ignored and the
-comment says why. No model is trained or shipped yet.
+comment says why. No model is shipped yet: [Training the triage model](#training-the-triage-model) says how one
+is trained and judged.
+
+## Training the triage model
+
+[`triage/`](triage/) trains the weights file above and judges it honestly before anyone enables it.
+
+**Data.** The labelled findings are those of the [skill evals](../../skills/skill-evals/README.md)
+(`results/**/results.json`: Claude reviewers on the hexagonal-check, structural-review, adversarial-review and
+adversarial-review-hard cases). Each one is matched again against the current ground truth: an expected finding is
+**real**, a planted non-issue or a finding the ground truth does not list is a **false alarm**, a debatable or
+out-of-scope one is left out. The same text in another repeat or results file counts once. Of 769 unique
+findings, 520 are labelled (432 real, 88 false alarms) and 249 neutral. The 432 real ones are rephrasings of only
+32 planted bugs, so at most 4 per bug are kept (with a weight that restores the rest): a sample of 212 findings,
+125 real and 87 false alarms.
+
+**Features from the production model.** Weights learned on another model's answers would not transfer, so
+[`extract_features.py`](triage/extract_features.py) asks `openai/gpt-oss-safeguard-20b` on Groq, with
+`pr_review.py`'s own system prompt, user prompt, strict schema, client and validator. The code around the cited
+line goes in as a diff (lines the case's `CHANGE.diff` adds are `+`, at most 1,000 characters, as in a CI request),
+plus a block that lists the candidate and asks the checklist about it instead of a fresh review. One candidate per
+request: the model's 2K tokens per minute leave no room for two (a request of about 1,900 tokens; Groq refuses
+one whose prompt plus `max_tokens` passes 2,000, and the script then shrinks the code window). The model allows
+about 100 requests a day, shared with every CI run of the same Groq organization, so the script is resumable
+(every answer goes to a JSONL cache keyed by a hash), throttles to the per-minute window, waits on short 429s,
+stops on the daily quota, and leaves 20 requests a day for the CI. It never calls the models other automations
+use.
+
+```bash
+python triage/extract_features.py plan      # candidates, labels, request plan
+AI_API_KEY=... python triage/extract_features.py run   # resumable; exit 3 = run again later
+python triage/extract_features.py export    # dataset.jsonl: features + labels, no key, no prompt
+python triage/train_triage.py               # results.md, and triage-model.json only if it earns it
+python -m unittest -v triage/test_triage.py
+```
+
+**Training and judging.** [`train_triage.py`](triage/train_triage.py): L2-regularised logistic regression in
+plain Python (Newton's method). 5-fold split **by case** (all findings of a case on one side, so rephrasings
+never leak), stratified so every fold has real findings and false alarms, repeated with 5 seeds; inside each
+training part a second split by case chooses lambda (log-loss) and the threshold (the highest that keeps 95% of
+the real findings). It is compared on the held-out cases with (a) keeping everything and (b) the model's own
+`confidence` with a threshold chosen the same way: precision, recall and F1 of the kept findings, Brier score,
+ROC AUC and a reliability table, mean ± spread over the folds. The weights file is written only if the model
+beats both on F1 in most folds and on Brier; otherwise nothing ships.
+
+**Status.** Extraction in progress (the daily quota allows about 75 candidates a day); the results and, if it
+earns it, the model come with the release that completes it.
 
 ## Security
 

@@ -134,7 +134,9 @@ stored as a repository secret). Each finding carries file, line, claim, trigger,
 the feature schema for a triage classifier that can later fold away the likely false alarms. No Claude account,
 no Anthropic key, no paid service; `on: pull_request` only, minimal permissions, actions pinned by SHA, the diff
 delimited as untrusted input, and soft failure (no key or an exhausted quota is a note in the comment, not a red
-job). Python standard library, 31 tests against a stub provider.
+job). Python standard library, 31 tests against a stub provider. [`triage/`](ci/pr-review/triage/) trains the
+classifier on the skill-eval findings, with features from the CI's own model, and ships it only if it beats keeping
+everything and the model's own confidence on held-out cases (extraction in progress).
 
 ```yaml
 jobs:
