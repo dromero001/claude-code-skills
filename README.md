@@ -56,6 +56,12 @@ src/main/kotlin/com/bank/domain/Account.kt:3: [forbidden] domain imports jakarta
 3 violation(s)
 ```
 
+### Working alongside other sessions
+
+| Skill | What it does |
+|---|---|
+| [`session-coordination`](skills/session-coordination/README.md) | Lets several Claude Code sessions (or other agents) share one machine without stepping on each other: look around on arrival, **claim** shared resources before touching them (a repository area, a service restart, a shared file, migrations) with claims that expire on their own, split work on a shared **task board** where each task goes to one session only, **announce** disruptive actions and leave **handoff** notes. Ships `coord.py` (Python standard library, Windows/macOS/Linux, exclusive under concurrency — eight racing processes, one winner). [Read more →](skills/session-coordination/README.md) |
+
 ### Code navigation: CodeGraph
 
 The plugin declares the **[CodeGraph](https://github.com/colbymchenry/codegraph)** MCP server (by Colby McHenry, MIT

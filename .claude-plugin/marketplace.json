@@ -10,7 +10,7 @@
                         "name":  "david-skills",
                         "source":  "./",
                         "description":  "A development kit for any software project: clarify-first, brief-scope, domain-glossary, task-plan, test-first, root-cause-debugging, prove-it-works, progress-report, prompt-log, diff-cleanup and structural-review skills, functional/code/risk reviewer subagents, and the CodeGraph MCP server.",
-                        "version":  "2.2.1"
+                        "version":  "2.3.0"
                     }
                 ]
 }
