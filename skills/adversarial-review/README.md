@@ -132,6 +132,79 @@ familiar code, domains with many guards in other files — and where acting on a
 well-guarded fixtures, a strong single reviewer is already precise, and this skill mostly buys breadth at a high
 price. A set that elicits more false alarms from plain review is the next step to test the precision claim fairly.
 
+### A harder set, built to provoke false alarms
+
+The [second set](../skill-evals/evals/adversarial-review-hard/evalset.json) has 8 small Python changes where the
+code *looks* wrong but is right because of something elsewhere: an allowlist in another module guarding an
+f-string `ORDER BY`, a `CHECK (stock >= 0)` and a `CHECK (kind in …)` / `NOT NULL DEFAULT ''` in the schema, a
+`NonEmpty` type behind an average, aware UTC datetimes from a clock and a parser in other files, a header line the
+format document guarantees, a single asyncio event loop stated in the README, an idempotency key and a validated
+retry policy. Three changes also carry one real bug each (SQL parameters bound in the wrong order, money truncated
+through `int(float(x) * 100)`, an inverted TTL check), and every change's existing tests pass. Same two conditions,
+2 repeats, Haiku and Sonnet ([results](../skill-evals/results/adversarial-review-hard/)).
+
+| Model · ground truth | Condition | Recall | Precision | F1 | Planted false alarms / case | Other remarks / case ¹ | Verdict | Cost / repeat | Time / repeat |
+|---|---|---|---|---|---|---|---|---|---|
+| Haiku · v2 | plain | 1.00 | 0.88 ± 0.18 | 0.93 ± 0.10 | 0.06 | 0.7 | 0.81 | $0.03 | 139 s |
+| | adversarial | 1.00 | **0.38** | **0.55** | **0.50** | **5.1** | **0.38** | $0.67 | 1372 s |
+| Sonnet · v2 | plain | 1.00 | 0.88 ± 0.18 | 0.93 ± 0.10 | 0.06 | 0.4 | 1.00 | $0.27 | 77 s |
+| | adversarial | 1.00 | 0.80 ± 0.28 | 0.88 ± 0.18 | 0.06 | 1.9 | 0.62 | $3.88 | 558 s |
+| Haiku · v1 (pre-registered) | plain · adversarial | 1.00 · 1.00 | 0.55 · 0.07 | 0.71 · 0.14 | 0.2 · 1.9 | | | | |
+| Sonnet · v1 (pre-registered) | plain · adversarial | 1.00 · 1.00 | 0.88 · 0.23 | 0.93 · 0.37 | 0.1 · 0.8 | | | | |
+
+¹ True or debatable remarks outside the ground truth (an absurd offset overflowing SQLite's 64-bit integers, SQLite's
+ASCII-only `upper()`, `splitlines()` splitting on U+2028, a caller-level retry using a new idempotency key, no
+timeouts, unvalidated inputs of internal functions…), neutral in v2: neither rewarded nor penalised.
+
+**The hypothesis is contradicted on this set, not just unconfirmed.** What the runs show:
+
+- **Plain review did not take the bait.** With each model, the single reviewer raised a planted false alarm once in
+  16 runs (Haiku: "the header line is skipped unchecked"; Sonnet: "the cache dict is never evicted" — the README
+  says the catalogue is a fixed 2 000 SKUs). Both models followed the guards into other files and documents. And it
+  found all three real bugs in every run.
+- **Adversarial review with Haiku added false alarms instead of removing them.** Its reviewers raised 4–9 claims per
+  change, and its refuters almost never refuted: the orchestrators' notes read "8 confirmed, 0 refuted", "23 STANDS,
+  1 REFUTED". Eight planted false alarms came out *confirmed* — a `KeyError` "if the schema later admits a new kind",
+  legacy rows "if they were written in local time" (the code documents them as UTC), the unchecked header line, the
+  cache that the claim itself called "bounded in practice by the catalogue", an empty `Student` built by bypassing
+  the constructor. The refuters' premise angle exists for exactly these; with Haiku it did not work.
+- **With Sonnet, refutation worked but had little to remove:** it refuted the unbounded-cache claim the plain
+  reviewer made, the dependency on SQLite's error text, a non-re-runnable schema script — and one planted false alarm
+  still came through, as unverified. Precision ends close to plain review; the difference is within the spread.
+- **Breadth, again — and a verdict problem.** The adversarial runs reported 4–7× more true-but-peripheral remarks.
+  Some are worth knowing (an offset of 2⁶³ turns a 400 into a 500; a stored non-ASCII coupon code can never be found).
+  But because they come out *confirmed* with medium or high severity, the skill's rule turned healthy changes into
+  `CHANGES REQUIRED`: verdict accuracy 0.38 (Haiku) and 0.62 (Sonnet) against 0.81 and 1.00 for plain review.
+- **Cost: 22× (Haiku) and 14× (Sonnet) the dollars, 7–10× the time.**
+- **Protocol, as measured:** `tally.py` was again blocked by the evaluation's permission layer (a JSON heredoc) in
+  every run that tried it, and the orchestrators tallied by hand; most refuters could not run code beyond
+  `python -c`, so few claims were reproduced; and Sonnet orchestrators sometimes kept low-severity claims away from
+  the refuters "to limit cost", which the skill forbids below 10 claims.
+
+**One tuning round, rejected.** Holdout split set before tuning (session-expiry, price-cache, payment-retries).
+`tune.py` gave Opus the Haiku run's train errors; it proposed a reachability rule — a claim's trigger must be
+reachable in today's code with input the project accepts; a finding that needs a future change, input a documented
+contract excludes, or an unmeasured cost is a judgement call — plus the same check for the premise refuter and a
+red flag ([diff](../skill-evals/results/adversarial-review-hard/tune-haiku/skill.diff),
+[tune.md](../skill-evals/results/adversarial-review-hard/tune-haiku/tune.md)). With Haiku it halved the peripheral
+remarks (5.1 → 2.6 per case), cut planted false alarms on train from 0.5 to 0.1 per case, raised train F1 from 0.57
+to 0.73 and cost 31% less; but holdout F1 stayed at 0.50 and one held-out healthy change gained a false positive
+(0.5 → 1.5 per run: a 75 s worst-case backoff, unvalidated amounts). Under the tuner's rules that is a regression,
+so the edit was **not** applied. It is the most promising lead for a next round, measured on a larger holdout.
+
+Ground truth: v1 was written before any run and its numbers are in the table. Reading the outputs showed that broad
+trap keywords had placed true remarks on planted traps ("offset has no upper bound" on the limit trap, "a non-ASCII
+lowercase letter" on the case trap…), so v2 narrows each trap to the false claim itself and adds neutral patterns
+for the peripheral remarks; it was applied to every model and condition, every change is listed in the set's
+`revisions`, and every remaining planted-false-alarm match was read by hand. Expected findings did not change. 45
+runs that stopped on the account's usage limit were re-run with `run_evals.py --retry-failed` and are not counted
+as misses. Spent: $1.39 (Haiku), $8.30 (Sonnet), $1.04 (the tune), plus about $1 lost in runs cut by the usage limit.
+
+**So when is it worth it?** Not to remove false alarms of a capable single reviewer: on these sets there were almost
+none to remove, and a weaker model's refuters confirm what they are shown. What it does buy is breadth — a longer list
+of real edge cases, each with a reproduction or a trace — at 14–22× the cost, and its verdict should not be read as
+"the change is wrong" when the confirmed claims are peripheral.
+
 ## Use it
 
 As part of the plugin, ask for it by name: *"run an adversarial review of this branch against main"*. It uses the
@@ -156,8 +229,10 @@ and the stdin CLI).
   table exists so a person can check.
 - **No edits means limited reproduction.** Refuters can run existing tests and read-only commands; they do not write
   new tests, so "reproduced" often means a concrete trace rather than a failing run.
-- **Not yet shown to raise precision** (see *Measured*): on the small set it was measured on, the planted false
-  alarms did not appear in plain review, and the measurable effect was breadth at 15–25× the tokens.
+- **Not shown to raise precision** (see *Measured*): on two sets, including one built to provoke false alarms,
+  plain review raised almost none, Sonnet's refuters had little to remove, and Haiku's refuters confirmed planted
+  false alarms instead of removing them. The measurable effect is breadth, at 14–25× the cost, and confirmed
+  peripheral claims can turn a healthy change into `CHANGES REQUIRED`.
 
 ---
 
@@ -174,4 +249,10 @@ refutado y por qué, y un veredicto. Medido con skill-evals (3 cambios, 2 repeti
 conjunto no mejora la precisión —la revisión simple apenas dio falsas alarmas y los refutadores solo tumbaron dos
 afirmaciones, una de ellas verdadera—; lo que aporta es amplitud (con Haiku encuentra el fallo que la revisión simple
 pasa por alto) a un coste de 15 a 25 veces más tokens. Los resultados, con sus fallos de protocolo ya corregidos, se
-publican tal cual.
+publican tal cual. Un segundo conjunto, de 8 cambios hechos para que el código *parezca* erróneo pero esté protegido en
+otro sitio (una lista blanca en otro módulo, una restricción CHECK, un tipo que no puede estar vacío, un formato
+documentado, un único bucle de eventos), con 3 fallos reales, lo confirma con más fuerza: la revisión simple picó una
+sola vez en 16 ejecuciones con cada modelo; con Sonnet la refutación funcionó pero casi no tenía nada que quitar, y
+con Haiku los refutadores *confirmaron* ocho falsas alarmas sembradas. Además, los hallazgos periféricos confirmados
+convierten cambios sanos en «CHANGES REQUIRED». Coste: 14 a 22 veces más. Una ronda de ajuste (exigir que el
+disparador sea alcanzable hoy) mejoró el entrenamiento, pero se rechazó por una regresión en un caso reservado.

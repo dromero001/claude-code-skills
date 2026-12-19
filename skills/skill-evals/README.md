@@ -27,10 +27,12 @@ flowchart LR
 | Piece | What it does |
 |---|---|
 | [`SKILL.md`](SKILL.md) | The method: write the ground truth first, run with repeats, read misses and false positives, tune only on data, report honestly — and the red flags. |
-| [`scripts/run_evals.py`](scripts/run_evals.py) | Runs every case × condition × repeat through `claude -p --output-format json --json-schema …`, scores it, writes `results.json`, `report.md` and `chart.svg`. `--dry-run` prints the commands; `--rescore` scores recorded outputs again without new runs. |
+| [`scripts/run_evals.py`](scripts/run_evals.py) | Runs every case × condition × repeat through `claude -p --output-format json --json-schema …`, scores it, writes `results.json`, `report.md` and `chart.svg`. `--dry-run` prints the commands; `--rescore` scores recorded outputs again without new runs; `--retry-failed` runs again only the runs that failed (a usage limit, a timeout) and lists each one it replaced. |
 | [`scripts/tune.py`](scripts/tune.py) | Asks an agent for one SKILL.md edit from the train errors, rejects it mechanically if it overfits, measures it on a temporary copy, accepts it only under the rules below. |
 | [`evals/hexagonal-check/`](evals/hexagonal-check/evalset.json) | Seed set: 10 small projects (Kotlin, Java, TypeScript, Python) — violations of each kind, two healthy hexagons with tempting non-issues, a trade-off recorded in an ADR, Spanish layer names. |
 | [`evals/adversarial-review/`](evals/adversarial-review/evalset.json) | 3 Python changes with runnable tests: real bugs plus the classic false alarms (injection through an enum, race under a lock, non-atomic write inside a transaction…). |
+| [`evals/structural-review/`](evals/structural-review/evalset.json) | 10 small changes (Python, Kotlin, TypeScript): a helper the codebase already has, a special case beside a lookup table, a flag plus an optional field, domain logic in a controller, a pass-through wrapper, two transactions where one is needed, a swallowed error, `any`-typed contracts, a shared utility that learns a feature, a function past the size and nesting thresholds — and two healthy changes. |
+| [`evals/adversarial-review-hard/`](evals/adversarial-review-hard/evalset.json) | 8 Python changes built to make a single reviewer raise false alarms (a guard in another module, a CHECK or NOT NULL constraint, a type that cannot be empty, a documented precondition, an idempotency key, a single event loop), 3 of them with one real bug each. |
 | [`results/`](results/) | The real runs quoted below, with every raw output and match decision. |
 
 Python 3.10+, **standard library only**. The only external program is the Claude Code CLI.
@@ -139,6 +141,45 @@ domain and application only, frameworks inside an adapter are not leaks, and one
 **not applied**: `--apply` was not used, and the owner decides. Cost of the re-measurement: $1.14 for 20 runs.
 Caveat: a perfect score means this seed set no longer separates good from better — the next step is harder cases.
 
+### structural-review — 10 cases × 2 conditions × 2 repeats per model
+
+![Recall, precision and F1 per condition (sonnet)](results/structural-review/sonnet/chart.svg)
+
+Same prompt for both conditions ("review the change for maintainability … style, formatting and naming are out of
+scope", verdict APPROVE / APPROVE AFTER CHANGES / RETHINK); the skill is the only difference.
+
+| Model · ground truth · matching | Condition | Recall | Precision | F1 | FP / case | Verdict | Cost / repeat | Time / repeat |
+|---|---|---|---|---|---|---|---|---|
+| Sonnet · v1 (pre-registered) · rules | baseline | 0.96 ± 0.06 | 0.86 ± 0.08 | 0.90 ± 0.02 | 0.2 | 0.95 | $0.31 | 120 s |
+| | with skill | 1.00 | 0.89 ± 0.05 | 0.94 ± 0.03 | 0.2 | 1.00 | $0.38 | 123 s |
+| Sonnet · v2 · rules + judge | baseline | 0.96 ± 0.06 | 0.96 ± 0.05 | 0.96 ± 0.00 | 0.1 | 0.95 | | |
+| | with skill | 1.00 | 0.96 ± 0.05 | 0.98 ± 0.03 | 0.1 | 1.00 | | |
+| Haiku · v2 · rules + judge | baseline | 1.00 | 0.80 ± 0.08 | 0.89 ± 0.05 | 0.3 | 0.85 | $0.03 | 149 s |
+| | with skill | 1.00 | 0.86 ± 0.00 | 0.92 ± 0.00 | 0.2 | 0.95 | $0.04 | 180 s |
+
+What the numbers say — and do not say:
+
+- **A ceiling, not a verdict on the skill.** Both models without the skill already found almost every planted
+  problem (Sonnet missed one finding in one repeat: that the CSV export re-implements `parseFilter`/`parseKind`).
+  The differences — +0.02 to +0.04 F1, +0.06 precision with Haiku — are about the size of the run-to-run spread, so
+  this set shows **no measurable gain** in finding structural problems.
+- **Where the skill does show:** verdicts (Sonnet 0.95 → 1.00, Haiku 0.85 → 0.95: without it, both models asked
+  for changes on a healthy change at least once) and steadier output (Haiku with the skill scored the same in both
+  repeats; without it precision ranged 0.75–0.86). On the healthy TSV change Haiku raised two pre-registered false
+  alarms per repeat without the skill (the class name, the media-type parameter) and one with it.
+- **Cost:** about +14% tokens with Sonnet, +50% with Haiku; cents either way.
+- **Ground truth v2** (kept apart in [`evalset-v1.json`](evals/structural-review/evalset-v1.json), reasons in the
+  set's `revisions`) only neutralised two true-but-not-structural remarks raised by both conditions (a change
+  description that overclaims the IBAN checks; no wallet backfill for existing users) and narrowed one trap keyword.
+  The judge placed 7 findings for $0.05, one as a duplicate of an expected finding; it also counted twice as false
+  positives a Haiku-with-skill finding that criticised the `Notifier` as speculative — arguably the expected problem
+  in other words.
+- **No tune.** With Sonnet the skill made no error on a train case, so there is nothing to tune from; Haiku's four
+  train errors were one debatable point twice (two constructor parameters that must agree) and the expected
+  problem in other words twice. A tune here would fit noise.
+- Haiku ran on ground truth v2 from the start (it ran after v2 was written). Total: $1.39 (Sonnet), $0.14 (Haiku),
+  $0.05 (judge).
+
 ### adversarial-review — plain review vs adversarial review
 
 3 Python changes × 2 conditions × 2 repeats, Sonnet and Haiku; full analysis in
@@ -150,14 +191,35 @@ Caveat: a perfect score means this seed set no longer separates good from better
 | Sonnet, ground truth v2 (re-scored) | plain · adversarial | 1.00 · 1.00 | 0.86 · 0.86 | 0.92 · 0.92 | | |
 | Haiku, ground truth v2 | plain · adversarial | 0.83 · **1.00** | 1.00 · 0.43 | 0.91 · 0.60 | $0.01 · $0.29 | 50 s · 563 s |
 
+**A harder set** ([`adversarial-review-hard`](evals/adversarial-review-hard/evalset.json)): 8 changes built so that
+code looks wrong but is guarded elsewhere (another module, a schema constraint, a type, a documented format or
+runtime), 3 of them with a real bug. 2 repeats per model; the new row *planted false alarms / case* counts only the
+findings that match a planted non-issue.
+
+| Run | Condition | Recall | Precision | F1 | Planted false alarms / case | Verdict | Cost / repeat | Time / repeat |
+|---|---|---|---|---|---|---|---|---|
+| Haiku, ground truth v2 | plain · adversarial | 1.00 · 1.00 | 0.88 · **0.38** | 0.93 · **0.55** | 0.06 · **0.50** | 0.81 · 0.38 | $0.03 · $0.67 | 139 s · 1372 s |
+| Sonnet, ground truth v2 | plain · adversarial | 1.00 · 1.00 | 0.88 · 0.80 | 0.93 · 0.88 | 0.06 · 0.06 | 1.00 · 0.62 | $0.27 · $3.88 | 77 s · 558 s |
+| Haiku · Sonnet, v1 (pre-registered) | plain · adversarial | 1.00 · 1.00 | 0.55 · 0.07 / 0.88 · 0.23 | 0.71 · 0.14 / 0.93 · 0.37 | 0.2 · 1.9 / 0.1 · 0.8 | | | |
+
+Plain review took the bait once in 16 runs with each model. With Haiku, the adversarial review *added* planted false
+alarms — its refuters confirmed eight of them — and turned healthy changes into `CHANGES REQUIRED` through confirmed
+peripheral claims; with Sonnet, refutation worked but had almost nothing to remove. A tune round (a reachability
+rule for claims) halved Haiku's peripheral claims and cut its planted false alarms on train from 0.5 to 0.1 per case,
+but a held-out healthy change gained a false positive, so it was **rejected**
+([tune.md](results/adversarial-review-hard/tune-haiku/tune.md)). Analysis in
+[`../adversarial-review/README.md`](../adversarial-review/README.md#a-harder-set-built-to-provoke-false-alarms).
+
 The eval did its job: it showed that on this set the adversarial review buys breadth, not precision, at 15–25× the
 tokens; it caught protocol bugs in the skill (background subagents, a blocked tally); and it showed the
 pre-registered ground truth missed real bugs. Ground truth v2 is kept apart from v1
 ([`evalset-v1.json`](evals/adversarial-review/evalset-v1.json)), with every change and its reason in the set's
 `revisions`, and applied to every condition.
 
-**Spent on all measured runs above: $7.96 API-equivalent** (plus roughly $3–4 of smoke tests, probes and one
-aborted run while building the tools).
+**Spent on all measured runs above: $7.96 API-equivalent** for the first round (plus roughly $3–4 of smoke tests,
+probes and one aborted run while building the tools), and **$12.4** for structural-review, the harder
+adversarial set and its tune (plus about $1 in runs cut short by the account's usage limit and re-run with
+`--retry-failed`).
 
 ## How to run
 
@@ -178,24 +240,26 @@ python scripts/tune.py evals/hexagonal-check/evalset.json --before results/hexag
 | `--judge MODEL` | off | LLM judge for findings the rules cannot place |
 | `--parallel N` | 2 | agent processes at the same time (kept low on purpose) |
 | `--timeout` · `--max-budget-usd` | 900 s · $3 | per run |
+| `--retry-failed RESULTS_JSON` | off | run again only the failed runs of a results file (a usage limit, a timeout); each replaced run is listed in `retried` with its error |
 | tune: `--min-gain` · `--proposer-model` · `--candidate FILE` · `--apply` | 0.03 · `opus` | acceptance bar · proposer · measure a given edit · write an accepted edit |
 
 ### Tested
 
-`python -m unittest` in `scripts/` — **60 tests**, no CLI calls (fake agent outputs): path normalisation and
+`python -m unittest` in `scripts/` — **64 tests**, no CLI calls (fake agent outputs): path normalisation and
 segment matching, keyword groups, every outcome and who decided it, judge placement (only for unplaced findings,
 duplicates, unknown ids), verdict labels, micro metrics, spread, hit rates, eval-set validation and fixture
 materialisation (no path escapes), the seed sets' ground truth pointing at real fixture files, CLI output parsing
 (structured output, fallback to a JSON block, errors, denials, tokens across subagents), command building (skill
-injection, allow rules, agents), path scrubbing, summaries, the Markdown report and the SVG chart, and every
+injection, allow rules, agents), path scrubbing, summaries (planted false alarms counted apart), retrying only failed runs, finding the repository root from a relative path, the Markdown report and the SVG chart, and every
 acceptance and rejection rule of the tuner.
 
 ## Limits
 
-- **Small sets, few repeats.** 10 + 3 cases and 2 repeats show direction and spread, not significance. The report
+- **Small sets, few repeats.** Sets of 3 to 10 cases and 2 repeats show direction and spread, not significance. The report
   says so; treat a difference smaller than the spread as noise.
-- **Ceiling.** Strong models already do well on small fixtures; the tuned hexagonal-check scores 1.00, so this set
-  can no longer tell a good skill from a better one.
+- **Ceiling.** Strong models already do well on small fixtures; the tuned hexagonal-check scores 1.00, and Sonnet
+  without structural-review already finds 96% of the planted structural problems, so these sets can no longer tell a
+  good skill from a better one.
 - **Keyword matching is coarse**: a finding in other words or at another file is a false positive until the judge
   (or a person) places it; the judge is an LLM and can be inconsistent, hence every decision is stored with a reason.
 - **Injection is not installation.** The skill is appended to the system prompt, so the eval measures the skill's
@@ -221,4 +285,10 @@ en los casos reservados. Resultado real: con Sonnet, hexagonal-check sube el rec
 precisión; una ronda de ajuste deja la precisión en 1,00 y 0 falsos positivos en los 20 runs (no aplicada: decide el
 propietario). Con adversarial-review la medición mostró que, en ese conjunto, la revisión adversarial aporta
 amplitud y no precisión, a 15–25 veces el coste, y destapó fallos de protocolo de la propia skill y huecos en la
-verdad de referencia (corregidos en una v2 documentada, sin tocar la v1).
+verdad de referencia (corregidos en una v2 documentada, sin tocar la v1). En una segunda ronda: structural-review (10 casos)
+está en el techo —sin la skill, Sonnet y Haiku ya encuentran casi todo (F1 0,90 → 0,94 y 0,89 → 0,92, del tamaño de
+la dispersión)— y lo que mejora es el veredicto; y un conjunto de 8 cambios hecho para provocar falsas alarmas mostró
+que la revisión simple apenas pica (una vez en 16 ejecuciones por modelo) mientras que, con Haiku, la revisión
+adversarial confirma falsas alarmas sembradas. Una ronda de ajuste de adversarial-review mejoró el entrenamiento pero
+se rechazó por una regresión en un caso reservado. Las ejecuciones cortadas por el límite de uso se repiten con
+`--retry-failed` y no cuentan como fallos.

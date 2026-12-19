@@ -116,6 +116,35 @@ class SummaryTest(unittest.TestCase):
         self.assertEqual(self.results["summary"], again["summary"])
         self.assertIn("rescored", again)
 
+    def test_retry_failed_reruns_only_the_failed_runs_and_records_them(self):
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "results.json").write_text(json.dumps(self.results), encoding="utf-8")
+        calls = []
+
+        def fake_execute(es, jobs, specs, model, effort, *args, **kwargs):
+            calls.append((jobs, sorted(specs), model))
+            return [{**j, "output": output([], "HEXAGONAL")} for j in jobs]
+
+        again, _ = run_evals.retry_failed(tmp / "results.json", evalset_path=str(self.es.path),
+                                          execute_fn=fake_execute, log=lambda m: None)
+        self.assertEqual([([{"condition": "with-skill", "case": "healthy", "repeat": 2}], ["with-skill"], "sonnet")],
+                         calls)
+        self.assertEqual(0, again["summary"]["with-skill"]["failed_runs"])
+        self.assertTrue(again["runs"][-1]["output"]["ok"])
+        self.assertEqual(self.results["runs"][:-1], again["runs"][:-1])
+        self.assertEqual([{"condition": "with-skill", "case": "healthy", "repeat": 2, "error": "timeout"}],
+                         [{k: v for k, v in r.items() if k != "retried_at"} for r in again["retried"]])
+        self.assertIn("- Retried runs (failed for reasons outside the agent, run again): 1 — errors: timeout",
+                      report.markdown(again, self.es))
+
+    def test_retry_failed_with_nothing_failed_runs_nothing(self):
+        tmp = Path(tempfile.mkdtemp())
+        ok_runs = [r for r in json.loads(json.dumps(self.results["runs"])) if r["output"]["ok"]]
+        (tmp / "results.json").write_text(json.dumps({**self.results, "runs": ok_runs}), encoding="utf-8")
+        again, _ = run_evals.retry_failed(tmp / "results.json", evalset_path=str(self.es.path),
+                                          execute_fn=lambda *a, **k: self.fail("nothing to run"), log=lambda m: None)
+        self.assertEqual([], again.get("retried", []))
+
 
 class ScrubTest(unittest.TestCase):
     def test_machine_paths_are_replaced_in_every_spelling(self):

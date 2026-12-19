@@ -115,6 +115,7 @@ class EvalSet:
 
 
 def find_root(start: Path) -> Path:
+    start = Path(start).resolve()  # a relative path has no parents beyond the working directory
     for p in [start, *start.parents]:
         if (p / ".claude-plugin").is_dir() or (p / ".git").exists():
             return p

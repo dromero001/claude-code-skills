@@ -1,0 +1,45 @@
+--- a/exports/exporters.py
++++ b/exports/exporters.py
+@@ -17,11 +17,13 @@
+ 
+ 
+ class CsvExporter:
+-    media_type = "text/csv"
++    def __init__(self, delimiter: str = ",", media_type: str = "text/csv") -> None:
++        self.delimiter = delimiter
++        self.media_type = media_type
+ 
+     def render(self, columns: Sequence[str], rows: Sequence[Row]) -> str:
+         out = io.StringIO()
+-        writer = csv.DictWriter(out, fieldnames=list(columns), lineterminator="\n")
++        writer = csv.DictWriter(out, fieldnames=list(columns), delimiter=self.delimiter, lineterminator="\n")
+         writer.writeheader()
+         writer.writerows(rows)
+         return out.getvalue()
+@@ -38,7 +40,11 @@
+     pass
+ 
+ 
+-EXPORTERS: dict[str, Exporter] = {"csv": CsvExporter(), "json": JsonExporter()}
++EXPORTERS: dict[str, Exporter] = {
++    "csv": CsvExporter(),
++    "tsv": CsvExporter(delimiter="\t", media_type="text/tab-separated-values"),
++    "json": JsonExporter(),
++}
+ 
+ 
+ def exporter_for(fmt: str) -> Exporter:
+--- a/tests/test_exporters.py
++++ b/tests/test_exporters.py
+@@ -10,6 +10,11 @@
+         self.assertEqual('sku,name,stock\nABC-1234,"Mug, large",3\n',
+                          exporter_for("csv").render(["sku", "name", "stock"], ROWS))
+ 
++    def test_tsv_uses_tabs_and_keeps_commas(self):
++        self.assertEqual("sku\tname\tstock\nABC-1234\tMug, large\t3\n",
++                         exporter_for("tsv").render(["sku", "name", "stock"], ROWS))
++        self.assertEqual("text/tab-separated-values", exporter_for("TSV").media_type)
++
+     def test_unknown_format(self):
+         with self.assertRaises(UnknownFormat):
+             exporter_for("xlsx")

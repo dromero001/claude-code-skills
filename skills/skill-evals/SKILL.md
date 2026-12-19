@@ -46,6 +46,10 @@ default to `baseline` vs `with-skill`; a set can define others (subagents from `
 tools). Use at least two repeats: the report gives mean ± standard deviation (min–max) per metric, and a difference
 smaller than the spread is not a difference.
 
+A run that failed for a reason outside the agent (the account's usage limit, a timeout of the machine) is not a
+miss: re-run only those with `python scripts/run_evals.py --retry-failed results/<skill>/<model>/results.json`, which
+keeps the successful runs and lists every replaced one with its original error.
+
 ## 3. Read the report, not just the table
 
 `report.md` has the summary (recall, precision, F1, false positives per case, verdict accuracy, cost, time, tokens),

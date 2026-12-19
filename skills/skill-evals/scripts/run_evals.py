@@ -4,6 +4,7 @@
     python run_evals.py EVALSET.json [--repeats 2] [--model sonnet] [--judge sonnet] [--out DIR]
     python run_evals.py EVALSET.json --dry-run                 # print the commands, run nothing
     python run_evals.py --rescore DIR/results.json [--judge M]  # score recorded outputs again, no agent runs
+    python run_evals.py --retry-failed DIR/results.json         # run again only the runs that failed
 
 Writes DIR/results.json (every raw output, every match decision, the summary), DIR/report.md and
 DIR/chart.svg. Python 3.10+, standard library only.
@@ -28,7 +29,7 @@ import evalset  # noqa: E402
 import report  # noqa: E402
 import scoring  # noqa: E402
 
-METRICS = ("recall", "precision", "f1", "fp_per_case", "verdict_accuracy")
+METRICS = ("recall", "precision", "f1", "fp_per_case", "traps_per_case", "verdict_accuracy")
 WORKSPACE = "<workspace>"
 
 
@@ -219,6 +220,41 @@ def rescore(results_path: Path, judge_model: str | None, evalset_path: str | Non
     return results, es
 
 
+def retry_failed(results_path: Path, *, evalset_path: str | None = None, timeout_s=900, max_budget_usd=None,
+                 parallel=2, judge_model=None, execute_fn=None, log=print) -> tuple[dict, evalset.EvalSet]:
+    """Run again only the runs that failed (a usage limit, a timeout, no structured output), with the model and
+    conditions recorded in the results; successful runs are kept as they are. Each replaced failure is listed in
+    `retried` with its original error, so a reader can tell a retried run from a first-time one."""
+    results = json.loads(results_path.read_text(encoding="utf-8"))
+    es = evalset.load(evalset_path or (evalset.find_root(results_path.parent) / results["evalset"]))
+    failed = [i for i, r in enumerate(results["runs"]) if not r["output"].get("ok")]
+    results.setdefault("retried", [])
+    if failed:
+        jobs = [{k: results["runs"][i][k] for k in ("condition", "case", "repeat")} for i in failed]
+        specs = {c: agent.RunSpec.from_condition(c, results["conditions"][c], es.root)
+                 for c in sorted({j["condition"] for j in jobs})}
+        new = (execute_fn or execute)(es, jobs, specs, results["model"], results.get("effort"), timeout_s,
+                                      max_budget_usd, parallel, log=log)
+        stamp = dt.datetime.now().isoformat(timespec="seconds")
+        for i, job, record in zip(failed, jobs, new):
+            old = results["runs"][i]["output"]
+            # The CLI reports a usage limit as subtype "success" with the reason in the result text.
+            text = re.sub(r"\s*·\s*resets.*$", "", (old.get("result_text") or "")[:160])  # no local time zone
+            reason = " | ".join(x for x in (old.get("error", ""), text) if x)
+            results["retried"].append({**job, "error": reason, "retried_at": stamp})
+            results["runs"][i] = record
+    ledger: list = []
+    judge = None
+    if judge_model:
+        from judge import make_judge
+        judge = make_judge(judge_model, Path(tempfile.gettempdir()), ledger)
+    score_runs(es, results["runs"], judge)
+    results["judge"] = judge_model
+    results["judge_usage"] = ledger
+    results["summary"] = summarise(es, results["runs"], list(results["conditions"]))
+    return results, es
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("evalset", nargs="?", help="eval set (.json or .jsonl)")
@@ -237,6 +273,8 @@ def main(argv=None) -> int:
     ap.add_argument("--keep-workspaces", action="store_true", help="keep each run's temporary project")
     ap.add_argument("--dry-run", action="store_true", help="print the planned commands and exit")
     ap.add_argument("--rescore", metavar="RESULTS_JSON", help="re-score recorded outputs; no agent runs")
+    ap.add_argument("--retry-failed", metavar="RESULTS_JSON",
+                    help="run again only the failed runs of a results file (e.g. stopped by a usage limit)")
     args = ap.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):  # tables use ± and –; Windows consoles default to cp1252
         if hasattr(stream, "reconfigure"):
@@ -247,6 +285,15 @@ def main(argv=None) -> int:
         out_dir = Path(args.out) if args.out else Path(args.rescore).parent
         write_outputs(out_dir, results, es)
         print(report.summary_table(results))
+        return 0
+    if args.retry_failed:
+        results, es = retry_failed(Path(args.retry_failed), evalset_path=args.evalset, timeout_s=args.timeout,
+                                   max_budget_usd=args.max_budget_usd, parallel=args.parallel, judge_model=args.judge,
+                                   log=lambda m: print(m, file=sys.stderr, flush=True))
+        out_dir = Path(args.out) if args.out else Path(args.retry_failed).parent
+        write_outputs(out_dir, results, es)
+        print(report.summary_table(results))
+        print(f"\nretried {len(results['retried'])} run(s); written: {out_dir / 'report.md'}")
         return 0
     if not args.evalset:
         ap.error("an eval set is required (or --rescore)")

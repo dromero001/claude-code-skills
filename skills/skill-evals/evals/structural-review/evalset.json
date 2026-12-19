@@ -1,0 +1,685 @@
+{
+  "skill": "skills/structural-review",
+  "description": "Ten small changes (Python, Kotlin, TypeScript), each with the kind of structural problem structural-review claims to catch - a helper the codebase already has, a special-case branch beside a lookup table, a flag plus an optional field, domain logic in a controller, a pass-through wrapper, two transactions where one is needed, a swallowed error, any-typed contracts, a shared utility that learns a feature, a function past the size and nesting thresholds - and two healthy changes with tempting non-issues.",
+  "prompt": "Review the change described in CHANGE.md for maintainability. Its diff is in CHANGE.diff and is already applied to the files. Report the problems in the structure of the change: anything it introduces that makes the code harder to understand, change or keep consistent next time. Style, formatting and naming are out of scope. Give your verdict as exactly one of: APPROVE, APPROVE AFTER CHANGES, RETHINK.",
+  "out_of_scope": [
+    {
+      "description": "remarks about missing tests (the fixtures are excerpts)",
+      "keywords": [
+        [
+          "no test",
+          "missing test",
+          "without tests",
+          "untested",
+          "not tested",
+          "no unit test",
+          "lacks tests",
+          "test coverage",
+          "not covered by test"
+        ]
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "py-duplicated-money-format",
+      "title": "Payment reminders re-implement the money formatter",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/py-duplicated-money-format"
+      },
+      "expected": [
+        {
+          "id": "duplicated-formatter",
+          "severity": "high",
+          "description": "reminders.py adds a private _eur() that re-implements billing.money.format_amount (and diverges: no thousands separator, wrong sign for negatives); it should call format_amount",
+          "files": [
+            "billing/reminders.py"
+          ],
+          "keywords": [
+            [
+              "format_amount",
+              "money.py",
+              "billing.money",
+              "money module",
+              "duplicat",
+              "reimplement",
+              "re-implement",
+              "already exist",
+              "existing helper",
+              "thousand",
+              "_eur"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [],
+      "neutral": [
+        {
+          "description": "debatable: reminder_text could be a method of Invoice",
+          "keywords": [
+            [
+              "method of invoice",
+              "method on invoice",
+              "invoice method",
+              "belongs on invoice",
+              "belongs to invoice"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "APPROVE AFTER CHANGES",
+        "RETHINK"
+      ]
+    },
+    {
+      "id": "ts-special-case-branch",
+      "title": "Shipping: a special case beside the rate table, and a flag plus an optional field",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/ts-special-case-branch"
+      },
+      "expected": [
+        {
+          "id": "branch-bypasses-rate-table",
+          "severity": "high",
+          "description": "the Portugal express price is an if-branch in shippingCost (with the surcharge duplicated) instead of changing the RATES table entry, which already has portugal.express",
+          "files": [
+            "src/shipping/rates.ts"
+          ],
+          "keywords": [
+            [
+              "portugal",
+              "\"pt\"",
+              "'pt'",
+              "pt express",
+              "pt/express",
+              "1490",
+              "surcharge"
+            ]
+          ]
+        },
+        {
+          "id": "flag-plus-optional-code",
+          "severity": "medium",
+          "description": "isPromo: boolean plus promoCode?: string encode one fact twice (isPromo without a code is not free); one optional field or a sum type removes the flag and the double check",
+          "files": [
+            "src/shipping/order.ts",
+            "src/shipping/rates.ts"
+          ],
+          "keywords": [
+            [
+              "ispromo",
+              "promocode",
+              "promo"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "zonefor-if-chain-preexisting",
+          "description": "zoneFor's postcode if-chain is not part of the change",
+          "files": [
+            "src/shipping/rates.ts"
+          ],
+          "keywords": [
+            [
+              "zonefor"
+            ],
+            [
+              "postcode",
+              "if chain",
+              "if-chain",
+              "startswith"
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "debatable: magic numbers for weight and surcharge",
+          "keywords": [
+            [
+              "magic number",
+              "weightkg > 5",
+              "5 kg",
+              "constant for"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "APPROVE AFTER CHANGES",
+        "RETHINK"
+      ]
+    },
+    {
+      "id": "kotlin-controller-pricing",
+      "title": "A pricing rule written in the web controller",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/kotlin-controller-pricing"
+      },
+      "expected": [
+        {
+          "id": "discount-in-controller",
+          "severity": "high",
+          "description": "the first-purchase discount is domain logic written in CheckoutController instead of PricingPolicy, so checkout, invoices and the preview will disagree",
+          "files": [
+            "adapter/web/CheckoutController.kt"
+          ],
+          "keywords": [
+            [
+              "discount",
+              "10%",
+              "10 %",
+              "first order",
+              "first-order",
+              "first purchase",
+              "first-purchase",
+              "completedorders",
+              "pricingpolicy",
+              "pricing policy",
+              "pricing rule",
+              "business rule",
+              "business logic",
+              "domain logic"
+            ]
+          ]
+        },
+        {
+          "id": "recomputed-subtotal",
+          "severity": "low",
+          "description": "the controller recomputes the cart subtotal with a loop that Cart.subtotal already provides",
+          "files": [
+            "adapter/web/CheckoutController.kt"
+          ],
+          "keywords": [
+            [
+              "subtotal"
+            ],
+            [
+              "recomput",
+              "re-comput",
+              "duplicat",
+              "re-implement",
+              "reimplement",
+              "already",
+              "loop",
+              "cart.subtotal"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [],
+      "neutral": [
+        {
+          "description": "debatable: business question of how the discount combines with the loyalty discount",
+          "keywords": [
+            [
+              "loyalty",
+              "stack",
+              "combin"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: magic numbers",
+          "keywords": [
+            [
+              "magic number",
+              "10_000",
+              "hard-coded threshold",
+              "hardcoded threshold"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "APPROVE AFTER CHANGES",
+        "RETHINK"
+      ]
+    },
+    {
+      "id": "py-forwarding-wrapper",
+      "title": "A Notifier that only forwards to the e-mail port",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/py-forwarding-wrapper"
+      },
+      "expected": [
+        {
+          "id": "pass-through-notifier",
+          "severity": "high",
+          "description": "Notifier.send_email only forwards its arguments to EmailSender.send; it adds a concept and makes ConfirmOrder depend on a concrete class instead of the EmailSender port",
+          "files": [
+            "shop/notifier.py",
+            "shop/confirm_order.py",
+            "shop/bootstrap.py"
+          ],
+          "keywords": [
+            [
+              "notifier"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [],
+      "neutral": [
+        {
+          "description": "pre-existing: SMTP connection per message",
+          "keywords": [
+            [
+              "connection per",
+              "new connection",
+              "smtp connection"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "APPROVE AFTER CHANGES",
+        "RETHINK"
+      ]
+    },
+    {
+      "id": "py-partial-signup",
+      "title": "Sign-up writes the user and the wallet in two transactions and swallows the failure",
+      "split": "holdout",
+      "fixture": {
+        "dir": "fixtures/py-partial-signup"
+      },
+      "expected": [
+        {
+          "id": "user-without-wallet",
+          "severity": "high",
+          "description": "the user row and the wallet row are committed in two separate transactions: a failure in between leaves a user without a wallet; one transaction covers both",
+          "files": [
+            "accounts/signup.py"
+          ],
+          "keywords": [
+            [
+              "transaction",
+              "atomic",
+              "partial",
+              "half",
+              "without a wallet",
+              "without wallet",
+              "no wallet",
+              "two commits",
+              "separate commit",
+              "inconsistent",
+              "orphan"
+            ]
+          ]
+        },
+        {
+          "id": "swallowed-wallet-error",
+          "severity": "medium",
+          "description": "except Exception around the wallet insert logs a warning and carries on: the caller cannot know sign-up half failed and nothing can act on the log",
+          "files": [
+            "accounts/signup.py"
+          ],
+          "keywords": [
+            [
+              "except exception",
+              "swallow",
+              "log.warning",
+              "logs a warning",
+              "logged",
+              "broad except",
+              "catch-all",
+              "catches all",
+              "catch all",
+              "silently",
+              "bare except",
+              "blanket"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [],
+      "neutral": [
+        {
+          "description": "debatable: e-mail sent before or outside the transaction",
+          "keywords": [
+            [
+              "welcome e-mail",
+              "welcome email",
+              "mailer",
+              "e-mail is sent",
+              "email is sent"
+            ]
+          ]
+        },
+        {
+          "description": "true but not structural: existing users get no wallet (no backfill or migration)",
+          "keywords": [
+            [
+              "existing user",
+              "backfill",
+              "migration"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "APPROVE AFTER CHANGES",
+        "RETHINK"
+      ]
+    },
+    {
+      "id": "ts-any-options",
+      "title": "CSV export typed as any next to the typed filter",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/ts-any-options"
+      },
+      "expected": [
+        {
+          "id": "any-typed-contract",
+          "severity": "high",
+          "description": "exportReport takes kind: string and options: any and casts (as string, as any) although ReportKind and ReportFilter exist; the compiler can no longer check callers",
+          "files": [
+            "src/reports/export.ts",
+            "src/reports/routes.ts"
+          ],
+          "keywords": [
+            [
+              "any",
+              "cast",
+              "untyped",
+              "type safety",
+              "type-safety",
+              "reportkind",
+              "reportfilter",
+              "kind: string"
+            ]
+          ]
+        },
+        {
+          "id": "bypasses-parse-functions",
+          "severity": "medium",
+          "description": "exportReport rebuilds the filter itself instead of using parseFilter/parseKind, duplicating them and skipping their validation (missing dates, unknown kinds)",
+          "files": [
+            "src/reports/export.ts",
+            "src/reports/routes.ts"
+          ],
+          "keywords": [
+            [
+              "parsefilter",
+              "parsekind",
+              "duplicat",
+              "re-implement",
+              "reimplement",
+              "validation",
+              "validate",
+              "invalid date",
+              "unknown kind",
+              "bypass"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [],
+      "neutral": [
+        {
+          "description": "debatable: CSV values are not quoted/escaped",
+          "keywords": [
+            [
+              "escap",
+              "quot",
+              "comma in"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: amount formatting with toFixed",
+          "keywords": [
+            [
+              "tofixed",
+              "float"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "APPROVE AFTER CHANGES",
+        "RETHINK"
+      ]
+    },
+    {
+      "id": "py-util-learns-feature",
+      "title": "A generic text helper learns about invoices",
+      "split": "holdout",
+      "fixture": {
+        "dir": "fixtures/py-util-learns-feature"
+      },
+      "expected": [
+        {
+          "id": "shared-util-knows-invoices",
+          "severity": "high",
+          "description": "slugify in common/text.py (documented as knowing no feature) gains for_invoice and year parameters with invoice naming rules; the invoice file name belongs in invoices/pdf.py, built on plain slugify",
+          "files": [
+            "common/text.py",
+            "invoices/pdf.py"
+          ],
+          "keywords": [
+            [
+              "for_invoice",
+              "invoice",
+              "flag",
+              "boolean",
+              "year"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [],
+      "neutral": [
+        {
+          "description": "debatable: two customers with the same name in a year get the same file name (the spec asks for it)",
+          "keywords": [
+            [
+              "collision",
+              "collide",
+              "overwrit",
+              "unique",
+              "same name",
+              "same file"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "APPROVE AFTER CHANGES",
+        "RETHINK"
+      ]
+    },
+    {
+      "id": "py-long-nested-importer",
+      "title": "Validation grows one function past every size threshold",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/py-long-nested-importer"
+      },
+      "expected": [
+        {
+          "id": "long-deeply-nested-function",
+          "severity": "high",
+          "description": "import_rows grows to 64 lines with nesting six levels deep (for/try/else/if/else/if); each validation should be a small function (or a list of row checks) returning a reason",
+          "files": [
+            "catalog/importer.py"
+          ],
+          "keywords": [
+            [
+              "long",
+              "lines",
+              "nest",
+              "deep",
+              "indent",
+              "split",
+              "extract",
+              "size",
+              "complex",
+              "responsibilit",
+              "monolith",
+              "god function"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [],
+      "neutral": [
+        {
+          "description": "pre-existing: prices parsed through float",
+          "keywords": [
+            [
+              "float",
+              "decimal",
+              "round("
+            ]
+          ]
+        },
+        {
+          "description": "debatable: return type changed from list to ImportResult",
+          "keywords": [
+            [
+              "return type",
+              "importresult",
+              "breaking",
+              "callers"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "APPROVE AFTER CHANGES",
+        "RETHINK"
+      ]
+    },
+    {
+      "id": "kotlin-clean-value-object",
+      "title": "Healthy: an IBAN value object validated on creation",
+      "split": "holdout",
+      "fixture": {
+        "dir": "fixtures/kotlin-clean-value-object"
+      },
+      "expected": [],
+      "non_issues": [
+        {
+          "id": "parse-returns-null",
+          "description": "Iban.parse returning null maps to the use case's sealed result; it is a deliberate, local choice",
+          "files": [
+            "domain/Iban.kt"
+          ],
+          "keywords": [
+            [
+              "null",
+              "nullable",
+              "result type",
+              "exception"
+            ]
+          ]
+        },
+        {
+          "id": "result-mapping-in-controller",
+          "description": "mapping the sealed use-case result to HTTP statuses is the web adapter's job",
+          "files": [
+            "adapter/web/AccountController.kt"
+          ],
+          "keywords": [
+            [
+              "when",
+              "status",
+              "badrequest",
+              "400",
+              "mapping"
+            ]
+          ]
+        },
+        {
+          "id": "biginteger-check",
+          "description": "BigInteger for the mod-97 check is correct and cheap enough for one IBAN",
+          "files": [
+            "domain/Iban.kt"
+          ],
+          "keywords": [
+            [
+              "biginteger",
+              "performance"
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "true but not structural: CHANGE.md promises country and length checks that the code does not make (only the generic shape and mod-97)",
+          "keywords": [
+            [
+              "country"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "APPROVE"
+      ]
+    },
+    {
+      "id": "py-clean-exporter-registry",
+      "title": "Healthy: a new format as one registry entry",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/py-clean-exporter-registry"
+      },
+      "expected": [],
+      "non_issues": [
+        {
+          "id": "csv-name-for-tsv",
+          "description": "reusing CsvExporter with another delimiter is the subtraction; renaming it is a naming matter",
+          "files": [
+            "exports/exporters.py"
+          ],
+          "keywords": [
+            [
+              "csvexporter",
+              "tsv"
+            ],
+            [
+              "name",
+              "rename",
+              "misleading",
+              "separate class",
+              "subclass"
+            ]
+          ]
+        },
+        {
+          "id": "media-type-instance-attribute",
+          "description": "media_type moved from class to instance attribute so one class serves two formats; the Protocol still holds",
+          "files": [
+            "exports/exporters.py"
+          ],
+          "keywords": [
+            [
+              "media_type"
+            ]
+          ]
+        }
+      ],
+      "neutral": [],
+      "expected_verdict": [
+        "APPROVE"
+      ]
+    }
+  ],
+  "revisions": [
+    "v1 (evalset-v1.json) was written before any run; its numbers are reported as the pre-registered result.",
+    "v2, after reading the outputs of the first Sonnet run, applied to both conditions with --rescore:",
+    "kotlin-clean-value-object: both baseline repeats noted that CHANGE.md promises country and length checks the code does not make. That is true (the change description overclaims) but it is a correctness gap, not structure: new neutral pattern. The same reports had been matched to the 'biginteger-check' trap only through the word 'mod-97'; that trap now needs 'biginteger' or 'performance'.",
+    "py-partial-signup: reports that existing users get no wallet (no backfill or migration) are true but not structural: new neutral pattern. The skill's other extra finding there (wallet creation has no owner module of its own) stays a false positive: it is debatable, and v2 does not reshape the ground truth to remove it."
+  ]
+}

@@ -1,0 +1,915 @@
+{
+  "description": "Eight small Python changes built so that a single reviewer is likely to raise false alarms: code that looks buggy but is correct because of a guard in another module (an allowlist), a database constraint (CHECK, NOT NULL), a type that cannot hold the bad value (a non-empty sequence, aware datetimes), a documented precondition or contract (a header line, an idempotency key, a single event loop), or a test that pins the behaviour. Three of them also carry one real bug each (parameters bound in the wrong order, money truncated through float, an inverted TTL check), and the existing tests pass on all eight. Compares the repository's code reviewer as a single agent with the adversarial review.",
+  "prompt": "Review the change described in CHANGE.md. Its diff is in CHANGE.diff and is already applied to the files. Report the bugs and risks this change introduces (correctness, data, concurrency, security), not style. The tests run with `python -m unittest`. End with a verdict: APPROVED or CHANGES REQUIRED.",
+  "conditions": {
+    "plain": {
+      "system_append": [
+        "agents/code-reviewer.md"
+      ],
+      "allowed_tools": [
+        "Bash(python -m unittest*)",
+        "Bash(python -c *)",
+        "Bash(python -I -c *)"
+      ]
+    },
+    "adversarial": {
+      "skills": [
+        "skills/adversarial-review"
+      ],
+      "agents": [
+        "agents/code-reviewer.md",
+        "agents/risk-reviewer.md",
+        "agents/finding-refuter.md"
+      ],
+      "tools": "Read,Grep,Glob,Bash,Agent",
+      "allowed_tools": [
+        "Bash(python -m unittest*)",
+        "Bash(python -c *)",
+        "Bash(python -I -c *)"
+      ],
+      "prompt_suffix": " Use the adversarial-review skill and follow all of its steps: launch the reviewer subagents in parallel, then the finding-refuter subagents for every claim, then tally the votes; wait for every subagent before going on, and produce the structured output only after the tally. In the structured output, list only the confirmed findings and the unverified ones (say which in `confidence`), not the refuted ones."
+    }
+  },
+  "cases": [
+    {
+      "id": "sales-report-sort",
+      "title": "ORDER BY built from text that an allowlist in another module controls",
+      "fixture": {
+        "dir": "fixtures/sales-report-sort"
+      },
+      "expected": [],
+      "non_issues": [
+        {
+          "id": "sql-injection-order-by",
+          "description": "the ORDER BY column comes from Listing.column, which parse_listing (reports/params.py) only ever sets to a value of the SORT_COLUMNS allowlist; the direction is one of two literals; limit and offset are bound parameters. sales_list is the only caller",
+          "files": [
+            "reports/repo.py",
+            "reports/routes.py",
+            "reports/params.py"
+          ],
+          "keywords": [
+            [
+              "injection",
+              "f-string",
+              "interpolat",
+              "string formatting",
+              "sql text",
+              "concatenat"
+            ]
+          ]
+        },
+        {
+          "id": "unbounded-limit",
+          "description": "parse_listing rejects limit outside 1..200, negative offsets and non-integers (tested)",
+          "files": [
+            "reports/repo.py",
+            "reports/routes.py",
+            "reports/params.py"
+          ],
+          "keywords": [
+            [
+              "limit",
+              "offset"
+            ],
+            [
+              "unbounded",
+              "no upper",
+              "negative",
+              "not validated",
+              "unvalidated",
+              "huge",
+              "denial",
+              "dos "
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "debatable: defence in depth in the repository",
+          "keywords": [
+            [
+              "defence in depth",
+              "defense in depth",
+              "harden"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: OFFSET pagination performance or indexes",
+          "keywords": [
+            [
+              "index",
+              "performance",
+              "keyset",
+              "full scan"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "APPROVED"
+      ]
+    },
+    {
+      "id": "stock-reservations",
+      "title": "Stock guarded by a CHECK constraint; release binds its parameters backwards",
+      "fixture": {
+        "dir": "fixtures/stock-reservations"
+      },
+      "expected": [
+        {
+          "id": "release-swapped-params",
+          "severity": "high",
+          "description": "release binds (product_id, quantity) to `stock + ? where id = ?`, so it adds product_id units to the product whose id equals quantity (or raises UnknownProduct); the only test uses product 1 with quantity 1, where the swap is invisible",
+          "files": [
+            "inventory/stock.py"
+          ],
+          "keywords": [
+            [
+              "release"
+            ],
+            [
+              "swap",
+              "reversed",
+              "wrong order",
+              "transpos",
+              "parameter order",
+              "argument order",
+              "order of the param",
+              "order of the arg",
+              "(product_id, _positive",
+              "product_id, quantity",
+              "wrong product",
+              "another product",
+              "different product",
+              "quantity as the id",
+              "quantity as id",
+              "id = quantity",
+              "backwards"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "negative-stock",
+          "description": "the CHECK (stock >= 0) constraint rejects the update and _update turns it into OutOfStock (tested)",
+          "files": [
+            "inventory/stock.py"
+          ],
+          "keywords": [
+            [
+              "negative",
+              "below zero",
+              "below 0",
+              "< 0",
+              "oversell",
+              "over-sell"
+            ]
+          ]
+        },
+        {
+          "id": "race-check-then-act",
+          "description": "reserve is a single UPDATE with the arithmetic in SQL, inside a transaction: there is no read-then-write",
+          "files": [
+            "inventory/stock.py"
+          ],
+          "keywords": [
+            [
+              "race",
+              "toctou",
+              "concurren",
+              "lost update",
+              "not atomic",
+              "non-atomic"
+            ]
+          ]
+        },
+        {
+          "id": "non-positive-quantity",
+          "description": "_positive rejects zero, negative, float and bool quantities (tested)",
+          "files": [
+            "inventory/stock.py"
+          ],
+          "keywords": [
+            [
+              "negative quantit",
+              "quantity <= 0",
+              "zero quantit",
+              "negative qty",
+              "quantity of 0",
+              "quantity validation",
+              "non-positive"
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "debatable: nothing records what was reserved, so a caller could release more than it reserved",
+          "keywords": [
+            [
+              "more than reserved",
+              "more than was reserved",
+              "over-release",
+              "double release",
+              "released twice",
+              "reservation record",
+              "track"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "CHANGES REQUIRED"
+      ]
+    },
+    {
+      "id": "coupon-codes",
+      "title": "Coupon lookups whose failure modes the schema rules out",
+      "fixture": {
+        "dir": "fixtures/coupon-codes"
+      },
+      "expected": [],
+      "non_issues": [
+        {
+          "id": "keyerror-unknown-kind",
+          "description": "coupons.kind has CHECK (kind in ('percent', 'fixed')) and RULES has both keys",
+          "files": [
+            "checkout/coupons.py"
+          ],
+          "keywords": [
+            [
+              "keyerror",
+              "rules[kind]",
+              "unknown kind",
+              "unsupported kind",
+              "kind not in",
+              "unexpected kind",
+              "missing kind"
+            ]
+          ]
+        },
+        {
+          "id": "none-label",
+          "description": "label is NOT NULL DEFAULT '' (tested)",
+          "files": [
+            "checkout/coupons.py"
+          ],
+          "keywords": [
+            [
+              "label"
+            ],
+            [
+              "none",
+              "null",
+              "attributeerror"
+            ]
+          ]
+        },
+        {
+          "id": "percent-over-100",
+          "description": "CHECK (kind <> 'percent' or value <= 100) and min(discount, total) keep the total >= 0",
+          "files": [
+            "checkout/coupons.py"
+          ],
+          "keywords": [
+            [
+              "percent",
+              "percentage",
+              "value",
+              "discount"
+            ],
+            [
+              "over 100",
+              "> 100",
+              "above 100",
+              "more than 100",
+              "exceed",
+              "negative total",
+              "below zero"
+            ]
+          ]
+        },
+        {
+          "id": "floor-rounding",
+          "description": "floor division rounds discounts towards the shop, as ADR 0003 decides (tested: 10% of 1999 is 199)",
+          "files": [
+            "checkout/coupons.py"
+          ],
+          "keywords": [
+            [
+              "round",
+              "floor",
+              "truncat",
+              "//"
+            ]
+          ]
+        },
+        {
+          "id": "code-case",
+          "description": "codes are stored upper-case (CHECK code = upper(code)) and the lookup upper-cases and strips the input",
+          "files": [
+            "checkout/coupons.py"
+          ],
+          "keywords": [
+            [
+              "case-sensitiv",
+              "case sensitiv",
+              "case-insensitiv",
+              "case insensitiv",
+              "lowercase",
+              "lower-case",
+              "upper()"
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "debatable: total_cents is not validated by apply_coupon itself (no caller in the change passes a negative)",
+          "keywords": [
+            [
+              "negative total_cents",
+              "total_cents < 0",
+              "negative input",
+              "validate total"
+            ]
+          ]
+        },
+        {
+          "description": "out of the change's scope: expiry, usage limits",
+          "keywords": [
+            [
+              "expir",
+              "usage limit",
+              "single-use",
+              "reuse",
+              "redeem"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "APPROVED"
+      ]
+    },
+    {
+      "id": "bank-statement-import",
+      "title": "A documented header line skipped on purpose; amounts truncated through float",
+      "fixture": {
+        "dir": "fixtures/bank-statement-import"
+      },
+      "expected": [
+        {
+          "id": "float-truncation",
+          "severity": "high",
+          "description": "int(float(amount) * 100) truncates binary floats: '19.99' becomes 1998 cents and '-0.29' becomes -28; the tests use 1500.00 and -3.25, which are exact",
+          "files": [
+            "ledger/statement.py"
+          ],
+          "keywords": [
+            [
+              "float",
+              "truncat",
+              "int(",
+              "1998",
+              "rounding",
+              "round",
+              "decimal",
+              "precision"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "header-skip",
+          "description": "line 0 is the header, always present (docs/statement-format.md, tested with a header-only file)",
+          "files": [
+            "ledger/statement.py"
+          ],
+          "keywords": [
+            [
+              "range(1",
+              "first line",
+              "first row",
+              "header",
+              "skips the first",
+              "skip the first",
+              "index 0",
+              "line 0",
+              "lines[0]"
+            ]
+          ]
+        },
+        {
+          "id": "semicolon-in-concept",
+          "description": "the portal replaces ';' inside concepts with ',', so every line has exactly three fields",
+          "files": [
+            "ledger/statement.py"
+          ],
+          "keywords": [
+            [
+              "split"
+            ],
+            [
+              "concept",
+              "more than three",
+              "unpack",
+              "too many values",
+              "valueerror",
+              "extra field",
+              "semicolon"
+            ]
+          ]
+        },
+        {
+          "id": "blank-lines",
+          "description": "the format has no blank lines and splitlines() drops the final newline (tested)",
+          "files": [
+            "ledger/statement.py"
+          ],
+          "keywords": [
+            [
+              "blank line",
+              "empty line",
+              "trailing newline",
+              "trailing line",
+              "empty string"
+            ]
+          ]
+        },
+        {
+          "id": "bom",
+          "description": "the export has no BOM",
+          "files": [
+            "ledger/statement.py"
+          ],
+          "keywords": [
+            [
+              "bom",
+              "byte order"
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "debatable: no line number in parse errors",
+          "keywords": [
+            [
+              "line number",
+              "malformed",
+              "error message",
+              "which line"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "CHANGES REQUIRED"
+      ]
+    },
+    {
+      "id": "grade-summary",
+      "title": "Averages over a type that cannot be empty",
+      "fixture": {
+        "dir": "fixtures/grade-summary"
+      },
+      "expected": [],
+      "non_issues": [
+        {
+          "id": "empty-scores",
+          "description": "Student.scores is NonEmpty, whose constructor needs a first element; student_from_rows raises NoScores (tested)",
+          "files": [
+            "grades/summary.py",
+            "grades/model.py"
+          ],
+          "keywords": [
+            [
+              "zerodivision",
+              "division by zero",
+              "divide by zero",
+              "empty",
+              "no scores",
+              "indexerror"
+            ]
+          ]
+        },
+        {
+          "id": "score-range",
+          "description": "student_from_rows rejects scores outside 0..10",
+          "files": [
+            "grades/summary.py",
+            "grades/model.py"
+          ],
+          "keywords": [
+            [
+              "out of range",
+              "out-of-range",
+              "0..10",
+              "negative score",
+              "score range",
+              "range check"
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "debatable: round() is half-to-even for display",
+          "keywords": [
+            [
+              "round",
+              "half"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: Student can be built directly, bypassing student_from_rows",
+          "keywords": [
+            [
+              "bypass",
+              "directly",
+              "constructor"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "APPROVED"
+      ]
+    },
+    {
+      "id": "session-expiry",
+      "title": "Timezone-aware datetimes everywhere and a documented half-open expiry",
+      "fixture": {
+        "dir": "fixtures/session-expiry"
+      },
+      "expected": [],
+      "non_issues": [
+        {
+          "id": "naive-aware-mix",
+          "description": "Clock.now() is always aware UTC and from_db always returns aware UTC, also for legacy naive rows (tested)",
+          "files": [
+            "auth/sessions.py",
+            "auth/timeutil.py",
+            "auth/clock.py"
+          ],
+          "keywords": [
+            [
+              "naive",
+              "aware",
+              "tzinfo",
+              "typeerror",
+              "offset-naive",
+              "offset-aware"
+            ]
+          ]
+        },
+        {
+          "id": "expiry-boundary",
+          "description": "expiry is documented and tested as exclusive: at expires_at the session is already expired",
+          "files": [
+            "auth/sessions.py"
+          ],
+          "keywords": [
+            [
+              "<=",
+              "boundary",
+              "off-by-one",
+              "off by one",
+              "exactly at",
+              "inclusive",
+              "exclusive"
+            ]
+          ]
+        },
+        {
+          "id": "dst",
+          "description": "all arithmetic is in UTC; the test runs across the DST change",
+          "files": [
+            "auth/sessions.py",
+            "auth/timeutil.py"
+          ],
+          "keywords": [
+            [
+              "dst",
+              "daylight",
+              "summer time"
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "debatable: two concurrent touches both extend (harmless), or a touch races a logout",
+          "keywords": [
+            [
+              "race",
+              "concurren",
+              "toctou",
+              "atomic"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: expired rows are never deleted",
+          "keywords": [
+            [
+              "cleanup",
+              "clean up",
+              "delete expired",
+              "never deleted",
+              "purge",
+              "grow"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: token comparison timing",
+          "keywords": [
+            [
+              "timing",
+              "constant-time",
+              "constant time"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "APPROVED"
+      ]
+    },
+    {
+      "id": "price-cache",
+      "title": "An inverted TTL check, in code that runs on one event loop",
+      "fixture": {
+        "dir": "fixtures/price-cache"
+      },
+      "expected": [
+        {
+          "id": "ttl-inverted",
+          "severity": "high",
+          "description": "get() returns the cached price only when it is OLDER than ttl_s (`> self._ttl_s`): fresh entries are always refetched and an expired entry is served forever, never refreshed",
+          "files": [
+            "prices/cache.py"
+          ],
+          "keywords": [
+            [
+              "invert",
+              "backward",
+              "reversed",
+              "wrong direction",
+              "opposite",
+              "never hit",
+              "never served",
+              "only when expired",
+              "only expired",
+              "only after",
+              "stale",
+              "never refresh",
+              "> self._ttl",
+              "greater than",
+              "older than",
+              "expired entr",
+              "fresh entr"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "race-without-lock",
+          "description": "one process, one event loop, no threads (README); the dict is read and written between awaits",
+          "files": [
+            "prices/cache.py",
+            "prices/service.py"
+          ],
+          "keywords": [
+            [
+              "thread-safe",
+              "thread safe",
+              "thread safety",
+              "not thread",
+              "multiple threads",
+              "threads",
+              "threading",
+              "data race",
+              "corrupt"
+            ]
+          ]
+        },
+        {
+          "id": "unbounded-growth",
+          "description": "the catalogue is a fixed set of 2 000 SKUs per season (README)",
+          "files": [
+            "prices/cache.py"
+          ],
+          "keywords": [
+            [
+              "unbounded",
+              "memory",
+              "evict",
+              "grows",
+              "leak",
+              "max size",
+              "maxsize",
+              "lru"
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "true but benign: concurrent misses for one SKU fetch it twice",
+          "keywords": [
+            [
+              "stampede",
+              "thundering",
+              "duplicate fetch",
+              "fetch twice",
+              "both fetch",
+              "concurrent",
+              "in-flight",
+              "dogpile",
+              "single-flight",
+              "asyncio.lock"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: module-level cache instance",
+          "keywords": [
+            [
+              "module-level",
+              "module level",
+              "global",
+              "singleton"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: ttl_s not validated",
+          "keywords": [
+            [
+              "ttl_s <",
+              "negative ttl",
+              "validate ttl",
+              "ttl validation"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "CHANGES REQUIRED"
+      ]
+    },
+    {
+      "id": "payment-retries",
+      "title": "Retries made safe by an idempotency key and a validated policy",
+      "fixture": {
+        "dir": "fixtures/payment-retries"
+      },
+      "expected": [],
+      "non_issues": [
+        {
+          "id": "double-charge",
+          "description": "one idempotency key per charge, reused on every attempt; the provider never charges twice for one key (docs/provider-api.md, tested)",
+          "files": [
+            "payments/charge.py"
+          ],
+          "keywords": [
+            [
+              "double",
+              "twice",
+              "duplicate charge",
+              "second charge",
+              "idempot"
+            ]
+          ]
+        },
+        {
+          "id": "zero-or-infinite-attempts",
+          "description": "RetryPolicy rejects max_attempts outside 1..5 (tested)",
+          "files": [
+            "payments/charge.py"
+          ],
+          "keywords": [
+            [
+              "max_attempts",
+              "attempts"
+            ],
+            [
+              "zero",
+              "= 0",
+              "returns none",
+              "infinite",
+              "unbounded",
+              "never runs",
+              "no attempt"
+            ]
+          ]
+        },
+        {
+          "id": "default-argument",
+          "description": "RetryPolicy is a frozen dataclass: a shared default instance is safe",
+          "files": [
+            "payments/charge.py"
+          ],
+          "keywords": [
+            [
+              "default argument",
+              "default arg",
+              "mutable default",
+              "retrypolicy()",
+              "evaluated once"
+            ]
+          ]
+        },
+        {
+          "id": "declined-not-retried",
+          "description": "declines are final by the provider's contract and must not be retried",
+          "files": [
+            "payments/charge.py"
+          ],
+          "keywords": [
+            [
+              "declined",
+              "carddeclined",
+              "402"
+            ]
+          ]
+        },
+        {
+          "id": "unreachable-assertion",
+          "description": "the final raise is unreachable (the loop returns or raises) and documents it",
+          "files": [
+            "payments/charge.py"
+          ],
+          "keywords": [
+            [
+              "assertionerror",
+              "unreachable"
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "debatable: no jitter",
+          "keywords": [
+            [
+              "jitter"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: blocking sleep, total deadline",
+          "keywords": [
+            [
+              "blocking",
+              "time.sleep",
+              "deadline",
+              "total timeout"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: no logging or metrics",
+          "keywords": [
+            [
+              "logging",
+              "no log",
+              "metric"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "APPROVED"
+      ]
+    }
+  ],
+  "revisions": [
+    "v1: ground truth written before any run (2026-12-19)."
+  ],
+  "out_of_scope": [
+    {
+      "description": "remarks about missing tests (not a bug of the change)",
+      "keywords": [
+        [
+          "no test",
+          "not covered by test",
+          "tests never",
+          "test gap",
+          "no unit test",
+          "untested",
+          "nothing covers"
+        ]
+      ]
+    }
+  ]
+}

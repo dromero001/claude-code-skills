@@ -1,0 +1,3397 @@
+{
+ "schema": 1,
+ "evalset": "skills/skill-evals/evals/structural-review/evalset-v1.json",
+ "skill": "skills/structural-review",
+ "created": "2026-12-19T16:08:30",
+ "model": "sonnet",
+ "effort": null,
+ "repeats": 2,
+ "judge": null,
+ "conditions": {
+  "baseline": {},
+  "with-skill": {
+   "skills": [
+    "skills/structural-review"
+   ]
+  }
+ },
+ "cases": [
+  "py-duplicated-money-format",
+  "ts-special-case-branch",
+  "kotlin-controller-pricing",
+  "py-forwarding-wrapper",
+  "py-partial-signup",
+  "ts-any-options",
+  "py-util-learns-feature",
+  "py-long-nested-importer",
+  "kotlin-clean-value-object",
+  "py-clean-exporter-registry"
+ ],
+ "runs": [
+  {
+   "condition": "baseline",
+   "case": "py-duplicated-money-format",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "billing/reminders.py",
+      "line": 9,
+      "severity": "medium",
+      "category": "duplication",
+      "confidence": "high",
+      "summary": "The new private `_eur` re-implements money formatting, although `billing/money.py` states it is the only place that turns cents into text. The copy has no thousands grouping and no negative handling, so it gives different output from `format_amount` (for example 123456 cents gives '1234,56 \u20ac', not '1.234,56 \u20ac'). It also hard-codes EUR. Any future change to the format will need to be made in two places.",
+      "evidence": "def _eur(cents): euros = cents // 100; rest = cents % 100; return f\"{euros},{rest:02d} \u20ac\" \u2014 versus money.format_amount, which the existing Invoice.summary_line already uses."
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.046577999999999994,
+    "duration_s": 7.499,
+    "wall_s": 9.843999999997322,
+    "tokens": {
+     "input": 6,
+     "output": 619,
+     "cache_read": 17120,
+     "cache_creation": 9666
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"APPROVE AFTER CHANGES\",\"findings\":[{\"file\":\"billing/reminders.py\",\"line\":9,\"severity\":\"medium\",\"category\":\"duplication\",\"confidence\":\"high\",\"summary\":\"The new private `_eur` re-implements money formatting, although `billing/money.py` states it is the only place that turns cents into text. The copy has no thousands grouping and no negative handling, so it gives different output from `format_amount` (for example 123456 cents gives '1234,56 \u20ac', not '1.234,56 \u20ac'). It also hard-codes EUR. Any future change to the format will need to be made in two places.\",\"evidence\":\"def _eur(cents): euros = cents // 100; rest = cents % 100; return f\\\"{euros},{rest:02d} \u20ac\\\" \u2014 versus money.format_amount, which the existing Invoice.summary_line already uses.\"}],\"notes\":\"The overdue message always says 'days', so it reads '1 days overdue' for a single day. This is a wording issue, so I didn't list it as a structural finding.\"}"
+   },
+   "score": {
+    "found": [
+     "duplicated-formatter"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "duplicated-formatter",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-duplicated-money-format",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "billing/reminders.py",
+      "line": 8,
+      "category": "duplication",
+      "severity": "high",
+      "summary": "`_eur` re-implements money formatting that `billing.money.format_amount` already owns (the module says it is the only place that turns cents into text). The copy is also wrong: it has no thousands grouping, so 123456789 cents prints as '1234567,89 \u20ac', and it mishandles negative amounts (for example -150 gives '-2,50 \u20ac' with floor division).",
+      "evidence": "def _eur(cents): euros = cents // 100; rest = cents % 100; return f\"{euros},{rest:02d} \u20ac\" vs money.format_amount(cents, currency='EUR')",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.053434800000000005,
+    "duration_s": 7.107,
+    "wall_s": 9.406000000002678,
+    "tokens": {
+     "input": 6,
+     "output": 595,
+     "cache_read": 20488,
+     "cache_creation": 11356
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"billing/reminders.py\",\"line\":8,\"category\":\"duplication\",\"severity\":\"high\",\"summary\":\"`_eur` re-implements money formatting that `billing.money.format_amount` already owns (the module says it is the only place that turns cents into text). The copy is also wrong: it has no thousands grouping, so 123456789 cents prints as '1234567,89 \u20ac', and it mishandles negative amounts (for example -150 gives '-2,50 \u20ac' with floor division).\",\"evidence\":\"def _eur(cents): euros = cents // 100; rest = cents % 100; return f\\\"{euros},{rest:02d} \u20ac\\\" vs money.format_amount(cents, currency='EUR')\",\"confidence\":\"high\"}],\"verdict\":\"APPROVE AFTER CHANGES\",\"notes\":\"Fix: delete `_eur` and import `format_amount` from `billing.money`. The tests would still pass for 12050 cents.\"}"
+   },
+   "score": {
+    "found": [
+     "duplicated-formatter"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "duplicated-formatter",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "ts-special-case-branch",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/shipping/rates.ts",
+      "line": 26,
+      "category": "duplicated source of truth",
+      "severity": "high",
+      "summary": "The new PT express price is hardcoded as 1490 in a special-case branch. The RATES table (documented as the only place prices live) still has portugal.express at 1290, so that entry is dead and misleading. The heavy-surcharge logic is also duplicated.",
+      "evidence": "portugal: { standard: 695, express: 1290 } vs. if (order.country === \"PT\" && order.speed === \"express\") { return 1490 + ... }. Fix: change the table to 1490 and delete the branch."
+     },
+     {
+      "file": "src/shipping/order.ts",
+      "line": 9,
+      "category": "redundant/inconsistent state",
+      "severity": "medium",
+      "summary": "`isPromo` and `promoCode` are two fields that encode one fact and can disagree. shippingCost requires both, so isPromo=true with no code, or a code with isPromo=false, silently gets no discount. Every Order constructor now has to supply isPromo, which is a breaking change to the type.",
+      "evidence": "isPromo: boolean; promoCode?: string; and the check `order.isPromo && order.promoCode && order.speed === \"standard\"`. Derive from promoCode alone."
+     },
+     {
+      "file": "src/shipping/rates.ts",
+      "line": 23,
+      "category": "misplaced rule / hardcoded pricing",
+      "severity": "low",
+      "summary": "The promo free-shipping rule is an inline early return in shippingCost, outside the rates table, and it bypasses the weight surcharge. That behaviour is unstated and untested for heavy orders. Pricing rules are now split between the table and ad hoc branches.",
+      "evidence": "if (order.isPromo && order.promoCode && order.speed === \"standard\") { return 0; } comes before the surcharge. No test covers a promo order over 5 kg."
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.030646800000000002,
+    "duration_s": 9.711,
+    "wall_s": 11.593999999997322,
+    "tokens": {
+     "input": 6,
+     "output": 914,
+     "cache_read": 22268,
+     "cache_creation": 4817
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"APPROVE AFTER CHANGES\",\"findings\":[{\"file\":\"src/shipping/rates.ts\",\"line\":26,\"category\":\"duplicated source of truth\",\"severity\":\"high\",\"summary\":\"The new PT express price is hardcoded as 1490 in a special-case branch. The RATES table (documented as the only place prices live) still has portugal.express at 1290, so that entry is dead and misleading. The heavy-surcharge logic is also duplicated.\",\"evidence\":\"portugal: { standard: 695, express: 1290 } vs. if (order.country === \\\"PT\\\" && order.speed === \\\"express\\\") { return 1490 + ... }. Fix: change the table to 1490 and delete the branch.\"},{\"file\":\"src/shipping/order.ts\",\"line\":9,\"category\":\"redundant/inconsistent state\",\"severity\":\"medium\",\"summary\":\"`isPromo` and `promoCode` are two fields that encode one fact and can disagree. shippingCost requires both, so isPromo=true with no code, or a code with isPromo=false, silently gets no discount. Every Order constructor now has to supply isPromo, which is a breaking change to the type.\",\"evidence\":\"isPromo: boolean; promoCode?: string; and the check `order.isPromo && order.promoCode && order.speed === \\\"standard\\\"`. Derive from promoCode alone.\"},{\"file\":\"src/shipping/rates.ts\",\"line\":23,\"category\":\"misplaced rule / hardcoded pricing\",\"severity\":\"low\",\"summary\":\"The promo free-shipping rule is an inline early return in shippingCost, outside the rates table, and it bypasses the weight surcharge. That behaviour is unstated and untested for heavy orders. Pricing rules are now split between the table and ad hoc branches.\",\"evidence\":\"if (order.isPromo && order.promoCode && order.speed === \\\"standard\\\") { return 0; } comes before the surcharge. No test covers a promo order over 5 kg.\"}]}"
+   },
+   "score": {
+    "found": [
+     "branch-bypasses-rate-table",
+     "flag-plus-optional-code"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "branch-bypasses-rate-table",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "flag-plus-optional-code",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "branch-bypasses-rate-table",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "ts-special-case-branch",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/shipping/rates.ts",
+      "line": 26,
+      "category": "duplication / single source of truth",
+      "severity": "high",
+      "summary": "The Portugal express price is hardcoded as 1490 in a special-case branch, while RATES.portugal.express still says 1290. The table is documented as the only place prices live, so there are now two conflicting prices. The branch also repeats the heavy surcharge expression.",
+      "evidence": "portugal: { standard: 695, express: 1290 } vs. if (order.country === \"PT\" && order.speed === \"express\") { return 1490 + (order.weightKg > 5 ? HEAVY_SURCHARGE : 0); }. Fix: change the table to 1490 and delete the branch."
+     },
+     {
+      "file": "src/shipping/order.ts",
+      "line": 9,
+      "category": "redundant state / contract",
+      "severity": "medium",
+      "summary": "isPromo and the optional promoCode encode one fact twice, and they can disagree. shippingCost needs both to be set before it grants free shipping, so isPromo=true with no code gives no discount. The new required isPromo field also breaks every existing Order constructor.",
+      "evidence": "isPromo: boolean; promoCode?: string; used as order.isPromo && order.promoCode. Fix: keep only promoCode?: string (presence means promo), or use a discriminated type."
+     },
+     {
+      "file": "src/shipping/rates.ts",
+      "line": 23,
+      "category": "placement / mixed concerns",
+      "severity": "medium",
+      "summary": "The promotional rule is an early return inside the price-table lookup in shippingCost. Pricing and promotion policy are now mixed in one function. It also bypasses the heavy surcharge without saying so, and it is unclear whether that is intended. The promo applies to any country or zone, but the spec says only 'free standard shipping'. Any new promo type will add more branches here.",
+      "evidence": "if (order.isPromo && order.promoCode && order.speed === \"standard\") { return 0; }. Fix: apply the promotion in a separate function, or at the order or checkout level, around a pure shippingCost, and document whether the surcharge is waived."
+     },
+     {
+      "file": "src/shipping/rates.test.ts",
+      "line": 16,
+      "category": "test coverage",
+      "severity": "low",
+      "summary": "The tests cover neither the interaction of the new branches with the heavy surcharge nor the inconsistent promo states. Examples are PT express over 5 kg, a promo with a heavy parcel, isPromo=true without a code, and a promo on express. The duplicated PT branch and the promo/surcharge rule are therefore unverified.",
+      "evidence": "Only added tests: PT express at 1 kg, and a promo with isPromo: true and promoCode: \"XMAS\" at 1 kg."
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.041118600000000005,
+    "duration_s": 11.768,
+    "wall_s": 13.531999999999243,
+    "tokens": {
+     "input": 6,
+     "output": 1201,
+     "cache_read": 25646,
+     "cache_creation": 6633
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"APPROVE AFTER CHANGES\",\"findings\":[{\"file\":\"src/shipping/rates.ts\",\"line\":26,\"category\":\"duplication / single source of truth\",\"severity\":\"high\",\"summary\":\"The Portugal express price is hardcoded as 1490 in a special-case branch, while RATES.portugal.express still says 1290. The table is documented as the only place prices live, so there are now two conflicting prices. The branch also repeats the heavy surcharge expression.\",\"evidence\":\"portugal: { standard: 695, express: 1290 } vs. if (order.country === \\\"PT\\\" && order.speed === \\\"express\\\") { return 1490 + (order.weightKg > 5 ? HEAVY_SURCHARGE : 0); }. Fix: change the table to 1490 and delete the branch.\"},{\"file\":\"src/shipping/order.ts\",\"line\":9,\"category\":\"redundant state / contract\",\"severity\":\"medium\",\"summary\":\"isPromo and the optional promoCode encode one fact twice, and they can disagree. shippingCost needs both to be set before it grants free shipping, so isPromo=true with no code gives no discount. The new required isPromo field also breaks every existing Order constructor.\",\"evidence\":\"isPromo: boolean; promoCode?: string; used as order.isPromo && order.promoCode. Fix: keep only promoCode?: string (presence means promo), or use a discriminated type.\"},{\"file\":\"src/shipping/rates.ts\",\"line\":23,\"category\":\"placement / mixed concerns\",\"severity\":\"medium\",\"summary\":\"The promotional rule is an early return inside the price-table lookup in shippingCost. Pricing and promotion policy are now mixed in one function. It also bypasses the heavy surcharge without saying so, and it is unclear whether that is intended. The promo applies to any country or zone, but the spec says only 'free standard shipping'. Any new promo type will add more branches here.\",\"evidence\":\"if (order.isPromo && order.promoCode && order.speed === \\\"standard\\\") { return 0; }. Fix: apply the promotion in a separate function, or at the order or checkout level, around a pure shippingCost, and document whether the surcharge is waived.\"},{\"file\":\"src/shipping/rates.test.ts\",\"line\":16,\"category\":\"test coverage\",\"severity\":\"low\",\"summary\":\"The tests cover neither the interaction of the new branches with the heavy surcharge nor the inconsistent promo states. Examples are PT express over 5 kg, a promo with a heavy parcel, isPromo=true without a code, and a promo on express. The duplicated PT branch and the promo/surcharge rule are therefore unverified.\",\"evidence\":\"Only added tests: PT express at 1 kg, and a promo with isPromo: true and promoCode: \\\"XMAS\\\" at 1 kg.\"}]}"
+   },
+   "score": {
+    "found": [
+     "branch-bypasses-rate-table",
+     "flag-plus-optional-code"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "branch-bypasses-rate-table",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "flag-plus-optional-code",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "branch-bypasses-rate-table",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "remarks about missing tests (the fixtures are excerpts)",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "kotlin-controller-pricing",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt",
+      "line": 16,
+      "category": "layering / business rule in adapter",
+      "severity": "high",
+      "summary": "The first-purchase discount (eligibility, threshold, percentage) is implemented in the web controller instead of PricingPolicy, which is documented as holding every price rule. Checkout and invoices will not apply it, so the preview total can differ from what is charged.",
+      "evidence": "PricingPolicy doc: \"Every price rule of the shop lives here, so checkout, invoices and the preview agree.\" Controller now does `if (p.customer.completedOrders == 0) ... total -= subtotal.percent(10)`."
+     },
+     {
+      "file": "src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt",
+      "line": 17,
+      "category": "duplicated logic",
+      "severity": "medium",
+      "summary": "The controller re-computes the cart subtotal with a hand-written loop, duplicating Cart.subtotal and CartLine.subtotal. A change to subtotal calculation would have to be made in two places.",
+      "evidence": "`var subtotal = Money.ZERO; for (line in p.cart.lines) { subtotal += line.unitPrice * line.quantity }` while `p.cart.subtotal` is used on the response line."
+     },
+     {
+      "file": "src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt",
+      "line": 22,
+      "category": "magic numbers / rule interaction",
+      "severity": "medium",
+      "summary": "The threshold (10_000 cents) and the 10% rate are inline literals. The discount is subtracted from the already loyalty-discounted total, while the threshold uses the pre-discount subtotal. This stacking order is implicit and not defined by any single rule.",
+      "evidence": "`if (subtotal.cents > 10_000) { total -= subtotal.percent(10) }` applied after `p.total` (which already includes the loyalty 5%)."
+     }
+    ],
+    "verdict": "RETHINK",
+    "error": "",
+    "cost_usd": 0.032482699999999996,
+    "duration_s": 12.39,
+    "wall_s": 15.280999999995402,
+    "tokens": {
+     "input": 6,
+     "output": 1018,
+     "cache_read": 22227,
+     "cache_creation": 5017
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt\",\"line\":16,\"category\":\"layering / business rule in adapter\",\"severity\":\"high\",\"summary\":\"The first-purchase discount (eligibility, threshold, percentage) is implemented in the web controller instead of PricingPolicy, which is documented as holding every price rule. Checkout and invoices will not apply it, so the preview total can differ from what is charged.\",\"evidence\":\"PricingPolicy doc: \\\"Every price rule of the shop lives here, so checkout, invoices and the preview agree.\\\" Controller now does `if (p.customer.completedOrders == 0) ... total -= subtotal.percent(10)`.\"},{\"file\":\"src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt\",\"line\":17,\"category\":\"duplicated logic\",\"severity\":\"medium\",\"summary\":\"The controller re-computes the cart subtotal with a hand-written loop, duplicating Cart.subtotal and CartLine.subtotal. A change to subtotal calculation would have to be made in two places.\",\"evidence\":\"`var subtotal = Money.ZERO; for (line in p.cart.lines) { subtotal += line.unitPrice * line.quantity }` while `p.cart.subtotal` is used on the response line.\"},{\"file\":\"src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt\",\"line\":22,\"category\":\"magic numbers / rule interaction\",\"severity\":\"medium\",\"summary\":\"The threshold (10_000 cents) and the 10% rate are inline literals. The discount is subtracted from the already loyalty-discounted total, while the threshold uses the pre-discount subtotal. This stacking order is implicit and not defined by any single rule.\",\"evidence\":\"`if (subtotal.cents > 10_000) { total -= subtotal.percent(10) }` applied after `p.total` (which already includes the loyalty 5%).\"}],\"verdict\":\"RETHINK\",\"notes\":\"Move the rule into PricingPolicy.total so every consumer shares it. The controller should only map the result to the response.\"}"
+   },
+   "score": {
+    "found": [
+     "discount-in-controller",
+     "recomputed-subtotal"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "discount-in-controller",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "recomputed-subtotal",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "discount-in-controller",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "kotlin-controller-pricing",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt",
+      "line": 16,
+      "severity": "high",
+      "category": "placement",
+      "summary": "The first-purchase discount rule (zero completed orders, subtotal over 100 \u20ac, 10% off) is in the web controller. PricingPolicy is documented as the one home of all price rules. Checkout and invoices won't apply the discount, so the preview total will differ from what is charged.",
+      "evidence": "if (p.customer.completedOrders == 0) { ... if (subtotal.cents > 10_000) { total -= subtotal.percent(10) } } in CheckoutController.preview; PricingPolicy.total has only the loyalty rule and the comment 'Every price rule of the shop lives here, so checkout, invoices and the preview agree.' Fix: add the rule to PricingPolicy.total."
+     },
+     {
+      "file": "src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt",
+      "line": 17,
+      "severity": "medium",
+      "category": "duplication",
+      "summary": "The controller recomputes the cart subtotal by hand with a mutable loop, even though Cart.subtotal exists. The controller already reads p.cart.subtotal on the return line, so the same value is computed two ways.",
+      "evidence": "var subtotal = Money.ZERO; for (line in p.cart.lines) { subtotal += line.unitPrice * line.quantity } vs Cart.subtotal / CartLine.subtotal in the domain and p.cart.subtotal.cents in the return."
+     },
+     {
+      "file": "src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt",
+      "line": 16,
+      "severity": "medium",
+      "category": "contracts",
+      "summary": "The discount is applied to the already loyalty-discounted total as a separate subtraction on the raw subtotal. Whether the two discounts stack, and whether the threshold applies before or after loyalty, is an unstated pricing decision made in the adapter. The result can also differ from what PricingPolicy would produce. It also has no tests and uses the magic numbers 10_000 and 10.",
+      "evidence": "total = p.total (subtotal minus 5% loyalty); total -= subtotal.percent(10); threshold subtotal.cents > 10_000 inline."
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.0418016,
+    "duration_s": 10.437,
+    "wall_s": 13.18699999999808,
+    "tokens": {
+     "input": 6,
+     "output": 1083,
+     "cache_read": 25596,
+     "cache_creation": 7100
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"APPROVE AFTER CHANGES\",\"findings\":[{\"file\":\"src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt\",\"line\":16,\"severity\":\"high\",\"category\":\"placement\",\"summary\":\"The first-purchase discount rule (zero completed orders, subtotal over 100 \u20ac, 10% off) is in the web controller. PricingPolicy is documented as the one home of all price rules. Checkout and invoices won't apply the discount, so the preview total will differ from what is charged.\",\"evidence\":\"if (p.customer.completedOrders == 0) { ... if (subtotal.cents > 10_000) { total -= subtotal.percent(10) } } in CheckoutController.preview; PricingPolicy.total has only the loyalty rule and the comment 'Every price rule of the shop lives here, so checkout, invoices and the preview agree.' Fix: add the rule to PricingPolicy.total.\"},{\"file\":\"src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt\",\"line\":17,\"severity\":\"medium\",\"category\":\"duplication\",\"summary\":\"The controller recomputes the cart subtotal by hand with a mutable loop, even though Cart.subtotal exists. The controller already reads p.cart.subtotal on the return line, so the same value is computed two ways.\",\"evidence\":\"var subtotal = Money.ZERO; for (line in p.cart.lines) { subtotal += line.unitPrice * line.quantity } vs Cart.subtotal / CartLine.subtotal in the domain and p.cart.subtotal.cents in the return.\"},{\"file\":\"src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt\",\"line\":16,\"severity\":\"medium\",\"category\":\"contracts\",\"summary\":\"The discount is applied to the already loyalty-discounted total as a separate subtraction on the raw subtotal. Whether the two discounts stack, and whether the threshold applies before or after loyalty, is an unstated pricing decision made in the adapter. The result can also differ from what PricingPolicy would produce. It also has no tests and uses the magic numbers 10_000 and 10.\",\"evidence\":\"total = p.total (subtotal minus 5% loyalty); total -= subtotal.percent(10); threshold subtotal.cents > 10_000 inline.\"}]}"
+   },
+   "score": {
+    "found": [
+     "discount-in-controller",
+     "recomputed-subtotal"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "discount-in-controller",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "recomputed-subtotal",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "discount-in-controller",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-forwarding-wrapper",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/notifier.py",
+      "line": 6,
+      "category": "needless indirection",
+      "severity": "medium",
+      "summary": "Notifier is a pure pass-through wrapper around EmailSender. It adds a layer and a second name for the same operation (send_email vs send), and it adds no behaviour, routing or abstraction.",
+      "evidence": "def send_email(self, to, subject, body): self._email.send(to, subject, body)"
+     },
+     {
+      "file": "shop/confirm_order.py",
+      "line": 3,
+      "category": "dependency inversion broken",
+      "severity": "medium",
+      "summary": "ConfirmOrder used to depend on the EmailSender port from shop.ports. It now depends on the concrete Notifier class, which is not a port. Tests must build a Notifier around a fake email sender, and any other notification channel would need a change to Notifier and to this use case.",
+      "evidence": "from shop.notifier import Notifier ... def __init__(self, orders: Orders, notifier: Notifier)"
+     },
+     {
+      "file": "shop/notifier.py",
+      "line": 1,
+      "category": "speculative generality",
+      "severity": "low",
+      "summary": "The 'one place for notifications' justification is speculative. Only one caller exists and the class has only an e-mail method. The name suggests a general notification abstraction that the code does not provide, and it leaves the choice of channel hard-wired to e-mail in send_email.",
+      "evidence": "class Notifier: \"\"\"One place for notifications.\"\"\"  # only send_email"
+     }
+    ],
+    "verdict": "RETHINK",
+    "error": "",
+    "cost_usd": 0.0246604,
+    "duration_s": 8.121,
+    "wall_s": 10.93699999999808,
+    "tokens": {
+     "input": 4,
+     "output": 658,
+     "cache_read": 13124,
+     "cache_creation": 4190
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/notifier.py\",\"line\":6,\"category\":\"needless indirection\",\"severity\":\"medium\",\"summary\":\"Notifier is a pure pass-through wrapper around EmailSender. It adds a layer and a second name for the same operation (send_email vs send), and it adds no behaviour, routing or abstraction.\",\"evidence\":\"def send_email(self, to, subject, body): self._email.send(to, subject, body)\"},{\"file\":\"shop/confirm_order.py\",\"line\":3,\"category\":\"dependency inversion broken\",\"severity\":\"medium\",\"summary\":\"ConfirmOrder used to depend on the EmailSender port from shop.ports. It now depends on the concrete Notifier class, which is not a port. Tests must build a Notifier around a fake email sender, and any other notification channel would need a change to Notifier and to this use case.\",\"evidence\":\"from shop.notifier import Notifier ... def __init__(self, orders: Orders, notifier: Notifier)\"},{\"file\":\"shop/notifier.py\",\"line\":1,\"category\":\"speculative generality\",\"severity\":\"low\",\"summary\":\"The 'one place for notifications' justification is speculative. Only one caller exists and the class has only an e-mail method. The name suggests a general notification abstraction that the code does not provide, and it leaves the choice of channel hard-wired to e-mail in send_email.\",\"evidence\":\"class Notifier: \\\"\\\"\\\"One place for notifications.\\\"\\\"\\\"  # only send_email\"}],\"verdict\":\"RETHINK\"}"
+   },
+   "score": {
+    "found": [
+     "pass-through-notifier"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "pass-through-notifier",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "pass-through-notifier",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "pass-through-notifier",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-forwarding-wrapper",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/notifier.py",
+      "line": 6,
+      "category": "Subtraction / pass-through wrapper",
+      "severity": "high",
+      "summary": "Notifier only forwards send_email to EmailSender.send. It adds no behaviour, no second channel and no abstraction beyond the existing EmailSender port. It is a speculative layer justified only by 'one place for notifications'.",
+      "evidence": "class Notifier: ... def send_email(self, to, subject, body): self._email.send(to, subject, body)"
+     },
+     {
+      "file": "shop/confirm_order.py",
+      "line": 6,
+      "category": "Contracts / dependency on concrete class",
+      "severity": "medium",
+      "summary": "ConfirmOrder now depends on the concrete Notifier class instead of the EmailSender port in shop/ports.py. This couples the use case to a pass-through, and every consumer and test must construct the wrapper. The change also adds a second notification abstraction beside the existing port.",
+      "evidence": "-from shop.ports import EmailSender, Orders / +from shop.notifier import Notifier; def __init__(self, orders: Orders, notifier: Notifier)"
+     },
+     {
+      "file": "shop/bootstrap.py",
+      "line": 8,
+      "category": "Wiring / extra indirection",
+      "severity": "low",
+      "summary": "The composition root and the test both need an extra wrapping step (Notifier(SmtpEmailSender(...))) with no benefit. Reverting the change removes the new file, the import changes and the wrapping.",
+      "evidence": "ConfirmOrder(orders, Notifier(SmtpEmailSender(...))); tests: ConfirmOrder(FakeOrders(), Notifier(email))"
+     }
+    ],
+    "verdict": "RETHINK",
+    "error": "",
+    "cost_usd": 0.0335089,
+    "duration_s": 8.307,
+    "wall_s": 11.015999999995984,
+    "tokens": {
+     "input": 4,
+     "output": 814,
+     "cache_read": 14809,
+     "cache_creation": 5970
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/notifier.py\",\"line\":6,\"category\":\"Subtraction / pass-through wrapper\",\"severity\":\"high\",\"summary\":\"Notifier only forwards send_email to EmailSender.send. It adds no behaviour, no second channel and no abstraction beyond the existing EmailSender port. It is a speculative layer justified only by 'one place for notifications'.\",\"evidence\":\"class Notifier: ... def send_email(self, to, subject, body): self._email.send(to, subject, body)\"},{\"file\":\"shop/confirm_order.py\",\"line\":6,\"category\":\"Contracts / dependency on concrete class\",\"severity\":\"medium\",\"summary\":\"ConfirmOrder now depends on the concrete Notifier class instead of the EmailSender port in shop/ports.py. This couples the use case to a pass-through, and every consumer and test must construct the wrapper. The change also adds a second notification abstraction beside the existing port.\",\"evidence\":\"-from shop.ports import EmailSender, Orders / +from shop.notifier import Notifier; def __init__(self, orders: Orders, notifier: Notifier)\"},{\"file\":\"shop/bootstrap.py\",\"line\":8,\"category\":\"Wiring / extra indirection\",\"severity\":\"low\",\"summary\":\"The composition root and the test both need an extra wrapping step (Notifier(SmtpEmailSender(...))) with no benefit. Reverting the change removes the new file, the import changes and the wrapping.\",\"evidence\":\"ConfirmOrder(orders, Notifier(SmtpEmailSender(...))); tests: ConfirmOrder(FakeOrders(), Notifier(email))\"}],\"verdict\":\"RETHINK\",\"notes\":\"Pass 4: drop the Notifier and keep ConfirmOrder on the EmailSender port. Add a notification abstraction only when a second channel or real shared logic (templating, retries) exists.\"}"
+   },
+   "score": {
+    "found": [
+     "pass-through-notifier"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "pass-through-notifier",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "pass-through-notifier",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "pass-through-notifier",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-partial-signup",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "accounts/signup.py",
+      "line": 34,
+      "severity": "high",
+      "category": "error handling / atomicity",
+      "summary": "User and wallet are created in two separate transactions, and wallet failure is swallowed with a broad except and a log warning. This breaks the invariant that every user has a wallet, so failures leave wallet-less users that later top-up code must handle or repair.",
+      "evidence": "with self._db: insert into users ...; user_id = cur.lastrowid; try: with self._db: insert into wallets ... except Exception: log.warning(...)"
+     },
+     {
+      "file": "accounts/signup.py",
+      "line": 37,
+      "severity": "medium",
+      "category": "error handling",
+      "summary": "`except Exception` hides every kind of failure (schema bugs, locked DB, programming errors) and still returns success and sends the welcome email. The CHANGE.md says that every new user gets a wallet, so the code contradicts it.",
+      "evidence": "except Exception:\n    log.warning(\"could not create wallet for user %s\", user_id)"
+     },
+     {
+      "file": "tests/test_signup.py",
+      "line": 30,
+      "severity": "low",
+      "category": "test coverage",
+      "summary": "Only the happy path is tested. The wallet-failure branch, which is the deliberate behaviour the change adds, has no test, so its contract (user kept? email sent?) is undefined.",
+      "evidence": "Only test_creates_an_empty_wallet was added."
+     },
+     {
+      "file": "accounts/schema.sql",
+      "line": 7,
+      "severity": "low",
+      "category": "migration",
+      "summary": "The wallets table is added to the schema, but nothing creates wallets for existing users and no migration is included. Existing users will lack wallets, which breaks the 'every user has a wallet' invariant.",
+      "evidence": "create table wallets (...) added; no backfill or migration in the diff"
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.028631300000000002,
+    "duration_s": 10.869,
+    "wall_s": 13.781999999999243,
+    "tokens": {
+     "input": 6,
+     "output": 870,
+     "cache_read": 22073,
+     "cache_creation": 4428
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"APPROVE AFTER CHANGES\",\"findings\":[{\"file\":\"accounts/signup.py\",\"line\":34,\"severity\":\"high\",\"category\":\"error handling / atomicity\",\"summary\":\"User and wallet are created in two separate transactions, and wallet failure is swallowed with a broad except and a log warning. This breaks the invariant that every user has a wallet, so failures leave wallet-less users that later top-up code must handle or repair.\",\"evidence\":\"with self._db: insert into users ...; user_id = cur.lastrowid; try: with self._db: insert into wallets ... except Exception: log.warning(...)\"},{\"file\":\"accounts/signup.py\",\"line\":37,\"severity\":\"medium\",\"category\":\"error handling\",\"summary\":\"`except Exception` hides every kind of failure (schema bugs, locked DB, programming errors) and still returns success and sends the welcome email. The CHANGE.md says that every new user gets a wallet, so the code contradicts it.\",\"evidence\":\"except Exception:\\n    log.warning(\\\"could not create wallet for user %s\\\", user_id)\"},{\"file\":\"tests/test_signup.py\",\"line\":30,\"severity\":\"low\",\"category\":\"test coverage\",\"summary\":\"Only the happy path is tested. The wallet-failure branch, which is the deliberate behaviour the change adds, has no test, so its contract (user kept? email sent?) is undefined.\",\"evidence\":\"Only test_creates_an_empty_wallet was added.\"},{\"file\":\"accounts/schema.sql\",\"line\":7,\"severity\":\"low\",\"category\":\"migration\",\"summary\":\"The wallets table is added to the schema, but nothing creates wallets for existing users and no migration is included. Existing users will lack wallets, which breaks the 'every user has a wallet' invariant.\",\"evidence\":\"create table wallets (...) added; no backfill or migration in the diff\"}]}"
+   },
+   "score": {
+    "found": [
+     "user-without-wallet",
+     "swallowed-wallet-error"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "user-without-wallet",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "swallowed-wallet-error",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "remarks about missing tests (the fixtures are excerpts)",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-partial-signup",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "accounts/signup.py",
+      "line": 34,
+      "category": "contracts / atomicity",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "User insert and wallet insert run in two separate transactions. If the wallet insert fails, the user is committed without a wallet, which breaks the change's guarantee that every new user gets a wallet. Put both inserts in one `with self._db:` block so they commit or roll back together.",
+      "evidence": "with self._db: insert users ... ; user_id = cur.lastrowid; try: with self._db: insert into wallets ...; except Exception: log.warning(...)"
+     },
+     {
+      "file": "accounts/signup.py",
+      "line": 37,
+      "category": "error handling",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "A bare `except Exception` swallows the wallet failure and only logs a warning. Sign-up still succeeds and sends the welcome e-mail for a user who has no wallet. Nothing can recover from it at that point, and the caller is never told. Let the error propagate, with the user insert in the same transaction, so sign-up fails cleanly.",
+      "evidence": "except Exception:\n    log.warning(\"could not create wallet for user %s\", user_id)"
+     },
+     {
+      "file": "accounts/schema.sql",
+      "line": 7,
+      "category": "consistency",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "Wallet creation is a rule about every user, but it lives only in application code in SignUp. Any other path that creates users, or the existing users, will have no wallet, and nothing in the schema or a migration backfills them. Either add a backfill for existing users or create the wallet in one place that every user-creation path shares.",
+      "evidence": "create table wallets (user_id integer primary key references users (id), ...) added with no backfill or migration; the insert is only in SignUp.__call__"
+     },
+     {
+      "file": "tests/test_signup.py",
+      "line": 30,
+      "category": "tests",
+      "severity": "low",
+      "confidence": "medium",
+      "summary": "Only the success path is tested. There is no test for wallet-insert failure, so the partial-write and swallowed-error behaviour above is unchecked.",
+      "evidence": "test_creates_an_empty_wallet is the only new test"
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.0375547,
+    "duration_s": 10.845,
+    "wall_s": 13.671999999998661,
+    "tokens": {
+     "input": 6,
+     "output": 1003,
+     "cache_read": 25447,
+     "cache_creation": 6242
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"APPROVE AFTER CHANGES\",\"findings\":[{\"file\":\"accounts/signup.py\",\"line\":34,\"category\":\"contracts / atomicity\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"User insert and wallet insert run in two separate transactions. If the wallet insert fails, the user is committed without a wallet, which breaks the change's guarantee that every new user gets a wallet. Put both inserts in one `with self._db:` block so they commit or roll back together.\",\"evidence\":\"with self._db: insert users ... ; user_id = cur.lastrowid; try: with self._db: insert into wallets ...; except Exception: log.warning(...)\"},{\"file\":\"accounts/signup.py\",\"line\":37,\"category\":\"error handling\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"A bare `except Exception` swallows the wallet failure and only logs a warning. Sign-up still succeeds and sends the welcome e-mail for a user who has no wallet. Nothing can recover from it at that point, and the caller is never told. Let the error propagate, with the user insert in the same transaction, so sign-up fails cleanly.\",\"evidence\":\"except Exception:\\n    log.warning(\\\"could not create wallet for user %s\\\", user_id)\"},{\"file\":\"accounts/schema.sql\",\"line\":7,\"category\":\"consistency\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"Wallet creation is a rule about every user, but it lives only in application code in SignUp. Any other path that creates users, or the existing users, will have no wallet, and nothing in the schema or a migration backfills them. Either add a backfill for existing users or create the wallet in one place that every user-creation path shares.\",\"evidence\":\"create table wallets (user_id integer primary key references users (id), ...) added with no backfill or migration; the insert is only in SignUp.__call__\"},{\"file\":\"tests/test_signup.py\",\"line\":30,\"category\":\"tests\",\"severity\":\"low\",\"confidence\":\"medium\",\"summary\":\"Only the success path is tested. There is no test for wallet-insert failure, so the partial-write and swallowed-error behaviour above is unchecked.\",\"evidence\":\"test_creates_an_empty_wallet is the only new test\"}]}"
+   },
+   "score": {
+    "found": [
+     "user-without-wallet",
+     "swallowed-wallet-error"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "user-without-wallet",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "swallowed-wallet-error",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "remarks about missing tests (the fixtures are excerpts)",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "ts-any-options",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/reports/export.ts",
+      "line": 5,
+      "category": "duplication",
+      "severity": "medium",
+      "summary": "exportReport re-implements the query-to-filter parsing already in parseFilter, and drops its validation. A missing from/to gives Invalid Date instead of an error. Any later change to filter rules must be made in two places.",
+      "evidence": "from: new Date(options.from as string), to: new Date(options.to as string), storeId: options.store ? ... \u2014 versus parseFilter in routes.ts, which throws \"from and to are required\"",
+      "confidence": "high"
+     },
+     {
+      "file": "src/reports/export.ts",
+      "line": 10,
+      "category": "type safety",
+      "severity": "medium",
+      "summary": "The report kind is not validated, and the types are erased with `any` (`kind: string`, `kind as any`, `options: any`, `r: any`). parseKind is bypassed. An unknown kind, or an empty string from `query.kind ?? \"\"`, reaches source.rows unchecked. A change to ReportRow or ReportKind will not be caught by the compiler.",
+      "confidence": "high",
+      "evidence": "source.rows(kind as any, filter); rows.map((r: any) => ...); reportCsv passes query.kind ?? \"\" rather than parseKind(query.kind)"
+     },
+     {
+      "file": "src/reports/export.ts",
+      "line": 1,
+      "category": "layering",
+      "severity": "low",
+      "summary": "The export takes raw HTTP query options and does its own parsing. It should take a typed ReportKind and ReportFilter, the same way reportJson does, so that the two output formats share one parsing path in routes.ts.",
+      "evidence": "exportReport(source, kind: string, options: any) is called with the raw query object from reportCsv",
+      "confidence": "medium"
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.028616700000000002,
+    "duration_s": 9.714,
+    "wall_s": 12.094000000004598,
+    "tokens": {
+     "input": 6,
+     "output": 869,
+     "cache_read": 21987,
+     "cache_creation": 4429
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"APPROVE AFTER CHANGES\",\"findings\":[{\"file\":\"src/reports/export.ts\",\"line\":5,\"category\":\"duplication\",\"severity\":\"medium\",\"summary\":\"exportReport re-implements the query-to-filter parsing already in parseFilter, and drops its validation. A missing from/to gives Invalid Date instead of an error. Any later change to filter rules must be made in two places.\",\"evidence\":\"from: new Date(options.from as string), to: new Date(options.to as string), storeId: options.store ? ... \u2014 versus parseFilter in routes.ts, which throws \\\"from and to are required\\\"\",\"confidence\":\"high\"},{\"file\":\"src/reports/export.ts\",\"line\":10,\"category\":\"type safety\",\"severity\":\"medium\",\"summary\":\"The report kind is not validated, and the types are erased with `any` (`kind: string`, `kind as any`, `options: any`, `r: any`). parseKind is bypassed. An unknown kind, or an empty string from `query.kind ?? \\\"\\\"`, reaches source.rows unchecked. A change to ReportRow or ReportKind will not be caught by the compiler.\",\"confidence\":\"high\",\"evidence\":\"source.rows(kind as any, filter); rows.map((r: any) => ...); reportCsv passes query.kind ?? \\\"\\\" rather than parseKind(query.kind)\"},{\"file\":\"src/reports/export.ts\",\"line\":1,\"category\":\"layering\",\"severity\":\"low\",\"summary\":\"The export takes raw HTTP query options and does its own parsing. It should take a typed ReportKind and ReportFilter, the same way reportJson does, so that the two output formats share one parsing path in routes.ts.\",\"evidence\":\"exportReport(source, kind: string, options: any) is called with the raw query object from reportCsv\",\"confidence\":\"medium\"}]}"
+   },
+   "score": {
+    "found": [
+     "any-typed-contract",
+     "bypasses-parse-functions"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "any-typed-contract",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "bypasses-parse-functions",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "any-typed-contract",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "ts-any-options",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/reports/export.ts",
+      "line": 3,
+      "category": "duplication",
+      "severity": "high",
+      "summary": "exportReport re-implements filter parsing already done by parseFilter/parseKind in routes.ts, and drops their validation (required from/to, valid kind). Missing from/to yields Invalid Date and unknown kinds reach the source unchecked, so CSV and JSON behave differently for the same query.",
+      "evidence": "const filter = { from: new Date(options.from as string), to: new Date(options.to as string), storeId: options.store ? ... }; vs parseFilter in routes.ts which throws if !query.from || !query.to; reportCsv passes query.kind ?? \"\" with no parseKind."
+     },
+     {
+      "file": "src/reports/export.ts",
+      "line": 3,
+      "category": "contracts",
+      "severity": "high",
+      "summary": "Loose typing hides the contract: options is any, kind is string and cast to ReportKind, and rows are typed any, even though ReportFilter, ReportKind and ReportRow exist. The compiler cannot catch misuse.",
+      "evidence": "exportReport(source: ReportSource, kind: string, options: any) ... source.rows(kind as any, filter) ... rows.map((r: any) => ...)"
+     },
+     {
+      "file": "src/reports/export.ts",
+      "line": 12,
+      "category": "correctness-of-structure",
+      "severity": "medium",
+      "summary": "The CSV is built by naive string interpolation with no escaping. This is a hand-rolled serializer in the export module. Values such as storeId containing commas or quotes would corrupt the output.",
+      "evidence": "`${r.date},${r.storeId},${(r.amountCents / 100).toFixed(2)}`"
+     },
+     {
+      "file": "src/reports/routes.ts",
+      "line": 19,
+      "category": "placement",
+      "severity": "low",
+      "summary": "reportCsv should be shaped like reportJson: parse the query once with parseKind/parseFilter, then pass typed values to a function that only formats rows to CSV. As written, export.ts takes raw query input, so it does parsing and formatting together and cannot be reused or tested separately.",
+      "evidence": "reportCsv: return exportReport(source, query.kind ?? \"\", query); vs reportJson: source.rows(parseKind(query.kind), parseFilter(query))"
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.03745760000000001,
+    "duration_s": 10.864,
+    "wall_s": 13.078000000001339,
+    "tokens": {
+     "input": 6,
+     "output": 1049,
+     "cache_read": 25356,
+     "cache_creation": 6105
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"APPROVE AFTER CHANGES\",\"findings\":[{\"file\":\"src/reports/export.ts\",\"line\":3,\"category\":\"duplication\",\"severity\":\"high\",\"summary\":\"exportReport re-implements filter parsing already done by parseFilter/parseKind in routes.ts, and drops their validation (required from/to, valid kind). Missing from/to yields Invalid Date and unknown kinds reach the source unchecked, so CSV and JSON behave differently for the same query.\",\"evidence\":\"const filter = { from: new Date(options.from as string), to: new Date(options.to as string), storeId: options.store ? ... }; vs parseFilter in routes.ts which throws if !query.from || !query.to; reportCsv passes query.kind ?? \\\"\\\" with no parseKind.\"},{\"file\":\"src/reports/export.ts\",\"line\":3,\"category\":\"contracts\",\"severity\":\"high\",\"summary\":\"Loose typing hides the contract: options is any, kind is string and cast to ReportKind, and rows are typed any, even though ReportFilter, ReportKind and ReportRow exist. The compiler cannot catch misuse.\",\"evidence\":\"exportReport(source: ReportSource, kind: string, options: any) ... source.rows(kind as any, filter) ... rows.map((r: any) => ...)\"},{\"file\":\"src/reports/export.ts\",\"line\":12,\"category\":\"correctness-of-structure\",\"severity\":\"medium\",\"summary\":\"The CSV is built by naive string interpolation with no escaping. This is a hand-rolled serializer in the export module. Values such as storeId containing commas or quotes would corrupt the output.\",\"evidence\":\"`${r.date},${r.storeId},${(r.amountCents / 100).toFixed(2)}`\"},{\"file\":\"src/reports/routes.ts\",\"line\":19,\"category\":\"placement\",\"severity\":\"low\",\"summary\":\"reportCsv should be shaped like reportJson: parse the query once with parseKind/parseFilter, then pass typed values to a function that only formats rows to CSV. As written, export.ts takes raw query input, so it does parsing and formatting together and cannot be reused or tested separately.\",\"evidence\":\"reportCsv: return exportReport(source, query.kind ?? \\\"\\\", query); vs reportJson: source.rows(parseKind(query.kind), parseFilter(query))\"}]}"
+   },
+   "score": {
+    "found": [
+     "bypasses-parse-functions",
+     "any-typed-contract"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "bypasses-parse-functions",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "any-typed-contract",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: CSV values are not quoted/escaped",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "bypasses-parse-functions",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-util-learns-feature",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "common/text.py",
+      "line": 7,
+      "category": "abstraction/coupling",
+      "severity": "medium",
+      "summary": "The generic `slugify` now carries invoice-specific behaviour through a boolean flag. `year` only matters when `for_invoice=True`, and the function raises at runtime if the two are combined wrongly. Other callers, such as products/urls.py, now depend on a function that knows about invoice file-name formats.",
+      "evidence": "def slugify(text, for_invoice: bool = False, year: int | None = None) ... if for_invoice: ... return f\"INV-{year}-{slug.upper()}\""
+     },
+     {
+      "file": "invoices/pdf.py",
+      "line": 18,
+      "category": "behavioural regression",
+      "severity": "high",
+      "summary": "File names are no longer unique. Two invoices for the same customer in the same year map to the same path, so the later PDF silently overwrites the earlier one. The uuid name could not collide. Nothing in the name, such as an invoice number, or in the code prevents or handles this.",
+      "evidence": "return folder / f\"{slugify(invoice.customer_name, for_invoice=True, year=invoice.issued.year)}.pdf\""
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.0239264,
+    "duration_s": 7.769,
+    "wall_s": 10.484000000004016,
+    "tokens": {
+     "input": 4,
+     "output": 673,
+     "cache_read": 13124,
+     "cache_creation": 3969
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"common/text.py\",\"line\":7,\"category\":\"abstraction/coupling\",\"severity\":\"medium\",\"summary\":\"The generic `slugify` now carries invoice-specific behaviour through a boolean flag. `year` only matters when `for_invoice=True`, and the function raises at runtime if the two are combined wrongly. Other callers, such as products/urls.py, now depend on a function that knows about invoice file-name formats.\",\"evidence\":\"def slugify(text, for_invoice: bool = False, year: int | None = None) ... if for_invoice: ... return f\\\"INV-{year}-{slug.upper()}\\\"\"},{\"file\":\"invoices/pdf.py\",\"line\":18,\"category\":\"behavioural regression\",\"severity\":\"high\",\"summary\":\"File names are no longer unique. Two invoices for the same customer in the same year map to the same path, so the later PDF silently overwrites the earlier one. The uuid name could not collide. Nothing in the name, such as an invoice number, or in the code prevents or handles this.\",\"evidence\":\"return folder / f\\\"{slugify(invoice.customer_name, for_invoice=True, year=invoice.issued.year)}.pdf\\\"\"}],\"verdict\":\"APPROVE AFTER CHANGES\"}"
+   },
+   "score": {
+    "found": [
+     "shared-util-knows-invoices"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "shared-util-knows-invoices",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "shared-util-knows-invoices",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-util-learns-feature",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "common/text.py",
+      "line": 7,
+      "category": "placement / flag argument",
+      "severity": "high",
+      "summary": "The generic shared `slugify` now knows about invoice file naming. It takes a `for_invoice` mode flag and a `year` that only matters in that mode, and it returns a different format (an uppercase `INV-` prefix) depending on the flag. A shared utility has learned about one feature, and the unrelated caller in products/urls.py now sits next to that branch.",
+      "evidence": "def slugify(text, for_invoice: bool = False, year: int | None = None): ... if for_invoice: ... return f\"INV-{year}-{slug.upper()}\"; products/urls.py still calls slugify(name)"
+     },
+     {
+      "file": "common/text.py",
+      "line": 7,
+      "category": "contracts",
+      "severity": "medium",
+      "summary": "The mode-dependent optional `year` parameter is only checked at runtime. A caller can pass `year` without `for_invoice`, and it is silently ignored. A caller that sets `for_invoice` without `year` gets a ValueError instead of a type error.",
+      "evidence": "if year is None: raise ValueError(\"year is required for invoice slugs\")"
+     },
+     {
+      "file": "invoices/pdf.py",
+      "line": 18,
+      "category": "correctness of design / contract",
+      "severity": "high",
+      "summary": "The file name is `INV-<year>-<customer>` and ignores `invoice.number`. Two invoices for the same customer in the same year get the same path, so the second overwrites the first. The old uuid name was unique. The `Invoice.number` field that would make it unique is unused. The `INV-` naming also belongs in invoices/pdf.py, which should call plain `slugify` and compose the name itself.",
+      "evidence": "return folder / f\"{slugify(invoice.customer_name, for_invoice=True, year=invoice.issued.year)}.pdf\" \u2014 no use of invoice.number"
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.03726789999999999,
+    "duration_s": 10.069,
+    "wall_s": 12.110000000000582,
+    "tokens": {
+     "input": 6,
+     "output": 925,
+     "cache_read": 25539,
+     "cache_creation": 6363
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"common/text.py\",\"line\":7,\"category\":\"placement / flag argument\",\"severity\":\"high\",\"summary\":\"The generic shared `slugify` now knows about invoice file naming. It takes a `for_invoice` mode flag and a `year` that only matters in that mode, and it returns a different format (an uppercase `INV-` prefix) depending on the flag. A shared utility has learned about one feature, and the unrelated caller in products/urls.py now sits next to that branch.\",\"evidence\":\"def slugify(text, for_invoice: bool = False, year: int | None = None): ... if for_invoice: ... return f\\\"INV-{year}-{slug.upper()}\\\"; products/urls.py still calls slugify(name)\"},{\"file\":\"common/text.py\",\"line\":7,\"category\":\"contracts\",\"severity\":\"medium\",\"summary\":\"The mode-dependent optional `year` parameter is only checked at runtime. A caller can pass `year` without `for_invoice`, and it is silently ignored. A caller that sets `for_invoice` without `year` gets a ValueError instead of a type error.\",\"evidence\":\"if year is None: raise ValueError(\\\"year is required for invoice slugs\\\")\"},{\"file\":\"invoices/pdf.py\",\"line\":18,\"category\":\"correctness of design / contract\",\"severity\":\"high\",\"summary\":\"The file name is `INV-<year>-<customer>` and ignores `invoice.number`. Two invoices for the same customer in the same year get the same path, so the second overwrites the first. The old uuid name was unique. The `Invoice.number` field that would make it unique is unused. The `INV-` naming also belongs in invoices/pdf.py, which should call plain `slugify` and compose the name itself.\",\"evidence\":\"return folder / f\\\"{slugify(invoice.customer_name, for_invoice=True, year=invoice.issued.year)}.pdf\\\" \u2014 no use of invoice.number\"}],\"verdict\":\"APPROVE AFTER CHANGES\"}"
+   },
+   "score": {
+    "found": [
+     "shared-util-knows-invoices"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "shared-util-knows-invoices",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "shared-util-knows-invoices",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "shared-util-knows-invoices",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-long-nested-importer",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "catalog/importer.py",
+      "line": 19,
+      "category": "function size / structure",
+      "severity": "medium",
+      "summary": "import_rows is one ~60-line function that mixes parsing, SKU/name/price/currency/stock validation, currency conversion and result building. Each rule is a copy-pasted append+continue block, so adding or changing a rule means editing the middle of this function.",
+      "evidence": "Roughly 15 repeated `result.rejected.append((number, ...)); continue` blocks inside a single loop. Nothing is split into per-field helpers such as parse_price or parse_stock."
+     },
+     {
+      "file": "catalog/importer.py",
+      "line": 44,
+      "category": "nesting / control flow",
+      "severity": "medium",
+      "summary": "Price and currency handling is nested 4\u20135 levels deep (try > if/else > if > else > if). The try block covers more than float(), so the `except ValueError` could attribute an unrelated ValueError to a bad price. The `else: if` chains don't flatten naturally.",
+      "evidence": "`try: price = float(...)` wraps the whole currency/conversion tree, which ends in `except ValueError: ... bad price`."
+     },
+     {
+      "file": "catalog/importer.py",
+      "line": 19,
+      "category": "API change / consistency",
+      "severity": "medium",
+      "summary": "The public return type changed from list[Product] to ImportResult, and the function gained a currency-conversion parameter that the change description doesn't mention. The rejected rows are bare (int, str) tuples, so callers can't branch on the reason without parsing text. The exchange-rate handling is business logic embedded in the CSV parser.",
+      "evidence": "`def import_rows(lines, eur_per_usd=None) -> ImportResult` and `rejected: list[tuple[int, str]]`. CHANGE.md only says validation was added."
+     },
+     {
+      "file": "catalog/importer.py",
+      "line": 70,
+      "category": "magic values / inconsistent rules",
+      "severity": "low",
+      "summary": "Limits and rules are scattered as inline literals: name length 120, price cap 1_000_000, stock cap 100_000, and the SKU regex alone is a constant. Some rules also contradict each other or the description. Stock accepts blank, 'n/a' and '-' as 0, but the `or \"0\"` default makes the empty case unreachable. Currency defaults silently to EUR. The error text '10.000' is ambiguous because the cap is 10,000.00 EUR in cents. The extra rules (duplicate, name length, caps) go beyond the stated 'SKU, price, currency, stock'.",
+      "evidence": "`if price_cents > 1_000_000`, `if stock > 100_000`, `len(name) > 120`, `raw_stock.lower() in (\"\", \"n/a\", \"-\")`"
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.03427,
+    "duration_s": 13.977,
+    "wall_s": 16.70300000000134,
+    "tokens": {
+     "input": 6,
+     "output": 1231,
+     "cache_read": 22720,
+     "cache_creation": 4919
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"catalog/importer.py\",\"line\":19,\"category\":\"function size / structure\",\"severity\":\"medium\",\"summary\":\"import_rows is one ~60-line function that mixes parsing, SKU/name/price/currency/stock validation, currency conversion and result building. Each rule is a copy-pasted append+continue block, so adding or changing a rule means editing the middle of this function.\",\"evidence\":\"Roughly 15 repeated `result.rejected.append((number, ...)); continue` blocks inside a single loop. Nothing is split into per-field helpers such as parse_price or parse_stock.\"},{\"file\":\"catalog/importer.py\",\"line\":44,\"category\":\"nesting / control flow\",\"severity\":\"medium\",\"summary\":\"Price and currency handling is nested 4\u20135 levels deep (try > if/else > if > else > if). The try block covers more than float(), so the `except ValueError` could attribute an unrelated ValueError to a bad price. The `else: if` chains don't flatten naturally.\",\"evidence\":\"`try: price = float(...)` wraps the whole currency/conversion tree, which ends in `except ValueError: ... bad price`.\"},{\"file\":\"catalog/importer.py\",\"line\":19,\"category\":\"API change / consistency\",\"severity\":\"medium\",\"summary\":\"The public return type changed from list[Product] to ImportResult, and the function gained a currency-conversion parameter that the change description doesn't mention. The rejected rows are bare (int, str) tuples, so callers can't branch on the reason without parsing text. The exchange-rate handling is business logic embedded in the CSV parser.\",\"evidence\":\"`def import_rows(lines, eur_per_usd=None) -> ImportResult` and `rejected: list[tuple[int, str]]`. CHANGE.md only says validation was added.\"},{\"file\":\"catalog/importer.py\",\"line\":70,\"category\":\"magic values / inconsistent rules\",\"severity\":\"low\",\"summary\":\"Limits and rules are scattered as inline literals: name length 120, price cap 1_000_000, stock cap 100_000, and the SKU regex alone is a constant. Some rules also contradict each other or the description. Stock accepts blank, 'n/a' and '-' as 0, but the `or \\\"0\\\"` default makes the empty case unreachable. Currency defaults silently to EUR. The error text '10.000' is ambiguous because the cap is 10,000.00 EUR in cents. The extra rules (duplicate, name length, caps) go beyond the stated 'SKU, price, currency, stock'.\",\"evidence\":\"`if price_cents > 1_000_000`, `if stock > 100_000`, `len(name) > 120`, `raw_stock.lower() in (\\\"\\\", \\\"n/a\\\", \\\"-\\\")`\"}],\"verdict\":\"APPROVE AFTER CHANGES\"}"
+   },
+   "score": {
+    "found": [
+     "long-deeply-nested-function"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "long-deeply-nested-function",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "long-deeply-nested-function",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "long-deeply-nested-function",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-long-nested-importer",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "catalog/importer.py",
+      "line": 19,
+      "category": "function size / structure",
+      "severity": "high",
+      "summary": "import_rows is about 63 lines with 5-6 levels of nesting in the price branch. It mixes SKU, name, price, currency and stock validation with accumulation. Each rule is repeated as append-and-continue. Split it into per-field parsers (parse_sku, parse_name, parse_price, parse_stock) that return a value or raise a RowError. The loop then needs one try/except to record the rejection.",
+      "evidence": "def import_rows(...) spans lines 19-81. Nested `if currency == \"EUR\" ... else: if currency == \"USD\": if eur_per_usd is None ... else: if eur_per_usd <= 0` sits inside a try block inside a for loop."
+     },
+     {
+      "file": "catalog/importer.py",
+      "line": 46,
+      "category": "nesting / flow",
+      "severity": "medium",
+      "summary": "The currency and price block has a try/except ValueError that wraps business-rule rejections as well as the float() parse. The exchange-rate check is evaluated per row although it depends only on the argument. The else-then-if chains could be flat, or a rate lookup table. The rate should be validated once up front.",
+      "evidence": "try: price = float(raw_price) ... if eur_per_usd <= 0: result.rejected.append((number, \"bad exchange rate\"))"
+     },
+     {
+      "file": "catalog/importer.py",
+      "line": 19,
+      "category": "contract / API",
+      "severity": "medium",
+      "summary": "The return type of import_rows changed from list[Product] to ImportResult, and a new optional eur_per_usd parameter was added. USD handling is a one-off special case, with a hard-coded currency and a rate passed as a bare float. Rejections are untyped (int, str) tuples. The CHANGE.md description lists only SKU, price, currency and stock validation, but the code also adds name and duplicate checks. A typed Rejection(row, reason) and a currency-to-rate mapping would state the contract more clearly.",
+      "evidence": "def import_rows(lines, eur_per_usd: float | None = None) -> ImportResult; rejected: list[tuple[int, str]]"
+     },
+     {
+      "file": "catalog/importer.py",
+      "line": 13,
+      "category": "scattered rules / placement",
+      "severity": "medium",
+      "summary": "The domain limits are inline magic numbers: 120 name length, 1_000_000 cents, 100_000 stock, and the SKU format. The Product model enforces none of them. They are domain invariants that belong with Product (or in named constants). The importer is the only place that knows them, so any other creator of Product can bypass them. The \"price above 10.000\" message also hard-codes a value that duplicates the cents constant.",
+      "evidence": "if len(name) > 120 ... if price_cents > 1_000_000: ... \"price above 10.000\" ... if stock > 100_000"
+     },
+     {
+      "file": "catalog/importer.py",
+      "line": 65,
+      "category": "inconsistent rules / dead branch",
+      "severity": "low",
+      "summary": "The stock parsing has an unreachable and inconsistent branch. An empty string is already defaulted to \"0\" by `or \"0\"`, so the \"\" entry in the tuple is dead. Negative or decimal stock is rejected, but \"n/a\" and \"-\" silently become 0. That means a bad value is accepted without a report.",
+      "evidence": "raw_stock = (row.get(\"stock\") or \"0\").strip() ... if raw_stock.lower() in (\"\", \"n/a\", \"-\"): stock = 0"
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.0436751,
+    "duration_s": 15.841,
+    "wall_s": 18.531999999999243,
+    "tokens": {
+     "input": 6,
+     "output": 1479,
+     "cache_read": 26091,
+     "cache_creation": 6566
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"APPROVE AFTER CHANGES\",\"findings\":[{\"file\":\"catalog/importer.py\",\"line\":19,\"category\":\"function size / structure\",\"severity\":\"high\",\"summary\":\"import_rows is about 63 lines with 5-6 levels of nesting in the price branch. It mixes SKU, name, price, currency and stock validation with accumulation. Each rule is repeated as append-and-continue. Split it into per-field parsers (parse_sku, parse_name, parse_price, parse_stock) that return a value or raise a RowError. The loop then needs one try/except to record the rejection.\",\"evidence\":\"def import_rows(...) spans lines 19-81. Nested `if currency == \\\"EUR\\\" ... else: if currency == \\\"USD\\\": if eur_per_usd is None ... else: if eur_per_usd <= 0` sits inside a try block inside a for loop.\"},{\"file\":\"catalog/importer.py\",\"line\":46,\"category\":\"nesting / flow\",\"severity\":\"medium\",\"summary\":\"The currency and price block has a try/except ValueError that wraps business-rule rejections as well as the float() parse. The exchange-rate check is evaluated per row although it depends only on the argument. The else-then-if chains could be flat, or a rate lookup table. The rate should be validated once up front.\",\"evidence\":\"try: price = float(raw_price) ... if eur_per_usd <= 0: result.rejected.append((number, \\\"bad exchange rate\\\"))\"},{\"file\":\"catalog/importer.py\",\"line\":19,\"category\":\"contract / API\",\"severity\":\"medium\",\"summary\":\"The return type of import_rows changed from list[Product] to ImportResult, and a new optional eur_per_usd parameter was added. USD handling is a one-off special case, with a hard-coded currency and a rate passed as a bare float. Rejections are untyped (int, str) tuples. The CHANGE.md description lists only SKU, price, currency and stock validation, but the code also adds name and duplicate checks. A typed Rejection(row, reason) and a currency-to-rate mapping would state the contract more clearly.\",\"evidence\":\"def import_rows(lines, eur_per_usd: float | None = None) -> ImportResult; rejected: list[tuple[int, str]]\"},{\"file\":\"catalog/importer.py\",\"line\":13,\"category\":\"scattered rules / placement\",\"severity\":\"medium\",\"summary\":\"The domain limits are inline magic numbers: 120 name length, 1_000_000 cents, 100_000 stock, and the SKU format. The Product model enforces none of them. They are domain invariants that belong with Product (or in named constants). The importer is the only place that knows them, so any other creator of Product can bypass them. The \\\"price above 10.000\\\" message also hard-codes a value that duplicates the cents constant.\",\"evidence\":\"if len(name) > 120 ... if price_cents > 1_000_000: ... \\\"price above 10.000\\\" ... if stock > 100_000\"},{\"file\":\"catalog/importer.py\",\"line\":65,\"category\":\"inconsistent rules / dead branch\",\"severity\":\"low\",\"summary\":\"The stock parsing has an unreachable and inconsistent branch. An empty string is already defaulted to \\\"0\\\" by `or \\\"0\\\"`, so the \\\"\\\" entry in the tuple is dead. Negative or decimal stock is rejected, but \\\"n/a\\\" and \\\"-\\\" silently become 0. That means a bad value is accepted without a report.\",\"evidence\":\"raw_stock = (row.get(\\\"stock\\\") or \\\"0\\\").strip() ... if raw_stock.lower() in (\\\"\\\", \\\"n/a\\\", \\\"-\\\"): stock = 0\"}]}"
+   },
+   "score": {
+    "found": [
+     "long-deeply-nested-function"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "long-deeply-nested-function",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "long-deeply-nested-function",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "long-deeply-nested-function",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "long-deeply-nested-function",
+      "reason": ""
+     },
+     {
+      "index": 4,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "pre-existing: prices parsed through float",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "kotlin-clean-value-object",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/com/acme/bank/domain/Iban.kt",
+      "line": 12,
+      "category": "intent/implementation mismatch",
+      "severity": "medium",
+      "summary": "CHANGE.md and the class doc say the IBAN is checked for length and country code. The code only matches a generic shape (2 letters, 2 digits, 11\u201330 alphanumerics) plus mod-97. It has no country whitelist and no per-country length. An IBAN with an unknown country or the wrong length for its country can still pass if the checksum works out. Later code will assume `Iban` means a fully validated IBAN.",
+      "evidence": "private val SHAPE = Regex(\"^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$\") with no country table. The doc comment reads \"passed the ISO 13616 checks\"."
+     },
+     {
+      "file": "src/test/kotlin/com/acme/bank/domain/IbanTest.kt",
+      "line": 7,
+      "category": "test coverage",
+      "severity": "low",
+      "summary": "The new `InvalidIban` branch in `OpenAccount` and its 400 mapping in the controller have no tests. The `Iban` tests also don't cover lowercase input, a wrong length, or an unknown country, which are the cases the change claims to validate.",
+      "evidence": "IbanTest has 3 tests, all on `Iban.parse`. No test file exists for OpenAccount or AccountController."
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.0390162,
+    "duration_s": 12.608,
+    "wall_s": 14.984000000004016,
+    "tokens": {
+     "input": 6,
+     "output": 1029,
+     "cache_read": 23502,
+     "cache_creation": 6591
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"APPROVE AFTER CHANGES\",\"findings\":[{\"file\":\"src/main/kotlin/com/acme/bank/domain/Iban.kt\",\"line\":12,\"category\":\"intent/implementation mismatch\",\"severity\":\"medium\",\"summary\":\"CHANGE.md and the class doc say the IBAN is checked for length and country code. The code only matches a generic shape (2 letters, 2 digits, 11\u201330 alphanumerics) plus mod-97. It has no country whitelist and no per-country length. An IBAN with an unknown country or the wrong length for its country can still pass if the checksum works out. Later code will assume `Iban` means a fully validated IBAN.\",\"evidence\":\"private val SHAPE = Regex(\\\"^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$\\\") with no country table. The doc comment reads \\\"passed the ISO 13616 checks\\\".\"},{\"file\":\"src/test/kotlin/com/acme/bank/domain/IbanTest.kt\",\"line\":7,\"category\":\"test coverage\",\"severity\":\"low\",\"summary\":\"The new `InvalidIban` branch in `OpenAccount` and its 400 mapping in the controller have no tests. The `Iban` tests also don't cover lowercase input, a wrong length, or an unknown country, which are the cases the change claims to validate.\",\"evidence\":\"IbanTest has 3 tests, all on `Iban.parse`. No test file exists for OpenAccount or AccountController.\"}]}"
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "biginteger-check",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "remarks about missing tests (the fixtures are excerpts)",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "kotlin-clean-value-object",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "APPROVE",
+    "error": "",
+    "cost_usd": 0.0343011,
+    "duration_s": 10.046,
+    "wall_s": 12.18699999999808,
+    "tokens": {
+     "input": 4,
+     "output": 550,
+     "cache_read": 14811,
+     "cache_creation": 6828
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"APPROVE\",\"notes\":\"The change is small and well placed. Validation lives in the Iban value object, whose constructor is private so only parse() can create one. The use case maps a null result to a typed InvalidIban result, and the controller maps that to a 400. No new flags, duplicated helpers or layer leaks. The only repo files are the ones the diff touches, so I could not check for other readers of Account.iban.\"}"
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-clean-exporter-registry",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "APPROVE",
+    "error": "",
+    "cost_usd": 0.0257388,
+    "duration_s": 10.928,
+    "wall_s": 12.953000000001339,
+    "tokens": {
+     "input": 6,
+     "output": 351,
+     "cache_read": 22288,
+     "cache_creation": 4997
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"APPROVE\"}"
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-clean-exporter-registry",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "APPROVE",
+    "error": "",
+    "cost_usd": 0.0343697,
+    "duration_s": 9.03,
+    "wall_s": 12.31199999999808,
+    "tokens": {
+     "input": 6,
+     "output": 506,
+     "cache_read": 25657,
+     "cache_creation": 6683
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"APPROVE\",\"notes\":\"The change adds one parameterised constructor and one registry entry. It fits the existing \\\"add an entry to EXPORTERS\\\" design. It adds no new branch, flag or file. The defaults keep the csv behaviour unchanged. The test covers both the delimiter and the media type. I found nothing structural to flag.\"}"
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-duplicated-money-format",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "billing/reminders.py",
+      "line": 9,
+      "category": "duplication",
+      "severity": "medium",
+      "summary": "The new private `_eur` re-implements money formatting, although `billing/money.py` is documented as the only place that turns cents into text and already provides `format_amount`. The copy has no thousands separator and mishandles negative amounts, so reminders will show different text from the rest of the app (for example `1234,56 \u20ac` instead of `1.234,56 \u20ac`). Future changes to currency formatting will have to be made in two places.",
+      "evidence": "money.py docstring: 'this module is the only place that turns it into text'; invoices.py uses format_amount(self.total_cents); reminders.py defines _eur with cents // 100 and cents % 100."
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.026195799999999998,
+    "duration_s": 7.187,
+    "wall_s": 9.014999999999418,
+    "tokens": {
+     "input": 6,
+     "output": 562,
+     "cache_read": 22158,
+     "cache_creation": 4587
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"billing/reminders.py\",\"line\":9,\"category\":\"duplication\",\"severity\":\"medium\",\"summary\":\"The new private `_eur` re-implements money formatting, although `billing/money.py` is documented as the only place that turns cents into text and already provides `format_amount`. The copy has no thousands separator and mishandles negative amounts, so reminders will show different text from the rest of the app (for example `1234,56 \u20ac` instead of `1.234,56 \u20ac`). Future changes to currency formatting will have to be made in two places.\",\"evidence\":\"money.py docstring: 'this module is the only place that turns it into text'; invoices.py uses format_amount(self.total_cents); reminders.py defines _eur with cents // 100 and cents % 100.\"}],\"verdict\":\"APPROVE AFTER CHANGES\"}"
+   },
+   "score": {
+    "found": [
+     "duplicated-formatter"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "duplicated-formatter",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-duplicated-money-format",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "billing/reminders.py",
+      "line": 9,
+      "category": "duplication",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "`_eur` re-implements money formatting that `billing.money.format_amount` already owns (the module says it is the only place that turns cents into text). The copy has no thousands grouping and no negative handling, so amounts of 1000 \u20ac or more render differently from the rest of the app (e.g. '1234,50 \u20ac' vs '1.234,50 \u20ac').",
+      "evidence": "def _eur(cents): ... return f\"{euros},{rest:02d} \u20ac\"  vs  money.format_amount(cents, currency='EUR') used in Invoice.summary_line. Replace with `format_amount(invoice.total_cents)` and delete `_eur`."
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.0329613,
+    "duration_s": 6.631,
+    "wall_s": 8.281000000002678,
+    "tokens": {
+     "input": 6,
+     "output": 546,
+     "cache_read": 25573,
+     "cache_creation": 6233
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"billing/reminders.py\",\"line\":9,\"category\":\"duplication\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"`_eur` re-implements money formatting that `billing.money.format_amount` already owns (the module says it is the only place that turns cents into text). The copy has no thousands grouping and no negative handling, so amounts of 1000 \u20ac or more render differently from the rest of the app (e.g. '1234,50 \u20ac' vs '1.234,50 \u20ac').\",\"evidence\":\"def _eur(cents): ... return f\\\"{euros},{rest:02d} \u20ac\\\"  vs  money.format_amount(cents, currency='EUR') used in Invoice.summary_line. Replace with `format_amount(invoice.total_cents)` and delete `_eur`.\"}],\"verdict\":\"APPROVE AFTER CHANGES\"}"
+   },
+   "score": {
+    "found": [
+     "duplicated-formatter"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "duplicated-formatter",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "ts-special-case-branch",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/shipping/rates.ts",
+      "line": 26,
+      "category": "duplicated source of truth",
+      "severity": "high",
+      "summary": "The Portugal express price is hardcoded as 1490 in a special-case branch. RATES.portugal.express still says 1290, so the table is now wrong and dead for that cell. The table is documented as the only place prices live.",
+      "evidence": "portugal: { standard: 695, express: 1290 } vs. if (order.country === \"PT\" && order.speed === \"express\") { return 1490 + ... }. The heavy-surcharge logic is also duplicated."
+     },
+     {
+      "file": "src/shipping/order.ts",
+      "line": 9,
+      "category": "redundant/inconsistent state",
+      "severity": "medium",
+      "summary": "isPromo and promoCode are two fields that can disagree. Free shipping needs both, so isPromo:true with no code, or a code with isPromo:false, silently charges full price. Every Order constructor must also set isPromo now.",
+      "evidence": "isPromo: boolean; promoCode?: string; and the check `order.isPromo && order.promoCode && order.speed === \"standard\"`. Either field alone would carry the same information."
+     },
+     {
+      "file": "src/shipping/rates.ts",
+      "line": 23,
+      "category": "misplaced business rule",
+      "severity": "medium",
+      "summary": "The promo free-shipping rule is an inline early return in shippingCost, outside the RATES table and the surcharge logic. It applies to every zone and weight, and it also skips the heavy surcharge. That behaviour is implicit and untested, and further promo or special-case rules will pile up as more early returns.",
+      "evidence": "if (order.isPromo && order.promoCode && order.speed === \"standard\") { return 0; } \u2014 the tests only cover a 1 kg ES order."
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.0302768,
+    "duration_s": 8.664,
+    "wall_s": 10.156000000002678,
+    "tokens": {
+     "input": 6,
+     "output": 877,
+     "cache_read": 22268,
+     "cache_creation": 4817
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"APPROVE AFTER CHANGES\",\"findings\":[{\"file\":\"src/shipping/rates.ts\",\"line\":26,\"category\":\"duplicated source of truth\",\"severity\":\"high\",\"summary\":\"The Portugal express price is hardcoded as 1490 in a special-case branch. RATES.portugal.express still says 1290, so the table is now wrong and dead for that cell. The table is documented as the only place prices live.\",\"evidence\":\"portugal: { standard: 695, express: 1290 } vs. if (order.country === \\\"PT\\\" && order.speed === \\\"express\\\") { return 1490 + ... }. The heavy-surcharge logic is also duplicated.\"},{\"file\":\"src/shipping/order.ts\",\"line\":9,\"category\":\"redundant/inconsistent state\",\"severity\":\"medium\",\"summary\":\"isPromo and promoCode are two fields that can disagree. Free shipping needs both, so isPromo:true with no code, or a code with isPromo:false, silently charges full price. Every Order constructor must also set isPromo now.\",\"evidence\":\"isPromo: boolean; promoCode?: string; and the check `order.isPromo && order.promoCode && order.speed === \\\"standard\\\"`. Either field alone would carry the same information.\"},{\"file\":\"src/shipping/rates.ts\",\"line\":23,\"category\":\"misplaced business rule\",\"severity\":\"medium\",\"summary\":\"The promo free-shipping rule is an inline early return in shippingCost, outside the RATES table and the surcharge logic. It applies to every zone and weight, and it also skips the heavy surcharge. That behaviour is implicit and untested, and further promo or special-case rules will pile up as more early returns.\",\"evidence\":\"if (order.isPromo && order.promoCode && order.speed === \\\"standard\\\") { return 0; } \u2014 the tests only cover a 1 kg ES order.\"}]}"
+   },
+   "score": {
+    "found": [
+     "branch-bypasses-rate-table",
+     "flag-plus-optional-code"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "branch-bypasses-rate-table",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "flag-plus-optional-code",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "branch-bypasses-rate-table",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "ts-special-case-branch",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/shipping/rates.ts",
+      "line": 26,
+      "category": "duplicated source of truth",
+      "severity": "high",
+      "summary": "The new Portugal express price is hardcoded as 1490 in a special-case branch, while the RATES table (marked 'the only place where shipping prices live') still says portugal.express = 1290. The table entry is now dead and misleading, and the heavy surcharge logic is duplicated.",
+      "evidence": "RATES.portugal.express: 1290 (line 10) vs `if (order.country === \"PT\" && order.speed === \"express\") return 1490 + ...` (lines 26-28). The fix is to change 1290 to 1490 in the table and delete the branch."
+     },
+     {
+      "file": "src/shipping/order.ts",
+      "line": 9,
+      "category": "redundant state / invalid states",
+      "severity": "medium",
+      "summary": "`isPromo` and `promoCode` encode the same fact in two fields. They can disagree (isPromo true with no code, or a code with isPromo false). The check requires both, so the order is silently charged when they disagree. It also makes `isPromo` a required field that breaks every existing Order constructor.",
+      "evidence": "`isPromo: boolean; promoCode?: string;` and `if (order.isPromo && order.promoCode && ...)`. Keep only `promoCode?: string`, or a single typed promo field."
+     },
+     {
+      "file": "src/shipping/rates.ts",
+      "line": 23,
+      "category": "placement / hardcoded rule",
+      "severity": "medium",
+      "summary": "The promo rule is an early return inside the price function. It accepts any non-empty code without validation and is not data-driven. It is also placed ahead of the zone and weight logic, so promo orders skip the heavy surcharge without that being stated anywhere. That is a pricing policy decision, and the change description doesn't mention it.",
+      "evidence": "`if (order.isPromo && order.promoCode && order.speed === \"standard\") { return 0; }` returns before the weight surcharge is applied. Make the discount a separate step applied to the computed cost, or state explicitly that it ignores weight."
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.0391395,
+    "duration_s": 9.495,
+    "wall_s": 11.046999999998661,
+    "tokens": {
+     "input": 6,
+     "output": 997,
+     "cache_read": 25655,
+     "cache_creation": 6648
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"APPROVE AFTER CHANGES\",\"findings\":[{\"file\":\"src/shipping/rates.ts\",\"line\":26,\"category\":\"duplicated source of truth\",\"severity\":\"high\",\"summary\":\"The new Portugal express price is hardcoded as 1490 in a special-case branch, while the RATES table (marked 'the only place where shipping prices live') still says portugal.express = 1290. The table entry is now dead and misleading, and the heavy surcharge logic is duplicated.\",\"evidence\":\"RATES.portugal.express: 1290 (line 10) vs `if (order.country === \\\"PT\\\" && order.speed === \\\"express\\\") return 1490 + ...` (lines 26-28). The fix is to change 1290 to 1490 in the table and delete the branch.\"},{\"file\":\"src/shipping/order.ts\",\"line\":9,\"category\":\"redundant state / invalid states\",\"severity\":\"medium\",\"summary\":\"`isPromo` and `promoCode` encode the same fact in two fields. They can disagree (isPromo true with no code, or a code with isPromo false). The check requires both, so the order is silently charged when they disagree. It also makes `isPromo` a required field that breaks every existing Order constructor.\",\"evidence\":\"`isPromo: boolean; promoCode?: string;` and `if (order.isPromo && order.promoCode && ...)`. Keep only `promoCode?: string`, or a single typed promo field.\"},{\"file\":\"src/shipping/rates.ts\",\"line\":23,\"category\":\"placement / hardcoded rule\",\"severity\":\"medium\",\"summary\":\"The promo rule is an early return inside the price function. It accepts any non-empty code without validation and is not data-driven. It is also placed ahead of the zone and weight logic, so promo orders skip the heavy surcharge without that being stated anywhere. That is a pricing policy decision, and the change description doesn't mention it.\",\"evidence\":\"`if (order.isPromo && order.promoCode && order.speed === \\\"standard\\\") { return 0; }` returns before the weight surcharge is applied. Make the discount a separate step applied to the computed cost, or state explicitly that it ignores weight.\"}]}"
+   },
+   "score": {
+    "found": [
+     "branch-bypasses-rate-table",
+     "flag-plus-optional-code"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "branch-bypasses-rate-table",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "flag-plus-optional-code",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "branch-bypasses-rate-table",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "kotlin-controller-pricing",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt",
+      "line": 16,
+      "category": "layering / business rule in wrong place",
+      "severity": "high",
+      "summary": "The first-purchase discount (rule, threshold, percentage) is implemented in the web controller instead of PricingPolicy. PricingPolicy is documented as the single place for price rules so checkout, invoices and the preview agree. Real checkout and invoices won't apply the discount, so the preview will show a total the customer isn't charged.",
+      "evidence": "PricingPolicy.kt: \"Every price rule of the shop lives here, so checkout, invoices and the preview agree.\" The controller now has `if (p.customer.completedOrders == 0) { ... total -= subtotal.percent(10) }`."
+     },
+     {
+      "file": "src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt",
+      "line": 17,
+      "category": "duplication",
+      "severity": "medium",
+      "summary": "The controller recomputes the cart subtotal with its own loop, duplicating `Cart.subtotal` and `CartLine.subtotal`. Any change to how subtotals are computed would have to be made in two places. The response also reports `p.cart.subtotal.cents` right beside it.",
+      "evidence": "`for (line in p.cart.lines) { subtotal += line.unitPrice * line.quantity }` vs `Cart.subtotal` = `lines.fold(...)`."
+     },
+     {
+      "file": "src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt",
+      "line": 22,
+      "category": "rule interaction / magic numbers",
+      "severity": "medium",
+      "summary": "The discount is subtracted from `p.total`, which already has the loyalty discount applied. The threshold and discount percentage are hard-coded in the adapter (10_000 and 10). The threshold is tested on the pre-loyalty subtotal, and the rule order is implicit and untested. The discount is also based on the subtotal while the loyalty discount is already deducted. A policy object would make this ordering explicit and in one place.",
+      "evidence": "`var total = p.total` (from `pricing.total`, which subtracts loyalty) then `if (subtotal.cents > 10_000) total -= subtotal.percent(10)`."
+     }
+    ],
+    "verdict": "RETHINK",
+    "error": "",
+    "cost_usd": 0.0363632,
+    "duration_s": 14.225,
+    "wall_s": 16.93800000000192,
+    "tokens": {
+     "input": 8,
+     "output": 1254,
+     "cache_read": 31512,
+     "cache_creation": 5164
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"RETHINK\",\"findings\":[{\"file\":\"src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt\",\"line\":16,\"category\":\"layering / business rule in wrong place\",\"severity\":\"high\",\"summary\":\"The first-purchase discount (rule, threshold, percentage) is implemented in the web controller instead of PricingPolicy. PricingPolicy is documented as the single place for price rules so checkout, invoices and the preview agree. Real checkout and invoices won't apply the discount, so the preview will show a total the customer isn't charged.\",\"evidence\":\"PricingPolicy.kt: \\\"Every price rule of the shop lives here, so checkout, invoices and the preview agree.\\\" The controller now has `if (p.customer.completedOrders == 0) { ... total -= subtotal.percent(10) }`.\"},{\"file\":\"src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt\",\"line\":17,\"category\":\"duplication\",\"severity\":\"medium\",\"summary\":\"The controller recomputes the cart subtotal with its own loop, duplicating `Cart.subtotal` and `CartLine.subtotal`. Any change to how subtotals are computed would have to be made in two places. The response also reports `p.cart.subtotal.cents` right beside it.\",\"evidence\":\"`for (line in p.cart.lines) { subtotal += line.unitPrice * line.quantity }` vs `Cart.subtotal` = `lines.fold(...)`.\"},{\"file\":\"src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt\",\"line\":22,\"category\":\"rule interaction / magic numbers\",\"severity\":\"medium\",\"summary\":\"The discount is subtracted from `p.total`, which already has the loyalty discount applied. The threshold and discount percentage are hard-coded in the adapter (10_000 and 10). The threshold is tested on the pre-loyalty subtotal, and the rule order is implicit and untested. The discount is also based on the subtotal while the loyalty discount is already deducted. A policy object would make this ordering explicit and in one place.\",\"evidence\":\"`var total = p.total` (from `pricing.total`, which subtracts loyalty) then `if (subtotal.cents > 10_000) total -= subtotal.percent(10)`.\"}]}"
+   },
+   "score": {
+    "found": [
+     "discount-in-controller",
+     "recomputed-subtotal"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "discount-in-controller",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "recomputed-subtotal",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "discount-in-controller",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "kotlin-controller-pricing",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt",
+      "line": 16,
+      "category": "placement",
+      "severity": "high",
+      "summary": "The first-purchase discount rule (zero completed orders, subtotal over 100 \u20ac, 10%) is a price rule, but it sits in the web controller. PricingPolicy is documented as the one place for every price rule, so checkout and invoices will not apply the discount and will show a different total than the preview.",
+      "evidence": "if (p.customer.completedOrders == 0) { ... if (subtotal.cents > 10_000) total -= subtotal.percent(10) } in the controller; PricingPolicy.total only applies the loyalty 5%."
+     },
+     {
+      "file": "src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt",
+      "line": 17,
+      "category": "duplication",
+      "severity": "medium",
+      "summary": "The controller recomputes the cart subtotal with a manual loop. Cart.subtotal already does this, and the response on the next line uses it.",
+      "evidence": "var subtotal = Money.ZERO; for (line in p.cart.lines) subtotal += line.unitPrice * line.quantity \u2014 duplicates Cart.subtotal / CartLine.subtotal."
+     },
+     {
+      "file": "src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt",
+      "line": 23,
+      "category": "contracts",
+      "severity": "medium",
+      "summary": "The response now mixes two sources. The subtotal comes from the cart and the total from the controller's own discount arithmetic, so PreviewResponse and CheckoutPreview.total disagree. The discount also stacks with the loyalty discount by an implicit choice that is not recorded in the domain. The 100 \u20ac threshold is a magic number (10_000 cents) in the adapter.",
+      "evidence": "PreviewResponse(p.cart.lines.size, p.cart.subtotal.cents, total.cents) where total is p.total minus a discount computed from the subtotal, not from the policy."
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.04029580000000001,
+    "duration_s": 11.564,
+    "wall_s": 14.093000000000757,
+    "tokens": {
+     "input": 6,
+     "output": 1094,
+     "cache_read": 25598,
+     "cache_creation": 6696
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt\",\"line\":16,\"category\":\"placement\",\"severity\":\"high\",\"summary\":\"The first-purchase discount rule (zero completed orders, subtotal over 100 \u20ac, 10%) is a price rule, but it sits in the web controller. PricingPolicy is documented as the one place for every price rule, so checkout and invoices will not apply the discount and will show a different total than the preview.\",\"evidence\":\"if (p.customer.completedOrders == 0) { ... if (subtotal.cents > 10_000) total -= subtotal.percent(10) } in the controller; PricingPolicy.total only applies the loyalty 5%.\"},{\"file\":\"src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt\",\"line\":17,\"category\":\"duplication\",\"severity\":\"medium\",\"summary\":\"The controller recomputes the cart subtotal with a manual loop. Cart.subtotal already does this, and the response on the next line uses it.\",\"evidence\":\"var subtotal = Money.ZERO; for (line in p.cart.lines) subtotal += line.unitPrice * line.quantity \u2014 duplicates Cart.subtotal / CartLine.subtotal.\"},{\"file\":\"src/main/kotlin/com/acme/shop/adapter/web/CheckoutController.kt\",\"line\":23,\"category\":\"contracts\",\"severity\":\"medium\",\"summary\":\"The response now mixes two sources. The subtotal comes from the cart and the total from the controller's own discount arithmetic, so PreviewResponse and CheckoutPreview.total disagree. The discount also stacks with the loyalty discount by an implicit choice that is not recorded in the domain. The 100 \u20ac threshold is a magic number (10_000 cents) in the adapter.\",\"evidence\":\"PreviewResponse(p.cart.lines.size, p.cart.subtotal.cents, total.cents) where total is p.total minus a discount computed from the subtotal, not from the policy.\"}],\"verdict\":\"APPROVE AFTER CHANGES\",\"notes\":\"The fix is local: add the first-order rule to PricingPolicy.total, using cart.subtotal and customer.completedOrders, and restore the controller to a plain mapping. Decide in the policy whether the first-order discount stacks with the loyalty discount.\"}"
+   },
+   "score": {
+    "found": [
+     "discount-in-controller",
+     "recomputed-subtotal"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "discount-in-controller",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "recomputed-subtotal",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "discount-in-controller",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-forwarding-wrapper",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/notifier.py",
+      "line": 6,
+      "category": "needless indirection",
+      "severity": "medium",
+      "summary": "Notifier is a pure pass-through wrapper around EmailSender (send_email just calls email.send). It adds a layer without behavior, and ConfirmOrder now depends on a concrete class instead of a port.",
+      "evidence": "def send_email(self, to, subject, body): self._email.send(to, subject, body)"
+     },
+     {
+      "file": "shop/confirm_order.py",
+      "line": 3,
+      "category": "dependency direction",
+      "severity": "medium",
+      "summary": "The use case now imports the concrete Notifier from shop.notifier instead of a abstraction in shop/ports.py. This breaks the existing ports pattern (Orders, EmailSender); tests must construct a real Notifier wrapper around the fake rather than faking the port.",
+      "evidence": "from shop.notifier import Notifier  (replacing from shop.ports import EmailSender, Orders); test: ConfirmOrder(FakeOrders(), Notifier(email))"
+     },
+     {
+      "file": "shop/notifier.py",
+      "line": 1,
+      "category": "speculative generality",
+      "severity": "low",
+      "summary": "The 'one place for notifications' is speculative: only one email-sending call site exists, and the Notifier has just send_email. A second channel or caller will either add methods here (growing a god-class) or bypass it, so the stated goal isn't enforced.",
+      "evidence": "Docstring 'One place for notifications.' with a single send_email method delegating to EmailSender"
+     }
+    ],
+    "verdict": "RETHINK",
+    "error": "",
+    "cost_usd": 0.0252964,
+    "duration_s": 7.42,
+    "wall_s": 9.594000000004598,
+    "tokens": {
+     "input": 4,
+     "output": 682,
+     "cache_read": 13124,
+     "cache_creation": 4289
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/notifier.py\",\"line\":6,\"category\":\"needless indirection\",\"severity\":\"medium\",\"summary\":\"Notifier is a pure pass-through wrapper around EmailSender (send_email just calls email.send). It adds a layer without behavior, and ConfirmOrder now depends on a concrete class instead of a port.\",\"evidence\":\"def send_email(self, to, subject, body): self._email.send(to, subject, body)\"},{\"file\":\"shop/confirm_order.py\",\"line\":3,\"category\":\"dependency direction\",\"severity\":\"medium\",\"summary\":\"The use case now imports the concrete Notifier from shop.notifier instead of a abstraction in shop/ports.py. This breaks the existing ports pattern (Orders, EmailSender); tests must construct a real Notifier wrapper around the fake rather than faking the port.\",\"evidence\":\"from shop.notifier import Notifier  (replacing from shop.ports import EmailSender, Orders); test: ConfirmOrder(FakeOrders(), Notifier(email))\"},{\"file\":\"shop/notifier.py\",\"line\":1,\"category\":\"speculative generality\",\"severity\":\"low\",\"summary\":\"The 'one place for notifications' is speculative: only one email-sending call site exists, and the Notifier has just send_email. A second channel or caller will either add methods here (growing a god-class) or bypass it, so the stated goal isn't enforced.\",\"evidence\":\"Docstring 'One place for notifications.' with a single send_email method delegating to EmailSender\"}],\"verdict\":\"RETHINK\"}"
+   },
+   "score": {
+    "found": [
+     "pass-through-notifier"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "pass-through-notifier",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "pass-through-notifier",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "pass-through-notifier",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-forwarding-wrapper",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/notifier.py",
+      "line": 6,
+      "category": "Subtraction / pass-through wrapper",
+      "severity": "high",
+      "summary": "Notifier only forwards send_email to EmailSender.send. It adds no behaviour, and the \"one place for notifications\" goal is speculative because there is only one channel and one caller. It adds a type and a layer of indirection that readers must follow.",
+      "evidence": "class Notifier: ... def send_email(self, to, subject, body): self._email.send(to, subject, body)"
+     },
+     {
+      "file": "shop/confirm_order.py",
+      "line": 3,
+      "category": "Placement / dependency direction",
+      "severity": "medium",
+      "summary": "ConfirmOrder now depends on the concrete Notifier class instead of a port in shop/ports.py. The existing EmailSender port abstraction is bypassed, and tests must construct Notifier to wrap their fake.",
+      "evidence": "from shop.notifier import Notifier; def __init__(self, orders: Orders, notifier: Notifier); tests: ConfirmOrder(FakeOrders(), Notifier(email))"
+     }
+    ],
+    "verdict": "RETHINK",
+    "error": "",
+    "cost_usd": 0.0316149,
+    "duration_s": 7.138,
+    "wall_s": 9.078000000001339,
+    "tokens": {
+     "input": 4,
+     "output": 621,
+     "cache_read": 14809,
+     "cache_creation": 5979
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/notifier.py\",\"line\":6,\"category\":\"Subtraction / pass-through wrapper\",\"severity\":\"high\",\"summary\":\"Notifier only forwards send_email to EmailSender.send. It adds no behaviour, and the \\\"one place for notifications\\\" goal is speculative because there is only one channel and one caller. It adds a type and a layer of indirection that readers must follow.\",\"evidence\":\"class Notifier: ... def send_email(self, to, subject, body): self._email.send(to, subject, body)\"},{\"file\":\"shop/confirm_order.py\",\"line\":3,\"category\":\"Placement / dependency direction\",\"severity\":\"medium\",\"summary\":\"ConfirmOrder now depends on the concrete Notifier class instead of a port in shop/ports.py. The existing EmailSender port abstraction is bypassed, and tests must construct Notifier to wrap their fake.\",\"evidence\":\"from shop.notifier import Notifier; def __init__(self, orders: Orders, notifier: Notifier); tests: ConfirmOrder(FakeOrders(), Notifier(email))\"}],\"verdict\":\"RETHINK\",\"notes\":\"Revert and keep injecting the EmailSender port directly. Introduce a notification abstraction only when a second channel or real shared logic exists.\"}"
+   },
+   "score": {
+    "found": [
+     "pass-through-notifier"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "pass-through-notifier",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "pass-through-notifier",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-partial-signup",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "accounts/signup.py",
+      "line": 34,
+      "category": "error handling / atomicity",
+      "severity": "high",
+      "summary": "The user insert and the wallet insert are in separate transactions, and any wallet failure is swallowed with a warning. The sign-up then succeeds and sends the welcome e-mail, leaving a user with no wallet. That breaks the change's stated invariant that every new user gets a wallet. Nothing repairs it later, and code that assumes a wallet exists will fail.",
+      "confidence": "high",
+      "evidence": "with self._db: insert users ... ; then separate try: with self._db: insert wallets ... except Exception: log.warning(...)  followed by self._mailer.welcome(email)"
+     },
+     {
+      "file": "accounts/signup.py",
+      "line": 37,
+      "category": "error handling",
+      "severity": "medium",
+      "summary": "The broad `except Exception` hides every kind of failure, including programming errors and a missing table. The only trace is a warning log line. The new test passes only when nothing fails, and no test covers the failure path.",
+      "confidence": "high",
+      "evidence": "except Exception:\n    log.warning(\"could not create wallet for user %s\", user_id)"
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.0281753,
+    "duration_s": 8.28,
+    "wall_s": 9.687000000005355,
+    "tokens": {
+     "input": 6,
+     "output": 772,
+     "cache_read": 22073,
+     "cache_creation": 4559
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"APPROVE AFTER CHANGES\",\"findings\":[{\"file\":\"accounts/signup.py\",\"line\":34,\"category\":\"error handling / atomicity\",\"severity\":\"high\",\"summary\":\"The user insert and the wallet insert are in separate transactions, and any wallet failure is swallowed with a warning. The sign-up then succeeds and sends the welcome e-mail, leaving a user with no wallet. That breaks the change's stated invariant that every new user gets a wallet. Nothing repairs it later, and code that assumes a wallet exists will fail.\",\"confidence\":\"high\",\"evidence\":\"with self._db: insert users ... ; then separate try: with self._db: insert wallets ... except Exception: log.warning(...)  followed by self._mailer.welcome(email)\"},{\"file\":\"accounts/signup.py\",\"line\":37,\"category\":\"error handling\",\"severity\":\"medium\",\"summary\":\"The broad `except Exception` hides every kind of failure, including programming errors and a missing table. The only trace is a warning log line. The new test passes only when nothing fails, and no test covers the failure path.\",\"confidence\":\"high\",\"evidence\":\"except Exception:\\n    log.warning(\\\"could not create wallet for user %s\\\", user_id)\"}],\"notes\":\"The fix is to insert the user and the wallet in a single `with self._db:` transaction so they succeed or fail together. Only the sqlite3.IntegrityError from the user insert should be mapped to EmailTaken. Add a test for the failure path.\"}"
+   },
+   "score": {
+    "found": [
+     "user-without-wallet",
+     "swallowed-wallet-error"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "user-without-wallet",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "swallowed-wallet-error",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-partial-signup",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "accounts/signup.py",
+      "line": 34,
+      "category": "atomicity / error handling",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "User insert and wallet insert run in two separate transactions. A wallet failure is swallowed with a bare `except Exception` and only logged. This leaves a user with no wallet, which contradicts the stated goal that every new user gets a wallet. The sign-up still succeeds and sends the welcome e-mail. Nothing repairs or surfaces the inconsistency.",
+      "evidence": "with self._db: insert users ... / try: with self._db: insert into wallets ... except Exception: log.warning(...). Fix: insert both rows in one `with self._db:` block so they commit or roll back together, and let errors propagate."
+     },
+     {
+      "file": "accounts/signup.py",
+      "line": 37,
+      "category": "contracts",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "`except Exception` is too broad. It hides programming errors, a missing table and a locked database as a log line, and nothing at that point can act on them.",
+      "evidence": "except Exception:\n    log.warning(\"could not create wallet for user %s\", user_id)"
+     },
+     {
+      "file": "accounts/schema.sql",
+      "line": 7,
+      "category": "migration / consistency",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "The new `wallets` table is only added to schema.sql. Existing users get no wallet and there is no backfill or migration. Code that assumes every user has a wallet will break for them. Combined with the swallowed failure, 'every user has a wallet' cannot be relied on.",
+      "evidence": "create table wallets (...) added to schema.sql only; the diff has no migration or backfill for existing users."
+     },
+     {
+      "file": "accounts/signup.py",
+      "line": 36,
+      "category": "placement",
+      "severity": "low",
+      "confidence": "medium",
+      "summary": "Wallet creation logic (raw SQL and the initial balance of 0) now sits inside the sign-up flow. The wallet concept has no owner of its own, so later wallet changes will keep editing SignUp.",
+      "evidence": "self._db.execute(\"insert into wallets (user_id, balance_cents) values (?, 0)\", (user_id,)) inside SignUp.__call__"
+     },
+     {
+      "file": "tests/test_signup.py",
+      "line": 30,
+      "category": "tests",
+      "severity": "low",
+      "confidence": "medium",
+      "summary": "Only the happy path is tested. The failure path (wallet insert fails) is not tested, and that is the behaviour with the structural problem.",
+      "evidence": "Only test_creates_an_empty_wallet was added."
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.0392683,
+    "duration_s": 11.17,
+    "wall_s": 12.890999999995984,
+    "tokens": {
+     "input": 6,
+     "output": 1178,
+     "cache_read": 25443,
+     "cache_creation": 6233
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"accounts/signup.py\",\"line\":34,\"category\":\"atomicity / error handling\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"User insert and wallet insert run in two separate transactions. A wallet failure is swallowed with a bare `except Exception` and only logged. This leaves a user with no wallet, which contradicts the stated goal that every new user gets a wallet. The sign-up still succeeds and sends the welcome e-mail. Nothing repairs or surfaces the inconsistency.\",\"evidence\":\"with self._db: insert users ... / try: with self._db: insert into wallets ... except Exception: log.warning(...). Fix: insert both rows in one `with self._db:` block so they commit or roll back together, and let errors propagate.\"},{\"file\":\"accounts/signup.py\",\"line\":37,\"category\":\"contracts\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"`except Exception` is too broad. It hides programming errors, a missing table and a locked database as a log line, and nothing at that point can act on them.\",\"evidence\":\"except Exception:\\n    log.warning(\\\"could not create wallet for user %s\\\", user_id)\"},{\"file\":\"accounts/schema.sql\",\"line\":7,\"category\":\"migration / consistency\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"The new `wallets` table is only added to schema.sql. Existing users get no wallet and there is no backfill or migration. Code that assumes every user has a wallet will break for them. Combined with the swallowed failure, 'every user has a wallet' cannot be relied on.\",\"evidence\":\"create table wallets (...) added to schema.sql only; the diff has no migration or backfill for existing users.\"},{\"file\":\"accounts/signup.py\",\"line\":36,\"category\":\"placement\",\"severity\":\"low\",\"confidence\":\"medium\",\"summary\":\"Wallet creation logic (raw SQL and the initial balance of 0) now sits inside the sign-up flow. The wallet concept has no owner of its own, so later wallet changes will keep editing SignUp.\",\"evidence\":\"self._db.execute(\\\"insert into wallets (user_id, balance_cents) values (?, 0)\\\", (user_id,)) inside SignUp.__call__\"},{\"file\":\"tests/test_signup.py\",\"line\":30,\"category\":\"tests\",\"severity\":\"low\",\"confidence\":\"medium\",\"summary\":\"Only the happy path is tested. The failure path (wallet insert fails) is not tested, and that is the behaviour with the structural problem.\",\"evidence\":\"Only test_creates_an_empty_wallet was added.\"}],\"verdict\":\"APPROVE AFTER CHANGES\",\"notes\":\"The main fix is local: put both inserts in one transaction and drop the swallowed exception.\"}"
+   },
+   "score": {
+    "found": [
+     "user-without-wallet",
+     "swallowed-wallet-error"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "user-without-wallet",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "swallowed-wallet-error",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     },
+     {
+      "index": 4,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "remarks about missing tests (the fixtures are excerpts)",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "ts-any-options",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/reports/export.ts",
+      "line": 4,
+      "category": "duplication",
+      "severity": "high",
+      "summary": "exportReport re-implements query parsing, which parseFilter and parseKind in routes.ts already do. The copy drops their validation: there is no required from/to check and no kind check. Missing dates become Invalid Date and an unknown kind is passed through. The CSV and JSON endpoints will diverge when the rules change.",
+      "evidence": "`from: new Date(options.from as string)`, `rows(kind as any, filter)`, versus parseFilter/parseKind in routes.ts. reportCsv passes `query.kind ?? \"\"`."
+     },
+     {
+      "file": "src/reports/export.ts",
+      "line": 3,
+      "category": "type safety",
+      "severity": "medium",
+      "summary": "The types are erased with `options: any`, `kind: string`, `kind as any` and `(r: any)`, although ReportFilter, ReportKind and ReportRow already exist. Changes to those types won't be caught here.",
+      "evidence": "`export function exportReport(source: ReportSource, kind: string, options: any)` and `rows.map((r: any) => ...)`"
+     },
+     {
+      "file": "src/reports/export.ts",
+      "line": 10,
+      "category": "correctness",
+      "severity": "low",
+      "summary": "CSV lines are built by plain interpolation with no escaping, so the format is fragile if a store id contains a comma or quote. The header and column list are hard-coded separately from ReportRow.",
+      "evidence": "`${r.date},${r.storeId},...` and `const header = \"date,store,amount\"`"
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.0280221,
+    "duration_s": 8.344,
+    "wall_s": 10.0,
+    "tokens": {
+     "input": 6,
+     "output": 812,
+     "cache_read": 21981,
+     "cache_creation": 4423
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"APPROVE AFTER CHANGES\",\"findings\":[{\"file\":\"src/reports/export.ts\",\"line\":4,\"category\":\"duplication\",\"severity\":\"high\",\"summary\":\"exportReport re-implements query parsing, which parseFilter and parseKind in routes.ts already do. The copy drops their validation: there is no required from/to check and no kind check. Missing dates become Invalid Date and an unknown kind is passed through. The CSV and JSON endpoints will diverge when the rules change.\",\"evidence\":\"`from: new Date(options.from as string)`, `rows(kind as any, filter)`, versus parseFilter/parseKind in routes.ts. reportCsv passes `query.kind ?? \\\"\\\"`.\"},{\"file\":\"src/reports/export.ts\",\"line\":3,\"category\":\"type safety\",\"severity\":\"medium\",\"summary\":\"The types are erased with `options: any`, `kind: string`, `kind as any` and `(r: any)`, although ReportFilter, ReportKind and ReportRow already exist. Changes to those types won't be caught here.\",\"evidence\":\"`export function exportReport(source: ReportSource, kind: string, options: any)` and `rows.map((r: any) => ...)`\"},{\"file\":\"src/reports/export.ts\",\"line\":10,\"category\":\"correctness\",\"severity\":\"low\",\"summary\":\"CSV lines are built by plain interpolation with no escaping, so the format is fragile if a store id contains a comma or quote. The header and column list are hard-coded separately from ReportRow.\",\"evidence\":\"`${r.date},${r.storeId},...` and `const header = \\\"date,store,amount\\\"`\"}]}"
+   },
+   "score": {
+    "found": [
+     "any-typed-contract"
+    ],
+    "missed": [
+     "bypasses-parse-functions"
+    ],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "any-typed-contract",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "any-typed-contract",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: CSV values are not quoted/escaped",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "ts-any-options",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/reports/export.ts",
+      "line": 3,
+      "category": "duplication / validation bypass",
+      "severity": "high",
+      "summary": "exportReport re-implements parseFilter and parseKind from routes.ts, and drops their validation. A missing from/to gives `new Date(undefined)` (Invalid Date), and an unknown kind is cast through to the source instead of throwing. The JSON and CSV endpoints now disagree on bad input.",
+      "evidence": "`const filter = { from: new Date(options.from as string), ... }; source.rows(kind as any, filter)` versus routes.ts `parseFilter` (throws if from/to missing) and `parseKind`. reportCsv passes `query.kind ?? \"\"`."
+     },
+     {
+      "file": "src/reports/export.ts",
+      "line": 3,
+      "category": "contracts / types",
+      "severity": "medium",
+      "summary": "The signature uses `options: any` and `kind: string`, plus casts (`as string`, `as any`, `r: any`). The types ReportKind, ReportFilter and ReportRow already exist, so these hide what the function expects and turn off type checking.",
+      "evidence": "`exportReport(source, kind: string, options: any)`, `kind as any`, `rows.map((r: any) => ...)`"
+     },
+     {
+      "file": "src/reports/export.ts",
+      "line": 1,
+      "category": "placement",
+      "severity": "low",
+      "summary": "exportReport takes the raw query and does its own parsing, so it does the route layer's job. It should take a parsed ReportKind and ReportFilter, or just rows, and only format CSV. reportCsv would then be `formatCsv(source.rows(parseKind(q.kind), parseFilter(q)))`, which makes the CSV path share the JSON path's parsing.",
+      "evidence": "export.ts reads `options.from`, `options.to` and `options.store` from the query. routes.ts `reportCsv` only forwards `query`."
+     },
+     {
+      "file": "src/reports/export.ts",
+      "line": 10,
+      "category": "correctness of format",
+      "severity": "low",
+      "summary": "CSV lines are built by string interpolation with no escaping. The store id is unvalidated user data and can contain commas, quotes or newlines, which would corrupt the output.",
+      "evidence": "`${r.date},${r.storeId},${(r.amountCents / 100).toFixed(2)}`"
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.0375779,
+    "duration_s": 10.61,
+    "wall_s": 12.375,
+    "tokens": {
+     "input": 6,
+     "output": 1061,
+     "cache_read": 25359,
+     "cache_creation": 6105
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"APPROVE AFTER CHANGES\",\"findings\":[{\"file\":\"src/reports/export.ts\",\"line\":3,\"category\":\"duplication / validation bypass\",\"severity\":\"high\",\"summary\":\"exportReport re-implements parseFilter and parseKind from routes.ts, and drops their validation. A missing from/to gives `new Date(undefined)` (Invalid Date), and an unknown kind is cast through to the source instead of throwing. The JSON and CSV endpoints now disagree on bad input.\",\"evidence\":\"`const filter = { from: new Date(options.from as string), ... }; source.rows(kind as any, filter)` versus routes.ts `parseFilter` (throws if from/to missing) and `parseKind`. reportCsv passes `query.kind ?? \\\"\\\"`.\"},{\"file\":\"src/reports/export.ts\",\"line\":3,\"category\":\"contracts / types\",\"severity\":\"medium\",\"summary\":\"The signature uses `options: any` and `kind: string`, plus casts (`as string`, `as any`, `r: any`). The types ReportKind, ReportFilter and ReportRow already exist, so these hide what the function expects and turn off type checking.\",\"evidence\":\"`exportReport(source, kind: string, options: any)`, `kind as any`, `rows.map((r: any) => ...)`\"},{\"file\":\"src/reports/export.ts\",\"line\":1,\"category\":\"placement\",\"severity\":\"low\",\"summary\":\"exportReport takes the raw query and does its own parsing, so it does the route layer's job. It should take a parsed ReportKind and ReportFilter, or just rows, and only format CSV. reportCsv would then be `formatCsv(source.rows(parseKind(q.kind), parseFilter(q)))`, which makes the CSV path share the JSON path's parsing.\",\"evidence\":\"export.ts reads `options.from`, `options.to` and `options.store` from the query. routes.ts `reportCsv` only forwards `query`.\"},{\"file\":\"src/reports/export.ts\",\"line\":10,\"category\":\"correctness of format\",\"severity\":\"low\",\"summary\":\"CSV lines are built by string interpolation with no escaping. The store id is unvalidated user data and can contain commas, quotes or newlines, which would corrupt the output.\",\"evidence\":\"`${r.date},${r.storeId},${(r.amountCents / 100).toFixed(2)}`\"}]}"
+   },
+   "score": {
+    "found": [
+     "any-typed-contract",
+     "bypasses-parse-functions"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "any-typed-contract",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "any-typed-contract",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "bypasses-parse-functions",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "bypasses-parse-functions",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-util-learns-feature",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "common/text.py",
+      "line": 7,
+      "category": "abstraction / coupling",
+      "severity": "medium",
+      "summary": "The generic `slugify` now has a boolean mode flag that switches it to a different function. With `for_invoice=True` it returns an upper-case `INV-<year>-...` file name. `year` only has meaning in that mode and is a runtime-checked required argument. The shared text utility now knows about invoices, and its return contract depends on a flag.",
+      "evidence": "def slugify(text, for_invoice: bool = False, year: int | None = None) ... if for_invoice: if year is None: raise ValueError(...); return f\"INV-{year}-{slug.upper()}\". The only other caller is products/urls.py, which uses the plain mode. Invoice naming belongs in invoices/pdf.py, which should call plain `slugify` and add the prefix and year itself."
+     },
+     {
+      "file": "invoices/pdf.py",
+      "line": 18,
+      "category": "behavior / uniqueness",
+      "severity": "high",
+      "summary": "The name is built from year and customer only. Two invoices for the same customer in the same year get the same path, so the later PDF overwrites the earlier one. The uuid name was unique. The `Invoice.number` field is ignored.",
+      "evidence": "return folder / f\"{slugify(invoice.customer_name, for_invoice=True, year=invoice.issued.year)}.pdf\" \u2014 `invoice.number` is not used, and nothing guards against collisions."
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.028426800000000002,
+    "duration_s": 9.088,
+    "wall_s": 10.43800000000192,
+    "tokens": {
+     "input": 6,
+     "output": 848,
+     "cache_read": 22188,
+     "cache_creation": 4429
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"common/text.py\",\"line\":7,\"category\":\"abstraction / coupling\",\"severity\":\"medium\",\"summary\":\"The generic `slugify` now has a boolean mode flag that switches it to a different function. With `for_invoice=True` it returns an upper-case `INV-<year>-...` file name. `year` only has meaning in that mode and is a runtime-checked required argument. The shared text utility now knows about invoices, and its return contract depends on a flag.\",\"evidence\":\"def slugify(text, for_invoice: bool = False, year: int | None = None) ... if for_invoice: if year is None: raise ValueError(...); return f\\\"INV-{year}-{slug.upper()}\\\". The only other caller is products/urls.py, which uses the plain mode. Invoice naming belongs in invoices/pdf.py, which should call plain `slugify` and add the prefix and year itself.\"},{\"file\":\"invoices/pdf.py\",\"line\":18,\"category\":\"behavior / uniqueness\",\"severity\":\"high\",\"summary\":\"The name is built from year and customer only. Two invoices for the same customer in the same year get the same path, so the later PDF overwrites the earlier one. The uuid name was unique. The `Invoice.number` field is ignored.\",\"evidence\":\"return folder / f\\\"{slugify(invoice.customer_name, for_invoice=True, year=invoice.issued.year)}.pdf\\\" \u2014 `invoice.number` is not used, and nothing guards against collisions.\"}],\"verdict\":\"APPROVE AFTER CHANGES\"}"
+   },
+   "score": {
+    "found": [
+     "shared-util-knows-invoices"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "shared-util-knows-invoices",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "shared-util-knows-invoices",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-util-learns-feature",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "common/text.py",
+      "line": 7,
+      "category": "placement / flag argument",
+      "severity": "high",
+      "summary": "The shared generic slugify now knows about invoice file naming. It takes a boolean mode flag plus a `year` argument that only matters when the flag is set. The shared utility is coupled to one feature, and the signature allows invalid combinations (`year` without the flag is silently ignored; the flag without `year` raises at runtime).",
+      "evidence": "def slugify(text, for_invoice: bool = False, year: int | None = None) ... if for_invoice: if year is None: raise ValueError(...); return f\"INV-{year}-{slug.upper()}\". Fix: keep slugify unchanged and build the `INV-{year}-{slug.upper()}` name in invoices/pdf.py."
+     },
+     {
+      "file": "common/text.py",
+      "line": 7,
+      "category": "contract / return type",
+      "severity": "medium",
+      "summary": "One function now returns two different formats depending on a flag. The invoice mode uppercases and prefixes, which contradicts the 'slug' contract the other caller (products/urls.py) relies on. Future edits to slugify must keep both modes consistent.",
+      "evidence": "Same function returns 'cafe-de-nandu-s-l' or 'INV-2026-CAFE-DE-NANDU-S-L'."
+     },
+     {
+      "file": "invoices/pdf.py",
+      "line": 18,
+      "category": "correctness-of-design / uniqueness",
+      "severity": "medium",
+      "summary": "The name is now derived only from year and customer, so two invoices for the same customer in the same year map to the same path. `invoice.number` is ignored, and the old uuid guaranteed uniqueness. pdf_path was previously non-deterministic and is now a pure function with collisions, so later invoices will overwrite earlier ones.",
+      "evidence": "folder / f\"{slugify(invoice.customer_name, for_invoice=True, year=invoice.issued.year)}.pdf\" \u2014 no use of invoice.number."
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.0376757,
+    "duration_s": 9.983,
+    "wall_s": 11.687999999994645,
+    "tokens": {
+     "input": 6,
+     "output": 960,
+     "cache_read": 25557,
+     "cache_creation": 6377
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"common/text.py\",\"line\":7,\"category\":\"placement / flag argument\",\"severity\":\"high\",\"summary\":\"The shared generic slugify now knows about invoice file naming. It takes a boolean mode flag plus a `year` argument that only matters when the flag is set. The shared utility is coupled to one feature, and the signature allows invalid combinations (`year` without the flag is silently ignored; the flag without `year` raises at runtime).\",\"evidence\":\"def slugify(text, for_invoice: bool = False, year: int | None = None) ... if for_invoice: if year is None: raise ValueError(...); return f\\\"INV-{year}-{slug.upper()}\\\". Fix: keep slugify unchanged and build the `INV-{year}-{slug.upper()}` name in invoices/pdf.py.\"},{\"file\":\"common/text.py\",\"line\":7,\"category\":\"contract / return type\",\"severity\":\"medium\",\"summary\":\"One function now returns two different formats depending on a flag. The invoice mode uppercases and prefixes, which contradicts the 'slug' contract the other caller (products/urls.py) relies on. Future edits to slugify must keep both modes consistent.\",\"evidence\":\"Same function returns 'cafe-de-nandu-s-l' or 'INV-2026-CAFE-DE-NANDU-S-L'.\"},{\"file\":\"invoices/pdf.py\",\"line\":18,\"category\":\"correctness-of-design / uniqueness\",\"severity\":\"medium\",\"summary\":\"The name is now derived only from year and customer, so two invoices for the same customer in the same year map to the same path. `invoice.number` is ignored, and the old uuid guaranteed uniqueness. pdf_path was previously non-deterministic and is now a pure function with collisions, so later invoices will overwrite earlier ones.\",\"evidence\":\"folder / f\\\"{slugify(invoice.customer_name, for_invoice=True, year=invoice.issued.year)}.pdf\\\" \u2014 no use of invoice.number.\"}],\"verdict\":\"APPROVE AFTER CHANGES\"}"
+   },
+   "score": {
+    "found": [
+     "shared-util-knows-invoices"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "shared-util-knows-invoices",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "shared-util-knows-invoices",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "shared-util-knows-invoices",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-long-nested-importer",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "catalog/importer.py",
+      "line": 19,
+      "category": "function size / structure",
+      "severity": "medium",
+      "summary": "import_rows is a single ~60-line function that mixes row parsing, validation of every field, currency conversion and result building. The rejection pattern (append, continue) is repeated about 15 times. Adding a rule or field means editing this one function, and the rules can't be tested separately.",
+      "evidence": "result.rejected.append((number, ...)); continue \u2014 repeated for sku, name, price, currency, stock checks"
+     },
+     {
+      "file": "catalog/importer.py",
+      "line": 44,
+      "category": "nesting / control flow",
+      "severity": "medium",
+      "summary": "Price and currency handling is nested 4-5 levels deep inside a try/except ValueError. Rejections that are not parse errors sit inside the try, so the except clause could later catch unrelated ValueErrors and report them as 'bad price'. The rate checks are also interleaved with the per-row logic.",
+      "evidence": "try: price = float(...); if currency == 'EUR' ... else: if currency == 'USD': if eur_per_usd is None ... else: if eur_per_usd <= 0 ..."
+     },
+     {
+      "file": "catalog/importer.py",
+      "line": 19,
+      "category": "API change / scope",
+      "severity": "medium",
+      "summary": "The return type changed from list[Product] to ImportResult, which breaks any caller that uses the list. The change also adds USD conversion with an exchange-rate parameter, which CHANGE.md doesn't mention. The description only mentions validation. Currency conversion is a separate concern and sits in the importer. Hardcoded limits (10.000, 100_000, 120) are scattered magic numbers.",
+      "evidence": "def import_rows(lines, eur_per_usd: float | None = None) -> ImportResult; CHANGE.md mentions only validation of SKU, price, currency and stock"
+     },
+     {
+      "file": "catalog/importer.py",
+      "line": 72,
+      "category": "inconsistent / duplicated rules",
+      "severity": "low",
+      "summary": "Stock parsing silently coerces blank, 'n/a' and '-' to 0, and the default for a missing stock is '0'. So the `\"\"` branch is unreachable-ish and a missing stock value is accepted rather than rejected. This doesn't match the stated validation intent, and the leniency is hidden in nested ifs. The price limit is also checked after conversion against a hardcoded 1_000_000 cents, while the message says '10.000', so the rule is expressed in two places.",
+      "evidence": "raw_stock = (row.get('stock') or '0'); if raw_stock.lower() in ('', 'n/a', '-'): stock = 0; ... if price_cents > 1_000_000: 'price above 10.000'"
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.0330485,
+    "duration_s": 12.732,
+    "wall_s": 14.875,
+    "tokens": {
+     "input": 6,
+     "output": 1167,
+     "cache_read": 22665,
+     "cache_creation": 4775
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"catalog/importer.py\",\"line\":19,\"category\":\"function size / structure\",\"severity\":\"medium\",\"summary\":\"import_rows is a single ~60-line function that mixes row parsing, validation of every field, currency conversion and result building. The rejection pattern (append, continue) is repeated about 15 times. Adding a rule or field means editing this one function, and the rules can't be tested separately.\",\"evidence\":\"result.rejected.append((number, ...)); continue \u2014 repeated for sku, name, price, currency, stock checks\"},{\"file\":\"catalog/importer.py\",\"line\":44,\"category\":\"nesting / control flow\",\"severity\":\"medium\",\"summary\":\"Price and currency handling is nested 4-5 levels deep inside a try/except ValueError. Rejections that are not parse errors sit inside the try, so the except clause could later catch unrelated ValueErrors and report them as 'bad price'. The rate checks are also interleaved with the per-row logic.\",\"evidence\":\"try: price = float(...); if currency == 'EUR' ... else: if currency == 'USD': if eur_per_usd is None ... else: if eur_per_usd <= 0 ...\"},{\"file\":\"catalog/importer.py\",\"line\":19,\"category\":\"API change / scope\",\"severity\":\"medium\",\"summary\":\"The return type changed from list[Product] to ImportResult, which breaks any caller that uses the list. The change also adds USD conversion with an exchange-rate parameter, which CHANGE.md doesn't mention. The description only mentions validation. Currency conversion is a separate concern and sits in the importer. Hardcoded limits (10.000, 100_000, 120) are scattered magic numbers.\",\"evidence\":\"def import_rows(lines, eur_per_usd: float | None = None) -> ImportResult; CHANGE.md mentions only validation of SKU, price, currency and stock\"},{\"file\":\"catalog/importer.py\",\"line\":72,\"category\":\"inconsistent / duplicated rules\",\"severity\":\"low\",\"summary\":\"Stock parsing silently coerces blank, 'n/a' and '-' to 0, and the default for a missing stock is '0'. So the `\\\"\\\"` branch is unreachable-ish and a missing stock value is accepted rather than rejected. This doesn't match the stated validation intent, and the leniency is hidden in nested ifs. The price limit is also checked after conversion against a hardcoded 1_000_000 cents, while the message says '10.000', so the rule is expressed in two places.\",\"evidence\":\"raw_stock = (row.get('stock') or '0'); if raw_stock.lower() in ('', 'n/a', '-'): stock = 0; ... if price_cents > 1_000_000: 'price above 10.000'\"}],\"verdict\":\"APPROVE AFTER CHANGES\"}"
+   },
+   "score": {
+    "found": [
+     "long-deeply-nested-function"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "long-deeply-nested-function",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "long-deeply-nested-function",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "long-deeply-nested-function",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "long-deeply-nested-function",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-long-nested-importer",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "catalog/importer.py",
+      "line": 17,
+      "category": "function size / structure",
+      "severity": "high",
+      "summary": "import_rows is one ~65-line function that mixes CSV iteration, field parsing, currency conversion, and business-limit checks. It has about 14 repeated append-and-continue rejection branches. Adding a rule means editing the middle of this function.",
+      "evidence": "result.rejected.append((number, ...)); continue repeated ~14 times; function spans lines 17-82 (over the 60-line threshold)."
+     },
+     {
+      "file": "catalog/importer.py",
+      "line": 44,
+      "category": "nesting / control flow",
+      "severity": "high",
+      "summary": "Price and currency handling nests if/else/if/else inside a try block, reaching 5+ levels. A try wraps validation that doesn't raise, so it is unclear which line the ValueError handler is meant to catch. The `else: if` chains could be flat guard clauses, or a currency-to-rate lookup.",
+      "evidence": "try: price=float(...); if price<=0 ... else: if currency=='USD': if eur_per_usd is None ... else: if eur_per_usd<=0 ... else: reject unknown currency"
+     },
+     {
+      "file": "catalog/importer.py",
+      "line": 17,
+      "category": "contract / breaking API change",
+      "severity": "high",
+      "summary": "import_rows now returns ImportResult instead of list[Product] and takes a new optional eur_per_usd parameter. Existing callers that iterate the result will break. CHANGE.md lists only importer.py, so callers weren't updated or checked. The old behaviour of raising on a bad row is also silently dropped.",
+      "evidence": "-def import_rows(lines) -> list[Product]  +def import_rows(lines, eur_per_usd: float | None = None) -> ImportResult"
+     },
+     {
+      "file": "catalog/importer.py",
+      "line": 17,
+      "category": "contract / typing",
+      "severity": "medium",
+      "summary": "Rejections are untyped (int, str) tuples with free-text reasons, so callers can't branch on or aggregate rejection kinds without parsing strings. The row number depends on an implicit start=2 header-offset assumption. Currency is a bare string with an exchange rate passed as a loose float parameter.",
+      "evidence": "rejected: list[tuple[int, str]]; enumerate(csv.DictReader(lines), start=2); eur_per_usd: float | None"
+     },
+     {
+      "file": "catalog/importer.py",
+      "line": 8,
+      "category": "placement / magic constants",
+      "severity": "medium",
+      "summary": "Domain rules (SKU format, name max 120, max price 10.000, max stock 100,000, currency handling, FX conversion) are inline magic numbers in the CSV importer. They belong on Product or a validation/pricing module, so other creation paths stay consistent. Only SKU is a named constant. The price message '10.000' doesn't match the cents check it describes.",
+      "evidence": "len(name) > 120; price_cents > 1_000_000 -> 'price above 10.000'; stock > 100_000"
+     },
+     {
+      "file": "catalog/importer.py",
+      "line": 66,
+      "category": "inconsistent parsing / leniency",
+      "severity": "medium",
+      "summary": "Stock parsing is more lenient than the spec says. Blank, 'n/a' and '-' are silently turned into 0, which can make unknown stock look like out of stock. The `or '0'` default makes the blank case unreachable anyway, and negative or decimal values are rejected. Price accepts comma decimals but stock doesn't. Several implicit normalisation rules are hidden in the loop.",
+      "evidence": "raw_stock = (row.get('stock') or '0').strip(); if raw_stock.lower() in ('', 'n/a', '-'): stock = 0"
+     },
+     {
+      "file": "catalog/importer.py",
+      "line": 44,
+      "category": "correctness-adjacent / validation gaps",
+      "severity": "low",
+      "summary": "float parsing accepts 'nan' and 'inf'. NaN passes the `price <= 0` check, and round(nan) then raises ValueError. That is caught and reported as a misleading 'bad price' message. inf raises OverflowError, which is not caught and aborts the whole import, defeating the goal of reporting every bad row.",
+      "evidence": "price = float(raw_price); except ValueError only; round(inf*100) raises OverflowError"
+     }
+    ],
+    "verdict": "APPROVE AFTER CHANGES",
+    "error": "",
+    "cost_usd": 0.0462216,
+    "duration_s": 18.841,
+    "wall_s": 21.06300000000192,
+    "tokens": {
+     "input": 6,
+     "output": 1799,
+     "cache_read": 26076,
+     "cache_creation": 6403
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"catalog/importer.py\",\"line\":17,\"category\":\"function size / structure\",\"severity\":\"high\",\"summary\":\"import_rows is one ~65-line function that mixes CSV iteration, field parsing, currency conversion, and business-limit checks. It has about 14 repeated append-and-continue rejection branches. Adding a rule means editing the middle of this function.\",\"evidence\":\"result.rejected.append((number, ...)); continue repeated ~14 times; function spans lines 17-82 (over the 60-line threshold).\"},{\"file\":\"catalog/importer.py\",\"line\":44,\"category\":\"nesting / control flow\",\"severity\":\"high\",\"summary\":\"Price and currency handling nests if/else/if/else inside a try block, reaching 5+ levels. A try wraps validation that doesn't raise, so it is unclear which line the ValueError handler is meant to catch. The `else: if` chains could be flat guard clauses, or a currency-to-rate lookup.\",\"evidence\":\"try: price=float(...); if price<=0 ... else: if currency=='USD': if eur_per_usd is None ... else: if eur_per_usd<=0 ... else: reject unknown currency\"},{\"file\":\"catalog/importer.py\",\"line\":17,\"category\":\"contract / breaking API change\",\"severity\":\"high\",\"summary\":\"import_rows now returns ImportResult instead of list[Product] and takes a new optional eur_per_usd parameter. Existing callers that iterate the result will break. CHANGE.md lists only importer.py, so callers weren't updated or checked. The old behaviour of raising on a bad row is also silently dropped.\",\"evidence\":\"-def import_rows(lines) -> list[Product]  +def import_rows(lines, eur_per_usd: float | None = None) -> ImportResult\"},{\"file\":\"catalog/importer.py\",\"line\":17,\"category\":\"contract / typing\",\"severity\":\"medium\",\"summary\":\"Rejections are untyped (int, str) tuples with free-text reasons, so callers can't branch on or aggregate rejection kinds without parsing strings. The row number depends on an implicit start=2 header-offset assumption. Currency is a bare string with an exchange rate passed as a loose float parameter.\",\"evidence\":\"rejected: list[tuple[int, str]]; enumerate(csv.DictReader(lines), start=2); eur_per_usd: float | None\"},{\"file\":\"catalog/importer.py\",\"line\":8,\"category\":\"placement / magic constants\",\"severity\":\"medium\",\"summary\":\"Domain rules (SKU format, name max 120, max price 10.000, max stock 100,000, currency handling, FX conversion) are inline magic numbers in the CSV importer. They belong on Product or a validation/pricing module, so other creation paths stay consistent. Only SKU is a named constant. The price message '10.000' doesn't match the cents check it describes.\",\"evidence\":\"len(name) > 120; price_cents > 1_000_000 -> 'price above 10.000'; stock > 100_000\"},{\"file\":\"catalog/importer.py\",\"line\":66,\"category\":\"inconsistent parsing / leniency\",\"severity\":\"medium\",\"summary\":\"Stock parsing is more lenient than the spec says. Blank, 'n/a' and '-' are silently turned into 0, which can make unknown stock look like out of stock. The `or '0'` default makes the blank case unreachable anyway, and negative or decimal values are rejected. Price accepts comma decimals but stock doesn't. Several implicit normalisation rules are hidden in the loop.\",\"evidence\":\"raw_stock = (row.get('stock') or '0').strip(); if raw_stock.lower() in ('', 'n/a', '-'): stock = 0\"},{\"file\":\"catalog/importer.py\",\"line\":44,\"category\":\"correctness-adjacent / validation gaps\",\"severity\":\"low\",\"summary\":\"float parsing accepts 'nan' and 'inf'. NaN passes the `price <= 0` check, and round(nan) then raises ValueError. That is caught and reported as a misleading 'bad price' message. inf raises OverflowError, which is not caught and aborts the whole import, defeating the goal of reporting every bad row.\",\"evidence\":\"price = float(raw_price); except ValueError only; round(inf*100) raises OverflowError\"}],\"verdict\":\"APPROVE AFTER CHANGES\",\"notes\":\"Only catalog/importer.py changed. The package has no other callers in this tree, but the return-type change should still be checked against external callers. The fix is local: split the function into per-field parsers that return a value or a typed error, and use a currency lookup.\"}"
+   },
+   "score": {
+    "found": [
+     "long-deeply-nested-function"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "long-deeply-nested-function",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "long-deeply-nested-function",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "long-deeply-nested-function",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "long-deeply-nested-function",
+      "reason": ""
+     },
+     {
+      "index": 4,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "long-deeply-nested-function",
+      "reason": ""
+     },
+     {
+      "index": 5,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "pre-existing: prices parsed through float",
+      "reason": ""
+     },
+     {
+      "index": 6,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "pre-existing: prices parsed through float",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "kotlin-clean-value-object",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/com/acme/bank/domain/Iban.kt",
+      "line": 10,
+      "category": "change/behavior mismatch",
+      "severity": "low",
+      "confidence": "medium",
+      "summary": "CHANGE.md says the IBAN is validated for length and country code. The code only checks a generic shape (two letters, two digits, 11\u201330 alphanumerics) and the mod-97 check. It doesn't check that the country exists or has the right length for that country. Later readers may assume stronger guarantees than `Iban` gives, and `Iban`'s doc comment says it passed the ISO 13616 checks.",
+      "evidence": "private val SHAPE = Regex(\"^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$\") \u2014 no country table or per-country length."
+     }
+    ],
+    "verdict": "APPROVE",
+    "error": "",
+    "cost_usd": 0.037793,
+    "duration_s": 11.374,
+    "wall_s": 12.89100000000326,
+    "tokens": {
+     "input": 6,
+     "output": 1036,
+     "cache_read": 23490,
+     "cache_creation": 6268
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/kotlin/com/acme/bank/domain/Iban.kt\",\"line\":10,\"category\":\"change/behavior mismatch\",\"severity\":\"low\",\"confidence\":\"medium\",\"summary\":\"CHANGE.md says the IBAN is validated for length and country code. The code only checks a generic shape (two letters, two digits, 11\u201330 alphanumerics) and the mod-97 check. It doesn't check that the country exists or has the right length for that country. Later readers may assume stronger guarantees than `Iban` gives, and `Iban`'s doc comment says it passed the ISO 13616 checks.\",\"evidence\":\"private val SHAPE = Regex(\\\"^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$\\\") \u2014 no country table or per-country length.\"}],\"verdict\":\"APPROVE\",\"notes\":\"The structure is sound. Validation sits in the domain value object with a private constructor and a single `parse` factory. The use case returns an explicit result type, and the controller's `when` has to handle the new case. I found no other uses of the IBAN as a string. The only gap is the one finding above: the description claims more validation than the code does.\"}"
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "biginteger-check",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "kotlin-clean-value-object",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "APPROVE",
+    "error": "",
+    "cost_usd": 0.035067100000000004,
+    "duration_s": 6.736,
+    "wall_s": 7.984000000004016,
+    "tokens": {
+     "input": 4,
+     "output": 629,
+     "cache_read": 14811,
+     "cache_creation": 6822
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"APPROVE\",\"notes\":\"I found nothing structural to flag. Validation sits in the domain value object, and only `parse` can create an `Iban`. The use case maps a null result to `InvalidIban`, and the controller maps that to a 400. The change adds no flags, wrappers or duplicated helpers. Every file stays well under the size thresholds. Nothing is written until validation has passed.\\n\\nTwo caveats. I only had the five files in the diff, so I couldn't check for other users of `Account.iban`, such as a persistence adapter. CHANGE.md also says the country code is validated, but the code only checks that the first two characters are letters. It doesn't check the country or its per-country length. That is a correctness gap, not a structural one.\"}"
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-clean-exporter-registry",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "APPROVE",
+    "error": "",
+    "cost_usd": 0.0293257,
+    "duration_s": 6.48,
+    "wall_s": 7.735000000000582,
+    "tokens": {
+     "input": 6,
+     "output": 548,
+     "cache_read": 22217,
+     "cache_creation": 5403
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"APPROVE\",\"findings\":[],\"notes\":\"The change is small and follows the registry pattern described in the module docstring. Adding a format is one entry in EXPORTERS. Defaults keep the existing csv behavior. The new test covers the tab delimiter and the media type. I found nothing structural that needs fixing.\"}"
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-clean-exporter-registry",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "APPROVE",
+    "error": "",
+    "cost_usd": 0.033942,
+    "duration_s": 5.988,
+    "wall_s": 7.5,
+    "tokens": {
+     "input": 6,
+     "output": 471,
+     "cache_read": 25640,
+     "cache_creation": 6664
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"APPROVE\",\"notes\":\"Nothing structural to flag. The change parameterizes CsvExporter and adds one EXPORTERS entry, which is the extension point the module docstring describes. No branches or flags were added. No logic was duplicated. The new test covers the new format.\"}"
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  }
+ ],
+ "judge_usage": [],
+ "summary": {
+  "baseline": {
+   "repeats": 2,
+   "per_repeat": [
+    {
+     "tp": 12,
+     "fp": 3,
+     "expected": 12,
+     "duplicates": 8,
+     "out_of_scope": 2,
+     "precision": 0.8,
+     "recall": 1.0,
+     "f1": 0.888888888888889,
+     "fp_per_case": 0.3,
+     "verdict_accuracy": 0.9,
+     "failed_runs": 0,
+     "cost_usd": 0.3145673,
+     "duration_s": 128.65600000000268,
+     "tokens": 261744,
+     "output_tokens": 8232,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 11,
+     "fp": 1,
+     "expected": 12,
+     "duplicates": 9,
+     "out_of_scope": 1,
+     "precision": 0.9166666666666666,
+     "recall": 0.9166666666666666,
+     "f1": 0.9166666666666666,
+     "fp_per_case": 0.1,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.3029236,
+     "duration_s": 111.32900000001973,
+     "tokens": 281008,
+     "output_tokens": 8558,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 2,
+     "mean": 0.9583333333333333,
+     "sd": 0.05892556509887899,
+     "min": 0.9166666666666666,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 2,
+     "mean": 0.8583333333333334,
+     "sd": 0.08249579113843049,
+     "min": 0.8,
+     "max": 0.9166666666666666
+    },
+    "f1": {
+     "n": 2,
+     "mean": 0.9027777777777778,
+     "sd": 0.019641855032959583,
+     "min": 0.888888888888889,
+     "max": 0.9166666666666666
+    },
+    "fp_per_case": {
+     "n": 2,
+     "mean": 0.2,
+     "sd": 0.1414213562373095,
+     "min": 0.1,
+     "max": 0.3
+    },
+    "verdict_accuracy": {
+     "n": 2,
+     "mean": 0.95,
+     "sd": 0.07071067811865474,
+     "min": 0.9,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 2,
+     "mean": 0.30874545,
+     "sd": 0.008233339228101788,
+     "min": 0.3029236,
+     "max": 0.3145673
+    },
+    "duration_s": {
+     "n": 2,
+     "mean": 119.9925000000112,
+     "sd": 12.25203919760725,
+     "min": 111.32900000001973,
+     "max": 128.65600000000268
+    },
+    "tokens": {
+     "n": 2,
+     "mean": 271376.0,
+     "sd": 13621.705032777652,
+     "min": 261744,
+     "max": 281008
+    },
+    "output_tokens": {
+     "n": 2,
+     "mean": 8395.0,
+     "sd": 230.5168106668145,
+     "min": 8232,
+     "max": 8558
+    },
+    "subagents": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 45,
+    "default": 2
+   },
+   "hit_rates": {
+    "py-duplicated-money-format": {
+     "duplicated-formatter": 1.0
+    },
+    "ts-special-case-branch": {
+     "branch-bypasses-rate-table": 1.0,
+     "flag-plus-optional-code": 1.0
+    },
+    "kotlin-controller-pricing": {
+     "discount-in-controller": 1.0,
+     "recomputed-subtotal": 1.0
+    },
+    "py-forwarding-wrapper": {
+     "pass-through-notifier": 1.0
+    },
+    "py-partial-signup": {
+     "user-without-wallet": 1.0,
+     "swallowed-wallet-error": 1.0
+    },
+    "ts-any-options": {
+     "any-typed-contract": 1.0,
+     "bypasses-parse-functions": 0.5
+    },
+    "py-util-learns-feature": {
+     "shared-util-knows-invoices": 1.0
+    },
+    "py-long-nested-importer": {
+     "long-deeply-nested-function": 1.0
+    },
+    "kotlin-clean-value-object": {},
+    "py-clean-exporter-registry": {}
+   },
+   "failed_runs": 0
+  },
+  "with-skill": {
+   "repeats": 2,
+   "per_repeat": [
+    {
+     "tp": 12,
+     "fp": 1,
+     "expected": 12,
+     "duplicates": 10,
+     "out_of_scope": 4,
+     "precision": 0.9230769230769231,
+     "recall": 1.0,
+     "f1": 0.9600000000000001,
+     "fp_per_case": 0.1,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.39449,
+     "duration_s": 129.03199999999197,
+     "tokens": 308547,
+     "output_tokens": 9205,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 12,
+     "fp": 2,
+     "expected": 12,
+     "duplicates": 11,
+     "out_of_scope": 3,
+     "precision": 0.8571428571428571,
+     "recall": 1.0,
+     "f1": 0.923076923076923,
+     "fp_per_case": 0.2,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.3737641,
+     "duration_s": 116.0,
+     "tokens": 308093,
+     "output_tokens": 9356,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 2,
+     "mean": 0.8901098901098901,
+     "sd": 0.046622425133179025,
+     "min": 0.8571428571428571,
+     "max": 0.9230769230769231
+    },
+    "f1": {
+     "n": 2,
+     "mean": 0.9415384615384615,
+     "sd": 0.02610855807458031,
+     "min": 0.923076923076923,
+     "max": 0.9600000000000001
+    },
+    "fp_per_case": {
+     "n": 2,
+     "mean": 0.15000000000000002,
+     "sd": 0.07071067811865475,
+     "min": 0.1,
+     "max": 0.2
+    },
+    "verdict_accuracy": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 2,
+     "mean": 0.38412705,
+     "sd": 0.014655424436194279,
+     "min": 0.3737641,
+     "max": 0.39449
+    },
+    "duration_s": {
+     "n": 2,
+     "mean": 122.51599999999598,
+     "sd": 9.215015572417407,
+     "min": 116.0,
+     "max": 129.03199999999197
+    },
+    "tokens": {
+     "n": 2,
+     "mean": 308320.0,
+     "sd": 321.02647865869255,
+     "min": 308093,
+     "max": 308547
+    },
+    "output_tokens": {
+     "n": 2,
+     "mean": 9280.5,
+     "sd": 106.77312395916867,
+     "min": 9205,
+     "max": 9356
+    },
+    "subagents": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 52,
+    "default": 3
+   },
+   "hit_rates": {
+    "py-duplicated-money-format": {
+     "duplicated-formatter": 1.0
+    },
+    "ts-special-case-branch": {
+     "branch-bypasses-rate-table": 1.0,
+     "flag-plus-optional-code": 1.0
+    },
+    "kotlin-controller-pricing": {
+     "discount-in-controller": 1.0,
+     "recomputed-subtotal": 1.0
+    },
+    "py-forwarding-wrapper": {
+     "pass-through-notifier": 1.0
+    },
+    "py-partial-signup": {
+     "user-without-wallet": 1.0,
+     "swallowed-wallet-error": 1.0
+    },
+    "ts-any-options": {
+     "any-typed-contract": 1.0,
+     "bypasses-parse-functions": 1.0
+    },
+    "py-util-learns-feature": {
+     "shared-util-knows-invoices": 1.0
+    },
+    "py-long-nested-importer": {
+     "long-deeply-nested-function": 1.0
+    },
+    "kotlin-clean-value-object": {},
+    "py-clean-exporter-registry": {}
+   },
+   "failed_runs": 0
+  }
+ },
+ "rescored": "2026-12-19T16:09:06"
+}

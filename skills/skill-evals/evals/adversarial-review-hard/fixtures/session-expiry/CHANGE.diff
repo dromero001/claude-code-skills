@@ -1,0 +1,78 @@
+--- a/auth/sessions.py
++++ b/auth/sessions.py
+@@ -5,7 +5,7 @@
+ from datetime import timedelta
+ 
+ from auth.clock import Clock
+-from auth.timeutil import to_db
++from auth.timeutil import from_db, to_db
+ 
+ TTL = timedelta(minutes=30)
+ 
+@@ -21,3 +21,16 @@
+             self._db.execute("insert into sessions (token, user_id, expires_at) values (?, ?, ?)",
+                              (token, user_id, to_db(self._clock.now() + TTL)))
+         return token
++
++    def touch(self, token: str) -> int | None:
++        """The session's user if it is still valid (and extends it), else None.
++
++        Validity is the half-open interval [opened, expires_at): at expires_at it is already expired.
++        """
++        now = self._clock.now()
++        row = self._db.execute("select user_id, expires_at from sessions where token = ?", (token,)).fetchone()
++        if row is None or not now < from_db(row[1]):
++            return None
++        with self._db:
++            self._db.execute("update sessions set expires_at = ? where token = ?", (to_db(now + TTL), token))
++        return row[0]
+--- /dev/null
++++ b/tests/test_sessions.py
+@@ -0,0 +1,47 @@
++import sqlite3
++import unittest
++from datetime import datetime, timedelta, timezone
++
++from auth.sessions import TTL, Sessions
++
++T0 = datetime(2026, 3, 29, 0, 45, tzinfo=timezone.utc)  # the night Europe/Madrid moves to summer time
++
++
++class FakeClock:
++    def __init__(self, now):
++        self.current = now
++
++    def now(self):
++        return self.current
++
++
++def db():
++    conn = sqlite3.connect(":memory:")
++    conn.execute("create table sessions (token text primary key, user_id int not null, expires_at text not null)")
++    return conn
++
++
++class TouchTest(unittest.TestCase):
++    def test_valid_session_is_extended(self):
++        clock = FakeClock(T0)
++        sessions = Sessions(db(), clock)
++        token = sessions.open(7)
++        clock.current = T0 + timedelta(minutes=29)
++        self.assertEqual(7, sessions.touch(token))
++        clock.current = T0 + timedelta(minutes=58)
++        self.assertEqual(7, sessions.touch(token))
++
++    def test_expiry_boundary_is_exclusive(self):
++        clock = FakeClock(T0)
++        sessions = Sessions(db(), clock)
++        token = sessions.open(7)
++        clock.current = T0 + TTL
++        self.assertIsNone(sessions.touch(token))
++
++    def test_legacy_naive_rows_are_utc(self):
++        conn = db()
++        conn.execute("insert into sessions values ('old', 3, ?)", ((T0 + TTL).replace(tzinfo=None).isoformat(),))
++        self.assertEqual(3, Sessions(conn, FakeClock(T0)).touch("old"))
++
++    def test_unknown_token(self):
++        self.assertIsNone(Sessions(db(), FakeClock(T0)).touch("nope"))

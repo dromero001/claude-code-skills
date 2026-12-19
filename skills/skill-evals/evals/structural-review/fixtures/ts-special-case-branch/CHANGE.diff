@@ -1,0 +1,48 @@
+--- a/src/shipping/order.ts
++++ b/src/shipping/order.ts
+@@ -6,4 +6,6 @@
+   postcode: string;
+   speed: Speed;
+   weightKg: number;
++  isPromo: boolean;
++  promoCode?: string;
+ }
+--- a/src/shipping/rates.test.ts
++++ b/src/shipping/rates.test.ts
+@@ -1,7 +1,9 @@
+ import { describe, expect, it } from "vitest";
+ import { shippingCost } from "./rates";
+ 
+-const order = { id: "o1", country: "ES" as const, postcode: "28001", speed: "standard" as const, weightKg: 1 };
++const order = {
++  id: "o1", country: "ES" as const, postcode: "28001", speed: "standard" as const, weightKg: 1, isPromo: false,
++};
+ 
+ describe("shippingCost", () => {
+   it("prices by zone and speed", () => {
+@@ -11,4 +13,10 @@
+   it("adds a surcharge over 5 kg", () => {
+     expect(shippingCost({ ...order, weightKg: 6 })).toBe(795);
+   });
++  it("charges 14,90 for express to Portugal", () => {
++    expect(shippingCost({ ...order, country: "PT", speed: "express" })).toBe(1490);
++  });
++  it("ships promotional orders for free", () => {
++    expect(shippingCost({ ...order, isPromo: true, promoCode: "XMAS" })).toBe(0);
++  });
+ });
+--- a/src/shipping/rates.ts
++++ b/src/shipping/rates.ts
+@@ -20,6 +20,12 @@
+ }
+ 
+ export function shippingCost(order: Order): number {
++  if (order.isPromo && order.promoCode && order.speed === "standard") {
++    return 0;
++  }
++  if (order.country === "PT" && order.speed === "express") {
++    return 1490 + (order.weightKg > 5 ? HEAVY_SURCHARGE : 0);
++  }
+   const base = RATES[zoneFor(order)][order.speed];
+   return base + (order.weightKg > 5 ? HEAVY_SURCHARGE : 0);
+ }

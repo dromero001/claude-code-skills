@@ -1,0 +1,32 @@
+--- SKILL.md (current)
++++ SKILL.md (proposed)
+@@ -47,13 +47,19 @@
+ - Number the claims `F1…Fn` and rewrite any vague finding as a falsifiable sentence with a trigger ("`page_for`
+   skips the first `size` orders when `page=1`", not "pagination looks wrong"). A finding that cannot be made
+   falsifiable is a judgement call, not a claim.
++- A trigger must be reachable **in the code as it is now**, with input the project accepts: input that stays within
++  the documented formats, schema constraints, type invariants and constructors. A finding that only happens after a
++  hypothetical future change ("if the schema later allows…", "latent today"), only on input that breaks a documented
++  contract the code already enforces or rejects, or that is an unmeasured cost concern, is not a claim. List it as a
++  judgement call at most. If the reviewer's own wording admits the current code cannot hit it, believe that.
+ - Do **not** pre-filter claims you believe are wrong; that is the refuters' job, and your belief is not evidence.
+ 
+ ## 4. Refute
+ 
+ For each claim, launch **three `finding-refuter` subagents in parallel**, one per angle — `guard` (what prevents
+-the trigger), `reproduce` (run or trace it), `premise` (is the code reachable, does the library behave like that,
+-does the spec or an ADR allow it). Launch all claims' refuters together, in the foreground, and wait for every
++the trigger: a check, a schema constraint, a type's constructor, a documented format), `reproduce` (run or trace
++it), `premise` (is the trigger reachable with input the project accepts, does the library behave like that, does
++the spec or an ADR allow it). Launch all claims' refuters together, in the foreground, and wait for every
+ vote before tallying. Each refuter gets the claim, its trigger and its angle — not the reviewer's reasoning and not
+ the other refuters' votes — and returns `REFUTED`, `STANDS` or `INCONCLUSIVE` with evidence. With more than 10
+ claims, give low-severity claims a single `guard` refuter.
+@@ -116,5 +122,7 @@
+ - You are about to skip the refutation for "small" or "clear" findings.
+ - A refuter's `REFUTED` is a general argument ("this is a common pattern", "the framework handles it") with no file
+   and line.
++- A confirmed claim's own text says "latent", "future change", "cannot hit today", "not measured" or "out of the
++  documented format": it has no reachable trigger and should not have been a claim.
+ - You merged two different mechanisms into one claim to make the list shorter.
+ - A finding disappeared between the reviewers' output and the report without appearing in the refuted table.

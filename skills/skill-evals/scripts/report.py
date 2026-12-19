@@ -9,6 +9,7 @@ SERIES_LIGHT = ["#2a78d6", "#eb6834", "#1baf7a"]
 SERIES_DARK = ["#3987e5", "#d95926", "#199e70"]
 
 LABELS = {"recall": "Recall", "precision": "Precision", "f1": "F1", "fp_per_case": "False positives / case",
+          "traps_per_case": "…of them planted false alarms / case",
           "verdict_accuracy": "Verdict accuracy", "cost_usd": "Cost (USD)", "duration_s": "Agent time (s)",
           "tokens": "Tokens", "output_tokens": "Output tokens", "subagents": "Subagents"}
 
@@ -36,12 +37,12 @@ def cell(stats: dict, kind: str = "ratio") -> str:
 
 def summary_table(results: dict) -> str:
     rows = [("recall", "ratio"), ("precision", "ratio"), ("f1", "ratio"), ("fp_per_case", "num"),
-            ("verdict_accuracy", "ratio"), ("cost_usd", "usd"), ("duration_s", "num"), ("tokens", "int")]
+            ("traps_per_case", "num"), ("verdict_accuracy", "ratio"), ("cost_usd", "usd"), ("duration_s", "num"), ("tokens", "int")]
     conds = list(results["summary"])
     lines = ["| Metric | " + " | ".join(f"`{c}`" for c in conds) + " |",
              "|---|" + "---|" * len(conds)]
     for key, kind in rows:
-        if all(results["summary"][c]["metrics"][key]["mean"] is None for c in conds):
+        if all((results["summary"][c]["metrics"].get(key) or {}).get("mean") is None for c in conds):
             continue
         label = LABELS[key] + (" per repeat" if key in ("cost_usd", "duration_s", "tokens") else "")
         lines.append(f"| {label} | " + " | ".join(cell(results["summary"][c]["metrics"][key], kind)
@@ -136,6 +137,11 @@ def markdown(results: dict, es, chart: str | None = "chart.svg") -> str:
              f"- Created: {results['created']}" + (f" · rescored {results['rescored']}" if results.get("rescored")
                                                    else ""),
              "", "## Summary", "", summary_table(results), ""]
+    if results.get("retried"):
+        errors = sorted({r.get("error") or "failed" for r in results["retried"]})
+        lines.insert(lines.index("## Summary") - 1,
+                     f"- Retried runs (failed for reasons outside the agent, run again): {len(results['retried'])} "
+                     f"— errors: " + "; ".join(e[:120] for e in errors[:3]) + (" …" if len(errors) > 3 else ""))
     if results["repeats"] > 1:
         lines += ["Cells show mean ± sample standard deviation (min–max) over repeats; each repeat is "
                   "micro-averaged over all cases.", ""]

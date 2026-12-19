@@ -1,0 +1,31 @@
+--- /dev/null
++++ b/src/reports/export.ts
+@@ -0,0 +1,13 @@
++import type { ReportSource } from "./queries";
++
++export function exportReport(source: ReportSource, kind: string, options: any): string {
++  const filter = {
++    from: new Date(options.from as string),
++    to: new Date(options.to as string),
++    storeId: options.store ? (options.store as string) : undefined,
++  };
++  const rows = source.rows(kind as any, filter);
++  const header = "date,store,amount";
++  const lines = rows.map((r: any) => `${r.date},${r.storeId},${(r.amountCents / 100).toFixed(2)}`);
++  return [header, ...lines].join("\n");
++}
+--- a/src/reports/routes.ts
++++ b/src/reports/routes.ts
+@@ -1,3 +1,4 @@
++import { exportReport } from "./export";
+ import type { ReportSource } from "./queries";
+ import type { ReportFilter, ReportKind } from "./types";
+ 
+@@ -14,3 +15,7 @@
+ export function reportJson(source: ReportSource, query: Record<string, string | undefined>) {
+   return source.rows(parseKind(query.kind), parseFilter(query));
+ }
++
++export function reportCsv(source: ReportSource, query: Record<string, string | undefined>) {
++  return exportReport(source, query.kind ?? "", query);
++}

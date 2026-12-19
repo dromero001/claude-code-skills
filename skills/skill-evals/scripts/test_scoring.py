@@ -142,6 +142,15 @@ class MetricsTest(unittest.TestCase):
         self.assertAlmostEqual(2 / 3, r["f1"])
         self.assertEqual(0.5, r["fp_per_case"])
 
+    def test_planted_false_alarms_are_counted_apart_from_other_false_positives(self):
+        c1 = score_case(case(non_issues=[m("trap", ["A.kt"], [["race"]])]),
+                        [finding("A.kt", "a race"), finding("A.kt", "a race again"), finding("B.kt", "other")])
+        c2 = score_case(case(), [])
+        r = micro([c1, c2])
+        self.assertEqual((2, 3), (r["fp_trap"], r["fp"]))
+        self.assertEqual(1.0, r["traps_per_case"])
+        self.assertEqual(1.5, r["fp_per_case"])
+
     def test_a_healthy_case_reported_clean_is_precise_and_has_no_recall(self):
         r = micro([score_case(case(), [])])
         self.assertEqual(1.0, r["precision"])

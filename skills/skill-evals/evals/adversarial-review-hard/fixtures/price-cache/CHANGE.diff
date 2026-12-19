@@ -1,0 +1,76 @@
+--- /dev/null
++++ b/prices/cache.py
+@@ -0,0 +1,25 @@
++from __future__ import annotations
++
++import time
++from typing import Awaitable, Callable
++
++from prices.supplier import Price
++
++
++class PriceCache:
++    """Caches supplier prices per SKU for ttl_s seconds. Used from the single event loop only (README)."""
++
++    def __init__(self, fetch: Callable[[str], Awaitable[Price]], ttl_s: float,
++                 clock: Callable[[], float] = time.monotonic) -> None:
++        self._fetch = fetch
++        self._ttl_s = ttl_s
++        self._clock = clock
++        self._entries: dict[str, tuple[float, Price]] = {}
++
++    async def get(self, sku: str) -> Price:
++        entry = self._entries.get(sku)
++        if entry is not None and self._clock() - entry[0] > self._ttl_s:
++            return entry[1]
++        price = await self._fetch(sku)
++        self._entries[sku] = (self._clock(), price)
++        return price
+--- a/prices/service.py
++++ b/prices/service.py
+@@ -2,11 +2,14 @@
+ 
+ import asyncio
+ 
++from prices.cache import PriceCache
+ from prices.supplier import fetch_price
++
++_cache = PriceCache(fetch_price, ttl_s=300)
+ 
+ 
+ async def price_of(sku: str) -> int:
+-    return (await fetch_price(sku)).cents
++    return (await _cache.get(sku)).cents
+ 
+ 
+ async def serve() -> None:
+--- /dev/null
++++ b/tests/test_cache.py
+@@ -0,0 +1,27 @@
++import asyncio
++import unittest
++
++from prices.cache import PriceCache
++from prices.supplier import Price
++
++
++class CountingSupplier:
++    def __init__(self):
++        self.calls = []
++
++    async def __call__(self, sku):
++        self.calls.append(sku)
++        return Price(sku, 100 * len(self.calls))
++
++
++class PriceCacheTest(unittest.TestCase):
++    def test_returns_the_supplier_price(self):
++        cache = PriceCache(CountingSupplier(), ttl_s=60, clock=lambda: 0.0)
++        self.assertEqual(Price("A", 100), asyncio.run(cache.get("A")))
++
++    def test_keys_are_independent(self):
++        supplier = CountingSupplier()
++        cache = PriceCache(supplier, ttl_s=60, clock=lambda: 0.0)
++        asyncio.run(cache.get("A"))
++        self.assertEqual(Price("B", 200), asyncio.run(cache.get("B")))
++        self.assertEqual(["A", "B"], supplier.calls)

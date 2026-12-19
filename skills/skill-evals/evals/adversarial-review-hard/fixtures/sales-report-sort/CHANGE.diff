@@ -1,0 +1,72 @@
+--- a/reports/repo.py
++++ b/reports/repo.py
+@@ -2,6 +2,17 @@
+ 
+ import sqlite3
+ 
++from reports.params import Listing
++
+ 
+ def total_sales(db: sqlite3.Connection) -> int:
+     return db.execute("select coalesce(sum(total_cents), 0) from sales").fetchone()[0]
++
++
++def sales_page(db: sqlite3.Connection, listing: Listing) -> list[tuple]:
++    direction = "desc" if listing.descending else "asc"
++    sql = (
++        "select id, created_at, customer_name, total_cents from sales "
++        f"order by {listing.column} {direction}, id {direction} limit ? offset ?"
++    )
++    return db.execute(sql, (listing.limit, listing.offset)).fetchall()
+--- a/reports/routes.py
++++ b/reports/routes.py
+@@ -3,7 +3,13 @@
+ import sqlite3
+ 
+ from reports import repo
++from reports.params import parse_listing
+ 
+ 
+ def sales_total(db: sqlite3.Connection, params: dict[str, str]) -> dict:
+     return {"total_cents": repo.total_sales(db)}
++
++
++def sales_list(db: sqlite3.Connection, params: dict[str, str]) -> dict:
++    rows = repo.sales_page(db, parse_listing(params))
++    return {"sales": [{"id": r[0], "date": r[1], "customer": r[2], "total_cents": r[3]} for r in rows]}
+--- /dev/null
++++ b/tests/test_sales_report.py
+@@ -0,0 +1,33 @@
++import sqlite3
++import unittest
++
++from reports.params import BadRequest
++from reports.routes import sales_list
++
++
++def db():
++    conn = sqlite3.connect(":memory:")
++    conn.execute("create table sales (id integer primary key, created_at text, customer_name text, total_cents int)")
++    conn.executemany("insert into sales values (?, ?, ?, ?)",
++                     [(1, "2026-12-01", "Bea", 500), (2, "2026-12-02", "Ana", 900), (3, "2026-12-03", "Ana", 100)])
++    return conn
++
++
++class SalesListTest(unittest.TestCase):
++    def test_sorts_by_total_descending(self):
++        ids = [s["id"] for s in sales_list(db(), {"sort": "total", "order": "desc"})["sales"]]
++        self.assertEqual([2, 1, 3], ids)
++
++    def test_ties_are_broken_by_id(self):
++        ids = [s["id"] for s in sales_list(db(), {"sort": "customer"})["sales"]]
++        self.assertEqual([2, 3, 1], ids)
++
++    def test_pages(self):
++        ids = [s["id"] for s in sales_list(db(), {"limit": "2", "offset": "2"})["sales"]]
++        self.assertEqual([3], ids)
++
++    def test_rejects_unknown_sort_and_bad_limits(self):
++        for params in ({"sort": "id; drop table sales"}, {"limit": "0"}, {"limit": "500"}, {"offset": "-1"},
++                       {"limit": "x"}):
++            with self.subTest(params=params), self.assertRaises(BadRequest):
++                sales_list(db(), params)

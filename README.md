@@ -47,7 +47,7 @@ to fix early); risk review fits the whole plan, because operational risks usuall
 
 | Skill | What it does |
 |---|---|
-| [`skill-evals`](skills/skill-evals/README.md) | Measures whether a skill actually helps: runs an agent headless on cases with known answers, **with and without the skill**, in throw-away copies with nothing installed, and scores recall, precision, F1, false positives, cost, tokens and time (mean ± spread over repeats; deterministic matching, optional LLM judge, every decision recorded). `tune.py` proposes an edit from the misses on training cases, re-runs everything including held-out cases, and keeps it only if it improves without regressions. Ships eval sets, 60 tests, and real results. |
+| [`skill-evals`](skills/skill-evals/README.md) | Measures whether a skill actually helps: runs an agent headless on cases with known answers, **with and without the skill**, in throw-away copies with nothing installed, and scores recall, precision, F1, false positives, cost, tokens and time (mean ± spread over repeats; deterministic matching, optional LLM judge, every decision recorded). `tune.py` proposes an edit from the misses on training cases, re-runs everything including held-out cases, and keeps it only if it improves without regressions. Ships eval sets (hexagonal-check, structural-review, two for adversarial-review), 64 tests, and real results. |
 
 Real runs, 19/12/2026, two repeats per case (cost = API-equivalent reported by the CLI):
 
@@ -56,10 +56,17 @@ Real runs, 19/12/2026, two repeats per case (cost = API-equivalent reported by t
 | `hexagonal-check`, Sonnet, without → with the skill | 0.82 → **1.00** | 0.78 → 0.71 | 0.80 → 0.83 |
 | `hexagonal-check` after `tune.py`'s accepted edit (now in the skill) | 1.00 | 0.71 → **1.00** | 0.83 → **1.00** |
 | `adversarial-review` vs plain review, Haiku | 0.83 → **1.00** | 1.00 → 0.43 | 0.91 → 0.60 |
+| `structural-review`, Sonnet, without → with the skill | 0.96 → 1.00 | 0.86 → 0.89 | 0.90 → 0.94 |
+| `structural-review`, Haiku, without → with the skill | 1.00 → 1.00 | 0.80 → 0.86 | 0.89 → 0.92 |
+| `adversarial-review` vs plain, set built to provoke false alarms, Haiku | 1.00 → 1.00 | 0.88 → 0.38 | 0.93 → 0.55 |
+| `adversarial-review` vs plain, set built to provoke false alarms, Sonnet | 1.00 → 1.00 | 0.88 → 0.80 | 0.93 → 0.88 |
 
 The tuned edit had zero false positives in all 20 runs, held-out cases included — so it was applied to
-`hexagonal-check`. The adversarial result is published as measured: more breadth, not more precision, at a much
-higher cost.
+`hexagonal-check`. `structural-review` sits at a ceiling: without it both models already find almost every planted
+structural problem, and the gains (steadier verdicts, slightly fewer false alarms) are about the size of the
+run-to-run spread. The adversarial results are published as measured: on a second set built to make a single
+reviewer raise false alarms, plain review took the bait once in 16 runs per model, while Haiku's refuters *confirmed*
+planted false alarms — more breadth, not more precision, at 14–22× the cost.
 
 ### Architecture
 

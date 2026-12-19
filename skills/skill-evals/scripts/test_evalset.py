@@ -1,4 +1,5 @@
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -31,6 +32,16 @@ class LoadTest(unittest.TestCase):
         es = evalset.load(write(self.tmp, "set.json", {"cases": [CASE]}))
         self.assertEqual([["os", "environ"]], es.cases[0].expected[0].keywords)
         self.assertEqual(["src/a.py"], es.cases[0].expected[0].files)
+
+    def test_root_is_found_from_a_relative_path(self):
+        nested = self.tmp / "results" / "x"
+        nested.mkdir(parents=True)
+        cwd = os.getcwd()
+        os.chdir(self.tmp / "results")
+        try:
+            self.assertEqual(self.tmp, evalset.find_root(Path("x")))
+        finally:
+            os.chdir(cwd)
 
     def test_jsonl_one_case_per_line(self):
         es = evalset.load(write(self.tmp, "set.jsonl", json.dumps(CASE) + "\n\n" + json.dumps({**CASE, "id": "c2"})),

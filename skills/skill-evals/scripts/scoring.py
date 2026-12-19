@@ -210,6 +210,8 @@ def micro(scores: list[CaseScore]) -> dict:
         "out_of_scope": sum(s.count("out-of-scope") for s in scores),
         "precision": precision, "recall": recall, "f1": f1(precision, recall),
         "fp_per_case": fp / len(scores) if scores else None,
+        "fp_trap": sum(s.count("fp-trap") for s in scores),
+        "traps_per_case": sum(s.count("fp-trap") for s in scores) / len(scores) if scores else None,
         "verdict_accuracy": ratio(sum(verdicts), len(verdicts)),
     }
 

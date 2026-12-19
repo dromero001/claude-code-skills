@@ -1,0 +1,65 @@
+--- a/shop/bootstrap.py
++++ b/shop/bootstrap.py
+@@ -1,6 +1,7 @@
+ from shop.confirm_order import ConfirmOrder
++from shop.notifier import Notifier
+ from shop.smtp_email import SmtpEmailSender
+ 
+ 
+ def build(orders):
+-    return ConfirmOrder(orders, SmtpEmailSender("smtp.internal", "shop@example.com"))
++    return ConfirmOrder(orders, Notifier(SmtpEmailSender("smtp.internal", "shop@example.com")))
+--- a/shop/confirm_order.py
++++ b/shop/confirm_order.py
+@@ -1,13 +1,14 @@
+ from __future__ import annotations
+ 
+-from shop.ports import EmailSender, Orders
++from shop.notifier import Notifier
++from shop.ports import Orders
+ 
+ 
+ class ConfirmOrder:
+-    def __init__(self, orders: Orders, email: EmailSender) -> None:
++    def __init__(self, orders: Orders, notifier: Notifier) -> None:
+         self._orders = orders
+-        self._email = email
++        self._notifier = notifier
+ 
+     def __call__(self, order_id: str) -> None:
+         customer_email = self._orders.mark_confirmed(order_id)
+-        self._email.send(customer_email, f"Order {order_id} confirmed", "Thank you for your order.")
++        self._notifier.send_email(customer_email, f"Order {order_id} confirmed", "Thank you for your order.")
+--- /dev/null
++++ b/shop/notifier.py
+@@ -0,0 +1,13 @@
++from __future__ import annotations
++
++from shop.ports import EmailSender
++
++
++class Notifier:
++    """One place for notifications."""
++
++    def __init__(self, email: EmailSender) -> None:
++        self._email = email
++
++    def send_email(self, to: str, subject: str, body: str) -> None:
++        self._email.send(to, subject, body)
+--- a/tests/test_confirm_order.py
++++ b/tests/test_confirm_order.py
+@@ -1,6 +1,7 @@
+ import unittest
+ 
+ from shop.confirm_order import ConfirmOrder
++from shop.notifier import Notifier
+ 
+ 
+ class FakeOrders:
+@@ -19,5 +20,5 @@
+ class ConfirmOrderTest(unittest.TestCase):
+     def test_sends_confirmation(self):
+         email = FakeEmail()
+-        ConfirmOrder(FakeOrders(), email)("A-1")
++        ConfirmOrder(FakeOrders(), Notifier(email))("A-1")
+         self.assertEqual([("ana@example.com", "Order A-1 confirmed")], email.sent)
