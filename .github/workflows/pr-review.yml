@@ -1,0 +1,136 @@
+# Reusable pull-request review: a deterministic architecture scan plus an AI review from any OpenAI-compatible
+# endpoint (Groq by default), posted as one sticky PR comment. Documentation: ci/pr-review/README.md
+#
+# Caller (in the repository to review):
+#
+#   on:
+#     pull_request:
+#   permissions: {}
+#   jobs:
+#     review:
+#       permissions:
+#         contents: read
+#         pull-requests: write
+#       uses: dromero001/claude-code-skills/.github/workflows/pr-review.yml@<full commit SHA>  # v2.7.0
+#       with:
+#         hexagonal-config: hexagonal.json   # optional
+#       secrets:
+#         ai-api-key: ${{ secrets.GROQ_API_KEY }}   # optional: without it the AI step is skipped
+name: PR review (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      hexagonal-config:
+        description: Path (in the caller repository) of a hexagonal-check config. Empty turns the scan off.
+        type: string
+        default: ""
+      fail-on-violations:
+        description: Fail the job when the scan finds violations. AI findings never fail the job.
+        type: boolean
+        default: false
+      ai-review:
+        description: Run the AI review (it is also skipped, with a note, when no key is passed).
+        type: boolean
+        default: true
+      ai-base-url:
+        description: OpenAI-compatible base URL; the script calls <base>/chat/completions.
+        type: string
+        default: https://api.groq.com/openai/v1
+      ai-model:
+        description: Model id at that endpoint.
+        type: string
+        default: openai/gpt-oss-120b
+      ai-reasoning-effort:
+        description: Sent as reasoning_effort (low/medium/high) for reasoning models; empty to omit it.
+        type: string
+        default: low
+      ai-response-format:
+        description: json_schema (strict structured output), json_object, or none.
+        type: string
+        default: json_schema
+      max-chunk-chars:
+        description: Diff characters per request; bigger files are listed as not reviewed.
+        type: number
+        default: 12000
+      max-requests:
+        description: Requests per run; files beyond them are listed as not reviewed.
+        type: number
+        default: 4
+      max-output-tokens:
+        description: max_tokens per request.
+        type: number
+        default: 2500
+      time-budget:
+        description: Seconds the AI part may take, waits on rate limits included.
+        type: number
+        default: 300
+      triage-model:
+        description: Path (in the caller repository) of a logistic-regression weights file that scores findings.
+        type: string
+        default: ""
+    secrets:
+      ai-api-key:
+        description: API key for the AI endpoint (for example secrets.GROQ_API_KEY). Optional.
+        required: false
+
+permissions: {}
+
+jobs:
+  review:
+    # pull_request only: never pull_request_target, so fork code never runs with a write token or secrets.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: pr-review-${{ github.repository }}-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: target
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check out the review tools (this workflow's own commit)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .pr-review-tools
+          persist-credentials: false
+          sparse-checkout: |
+            ci/pr-review
+            skills/hexagonal-check/scripts
+
+      - name: Review
+        env:
+          AI_API_KEY: ${{ secrets.ai-api-key }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_REVIEW_REPO_DIR: target
+          PR_REVIEW_HEXAGONAL_CONFIG: ${{ inputs.hexagonal-config }}
+          PR_REVIEW_FAIL_ON_VIOLATIONS: ${{ inputs.fail-on-violations }}
+          PR_REVIEW_AI_REVIEW: ${{ inputs.ai-review }}
+          PR_REVIEW_AI_BASE_URL: ${{ inputs.ai-base-url }}
+          PR_REVIEW_AI_MODEL: ${{ inputs.ai-model }}
+          PR_REVIEW_AI_REASONING_EFFORT: ${{ inputs.ai-reasoning-effort }}
+          PR_REVIEW_AI_RESPONSE_FORMAT: ${{ inputs.ai-response-format }}
+          PR_REVIEW_MAX_CHUNK_CHARS: ${{ inputs.max-chunk-chars }}
+          PR_REVIEW_MAX_REQUESTS: ${{ inputs.max-requests }}
+          PR_REVIEW_MAX_OUTPUT_TOKENS: ${{ inputs.max-output-tokens }}
+          PR_REVIEW_TIME_BUDGET: ${{ inputs.time-budget }}
+          PR_REVIEW_TRIAGE_MODEL: ${{ inputs.triage-model }}
+          PR_REVIEW_FINDINGS_OUT: pr-review-findings.json
+        run: python3 -I .pr-review-tools/ci/pr-review/pr_review.py
+
+      - name: Keep the findings (data for the triage model)
+        if: always() && hashFiles('pr-review-findings.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-review-findings
+          path: pr-review-findings.json
+          retention-days: 30

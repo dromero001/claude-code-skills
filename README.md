@@ -124,6 +124,28 @@ $ python mcp/project-knowledge/server.py --root sepa-ledger --search "what happe
 The plugin starts it with `${PYTHON:-python3}`: on Windows set `PYTHON=python` (or `py`) in your environment.
 [Read more →](mcp/project-knowledge/README.md)
 
+### Pull-request review in CI, without a Claude account
+
+**[`pr-review`](ci/pr-review/README.md)** — a reusable GitHub Actions workflow that keeps one comment on every pull
+request: the deterministic `hexagonal-check` scan with your layer config, plus a single-pass AI review from **any
+OpenAI-compatible endpoint** (default: Groq's free plan with the open-weights `openai/gpt-oss-120b`, key stored as a
+repository secret). Each finding carries file, line, claim, trigger, severity and a versioned **boolean checklist**,
+the feature schema for a triage classifier that can later fold away the likely false alarms. No Claude account,
+no Anthropic key, no paid service; `on: pull_request` only, minimal permissions, actions pinned by SHA, the diff
+delimited as untrusted input, and soft failure (no key or an exhausted quota is a note in the comment, not a red
+job). Python standard library, 30 tests against a stub provider.
+
+```yaml
+jobs:
+  review:
+    permissions: {contents: read, pull-requests: write}
+    uses: dromero001/claude-code-skills/.github/workflows/pr-review.yml@<SHA>  # v2.7.0
+    with: {hexagonal-config: hexagonal.json}
+    secrets: {ai-api-key: "${{ secrets.GROQ_API_KEY }}"}
+```
+
+[Read more →](ci/pr-review/README.md)
+
 ## A typical flow
 
 1. `clarify-first` until nothing is open → `domain-glossary` for the vocabulary → `brief-scope` on the proposal → `task-plan`.

@@ -1,0 +1,40 @@
+{
+  "schema": "pr-review-checklist",
+  "version": 1,
+  "note": "The feature schema of every finding. A triage model (logistic regression over these booleans) is trained against one version; change a question's meaning, add or remove one, and the version must go up.",
+  "severities": {
+    "high": "Wrong results, data loss, a security hole or a crash on a path users reach.",
+    "medium": "A real bug on a less common path, or a missing guard that a plausible input breaks.",
+    "low": "A real but minor defect: a misleading message, a leak in a rare path, a test that cannot fail."
+  },
+  "features": [
+    {
+      "name": "quotes_changed_code",
+      "question": "Does the claim quote or point at a line that this diff adds or changes (not only unchanged context)?"
+    },
+    {
+      "name": "trigger_reachable_from_changed_code",
+      "question": "Can the trigger you describe actually reach the changed code through a caller or input visible in the diff or plainly implied by it?"
+    },
+    {
+      "name": "guard_checked_and_absent",
+      "question": "Did you look for a check, validation or handler that would prevent the problem, and is it absent from everything you were shown?"
+    },
+    {
+      "name": "contradicts_tests_or_docs",
+      "question": "Does the changed code contradict a test, a comment, a docstring or documentation shown in the diff?"
+    },
+    {
+      "name": "is_style_or_naming",
+      "question": "Is the finding really about style, naming, formatting or taste rather than behaviour?"
+    },
+    {
+      "name": "depends_on_future_change",
+      "question": "Does the problem only appear if someone changes other code later (a latent risk, not a defect today)?"
+    },
+    {
+      "name": "mentions_concrete_input",
+      "question": "Does the trigger name a concrete input, value or sequence of calls (for example: an empty list, amount 0.005, two concurrent requests)?"
+    }
+  ]
+}

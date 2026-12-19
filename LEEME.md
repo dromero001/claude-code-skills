@@ -87,6 +87,23 @@ stemmer español/inglés y cita `fichero:líneas`, decisiones, términos del glo
 reglas del proyecto y cambios recientes. Habla la especificación MCP vigente (2026-07-28) y el `initialize` clásico, y
 trae 92 tests. En Windows define `PYTHON=python` (o `py`) para que el plugin lo arranque.
 
+### Revisión automática de pull requests
+
+**[`pr-review`](ci/pr-review/README.md)**: un workflow reutilizable de GitHub Actions que deja y actualiza un único
+comentario en cada pull request: el análisis determinista de `hexagonal-check` con tu configuración de capas y una
+revisión por IA de una sola pasada contra **cualquier endpoint compatible con OpenAI** (por defecto, el plan gratuito
+de Groq con el modelo abierto `openai/gpt-oss-120b`, con la clave guardada como secreto del repositorio). Cada
+hallazgo trae fichero, línea, afirmación, disparador, gravedad y una **lista de comprobación booleana** versionada,
+que es el esquema de características de un clasificador que más adelante podrá plegar las falsas alarmas probables.
+Sin cuenta de Claude, sin clave de Anthropic y sin servicios de pago; solo `on: pull_request`, permisos mínimos,
+acciones fijadas por SHA, el diff delimitado como entrada no fiable y fallo suave (sin clave o con la cuota agotada
+sale una nota en el comentario, no un job en rojo). Python estándar y 30 tests contra un proveedor simulado.
+
+Para activar la IA: crea una clave en [console.groq.com](https://console.groq.com) y guárdala como secreto
+`GROQ_API_KEY` en cada repositorio (`gh secret set GROQ_API_KEY --repo <dueño>/<repo>`); en una cuenta personal
+no hay secretos compartidos entre repositorios. **No lo apuntes a la capa gratuita de Gemini con código privado:**
+Google usa lo que se le envía en esa capa para mejorar sus productos. [Más detalles →](ci/pr-review/README.md)
+
 ## Un flujo típico
 
 1. `clarify-first` hasta que no quede nada abierto → `domain-glossary` para el vocabulario → `brief-scope` sobre la propuesta → `task-plan`.
