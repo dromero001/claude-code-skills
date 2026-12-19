@@ -16,6 +16,7 @@ predictions. The model's own `confidence` gets the same rule, as the baseline it
 finding is the other baseline. The model is written only if it beats both on held-out cases.
 """
 import argparse
+import collections
 import json
 import math
 import os
@@ -344,8 +345,9 @@ def report(rows, features, folds, pooled, final, verdict_, args, sensitivity=Non
                                                     fmt(summary([f["auc_confidence"] for f in folds]))),
               "| triage model p | %s | %s |" % (fmt(summary([f["brier_model"] for f in folds]), 3),
                                                fmt(summary([f["auc_model"] for f in folds]))),
-              "", "Lambda chosen per fold: %s. Threshold per fold: %s." % (
-                  ", ".join("%g" % f["lambda"] for f in folds[:10]) + (" …" if len(folds) > 10 else ""),
+              "", "Lambda chosen in the %d training parts: %s. Threshold: %s." % (
+                  len(folds), ", ".join("%g (%d)" % (lam, n) for lam, n in sorted(
+                      collections.Counter(f["lambda"] for f in folds).items())),
                   fmt(summary([f["threshold"] for f in folds]))),
               "", "### Reliability (pooled out-of-fold predictions, seed %d)" % args.seeds[0], "",
               "| p bin | Findings | Mean p | Observed share real |", "|---|---|---|---|"]
@@ -411,6 +413,8 @@ def parse_args(argv=None):
 
 def main(argv=None):
     args = parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # a log file on Windows is not UTF-8
     checklist = pr_review.load_checklist()
     features = pr_review.feature_names(checklist)
     rows = load_dataset(args.dataset, features)
