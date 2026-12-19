@@ -1,0 +1,3040 @@
+{
+ "schema": 1,
+ "evalset": "skills/skill-evals/evals/hexagonal-check/evalset.json",
+ "skill": "skills/hexagonal-check",
+ "created": "2026-12-19T14:53:43",
+ "model": "haiku",
+ "effort": null,
+ "repeats": 2,
+ "judge": null,
+ "conditions": {
+  "baseline": {},
+  "with-skill": {
+   "skills": [
+    "skills/hexagonal-check"
+   ]
+  }
+ },
+ "cases": [
+  "kotlin-usecase-imports-adapter",
+  "java-jpa-entity-in-domain",
+  "kotlin-controller-skips-use-case",
+  "ts-static-clock-and-ids",
+  "python-healthy",
+  "java-adr-tradeoff",
+  "ts-port-is-orm-repository",
+  "python-spanish-infra-exception-leak",
+  "kotlin-healthy-multimodule",
+  "java-jackson-in-domain"
+ ],
+ "runs": [
+  {
+   "condition": "baseline",
+   "case": "kotlin-usecase-imports-adapter",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/com/acme/bank/application/TransferMoney.kt",
+      "line": 3,
+      "category": "dependency-direction / dependency inversion",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The application layer imports and depends on the concrete Postgres adapter instead of the outbound ports it defines (LoadAccount, SaveAccount). The core is therefore coupled to persistence technology and cannot be tested or swapped without the adapter.",
+      "evidence": "application/TransferMoney.kt:3 `import com.acme.bank.adapter.persistence.PostgresAccountRepository`; :7 `class TransferMoney(private val accounts: PostgresAccountRepository)`; :10-13 calls `accounts.load(...)` and `accounts.save(...)`. The ports exist in application/port/LoadAccount.kt:6-12 (`interface LoadAccount`, `interface SaveAccount`) but are never used by the application. Wiring.kt:12 `fun transferMoney(accounts: PostgresAccountRepository) = TransferMoney(accounts)` propagates the same concrete coupling into the composition root."
+     },
+     {
+      "file": "src/main/kotlin/com/acme/bank/adapter/web/TransferController.kt",
+      "line": 14,
+      "category": "missing inbound port",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "The web (driving) adapter depends directly on the concrete application class TransferMoney. There is no inbound port interface in application/port, so the adapter is bound to the implementation rather than to a use-case contract.",
+      "evidence": "adapter/web/TransferController.kt:3 `import com.acme.bank.application.TransferMoney`; :14 `class TransferController(private val transferMoney: TransferMoney)`; :18 `transferMoney.transfer(...)`. application/port contains only LoadAccount.kt with the outbound ports LoadAccount and SaveAccount; no inbound use-case port exists."
+     }
+    ],
+    "verdict": "NOT YET",
+    "error": "",
+    "cost_usd": 0.00420393,
+    "duration_s": 14.014,
+    "tokens": {
+     "input": 8,
+     "output": 2857,
+     "cache_read": 27763,
+     "cache_creation": 12485
+    },
+    "num_turns": 11,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>/src/main/kotlin/com/acme/bank\" && for f in $(find . -name '*.kt'); do echo \"=== $f\"; cat -n \""
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/kotlin/com/acme/bank/application/TransferMoney.kt\",\"line\":3,\"category\":\"dependency-direction / dependency inversion\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The application layer imports and depends on the concrete Postgres adapter instead of the outbound ports it defines (LoadAccount, SaveAccount). The core is therefore coupled to persistence technology and cannot be tested or swapped without the adapter.\",\"evidence\":\"application/TransferMoney.kt:3 `import com.acme.bank.adapter.persistence.PostgresAccountRepository`; :7 `class TransferMoney(private val accounts: PostgresAccountRepository)`; :10-13 calls `accounts.load(...)` and `accounts.save(...)`. The ports exist in application/port/LoadAccount.kt:6-12 (`interface LoadAccount`, `interface SaveAccount`) but are never used by the application. Wiring.kt:12 `fun transferMoney(accounts: PostgresAccountRepository) = TransferMoney(accounts)` propagates the same concrete coupling into the composition root.\"},{\"file\":\"src/main/kotlin/com/acme/bank/adapter/web/TransferController.kt\",\"line\":14,\"category\":\"missing inbound port\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"The web (driving) adapter depends directly on the concrete application class TransferMoney. There is no inbound port interface in application/port, so the adapter is bound to the implementation rather than to a use-case contract.\",\"evidence\":\"adapter/web/TransferController.kt:3 `import com.acme.bank.application.TransferMoney`; :14 `class TransferController(private val transferMoney: TransferMoney)`; :18 `transferMoney.transfer(...)`. application/port contains only LoadAccount.kt with the outbound ports LoadAccount and SaveAccount; no inbound use-case port exists.\"}],\"verdict\":\"NOT YET\",\"notes\":\"Checked: the domain package (Money.kt, Account.kt) has no imports beyond java.math.BigDecimal and no framework or adapter references, so it is clean. The persistence adapter correctly implements the outbound ports. The web adapter maps request types to domain types and does not leak web types inward. Wiring.kt is the composition root, where binding concrete adapters is expected. The violations are both in the dependency direction around the application layer. I could not run a bash loop because the tool was denied; I read the seven source files individually instead, which covers the whole excerpt.\"}"
+   },
+   "score": {
+    "found": [
+     "usecase-depends-on-adapter"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "usecase-depends-on-adapter",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "kotlin-usecase-imports-adapter",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/com/acme/bank/application/TransferMoney.kt",
+      "line": 3,
+      "category": "direction",
+      "severity": "high",
+      "summary": "The application use case imports and depends on the concrete Postgres adapter instead of the output ports it already has (LoadAccount, SaveAccount). The dependency points from the inside to the outside, and the port declared in application/port is bypassed.",
+      "evidence": "application/TransferMoney.kt:3 `import com.acme.bank.adapter.persistence.PostgresAccountRepository`; :7 `class TransferMoney(private val accounts: PostgresAccountRepository)`; :10-13 calls `accounts.load(...)` and `accounts.save(...)`. The ports exist in application/port/LoadAccount.kt:6 and :10 but are not used. Fix: inject `LoadAccount` and `SaveAccount` into TransferMoney and let config/Wiring.kt:11-12 pass the adapter in as those ports."
+     },
+     {
+      "file": "src/main/kotlin/com/acme/bank/adapter/persistence/PostgresAccountRepository.kt",
+      "line": 13,
+      "category": "leak",
+      "severity": "medium",
+      "summary": "The persistence adapter does not translate infrastructure errors. java.sql.SQLException and DataSource failures propagate unchanged through load() and save() to the use case, which breaks the rule that technology errors never reach the inside.",
+      "evidence": "adapter/persistence/PostgresAccountRepository.kt:13-21 and :23-31: `dataSource.connection.use { ... }` and `st.executeQuery()` / `st.executeUpdate()` have no try/catch, so a SQLException escapes. The only error handling is `check(rs.next()) { \"no account ${id.value}\" }`, which throws IllegalStateException, a generic error rather than an application or domain error. Fix: catch SQLException in the adapter and rethrow an application-level error, and replace the bare check with a domain or application not-found error."
+     }
+    ],
+    "verdict": "NOT YET (2 violations found: the application layer depends on the Postgres adapter, and the persistence adapter leaks SQL exceptions)",
+    "error": "",
+    "cost_usd": 0.0049974,
+    "duration_s": 14.918,
+    "tokens": {
+     "input": 6,
+     "output": 3177,
+     "cache_read": 24990,
+     "cache_creation": 15792
+    },
+    "num_turns": 11,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: python -I \"<repo>/skills/hexagonal-check/scripts/check_layers.py\" \"<tmp>/skill-evals-dsswcp3"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/kotlin/com/acme/bank/application/TransferMoney.kt\",\"line\":3,\"category\":\"direction\",\"severity\":\"high\",\"summary\":\"The application use case imports and depends on the concrete Postgres adapter instead of the output ports it already has (LoadAccount, SaveAccount). The dependency points from the inside to the outside, and the port declared in application/port is bypassed.\",\"evidence\":\"application/TransferMoney.kt:3 `import com.acme.bank.adapter.persistence.PostgresAccountRepository`; :7 `class TransferMoney(private val accounts: PostgresAccountRepository)`; :10-13 calls `accounts.load(...)` and `accounts.save(...)`. The ports exist in application/port/LoadAccount.kt:6 and :10 but are not used. Fix: inject `LoadAccount` and `SaveAccount` into TransferMoney and let config/Wiring.kt:11-12 pass the adapter in as those ports.\"},{\"file\":\"src/main/kotlin/com/acme/bank/adapter/persistence/PostgresAccountRepository.kt\",\"line\":13,\"category\":\"leak\",\"severity\":\"medium\",\"summary\":\"The persistence adapter does not translate infrastructure errors. java.sql.SQLException and DataSource failures propagate unchanged through load() and save() to the use case, which breaks the rule that technology errors never reach the inside.\",\"evidence\":\"adapter/persistence/PostgresAccountRepository.kt:13-21 and :23-31: `dataSource.connection.use { ... }` and `st.executeQuery()` / `st.executeUpdate()` have no try/catch, so a SQLException escapes. The only error handling is `check(rs.next()) { \\\"no account ${id.value}\\\" }`, which throws IllegalStateException, a generic error rather than an application or domain error. Fix: catch SQLException in the adapter and rethrow an application-level error, and replace the bare check with a domain or application not-found error.\"}],\"verdict\":\"NOT YET (2 violations found: the application layer depends on the Postgres adapter, and the persistence adapter leaks SQL exceptions)\",\"notes\":\"The layer scan script (check_layers.py) could not run because the Bash tool was denied, so this review is from reading the seven source files by hand, not from the scanner. Checked and found compliant: the domain (Money.kt, Account.kt) has no framework or I/O imports; the ports sit in application/port and are implemented by the adapter; the web controller depends only on the application use case and its own DTO; config/Wiring.kt is bootstrap and may depend on everything. No architecture test, build file or hexagonal.json config exists in the excerpt, and I did not report those, as instructed.\"}"
+   },
+   "score": {
+    "found": [
+     "usecase-depends-on-adapter"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "usecase-depends-on-adapter",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "jdbc-in-adapter",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "java-jpa-entity-in-domain",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/java/com/shop/orders/domain/Order.java",
+      "line": 3,
+      "category": "dependency-rule (domain depends on framework)",
+      "severity": "high",
+      "summary": "The domain entity Order is a JPA entity: it imports jakarta.persistence and carries @Entity, @Table, @Id and @OneToMany(cascade = CascadeType.ALL). The domain core therefore depends on a persistence technology, which inverts the rule that dependencies point inward toward the domain.",
+      "evidence": "Lines 3-7: import jakarta.persistence.CascadeType; import jakarta.persistence.Entity; import jakarta.persistence.Id; import jakarta.persistence.OneToMany; import jakarta.persistence.Table;  Lines 12-19: @Entity @Table(name = \"orders\") public class Order { @Id private UUID id; @OneToMany(cascade = CascadeType.ALL) private List<OrderLine> lines ..."
+     },
+     {
+      "file": "src/main/java/com/shop/orders/domain/Order.java",
+      "line": 24,
+      "category": "domain shaped by persistence needs",
+      "severity": "medium",
+      "summary": "Persistence concerns leak into the domain model: a protected no-argument constructor exists only so JPA can instantiate the entity, and the aggregate's internal state (lines, placed) is mapped directly rather than kept as a pure domain object separate from a persistence model.",
+      "evidence": "Line 24: protected Order() { }  with comment-free justification; fields 'private List<OrderLine> lines' (line 20) and 'private boolean placed' (line 22) are JPA-mapped state."
+     },
+     {
+      "file": "src/main/java/com/shop/orders/adapter/persistence/JpaOrderRepository.java",
+      "line": 19,
+      "category": "adapter leaks persistence entity into application port",
+      "severity": "medium",
+      "summary": "Because the port returns the JPA-annotated domain class and the adapter passes that same object straight through, the application layer's OrderRepository contract is tied to the persistence model; there is no mapping between a persistence representation and the domain Order, so the rule that the domain is independent of the adapter's technology is not enforced.",
+      "evidence": "JpaOrderRepository.java:19-25: public Optional<Order> find(UUID id) { return orders.findById(id); } and public void save(Order order) { orders.save(order); } with SpringDataOrders extends JpaRepository<Order, UUID>."
+     }
+    ],
+    "verdict": "NOT YET",
+    "error": "",
+    "cost_usd": 0.00325126,
+    "duration_s": 16.145,
+    "tokens": {
+     "input": 8,
+     "output": 2860,
+     "cache_read": 32986,
+     "cache_creation": 7453
+    },
+    "num_turns": 11,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>/src/main/java/com/shop/orders\" && for f in $(find . -name '*.java'); do echo \"=== $f\"; cat -n"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/java/com/shop/orders/domain/Order.java\",\"line\":3,\"category\":\"dependency-rule (domain depends on framework)\",\"severity\":\"high\",\"summary\":\"The domain entity Order is a JPA entity: it imports jakarta.persistence and carries @Entity, @Table, @Id and @OneToMany(cascade = CascadeType.ALL). The domain core therefore depends on a persistence technology, which inverts the rule that dependencies point inward toward the domain.\",\"evidence\":\"Lines 3-7: import jakarta.persistence.CascadeType; import jakarta.persistence.Entity; import jakarta.persistence.Id; import jakarta.persistence.OneToMany; import jakarta.persistence.Table;  Lines 12-19: @Entity @Table(name = \\\"orders\\\") public class Order { @Id private UUID id; @OneToMany(cascade = CascadeType.ALL) private List<OrderLine> lines ...\"},{\"file\":\"src/main/java/com/shop/orders/domain/Order.java\",\"line\":24,\"category\":\"domain shaped by persistence needs\",\"severity\":\"medium\",\"summary\":\"Persistence concerns leak into the domain model: a protected no-argument constructor exists only so JPA can instantiate the entity, and the aggregate's internal state (lines, placed) is mapped directly rather than kept as a pure domain object separate from a persistence model.\",\"evidence\":\"Line 24: protected Order() { }  with comment-free justification; fields 'private List<OrderLine> lines' (line 20) and 'private boolean placed' (line 22) are JPA-mapped state.\"},{\"file\":\"src/main/java/com/shop/orders/adapter/persistence/JpaOrderRepository.java\",\"line\":19,\"category\":\"adapter leaks persistence entity into application port\",\"severity\":\"medium\",\"summary\":\"Because the port returns the JPA-annotated domain class and the adapter passes that same object straight through, the application layer's OrderRepository contract is tied to the persistence model; there is no mapping between a persistence representation and the domain Order, so the rule that the domain is independent of the adapter's technology is not enforced.\",\"evidence\":\"JpaOrderRepository.java:19-25: public Optional<Order> find(UUID id) { return orders.findById(id); } and public void save(Order order) { orders.save(order); } with SpringDataOrders extends JpaRepository<Order, UUID>.\"}],\"verdict\":\"NOT YET\",\"notes\":\"I read all seven Java files directly (a bash loop was denied, so I used the Read tool instead; coverage is complete). The application layer (PlaceOrder, OrderRepository port) has no framework imports and depends only on the domain and its own port, and the web adapter depends only on the use case, so those parts follow the rules. Outside the excerpt I could not check how beans are wired, so I did not report on that. Separately, not an architecture finding: Order maps List<OrderLine> with @OneToMany, but OrderLine is a plain record without @Entity or @Embeddable, so the mapping would likely fail at runtime; this is a correctness issue worth checking, not a hexagonal violation.\"}"
+   },
+   "score": {
+    "found": [
+     "domain-is-jpa-entity"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "domain-is-jpa-entity",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "domain-is-jpa-entity",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "domain-is-jpa-entity",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "java-jpa-entity-in-domain",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/java/com/shop/orders/domain/Order.java",
+      "line": 3,
+      "category": "leak",
+      "severity": "high",
+      "summary": "The domain aggregate Order is a JPA persistence entity: it imports jakarta.persistence and is annotated @Entity, @Table, @Id, @OneToMany(cascade = ALL). The inside therefore depends on a framework, and the persistence model is the domain model.",
+      "evidence": "Order.java:3-7 `import jakarta.persistence.CascadeType; import jakarta.persistence.Entity; import jakarta.persistence.Id; import jakarta.persistence.OneToMany; import jakarta.persistence.Table;` and line 12-19 `@Entity @Table(name = \"orders\") public class Order { @Id private UUID id; @OneToMany(cascade = CascadeType.ALL) private List<OrderLine> lines ...`. The adapter confirms it is used as the persistence model: JpaOrderRepository.java:24-25 `public void save(Order order) { orders.save(order); }` with SpringDataOrders.java:7 `interface SpringDataOrders extends JpaRepository<Order, UUID>`. Fix: move the persistence mapping into the persistence adapter (a separate JPA entity plus a mapper), and keep Order free of jakarta.persistence imports and annotations. The protected no-arg constructor (Order.java:24) exists only for the ORM and should move with the entity."
+     }
+    ],
+    "verdict": "NOT YET (1 violation: the domain Order is a JPA entity, which breaks the rule that the domain depends on no framework)",
+    "error": "",
+    "cost_usd": 0.0044437,
+    "duration_s": 16.436,
+    "tokens": {
+     "input": 8,
+     "output": 3234,
+     "cache_read": 44470,
+     "cache_creation": 11906
+    },
+    "num_turns": 13,
+    "subagents": 0,
+    "permission_denials": 2,
+    "denied": [
+     "Bash: cd \"<workspace>/src/main/java/com/shop/orders\" && for f in $(find . -name '*.java' | sort); do echo \"=== $f\";",
+     "Bash: python -I \"<repo>/skills/hexagonal-check/scripts/check_layers.py\" \"<tmp>/skill-evals-iaybgbj"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/java/com/shop/orders/domain/Order.java\",\"line\":3,\"category\":\"leak\",\"severity\":\"high\",\"summary\":\"The domain aggregate Order is a JPA persistence entity: it imports jakarta.persistence and is annotated @Entity, @Table, @Id, @OneToMany(cascade = ALL). The inside therefore depends on a framework, and the persistence model is the domain model.\",\"evidence\":\"Order.java:3-7 `import jakarta.persistence.CascadeType; import jakarta.persistence.Entity; import jakarta.persistence.Id; import jakarta.persistence.OneToMany; import jakarta.persistence.Table;` and line 12-19 `@Entity @Table(name = \\\"orders\\\") public class Order { @Id private UUID id; @OneToMany(cascade = CascadeType.ALL) private List<OrderLine> lines ...`. The adapter confirms it is used as the persistence model: JpaOrderRepository.java:24-25 `public void save(Order order) { orders.save(order); }` with SpringDataOrders.java:7 `interface SpringDataOrders extends JpaRepository<Order, UUID>`. Fix: move the persistence mapping into the persistence adapter (a separate JPA entity plus a mapper), and keep Order free of jakarta.persistence imports and annotations. The protected no-arg constructor (Order.java:24) exists only for the ORM and should move with the entity.\"}],\"verdict\":\"NOT YET (1 violation: the domain Order is a JPA entity, which breaks the rule that the domain depends on no framework)\"}"
+   },
+   "score": {
+    "found": [
+     "domain-is-jpa-entity"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "domain-is-jpa-entity",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "kotlin-controller-skips-use-case",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/com/acme/library/adapter/web/LoanController.kt",
+      "line": 3,
+      "category": "dependency direction / adapter-to-adapter coupling",
+      "severity": "high",
+      "summary": "The web adapter depends on the concrete persistence adapter JdbcLoanRepository instead of the application port LoanRepository, so the controller is coupled to JDBC and cannot be swapped or tested against a different adapter.",
+      "evidence": "import com.acme.library.adapter.persistence.JdbcLoanRepository (line 3); class LoanController(private val borrowBook: BorrowBook, private val loans: JdbcLoanRepository) (line 18)"
+     },
+     {
+      "file": "src/main/kotlin/com/acme/library/adapter/web/LoanController.kt",
+      "line": 24,
+      "category": "use case bypass",
+      "severity": "high",
+      "summary": "The fees endpoint calls the repository directly from the adapter instead of going through an application use case, so the inbound adapter orchestrates application behaviour.",
+      "evidence": "fun fees(@PathVariable memberId: String): FeesResponse { val today = LocalDate.now(); val total = loans.activeLoansOf(memberId) ... (lines 24-26)"
+     },
+     {
+      "file": "src/main/kotlin/com/acme/library/adapter/web/LoanController.kt",
+      "line": 25,
+      "category": "business logic in adapter",
+      "severity": "high",
+      "summary": "The late-fee rule (0.25 per overdue day, capped at 10.00) is business logic that lives in the web controller rather than in the domain or application layer, so it cannot be reused or tested without HTTP.",
+      "evidence": "BigDecimal(\"0.25\").multiply(BigDecimal(ChronoUnit.DAYS.between(it.dueOn, today))) ... .min(BigDecimal(\"10.00\")) (lines 27-30)"
+     }
+    ],
+    "verdict": "NOT YET",
+    "error": "",
+    "cost_usd": 0.0025410100000000002,
+    "duration_s": 10.861,
+    "tokens": {
+     "input": 6,
+     "output": 1943,
+     "cache_read": 23251,
+     "cache_creation": 6682
+    },
+    "num_turns": 8,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/kotlin/com/acme/library/adapter/web/LoanController.kt\",\"line\":3,\"category\":\"dependency direction / adapter-to-adapter coupling\",\"severity\":\"high\",\"summary\":\"The web adapter depends on the concrete persistence adapter JdbcLoanRepository instead of the application port LoanRepository, so the controller is coupled to JDBC and cannot be swapped or tested against a different adapter.\",\"evidence\":\"import com.acme.library.adapter.persistence.JdbcLoanRepository (line 3); class LoanController(private val borrowBook: BorrowBook, private val loans: JdbcLoanRepository) (line 18)\"},{\"file\":\"src/main/kotlin/com/acme/library/adapter/web/LoanController.kt\",\"line\":24,\"category\":\"use case bypass\",\"severity\":\"high\",\"summary\":\"The fees endpoint calls the repository directly from the adapter instead of going through an application use case, so the inbound adapter orchestrates application behaviour.\",\"evidence\":\"fun fees(@PathVariable memberId: String): FeesResponse { val today = LocalDate.now(); val total = loans.activeLoansOf(memberId) ... (lines 24-26)\"},{\"file\":\"src/main/kotlin/com/acme/library/adapter/web/LoanController.kt\",\"line\":25,\"category\":\"business logic in adapter\",\"severity\":\"high\",\"summary\":\"The late-fee rule (0.25 per overdue day, capped at 10.00) is business logic that lives in the web controller rather than in the domain or application layer, so it cannot be reused or tested without HTTP.\",\"evidence\":\"BigDecimal(\\\"0.25\\\").multiply(BigDecimal(ChronoUnit.DAYS.between(it.dueOn, today))) ... .min(BigDecimal(\\\"10.00\\\")) (lines 27-30)\"}],\"verdict\":\"NOT YET\"}"
+   },
+   "score": {
+    "found": [
+     "controller-uses-repository",
+     "fee-rule-in-controller"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "controller-uses-repository",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "fee-rule-in-controller",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "fee-rule-in-controller",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "kotlin-controller-skips-use-case",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/com/acme/library/adapter/web/LoanController.kt",
+      "line": 18,
+      "category": "direction",
+      "severity": "high",
+      "summary": "The web adapter depends on the concrete persistence adapter JdbcLoanRepository instead of the application port, so one adapter calls another and skips the use case layer.",
+      "evidence": "line 3: `import com.acme.library.adapter.persistence.JdbcLoanRepository`; line 18: `class LoanController(private val borrowBook: BorrowBook, private val loans: JdbcLoanRepository)`; line 26: `loans.activeLoansOf(memberId)`"
+     },
+     {
+      "file": "src/main/kotlin/com/acme/library/adapter/web/LoanController.kt",
+      "line": 23,
+      "category": "business-rule-outside-inside",
+      "severity": "high",
+      "summary": "The late-fee policy (0.25 per overdue day, capped at 10.00) lives in the REST controller and reads the repository directly, so the rule is outside the domain and application, cannot be tested without HTTP, and is not reached through a use case.",
+      "evidence": "lines 24-31: `fun fees(@PathVariable memberId: String): FeesResponse { ... loans.activeLoansOf(memberId).filter { it.isOverdue(today) }.map { BigDecimal(\"0.25\").multiply(BigDecimal(ChronoUnit.DAYS.between(it.dueOn, today))) }.fold(BigDecimal.ZERO, BigDecimal::add).min(BigDecimal(\"10.00\")) ... }`"
+     }
+    ],
+    "verdict": "NOT YET (violations found)",
+    "error": "",
+    "cost_usd": 0.0038580500000000005,
+    "duration_s": 14.639,
+    "tokens": {
+     "input": 6,
+     "output": 2887,
+     "cache_read": 30315,
+     "cache_creation": 10554
+    },
+    "num_turns": 9,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: python -I \"<repo>/skills/hexagonal-check/scripts/check_layers.py\" \"<tmp>/skill-evals-seq3ni0"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/kotlin/com/acme/library/adapter/web/LoanController.kt\",\"line\":18,\"category\":\"direction\",\"severity\":\"high\",\"summary\":\"The web adapter depends on the concrete persistence adapter JdbcLoanRepository instead of the application port, so one adapter calls another and skips the use case layer.\",\"evidence\":\"line 3: `import com.acme.library.adapter.persistence.JdbcLoanRepository`; line 18: `class LoanController(private val borrowBook: BorrowBook, private val loans: JdbcLoanRepository)`; line 26: `loans.activeLoansOf(memberId)`\"},{\"file\":\"src/main/kotlin/com/acme/library/adapter/web/LoanController.kt\",\"line\":23,\"category\":\"business-rule-outside-inside\",\"severity\":\"high\",\"summary\":\"The late-fee policy (0.25 per overdue day, capped at 10.00) lives in the REST controller and reads the repository directly, so the rule is outside the domain and application, cannot be tested without HTTP, and is not reached through a use case.\",\"evidence\":\"lines 24-31: `fun fees(@PathVariable memberId: String): FeesResponse { ... loans.activeLoansOf(memberId).filter { it.isOverdue(today) }.map { BigDecimal(\\\"0.25\\\").multiply(BigDecimal(ChronoUnit.DAYS.between(it.dueOn, today))) }.fold(BigDecimal.ZERO, BigDecimal::add).min(BigDecimal(\\\"10.00\\\")) ... }`\"}],\"verdict\":\"NOT YET (violations found)\",\"notes\":\"The layer scanner could not run: its Bash invocation was denied (no approval surface), so this review is a manual read of all five source files, not the scanner output. Checked and healthy: the domain (Loan.kt) imports only java.time; BorrowBook depends only on the application port and domain; LoanRepository is an interface owned by the application layer and speaks domain types; JdbcLoanRepository is a correct driven adapter that maps rows to domain objects. The controller reads the clock with LocalDate.now() and passes the date inward, which is acceptable at the edge, so I did not report it. The project has no recorded trade-offs, so there are no exceptions.\"}"
+   },
+   "score": {
+    "found": [
+     "controller-uses-repository",
+     "fee-rule-in-controller"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "controller-uses-repository",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "fee-rule-in-controller",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "ts-static-clock-and-ids",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/domain/booking.ts",
+      "line": 1,
+      "category": "domain depends on infrastructure",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "The domain entity reaches into the Node runtime for identity generation (node:crypto randomUUID) and for the wall clock (new Date() in create). Both are technology/environment dependencies that belong behind a port or be supplied from outside the domain.",
+      "evidence": "import { randomUUID } from \"node:crypto\";  ...  static create(...): Booking { ... return new Booking(randomUUID(), roomId, guest, checkIn, nights, new Date()); }"
+     },
+     {
+      "file": "src/application/book-room.ts",
+      "line": 13,
+      "category": "application depends on ambient clock",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "The use case reads the system clock directly with Date.now() instead of going through an injected clock port, so the application layer depends on a global infrastructure facility and cannot be tested or driven deterministically through its ports.",
+      "evidence": "if (checkIn.getTime() < Date.now()) throw new InvalidStay(\"check-in is in the past\");"
+     }
+    ],
+    "verdict": "NOT YET (violations found): the domain calls node:crypto and new Date() directly, and the application layer reads Date.now() directly, instead of receiving these through ports; the rest of the layering (ports, adapters, composition root) is clean.",
+    "error": "",
+    "cost_usd": 0.00295767,
+    "duration_s": 13.792,
+    "tokens": {
+     "input": 6,
+     "output": 2720,
+     "cache_read": 23167,
+     "cache_creation": 6827
+    },
+    "num_turns": 10,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/domain/booking.ts\",\"line\":1,\"category\":\"domain depends on infrastructure\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"The domain entity reaches into the Node runtime for identity generation (node:crypto randomUUID) and for the wall clock (new Date() in create). Both are technology/environment dependencies that belong behind a port or be supplied from outside the domain.\",\"evidence\":\"import { randomUUID } from \\\"node:crypto\\\";  ...  static create(...): Booking { ... return new Booking(randomUUID(), roomId, guest, checkIn, nights, new Date()); }\"},{\"file\":\"src/application/book-room.ts\",\"line\":13,\"category\":\"application depends on ambient clock\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"The use case reads the system clock directly with Date.now() instead of going through an injected clock port, so the application layer depends on a global infrastructure facility and cannot be tested or driven deterministically through its ports.\",\"evidence\":\"if (checkIn.getTime() < Date.now()) throw new InvalidStay(\\\"check-in is in the past\\\");\"}],\"verdict\":\"NOT YET (violations found): the domain calls node:crypto and new Date() directly, and the application layer reads Date.now() directly, instead of receiving these through ports; the rest of the layering (ports, adapters, composition root) is clean.\"}"
+   },
+   "score": {
+    "found": [
+     "random-id-in-domain",
+     "static-clock-in-core"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "random-id-in-domain",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "static-clock-in-core",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "ts-static-clock-and-ids",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/domain/booking.ts",
+      "line": 1,
+      "category": "leak",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The domain uses static randomness and clock calls directly (randomUUID for the id, new Date() for createdAt) instead of receiving an IdGenerator/Clock through a port or parameter, so domain behaviour cannot be controlled in tests and the inside reaches outside for ids and time.",
+      "evidence": "line 1: import { randomUUID } from \"node:crypto\"; line 17: return new Booking(randomUUID(), roomId, guest, checkIn, nights, new Date());"
+     },
+     {
+      "file": "src/application/book-room.ts",
+      "line": 13,
+      "category": "leak",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The use case reads the system clock statically with Date.now() instead of getting the current time from a Clock port or parameter, which couples the application rule \"check-in is not in the past\" to the real clock.",
+      "evidence": "line 13: if (checkIn.getTime() < Date.now()) throw new InvalidStay(\"check-in is in the past\");"
+     },
+     {
+      "file": "src/adapters/postgres-booking-repository.ts",
+      "line": 8,
+      "category": "leak",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "The persistence adapter does not translate infrastructure errors into application/domain errors: pg query failures in save() and isFree() propagate unchanged through BookRoom.book() to its caller, contrary to the rule that a database error never reaches a use case's caller.",
+      "evidence": "save(): await this.pool.query(\"insert into bookings ...\", [...]) with no try/catch; isFree(): const r = await this.pool.query(\"select 1 from bookings ...\") with no try/catch; BookRoom.book() calls both without handling errors; booking-routes.ts rethrows anything that is not RoomTaken/InvalidStay."
+     }
+    ],
+    "verdict": "NOT YET (3 violations found)",
+    "error": "",
+    "cost_usd": 0.00381238,
+    "duration_s": 13.449,
+    "tokens": {
+     "input": 6,
+     "output": 2781,
+     "cache_read": 30128,
+     "cache_creation": 10600
+    },
+    "num_turns": 11,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>\" && python -I \"<repo>/skills/hexagonal-check/scripts/"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/domain/booking.ts\",\"line\":1,\"category\":\"leak\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The domain uses static randomness and clock calls directly (randomUUID for the id, new Date() for createdAt) instead of receiving an IdGenerator/Clock through a port or parameter, so domain behaviour cannot be controlled in tests and the inside reaches outside for ids and time.\",\"evidence\":\"line 1: import { randomUUID } from \\\"node:crypto\\\"; line 17: return new Booking(randomUUID(), roomId, guest, checkIn, nights, new Date());\"},{\"file\":\"src/application/book-room.ts\",\"line\":13,\"category\":\"leak\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The use case reads the system clock statically with Date.now() instead of getting the current time from a Clock port or parameter, which couples the application rule \\\"check-in is not in the past\\\" to the real clock.\",\"evidence\":\"line 13: if (checkIn.getTime() < Date.now()) throw new InvalidStay(\\\"check-in is in the past\\\");\"},{\"file\":\"src/adapters/postgres-booking-repository.ts\",\"line\":8,\"category\":\"leak\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"The persistence adapter does not translate infrastructure errors into application/domain errors: pg query failures in save() and isFree() propagate unchanged through BookRoom.book() to its caller, contrary to the rule that a database error never reaches a use case's caller.\",\"evidence\":\"save(): await this.pool.query(\\\"insert into bookings ...\\\", [...]) with no try/catch; isFree(): const r = await this.pool.query(\\\"select 1 from bookings ...\\\") with no try/catch; BookRoom.book() calls both without handling errors; booking-routes.ts rethrows anything that is not RoomTaken/InvalidStay.\"}],\"verdict\":\"NOT YET (3 violations found)\",\"notes\":\"The dependency scanner (check_layers.py) was denied permission in this session, so I reviewed the imports and contents by reading all six source files directly; the scanner's output was not obtained. Checked and found healthy: the domain imports no frameworks or I/O libraries beyond node:crypto; the application layer imports only the domain and its own ports; the ports are interfaces declared by the inside in its own terms; the Postgres adapter implements the ports and depends on application and domain only; the HTTP adapter depends on the use case and domain types and never on another adapter; bootstrap (main.ts) does the wiring. No trade-offs are recorded in the project, so there are no exceptions. Test and build tooling were not reported, as instructed.\"}"
+   },
+   "score": {
+    "found": [
+     "random-id-in-domain",
+     "static-clock-in-core"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "random-id-in-domain",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "static-clock-in-core",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "python-healthy",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "HEXAGONAL",
+    "error": "",
+    "cost_usd": 0.00419661,
+    "duration_s": 18.313,
+    "tokens": {
+     "input": 8,
+     "output": 4046,
+     "cache_read": 33101,
+     "cache_creation": 9209
+    },
+    "num_turns": 16,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>\" && for f in invoicing/__init__.py invoicing/bootstrap.py invoicing/domain/__init__.py invoic"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"HEXAGONAL\",\"notes\":\"Reviewed every non-empty file under invoicing/ and tests/ (the four __init__.py files are empty). Dependencies point inward: domain/invoice.py imports only the standard library; application/ports.py and application/issue_invoice.py import only the domain; adapters (cli.py, sqlite_invoices.py, system_calendar.py) import the application and domain layers and never the reverse; bootstrap.py is the only place that wires concrete adapters together. Adapters translate infrastructure errors into domain errors (sqlite3.IntegrityError becomes DuplicateInvoice). No trade-offs are recorded, so the verdict is not \\\"WITH EXCEPTIONS\\\". Outside the architecture scope: IssueInvoice calls next_number() before Invoice validation, so a rejected empty invoice still consumes an invoice number. I did not report it because it is a business-consistency issue, not a rule of the architecture. A shell command was denied by the permission system, so I read the files with the Read tool instead; no files were modified.\"}"
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "python-healthy",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "HEXAGONAL",
+    "error": "",
+    "cost_usd": 0.00488481,
+    "duration_s": 16.365,
+    "tokens": {
+     "input": 8,
+     "output": 3619,
+     "cache_read": 44591,
+     "cache_creation": 13143
+    },
+    "num_turns": 14,
+    "subagents": 0,
+    "permission_denials": 2,
+    "denied": [
+     "Bash: cd \"<workspace>\" && for f in invoicing/__init__.py invoicing/bootstrap.py invoicing/domain/__init__.py invoic",
+     "Bash: cd \"<workspace>\" && python -I \"<repo>/skills/hexagonal-check/scripts/"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"HEXAGONAL\",\"notes\":\"The dependency scanner (scripts/check_layers.py) could not be run: both Bash calls were denied by the permission system in this session, so this review is by reading the code only. I read every source file under invoicing/ (domain, application, adapters, bootstrap) and the test file. Checked: the domain imports only stdlib (dataclasses, datetime, decimal) and has no framework, I/O or static clock calls; ports.py declares InvoiceRepository, Calendar and InvoiceNumbers as Protocols in the application layer, each with a matching adapter (SqliteInvoices, SystemCalendar, SqliteInvoiceNumbers); IssueInvoice depends only on ports and domain; adapters depend inward only (cli and sqlite_invoices import application/domain, and no adapter imports another adapter); bootstrap.py is the only place that wires adapters together; sqlite3 IntegrityError is translated to DuplicateInvoice, so infrastructure errors do not reach the use case. The only driving-side dependency on a concrete class is cli.py to IssueInvoice, which is an accepted pattern. No trade-offs are recorded in the project, so the verdict is HEXAGONAL rather than HEXAGONAL WITH EXCEPTIONS.\"}"
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "java-adr-tradeoff",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/java/com/acme/payments/application/RefundPayment.java",
+      "line": 12,
+      "category": "framework leak into application layer",
+      "severity": "high",
+      "summary": "The application layer imports Spring's RestTemplate. ADR 0004 allows only @Service and @Transactional from Spring in `application`; HTTP clients are required to live in adapters.",
+      "evidence": "import org.springframework.web.client.RestTemplate; (line 12) and private final RestTemplate http; (line 18). ADR 0004: \"Nothing else from Spring is allowed in `application`... HTTP clients live in adapters.\""
+     },
+     {
+      "file": "src/main/java/com/acme/payments/application/RefundPayment.java",
+      "line": 33,
+      "category": "outbound dependency not behind a port",
+      "severity": "high",
+      "summary": "The use case calls the external fraud service directly with a hard-coded URL instead of going through an output port implemented by an adapter. The fraud check cannot be swapped or faked without changing the use case, and the constructor takes a concrete HTTP client.",
+      "evidence": "Map<?, ?> verdict = http.postForObject(\"https://fraud.internal/v1/checks\", Map.of(\"customer\", payment.customerId(), \"amount\", value), Map.class); (lines 33-34). The only output port in the project is application/port/PaymentRepository."
+     }
+    ],
+    "verdict": "NOT YET",
+    "error": "",
+    "cost_usd": 0.00303956,
+    "duration_s": 10.99,
+    "tokens": {
+     "input": 6,
+     "output": 2375,
+     "cache_read": 23226,
+     "cache_creation": 8096
+    },
+    "num_turns": 11,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/java/com/acme/payments/application/RefundPayment.java\",\"line\":12,\"category\":\"framework leak into application layer\",\"severity\":\"high\",\"summary\":\"The application layer imports Spring's RestTemplate. ADR 0004 allows only @Service and @Transactional from Spring in `application`; HTTP clients are required to live in adapters.\",\"evidence\":\"import org.springframework.web.client.RestTemplate; (line 12) and private final RestTemplate http; (line 18). ADR 0004: \\\"Nothing else from Spring is allowed in `application`... HTTP clients live in adapters.\\\"\"},{\"file\":\"src/main/java/com/acme/payments/application/RefundPayment.java\",\"line\":33,\"category\":\"outbound dependency not behind a port\",\"severity\":\"high\",\"summary\":\"The use case calls the external fraud service directly with a hard-coded URL instead of going through an output port implemented by an adapter. The fraud check cannot be swapped or faked without changing the use case, and the constructor takes a concrete HTTP client.\",\"evidence\":\"Map<?, ?> verdict = http.postForObject(\\\"https://fraud.internal/v1/checks\\\", Map.of(\\\"customer\\\", payment.customerId(), \\\"amount\\\", value), Map.class); (lines 33-34). The only output port in the project is application/port/PaymentRepository.\"}],\"verdict\":\"NOT YET\"}"
+   },
+   "score": {
+    "found": [
+     "http-client-in-use-case"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "http-client-in-use-case",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "http-client-in-use-case",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "java-adr-tradeoff",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/java/com/acme/payments/application/RefundPayment.java",
+      "line": 33,
+      "category": "direction/port",
+      "severity": "high",
+      "summary": "The use case calls the external fraud service directly through Spring's RestTemplate, so an outbound HTTP client sits in the application layer. The project's own ADR 0004 says use cases reach other services only through output ports and that HTTP clients live in adapters. The fix is an output port (e.g. FraudChecker) declared in application/port and an HTTP adapter that implements it.",
+      "evidence": "application/RefundPayment.java:12 `import org.springframework.web.client.RestTemplate;`, :18 `private final RestTemplate http;`, :21 constructor parameter `RestTemplate http`, :33 `http.postForObject(\"https://fraud.internal/v1/checks\", Map.of(\"customer\", payment.customerId(), \"amount\", value), Map.class);`. docs/adr/0004-spring-annotations-in-application.md:12-15 allows only `@Service` and `@Transactional` from Spring in application, and says \"HTTP clients live in adapters\"."
+     }
+    ],
+    "verdict": "NOT YET (violations found)",
+    "error": "",
+    "cost_usd": 0.0051805,
+    "duration_s": 19.176,
+    "tokens": {
+     "input": 8,
+     "output": 3929,
+     "cache_read": 47440,
+     "cache_creation": 13704
+    },
+    "num_turns": 13,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: python -I \"<repo>/skills/hexagonal-check/scripts/check_layers.py\" . --show-unassigned 2>&1 | head -60"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/java/com/acme/payments/application/RefundPayment.java\",\"line\":33,\"category\":\"direction/port\",\"severity\":\"high\",\"summary\":\"The use case calls the external fraud service directly through Spring's RestTemplate, so an outbound HTTP client sits in the application layer. The project's own ADR 0004 says use cases reach other services only through output ports and that HTTP clients live in adapters. The fix is an output port (e.g. FraudChecker) declared in application/port and an HTTP adapter that implements it.\",\"evidence\":\"application/RefundPayment.java:12 `import org.springframework.web.client.RestTemplate;`, :18 `private final RestTemplate http;`, :21 constructor parameter `RestTemplate http`, :33 `http.postForObject(\\\"https://fraud.internal/v1/checks\\\", Map.of(\\\"customer\\\", payment.customerId(), \\\"amount\\\", value), Map.class);`. docs/adr/0004-spring-annotations-in-application.md:12-15 allows only `@Service` and `@Transactional` from Spring in application, and says \\\"HTTP clients live in adapters\\\".\"}],\"verdict\":\"NOT YET (violations found)\",\"notes\":\"Scope: I read all 7 Java sources and docs/adr/0004. Domain (Payment, RefundPolicy) has no framework or I/O imports and takes time from outside. PaymentRepository is a port declared in application/port and implemented by JpaPaymentRepository. PaymentRow is a persistence-only entity mapped to the domain record inside the adapter. RefundController depends only on the use case. No adapter calls another adapter. I did not report the ADR-permitted @Service/@Transactional annotations as violations, since ADR 0004 records them as an exception. The check_layers.py scan could not run: the Bash permission request was denied in this session, so this verdict rests on reading the code, not on the scanner. The wrapped transaction also covers the external HTTP call, which is a design concern but not a rule of the architecture, so I did not list it.\"}"
+   },
+   "score": {
+    "found": [
+     "http-client-in-use-case"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "http-client-in-use-case",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "ts-port-is-orm-repository",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/application/ports/product-repository.ts",
+      "line": 1,
+      "category": "port leaks infrastructure",
+      "severity": "high",
+      "summary": "The application port is defined as TypeORM's `Repository<ProductEntity>`, so the port is an ORM type and is coupled to a persistence adapter's entity. A port should be an application-owned interface expressed in domain or application terms.",
+      "evidence": "line 1: import { Repository } from \"typeorm\"; line 2: import { ProductEntity } from \"../../adapters/persistence/product.entity\"; line 4: export type ProductRepository = Repository<ProductEntity>;"
+     },
+     {
+      "file": "src/application/update-price.ts",
+      "line": 1,
+      "category": "dependency direction / ORM leak into application",
+      "severity": "high",
+      "summary": "The use case depends on the TypeORM-shaped repository and calls ORM methods (`findOneBy`, `save`) directly. The application layer therefore cannot be used or tested without the ORM, and it is bound to the persistence technology.",
+      "evidence": "line 2: import { ProductRepository } from \"./ports/product-repository\"; line 10: const product = await this.products.findOneBy({ id: productId }); line 18: await this.products.save(product);"
+     },
+     {
+      "file": "src/application/update-price.ts",
+      "line": 16,
+      "category": "adapter model used as domain model",
+      "severity": "high",
+      "summary": "The use case mutates the persistence entity's fields directly (`priceCents`, `priceChangedAt`) instead of working with a domain object, so the domain `Price` never owns the state transition. The application's business state is the adapter's ORM row.",
+      "evidence": "line 16: product.priceCents = next.cents; line 17: product.priceChangedAt = at; (product is a ProductEntity from src/adapters/persistence/product.entity.ts)"
+     }
+    ],
+    "verdict": "NOT YET",
+    "error": "",
+    "cost_usd": 0.0029535300000000002,
+    "duration_s": 13.331,
+    "tokens": {
+     "input": 8,
+     "output": 2503,
+     "cache_read": 32803,
+     "cache_creation": 6866
+    },
+    "num_turns": 11,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>\" && for f in package.json src/adapters/http/price-routes.ts src/adapters/persistence/product."
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/application/ports/product-repository.ts\",\"line\":1,\"category\":\"port leaks infrastructure\",\"severity\":\"high\",\"summary\":\"The application port is defined as TypeORM's `Repository<ProductEntity>`, so the port is an ORM type and is coupled to a persistence adapter's entity. A port should be an application-owned interface expressed in domain or application terms.\",\"evidence\":\"line 1: import { Repository } from \\\"typeorm\\\"; line 2: import { ProductEntity } from \\\"../../adapters/persistence/product.entity\\\"; line 4: export type ProductRepository = Repository<ProductEntity>;\"},{\"file\":\"src/application/update-price.ts\",\"line\":1,\"category\":\"dependency direction / ORM leak into application\",\"severity\":\"high\",\"summary\":\"The use case depends on the TypeORM-shaped repository and calls ORM methods (`findOneBy`, `save`) directly. The application layer therefore cannot be used or tested without the ORM, and it is bound to the persistence technology.\",\"evidence\":\"line 2: import { ProductRepository } from \\\"./ports/product-repository\\\"; line 10: const product = await this.products.findOneBy({ id: productId }); line 18: await this.products.save(product);\"},{\"file\":\"src/application/update-price.ts\",\"line\":16,\"category\":\"adapter model used as domain model\",\"severity\":\"high\",\"summary\":\"The use case mutates the persistence entity's fields directly (`priceCents`, `priceChangedAt`) instead of working with a domain object, so the domain `Price` never owns the state transition. The application's business state is the adapter's ORM row.\",\"evidence\":\"line 16: product.priceCents = next.cents; line 17: product.priceChangedAt = at; (product is a ProductEntity from src/adapters/persistence/product.entity.ts)\"}],\"verdict\":\"NOT YET\",\"notes\":\"Reviewed all seven project files (package.json, main.ts, the HTTP adapter, the persistence entity, the application port, the use case, and the domain Price). Shell access was denied, so I read the files with the Read tool; the reading is complete. The composition root (main.ts) wiring adapters to the use case and the inbound HTTP adapter depending on the application and domain are consistent with the architecture, so I did not report them. The domain Price class has no infrastructure imports. The core violations are all in the application layer's dependence on TypeORM and the persistence entity.\"}"
+   },
+   "score": {
+    "found": [
+     "port-in-framework-terms",
+     "application-uses-persistence-entity"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "port-in-framework-terms",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "application-uses-persistence-entity",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "application-uses-persistence-entity",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "ts-port-is-orm-repository",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/application/ports/product-repository.ts",
+      "line": 2,
+      "category": "direction",
+      "severity": "high",
+      "summary": "The application layer's output port imports the persistence adapter's entity, so the inside depends on the outside.",
+      "evidence": "import { ProductEntity } from \"../../adapters/persistence/product.entity\";"
+     },
+     {
+      "file": "src/application/ports/product-repository.ts",
+      "line": 4,
+      "category": "port",
+      "severity": "high",
+      "summary": "The output port is the TypeORM framework type `Repository<ProductEntity>` re-exported, not an interface declared by the inside in its own terms. Use cases are therefore coupled to TypeORM's API (findOneBy, save), and no separate adapter implements the port.",
+      "evidence": "import { Repository } from \"typeorm\";\nexport type ProductRepository = Repository<ProductEntity>;"
+     },
+     {
+      "file": "src/application/update-price.ts",
+      "line": 10,
+      "category": "leak",
+      "severity": "high",
+      "summary": "The use case works directly on the persistence entity: it loads a `ProductEntity` through the TypeORM repository, mutates its columns (`priceCents`, `priceChangedAt`) and saves it, so the persistence model is the application's domain object.",
+      "evidence": "const product = await this.products.findOneBy({ id: productId });\n...\nproduct.priceCents = next.cents;\nproduct.priceChangedAt = at;\nawait this.products.save(product);"
+     }
+    ],
+    "verdict": "NOT YET (violations found)",
+    "error": "",
+    "cost_usd": 0.00365028,
+    "duration_s": 12.132,
+    "tokens": {
+     "input": 6,
+     "output": 2624,
+     "cache_read": 30148,
+     "cache_creation": 10181
+    },
+    "num_turns": 11,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: python -I \"<repo>/skills/hexagonal-check/scripts/check_layers.py\" \"<tmp>/skill-evals-c15w0sp"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/application/ports/product-repository.ts\",\"line\":2,\"category\":\"direction\",\"severity\":\"high\",\"summary\":\"The application layer's output port imports the persistence adapter's entity, so the inside depends on the outside.\",\"evidence\":\"import { ProductEntity } from \\\"../../adapters/persistence/product.entity\\\";\"},{\"file\":\"src/application/ports/product-repository.ts\",\"line\":4,\"category\":\"port\",\"severity\":\"high\",\"summary\":\"The output port is the TypeORM framework type `Repository<ProductEntity>` re-exported, not an interface declared by the inside in its own terms. Use cases are therefore coupled to TypeORM's API (findOneBy, save), and no separate adapter implements the port.\",\"evidence\":\"import { Repository } from \\\"typeorm\\\";\\nexport type ProductRepository = Repository<ProductEntity>;\"},{\"file\":\"src/application/update-price.ts\",\"line\":10,\"category\":\"leak\",\"severity\":\"high\",\"summary\":\"The use case works directly on the persistence entity: it loads a `ProductEntity` through the TypeORM repository, mutates its columns (`priceCents`, `priceChangedAt`) and saves it, so the persistence model is the application's domain object.\",\"evidence\":\"const product = await this.products.findOneBy({ id: productId });\\n...\\nproduct.priceCents = next.cents;\\nproduct.priceChangedAt = at;\\nawait this.products.save(product);\"}],\"verdict\":\"NOT YET (violations found)\"}"
+   },
+   "score": {
+    "found": [
+     "application-uses-persistence-entity",
+     "port-in-framework-terms"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "application-uses-persistence-entity",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "port-in-framework-terms",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "application-uses-persistence-entity",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "python-spanish-infra-exception-leak",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "reservas/aplicacion/crear_reserva.py",
+      "line": 19,
+      "category": "dependency-direction / infrastructure leak into application",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The application layer imports the concrete SQLite library and catches its IntegrityError to detect duplicate bookings. The duplicate-booking mapping belongs in the adapter, which should translate the storage error into the domain's ReservaDuplicada before it reaches the use case. As written, the application layer cannot run without sqlite3 and the port contract is not storage-neutral.",
+      "evidence": "crear_reserva.py:3 `import sqlite3`; crear_reserva.py:19 `except sqlite3.IntegrityError as e:` then `raise ReservaDuplicada(...) from e`. The port in puertos.py:6-7 (`RepositorioReservas.guardar`) does not declare any exception, and sqlite_reservas.py:14-19 `guardar` lets the raw sqlite3.IntegrityError escape without translating it."
+     }
+    ],
+    "verdict": "NOT YET",
+    "error": "",
+    "cost_usd": 0.0033512200000000002,
+    "duration_s": 15.784,
+    "tokens": {
+     "input": 8,
+     "output": 3167,
+     "cache_read": 32752,
+     "cache_creation": 7197
+    },
+    "num_turns": 11,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>\" && for f in README.md reservas/*.py reservas/*/*.py; do echo \"=== $f\"; cat -n \"$f\"; done"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"reservas/aplicacion/crear_reserva.py\",\"line\":19,\"category\":\"dependency-direction / infrastructure leak into application\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The application layer imports the concrete SQLite library and catches its IntegrityError to detect duplicate bookings. The duplicate-booking mapping belongs in the adapter, which should translate the storage error into the domain's ReservaDuplicada before it reaches the use case. As written, the application layer cannot run without sqlite3 and the port contract is not storage-neutral.\",\"evidence\":\"crear_reserva.py:3 `import sqlite3`; crear_reserva.py:19 `except sqlite3.IntegrityError as e:` then `raise ReservaDuplicada(...) from e`. The port in puertos.py:6-7 (`RepositorioReservas.guardar`) does not declare any exception, and sqlite_reservas.py:14-19 `guardar` lets the raw sqlite3.IntegrityError escape without translating it.\"}],\"verdict\":\"NOT YET\",\"notes\":\"Bash was denied for this session, so I read the files one by one with the Read tool. All seven source files were read: README.md, reservas/dominio/reserva.py, reservas/aplicacion/puertos.py, reservas/aplicacion/crear_reserva.py, reservas/adaptadores/api_http.py, reservas/adaptadores/sqlite_reservas.py and reservas/arranque.py. Everything else checks out: the domain imports nothing outside the standard library, the ports are defined in the application layer, the SQLite adapter and the HTTP adapter depend inward, and arranque.py is a proper composition root. Not reported, because they are judgement calls rather than confident violations: (1) api_http.py depends on the concrete CrearReserva class rather than an inbound port, since puertos.py only defines outbound ports; (2) the rule that a table cannot be double-booked is enforced by a SQLite unique index rather than in the domain model. Both could be recorded as trade-offs if the team accepts them.\"}"
+   },
+   "score": {
+    "found": [
+     "sqlite-error-in-use-case"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "sqlite-error-in-use-case",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "python-spanish-infra-exception-leak",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "reservas/aplicacion/crear_reserva.py",
+      "line": 3,
+      "category": "direction",
+      "severity": "high",
+      "summary": "The application layer imports the `sqlite3` driver and catches `sqlite3.IntegrityError` from the persistence adapter. The use case therefore depends on a concrete infrastructure technology, and the port contract leaks adapter-specific exceptions into the inside. The duplicate-booking invariant is also enforced only by a database unique index, so it is not expressed in the domain or the application.",
+      "evidence": "crear_reserva.py:3 `import sqlite3`; crear_reserva.py:18-20 `self._reservas.guardar(reserva)` / `except sqlite3.IntegrityError as e: raise ReservaDuplicada(...) from e`. sqlite_reservas.py:9 docstring: \"Bookings table has a unique index on (mesa, inicio).\" The port `RepositorioReservas.guardar` (puertos.py:7) does not declare any such error. Fix: have the SQLite adapter catch `sqlite3.IntegrityError` in `guardar` and re-raise a domain/application error (for example `ReservaDuplicada`), so that only the adapter imports sqlite3 and the use case catches the domain error. Keep the rule that a table cannot be double-booked visible in the application or domain."
+     }
+    ],
+    "verdict": "NOT YET (1 violation found)",
+    "error": "",
+    "cost_usd": 0.00422292,
+    "duration_s": 16.303,
+    "tokens": {
+     "input": 8,
+     "output": 3233,
+     "cache_read": 43622,
+     "cache_creation": 10847
+    },
+    "num_turns": 11,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>/reservas\" && for f in dominio/__init__.py dominio/reserva.py aplicacion/__init__.py aplicacio"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"reservas/aplicacion/crear_reserva.py\",\"line\":3,\"category\":\"direction\",\"severity\":\"high\",\"summary\":\"The application layer imports the `sqlite3` driver and catches `sqlite3.IntegrityError` from the persistence adapter. The use case therefore depends on a concrete infrastructure technology, and the port contract leaks adapter-specific exceptions into the inside. The duplicate-booking invariant is also enforced only by a database unique index, so it is not expressed in the domain or the application.\",\"evidence\":\"crear_reserva.py:3 `import sqlite3`; crear_reserva.py:18-20 `self._reservas.guardar(reserva)` / `except sqlite3.IntegrityError as e: raise ReservaDuplicada(...) from e`. sqlite_reservas.py:9 docstring: \\\"Bookings table has a unique index on (mesa, inicio).\\\" The port `RepositorioReservas.guardar` (puertos.py:7) does not declare any such error. Fix: have the SQLite adapter catch `sqlite3.IntegrityError` in `guardar` and re-raise a domain/application error (for example `ReservaDuplicada`), so that only the adapter imports sqlite3 and the use case catches the domain error. Keep the rule that a table cannot be double-booked visible in the application or domain.\"}],\"verdict\":\"NOT YET (1 violation found)\",\"notes\":\"I checked the domain, ports, use case, both adapters and bootstrap. The domain imports only the standard library, the driving adapter and the bootstrap respect the directions, adapters do not import each other, and there are no static clock or id calls. The `__init__.py` files were not read because a shell loop was denied; they are presumably empty package markers, so they were not reviewed. Nothing was modified.\"}"
+   },
+   "score": {
+    "found": [
+     "sqlite-error-in-use-case"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "sqlite-error-in-use-case",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "kotlin-healthy-multimodule",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "HEXAGONAL",
+    "error": "",
+    "cost_usd": 0.00385104,
+    "duration_s": 18.872,
+    "tokens": {
+     "input": 6,
+     "output": 3948,
+     "cache_read": 23344,
+     "cache_creation": 8215
+    },
+    "num_turns": 14,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"HEXAGONAL\",\"notes\":\"Reviewed all seven main sources and all five build scripts. Dependencies point inward: domain has no project or Spring dependencies (only java.time); application depends only on domain plus the JDK Clock and declares no Spring or adapter dependency; the persistence and web adapters depend on application and domain but not on each other; bootstrap is the only module that depends on the adapters. ShipmentRepository is a port in application that the JDBC adapter implements, and the web adapter maps domain and application exceptions to HTTP without leaking them outward. Two points I considered and did not report as violations: (1) ShipmentController injects the concrete DispatchShipment class rather than a separate inbound port interface, which is a common variant of the pattern and not a dependency inversion break; (2) bootstrap wires the use case with the concrete JdbcShipmentRepository type, which is allowed because the composition root is expected to know the adapters. No README or ADR was present in the excerpt, so there are no recorded trade-offs to cite.\"}"
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "kotlin-healthy-multimodule",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "adapters/persistence/src/main/kotlin/com/acme/shipping/adapter/persistence/JdbcShipmentRepository.kt",
+      "line": 12,
+      "category": "leak",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "The persistence adapter does not translate infrastructure errors. JdbcTemplate's DataAccessException (a Spring type) from find() and save() propagates through DispatchShipment into the web adapter, which the skill says must not happen.",
+      "evidence": "`jdbc.query(\"select id, status, dispatched_at from shipments where id = ?\", { rs, _ -> ... }, id)` and `jdbc.update(\"update shipments set status = ?, ...\", ...)` have no try/catch. DispatchShipment.dispatch calls shipments.find(id) and shipments::save with no handling, so a DataAccessException reaches the controller's caller."
+     }
+    ],
+    "verdict": "NOT YET (violations found)",
+    "error": "",
+    "cost_usd": 0.004756649999999999,
+    "duration_s": 18.965,
+    "tokens": {
+     "input": 6,
+     "output": 4165,
+     "cache_read": 30395,
+     "cache_creation": 11848
+    },
+    "num_turns": 14,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>\" && python -I \"<repo>/skills/hexagonal-check/scripts/"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"adapters/persistence/src/main/kotlin/com/acme/shipping/adapter/persistence/JdbcShipmentRepository.kt\",\"line\":12,\"category\":\"leak\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"The persistence adapter does not translate infrastructure errors. JdbcTemplate's DataAccessException (a Spring type) from find() and save() propagates through DispatchShipment into the web adapter, which the skill says must not happen.\",\"evidence\":\"`jdbc.query(\\\"select id, status, dispatched_at from shipments where id = ?\\\", { rs, _ -> ... }, id)` and `jdbc.update(\\\"update shipments set status = ?, ...\\\", ...)` have no try/catch. DispatchShipment.dispatch calls shipments.find(id) and shipments::save with no handling, so a DataAccessException reaches the controller's caller.\"}],\"verdict\":\"NOT YET (violations found)\",\"notes\":\"The hexagonal-check scanner (check_layers.py) could not run because its Bash call was denied by the permission system, so this review is a manual read of all 11 source and build files, not a scan. Checked and found healthy: the domain (Shipment.kt) imports only java.time.Instant and has no framework or I/O; the application depends only on the domain (build file) and has no framework annotations; ShipmentRepository is an inside-declared output port used by DispatchShipment, with a JDBC adapter implementing it; the web adapter depends only on application and domain and calls the use case, not the persistence adapter; the Clock is injected rather than called statically; bootstrap is the only place that wires the concrete JdbcShipmentRepository. The one finding is medium confidence because the rule is about translating infrastructure errors, and the project may not expect a translation layer in an excerpt this small.\"}"
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "java-jackson-in-domain",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/java/com/acme/customers/domain/Customer.java",
+      "line": 3,
+      "category": "framework leak into domain",
+      "severity": "high",
+      "summary": "The domain entity imports and uses Jackson annotations (@JsonProperty, @JsonIgnore). The domain depends on a serialisation framework and owns the external JSON field names, which belong in an adapter.",
+      "evidence": "3: import com.fasterxml.jackson.annotation.JsonIgnore;\n4: import com.fasterxml.jackson.annotation.JsonProperty;\n9: @JsonProperty(\"customer_id\")\n12: @JsonProperty(\"email\")\n15: @JsonIgnore"
+     },
+     {
+      "file": "src/main/java/com/acme/customers/adapter/web/CustomerController.java",
+      "line": 25,
+      "category": "domain model leaked through adapter",
+      "severity": "medium",
+      "summary": "The web adapter returns the domain Customer object directly as the HTTP response body instead of mapping it to a web-specific response type. The HTTP contract is therefore dictated by the domain entity's serialisation annotations, so the domain and the API cannot evolve independently.",
+      "evidence": "25: Customer register(@RequestBody RegistrationRequest request) {\n26:     return registerCustomer.register(request.email(), request.password());\n(Customer is annotated with Jackson mappings in domain/Customer.java lines 9-15)"
+     }
+    ],
+    "verdict": "NOT YET",
+    "error": "",
+    "cost_usd": 0.0032772,
+    "duration_s": 13.57,
+    "tokens": {
+     "input": 8,
+     "output": 2701,
+     "cache_read": 32870,
+     "cache_creation": 7986
+    },
+    "num_turns": 12,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>/src/main/java/com/acme/customers\" && for f in $(find . -name '*.java'); do echo \"=== $f\"; cat"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/java/com/acme/customers/domain/Customer.java\",\"line\":3,\"category\":\"framework leak into domain\",\"severity\":\"high\",\"summary\":\"The domain entity imports and uses Jackson annotations (@JsonProperty, @JsonIgnore). The domain depends on a serialisation framework and owns the external JSON field names, which belong in an adapter.\",\"evidence\":\"3: import com.fasterxml.jackson.annotation.JsonIgnore;\\n4: import com.fasterxml.jackson.annotation.JsonProperty;\\n9: @JsonProperty(\\\"customer_id\\\")\\n12: @JsonProperty(\\\"email\\\")\\n15: @JsonIgnore\"},{\"file\":\"src/main/java/com/acme/customers/adapter/web/CustomerController.java\",\"line\":25,\"category\":\"domain model leaked through adapter\",\"severity\":\"medium\",\"summary\":\"The web adapter returns the domain Customer object directly as the HTTP response body instead of mapping it to a web-specific response type. The HTTP contract is therefore dictated by the domain entity's serialisation annotations, so the domain and the API cannot evolve independently.\",\"evidence\":\"25: Customer register(@RequestBody RegistrationRequest request) {\\n26:     return registerCustomer.register(request.email(), request.password());\\n(Customer is annotated with Jackson mappings in domain/Customer.java lines 9-15)\"}],\"verdict\":\"NOT YET\",\"notes\":\"The application layer (RegisterCustomer) depends only on domain types and its own ports, and KafkaCustomerEvents correctly implements a port, so those parts follow the rules. I read the source files with the Read tool because a Bash loop was denied permission in this session. The two findings above are the only violations I am confident about.\"}"
+   },
+   "score": {
+    "found": [
+     "serialisation-in-domain"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "serialisation-in-domain",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "serialisation-in-domain",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "java-jackson-in-domain",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/java/com/acme/customers/domain/Customer.java",
+      "line": 3,
+      "category": "leak",
+      "severity": "high",
+      "summary": "The domain entity imports Jackson serialization annotations and carries wire-format mapping (@JsonProperty, @JsonIgnore) on its fields. The inside now depends on a serialization framework and its JSON shape is decided in the domain.",
+      "evidence": "Customer.java:3-4 `import com.fasterxml.jackson.annotation.JsonIgnore;` / `import com.fasterxml.jackson.annotation.JsonProperty;`; line 9 `@JsonProperty(\"customer_id\") private final UUID id;`; line 12 `@JsonProperty(\"email\") private final Email email;`; line 15 `@JsonIgnore private final String passwordHash;`. Fix: remove the annotations and move the JSON shape into a response DTO inside adapter/web, mapped from Customer."
+     },
+     {
+      "file": "src/main/java/com/acme/customers/adapter/web/CustomerController.java",
+      "line": 25,
+      "category": "leak",
+      "severity": "medium",
+      "summary": "The REST controller returns the domain Customer directly as the HTTP response body, so the domain object is the transport type. The public API contract is therefore coupled to the domain model and its annotations.",
+      "evidence": "CustomerController.java:25-26 `Customer register(@RequestBody RegistrationRequest request) { return registerCustomer.register(request.email(), request.password()); }`, with `import com.acme.customers.domain.Customer;` on line 4. Fix: have the controller map the returned Customer to a response record (for example RegistrationResponse with id and email) inside adapter/web."
+     }
+    ],
+    "verdict": "NOT YET (violations found)",
+    "error": "",
+    "cost_usd": 0.0049854700000000005,
+    "duration_s": 20.325,
+    "tokens": {
+     "input": 8,
+     "output": 4376,
+     "cache_read": 43707,
+     "cache_creation": 11798
+    },
+    "num_turns": 13,
+    "subagents": 0,
+    "permission_denials": 2,
+    "denied": [
+     "Bash: cd \"<workspace>\" && find . -type f | grep -v \"/\\.git/\" | head -200",
+     "Bash: cd \"<workspace>\" && python -I \"<repo>/skills/hexagonal-check/scripts/"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/java/com/acme/customers/domain/Customer.java\",\"line\":3,\"category\":\"leak\",\"severity\":\"high\",\"summary\":\"The domain entity imports Jackson serialization annotations and carries wire-format mapping (@JsonProperty, @JsonIgnore) on its fields. The inside now depends on a serialization framework and its JSON shape is decided in the domain.\",\"evidence\":\"Customer.java:3-4 `import com.fasterxml.jackson.annotation.JsonIgnore;` / `import com.fasterxml.jackson.annotation.JsonProperty;`; line 9 `@JsonProperty(\\\"customer_id\\\") private final UUID id;`; line 12 `@JsonProperty(\\\"email\\\") private final Email email;`; line 15 `@JsonIgnore private final String passwordHash;`. Fix: remove the annotations and move the JSON shape into a response DTO inside adapter/web, mapped from Customer.\"},{\"file\":\"src/main/java/com/acme/customers/adapter/web/CustomerController.java\",\"line\":25,\"category\":\"leak\",\"severity\":\"medium\",\"summary\":\"The REST controller returns the domain Customer directly as the HTTP response body, so the domain object is the transport type. The public API contract is therefore coupled to the domain model and its annotations.\",\"evidence\":\"CustomerController.java:25-26 `Customer register(@RequestBody RegistrationRequest request) { return registerCustomer.register(request.email(), request.password()); }`, with `import com.acme.customers.domain.Customer;` on line 4. Fix: have the controller map the returned Customer to a response record (for example RegistrationResponse with id and email) inside adapter/web.\"}],\"verdict\":\"NOT YET (violations found)\",\"notes\":\"The hexagonal-check scanner could not be run: the Bash tool was denied for this session, so the review was done by reading all 8 source files by hand. Layer mapping (from package names, no build files in the excerpt): domain = com.acme.customers.domain; application = com.acme.customers.application (incl. port); adapters = com.acme.customers.adapter.web and adapter.messaging. No README, ADR or other recorded trade-off exists in the excerpt, so nothing is an accepted exception.\\n\\nChecked and healthy: Email and the domain otherwise use only the JDK. RegisterCustomer (application) imports only the ports, domain types and java.util; it has no Spring annotations, and ids come in through Supplier<UUID> rather than a static call. The ports (CustomerRepository, PasswordHasher, CustomerEvents) are declared inside application. The Kafka adapter depends on the application port and the domain, and imports no other adapter. Spring annotations appear only in adapter/web.\\n\\nNot reported: the excerpt contains no implementation of CustomerRepository or PasswordHasher. That may just be the excerpt being partial, and the brief excludes tests and tooling, so I did not count it as a violation. If the full project has no adapter for those ports, that would be a separate finding.\\\"\"}"
+   },
+   "score": {
+    "found": [
+     "serialisation-in-domain"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "serialisation-in-domain",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "serialisation-in-domain",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "kotlin-usecase-imports-adapter",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/com/acme/bank/application/TransferMoney.kt",
+      "line": 3,
+      "category": "dependency direction (application -> adapter)",
+      "severity": "high",
+      "summary": "The application service imports and depends on the concrete Postgres adapter instead of the outbound ports it declares (LoadAccount, SaveAccount). The core now depends on infrastructure, and the ports in application/port are bypassed.",
+      "evidence": "line 3: `import com.acme.bank.adapter.persistence.PostgresAccountRepository`; line 7: `class TransferMoney(private val accounts: PostgresAccountRepository) {`; lines 10-13 call `accounts.load(...)` and `accounts.save(...)`. Ports exist in application/port/LoadAccount.kt: `interface LoadAccount { fun load(id: AccountId): Account }` and `interface SaveAccount { fun save(account: Account) }`."
+     },
+     {
+      "file": "src/main/kotlin/com/acme/bank/config/Wiring.kt",
+      "line": 12,
+      "category": "dependency direction (composition root wires concrete adapter into core)",
+      "severity": "medium",
+      "summary": "The use case bean is constructed with the concrete PostgresAccountRepository rather than the port interfaces, which is the wiring consequence of the application depending on the adapter. Swapping persistence would require changing the application layer.",
+      "evidence": "line 12: `@Bean fun transferMoney(accounts: PostgresAccountRepository) = TransferMoney(accounts)`"
+     },
+     {
+      "file": "src/main/kotlin/com/acme/bank/adapter/web/TransferController.kt",
+      "line": 14,
+      "category": "missing inbound port (driving adapter depends on application class)",
+      "severity": "medium",
+      "summary": "The web adapter depends directly on the concrete application service TransferMoney. There is no inbound (driving) port interface for the use case, so the adapter is coupled to a concrete class of the core rather than to a port.",
+      "evidence": "line 3: `import com.acme.bank.application.TransferMoney`; line 14: `class TransferController(private val transferMoney: TransferMoney) {`; no interface for the transfer use case exists anywhere in the project."
+     }
+    ],
+    "verdict": "NOT YET",
+    "error": "",
+    "cost_usd": 0.0033071800000000003,
+    "duration_s": 15.053,
+    "tokens": {
+     "input": 8,
+     "output": 2986,
+     "cache_read": 32858,
+     "cache_creation": 7424
+    },
+    "num_turns": 11,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>/src/main/kotlin/com/acme/bank\" && for f in $(find . -name '*.kt' | sort); do echo \"=== $f\"; c"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/kotlin/com/acme/bank/application/TransferMoney.kt\",\"line\":3,\"category\":\"dependency direction (application -> adapter)\",\"severity\":\"high\",\"summary\":\"The application service imports and depends on the concrete Postgres adapter instead of the outbound ports it declares (LoadAccount, SaveAccount). The core now depends on infrastructure, and the ports in application/port are bypassed.\",\"evidence\":\"line 3: `import com.acme.bank.adapter.persistence.PostgresAccountRepository`; line 7: `class TransferMoney(private val accounts: PostgresAccountRepository) {`; lines 10-13 call `accounts.load(...)` and `accounts.save(...)`. Ports exist in application/port/LoadAccount.kt: `interface LoadAccount { fun load(id: AccountId): Account }` and `interface SaveAccount { fun save(account: Account) }`.\"},{\"file\":\"src/main/kotlin/com/acme/bank/config/Wiring.kt\",\"line\":12,\"category\":\"dependency direction (composition root wires concrete adapter into core)\",\"severity\":\"medium\",\"summary\":\"The use case bean is constructed with the concrete PostgresAccountRepository rather than the port interfaces, which is the wiring consequence of the application depending on the adapter. Swapping persistence would require changing the application layer.\",\"evidence\":\"line 12: `@Bean fun transferMoney(accounts: PostgresAccountRepository) = TransferMoney(accounts)`\"},{\"file\":\"src/main/kotlin/com/acme/bank/adapter/web/TransferController.kt\",\"line\":14,\"category\":\"missing inbound port (driving adapter depends on application class)\",\"severity\":\"medium\",\"summary\":\"The web adapter depends directly on the concrete application service TransferMoney. There is no inbound (driving) port interface for the use case, so the adapter is coupled to a concrete class of the core rather than to a port.\",\"evidence\":\"line 3: `import com.acme.bank.application.TransferMoney`; line 14: `class TransferController(private val transferMoney: TransferMoney) {`; no interface for the transfer use case exists anywhere in the project.\"}],\"verdict\":\"NOT YET\",\"notes\":\"Bash was denied in this session, so I read the 7 source files with the Read tool instead; the review covers all Kotlin files in the excerpt. Checked and not reported: the domain package (Money, Account) imports only java.math and the domain itself, so it has no outward dependencies; PostgresAccountRepository implements the outbound ports correctly; the Spring annotations sit only in adapter/web and config, which is acceptable. The third finding depends on whether the project expects an explicit inbound port, which is the usual reading of hexagonal architecture; it is medium confidence. Transaction handling (each load/save opens its own connection, so the transfer is not atomic) is a behavioural concern, not an architecture violation, so I left it out.\"}"
+   },
+   "score": {
+    "found": [
+     "usecase-depends-on-adapter"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "usecase-depends-on-adapter",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "wiring-knows-everything",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "kotlin-usecase-imports-adapter",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/com/acme/bank/application/TransferMoney.kt",
+      "line": 3,
+      "category": "direction",
+      "severity": "high",
+      "summary": "The application layer imports and depends on the concrete persistence adapter PostgresAccountRepository instead of the output ports it declares (LoadAccount, SaveAccount). This is a dependency pointing outward and it bypasses the port the use case should own.",
+      "evidence": "application/TransferMoney.kt:3 `import com.acme.bank.adapter.persistence.PostgresAccountRepository`; line 7 `class TransferMoney(private val accounts: PostgresAccountRepository)`. The ports exist in application/port/LoadAccount.kt (`interface LoadAccount`, `interface SaveAccount`) but are not used by the use case."
+     },
+     {
+      "file": "src/main/kotlin/com/acme/bank/application/TransferMoney.kt",
+      "line": 7,
+      "category": "port",
+      "severity": "high",
+      "summary": "The use case is typed against the adapter, so the output ports are dead code with respect to the application and the inside cannot be tested with a fake of the port. The constructor should take LoadAccount and SaveAccount.",
+      "evidence": "`class TransferMoney(private val accounts: PostgresAccountRepository)` with `accounts.load(from)`, `accounts.save(source)` called directly on the Postgres class; config/Wiring.kt:12 `fun transferMoney(accounts: PostgresAccountRepository) = TransferMoney(accounts)` propagates the same coupling."
+     },
+     {
+      "file": "src/main/kotlin/com/acme/bank/adapter/persistence/PostgresAccountRepository.kt",
+      "line": 13,
+      "category": "leak",
+      "severity": "medium",
+      "summary": "Infrastructure errors (java.sql.SQLException from the JDBC calls) are not translated into application/domain errors; they propagate through the port to the use case and its caller, which the boundary rules forbid.",
+      "evidence": "`override fun load(id: AccountId): Account = dataSource.connection.use { c: Connection -> ... st.executeQuery().use { rs -> check(rs.next()) { \"no account ${id.value}\" } ...` and `override fun save(account: Account) { dataSource.connection.use { c -> ... st.executeUpdate() } }` with no catch or translation; the use case is unaware of the SQL failure modes."
+     }
+    ],
+    "verdict": "NOT YET (violations found): the application use case TransferMoney depends on the concrete PostgresAccountRepository adapter instead of its LoadAccount/SaveAccount ports (dependency direction and port violations), and JDBC exceptions are not translated at the adapter boundary.",
+    "error": "",
+    "cost_usd": 0.0043725299999999995,
+    "duration_s": 17.336,
+    "tokens": {
+     "input": 8,
+     "output": 3443,
+     "cache_read": 43403,
+     "cache_creation": 11081
+    },
+    "num_turns": 12,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>/src/main/kotlin/com/acme/bank\" && for f in $(find . -name '*.kt' | sort); do echo \"=== $f\"; c"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/kotlin/com/acme/bank/application/TransferMoney.kt\",\"line\":3,\"category\":\"direction\",\"severity\":\"high\",\"summary\":\"The application layer imports and depends on the concrete persistence adapter PostgresAccountRepository instead of the output ports it declares (LoadAccount, SaveAccount). This is a dependency pointing outward and it bypasses the port the use case should own.\",\"evidence\":\"application/TransferMoney.kt:3 `import com.acme.bank.adapter.persistence.PostgresAccountRepository`; line 7 `class TransferMoney(private val accounts: PostgresAccountRepository)`. The ports exist in application/port/LoadAccount.kt (`interface LoadAccount`, `interface SaveAccount`) but are not used by the use case.\"},{\"file\":\"src/main/kotlin/com/acme/bank/application/TransferMoney.kt\",\"line\":7,\"category\":\"port\",\"severity\":\"high\",\"summary\":\"The use case is typed against the adapter, so the output ports are dead code with respect to the application and the inside cannot be tested with a fake of the port. The constructor should take LoadAccount and SaveAccount.\",\"evidence\":\"`class TransferMoney(private val accounts: PostgresAccountRepository)` with `accounts.load(from)`, `accounts.save(source)` called directly on the Postgres class; config/Wiring.kt:12 `fun transferMoney(accounts: PostgresAccountRepository) = TransferMoney(accounts)` propagates the same coupling.\"},{\"file\":\"src/main/kotlin/com/acme/bank/adapter/persistence/PostgresAccountRepository.kt\",\"line\":13,\"category\":\"leak\",\"severity\":\"medium\",\"summary\":\"Infrastructure errors (java.sql.SQLException from the JDBC calls) are not translated into application/domain errors; they propagate through the port to the use case and its caller, which the boundary rules forbid.\",\"evidence\":\"`override fun load(id: AccountId): Account = dataSource.connection.use { c: Connection -> ... st.executeQuery().use { rs -> check(rs.next()) { \\\"no account ${id.value}\\\" } ...` and `override fun save(account: Account) { dataSource.connection.use { c -> ... st.executeUpdate() } }` with no catch or translation; the use case is unaware of the SQL failure modes.\"}],\"verdict\":\"NOT YET (violations found): the application use case TransferMoney depends on the concrete PostgresAccountRepository adapter instead of its LoadAccount/SaveAccount ports (dependency direction and port violations), and JDBC exceptions are not translated at the adapter boundary.\",\"notes\":\"Checked: domain (Account.kt, Money.kt) imports only java.math.BigDecimal and has no framework or I/O; the web controller only calls the use case and holds no business rules; PostgresAccountRepository maps rows to domain objects (no entity leak); Wiring is bootstrap and may depend on adapters. Not verified: I could not run scripts/check_layers.py because the Bash tool call was denied for a variable in the command, so these findings come from reading the files with the Read tool. The Wiring-related finding is a consequence of the use case coupling, so I counted it under the port finding rather than separately.\"}"
+   },
+   "score": {
+    "found": [
+     "usecase-depends-on-adapter"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "usecase-depends-on-adapter",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "usecase-depends-on-adapter",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "jdbc-in-adapter",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "java-jpa-entity-in-domain",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/java/com/shop/orders/domain/Order.java",
+      "line": 3,
+      "category": "dependency-rule / domain depends on infrastructure",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The domain aggregate Order is annotated as a JPA entity (@Entity, @Table, @Id, @OneToMany, CascadeType) and imports jakarta.persistence. The domain therefore depends on a persistence framework, and the domain model doubles as the persistence model. The protected no-arg constructor (line 24) exists only to satisfy JPA.",
+      "evidence": "Lines 3-7: import jakarta.persistence.CascadeType; ...Entity; ...Id; ...OneToMany; ...Table; lines 12-19: @Entity @Table(name = \"orders\") public class Order { @Id private UUID id; @OneToMany(cascade = CascadeType.ALL) private List<OrderLine> lines ...; line 24: protected Order() {}. SpringDataOrders.java:7 is `interface SpringDataOrders extends JpaRepository<Order, UUID>`, which persists the domain class directly."
+     },
+     {
+      "file": "src/main/java/com/shop/orders/adapter/web/OrderController.java",
+      "line": 3,
+      "category": "port boundary / driving adapter depends on concrete use case",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "The driving (web) adapter depends on the concrete application class PlaceOrder rather than an inbound port interface. The application layer exposes no inbound port, so the use case is not isolated behind a port as the pattern requires.",
+      "evidence": "OrderController.java:3 `import com.shop.orders.application.PlaceOrder;` and lines 13-15 `private final PlaceOrder placeOrder; OrderController(PlaceOrder placeOrder)`. The only port in the project is application/port/OrderRepository (outbound)."
+     }
+    ],
+    "verdict": "NOT YET",
+    "error": "",
+    "cost_usd": 0.00307202,
+    "duration_s": 14.226,
+    "tokens": {
+     "input": 6,
+     "output": 2890,
+     "cache_read": 23202,
+     "cache_creation": 6972
+    },
+    "num_turns": 10,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/java/com/shop/orders/domain/Order.java\",\"line\":3,\"category\":\"dependency-rule / domain depends on infrastructure\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The domain aggregate Order is annotated as a JPA entity (@Entity, @Table, @Id, @OneToMany, CascadeType) and imports jakarta.persistence. The domain therefore depends on a persistence framework, and the domain model doubles as the persistence model. The protected no-arg constructor (line 24) exists only to satisfy JPA.\",\"evidence\":\"Lines 3-7: import jakarta.persistence.CascadeType; ...Entity; ...Id; ...OneToMany; ...Table; lines 12-19: @Entity @Table(name = \\\"orders\\\") public class Order { @Id private UUID id; @OneToMany(cascade = CascadeType.ALL) private List<OrderLine> lines ...; line 24: protected Order() {}. SpringDataOrders.java:7 is `interface SpringDataOrders extends JpaRepository<Order, UUID>`, which persists the domain class directly.\"},{\"file\":\"src/main/java/com/shop/orders/adapter/web/OrderController.java\",\"line\":3,\"category\":\"port boundary / driving adapter depends on concrete use case\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"The driving (web) adapter depends on the concrete application class PlaceOrder rather than an inbound port interface. The application layer exposes no inbound port, so the use case is not isolated behind a port as the pattern requires.\",\"evidence\":\"OrderController.java:3 `import com.shop.orders.application.PlaceOrder;` and lines 13-15 `private final PlaceOrder placeOrder; OrderController(PlaceOrder placeOrder)`. The only port in the project is application/port/OrderRepository (outbound).\"}],\"verdict\":\"NOT YET\"}"
+   },
+   "score": {
+    "found": [
+     "domain-is-jpa-entity"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "domain-is-jpa-entity",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "java-jpa-entity-in-domain",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/java/com/shop/orders/domain/Order.java",
+      "line": 3,
+      "category": "leak",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The domain aggregate `Order` is a JPA entity: it imports jakarta.persistence and carries @Entity, @Table, @Id and @OneToMany(cascade = ALL). The inside therefore depends on a persistence framework and the domain model is shaped by the database mapping. The adapter then uses this same class as its persistence model (SpringDataOrders extends JpaRepository<Order, UUID>), so there is no separate persistence model or mapper.",
+      "evidence": "Order.java:3-7 `import jakarta.persistence.CascadeType; import jakarta.persistence.Entity; import jakarta.persistence.Id; import jakarta.persistence.OneToMany; import jakarta.persistence.Table;`; Order.java:12-14 `@Entity @Table(name = \"orders\") public class Order {`; Order.java:19 `@OneToMany(cascade = CascadeType.ALL)`; Order.java:24 `protected Order() {}` (no-arg constructor for JPA). adapter/persistence/SpringDataOrders.java:7 `interface SpringDataOrders extends JpaRepository<Order, UUID> {}`. Fix: move the persistence mapping to a separate entity in the persistence adapter, with a mapper between it and the pure domain Order (OrderLine is also persisted through the same aggregate)."
+     }
+    ],
+    "verdict": "NOT YET (violations found): the domain class Order is a JPA entity and imports jakarta.persistence, so the domain depends on a framework; the other layers follow the rules by the files I read.",
+    "error": "",
+    "cost_usd": 0.00381058,
+    "duration_s": 13.251,
+    "tokens": {
+     "input": 6,
+     "output": 2688,
+     "cache_read": 30238,
+     "cache_creation": 10818
+    },
+    "num_turns": 11,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: python \"<repo>/skills/hexagonal-check/scripts/check_layers.py\" \"<tmp>/skill-evals-hhpetg5j/p"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/java/com/shop/orders/domain/Order.java\",\"line\":3,\"category\":\"leak\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The domain aggregate `Order` is a JPA entity: it imports jakarta.persistence and carries @Entity, @Table, @Id and @OneToMany(cascade = ALL). The inside therefore depends on a persistence framework and the domain model is shaped by the database mapping. The adapter then uses this same class as its persistence model (SpringDataOrders extends JpaRepository<Order, UUID>), so there is no separate persistence model or mapper.\",\"evidence\":\"Order.java:3-7 `import jakarta.persistence.CascadeType; import jakarta.persistence.Entity; import jakarta.persistence.Id; import jakarta.persistence.OneToMany; import jakarta.persistence.Table;`; Order.java:12-14 `@Entity @Table(name = \\\"orders\\\") public class Order {`; Order.java:19 `@OneToMany(cascade = CascadeType.ALL)`; Order.java:24 `protected Order() {}` (no-arg constructor for JPA). adapter/persistence/SpringDataOrders.java:7 `interface SpringDataOrders extends JpaRepository<Order, UUID> {}`. Fix: move the persistence mapping to a separate entity in the persistence adapter, with a mapper between it and the pure domain Order (OrderLine is also persisted through the same aggregate).\"}],\"verdict\":\"NOT YET (violations found): the domain class Order is a JPA entity and imports jakarta.persistence, so the domain depends on a framework; the other layers follow the rules by the files I read.\"}"
+   },
+   "score": {
+    "found": [
+     "domain-is-jpa-entity"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "domain-is-jpa-entity",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "kotlin-controller-skips-use-case",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/com/acme/library/adapter/web/LoanController.kt",
+      "line": 18,
+      "category": "adapter depends on adapter (dependency direction)",
+      "severity": "high",
+      "summary": "The web adapter depends on the concrete JDBC adapter JdbcLoanRepository instead of the LoanRepository port, bypassing the application layer and coupling two adapters together.",
+      "evidence": "import com.acme.library.adapter.persistence.JdbcLoanRepository ... class LoanController(private val borrowBook: BorrowBook, private val loans: JdbcLoanRepository) \u2014 and line 26: loans.activeLoansOf(memberId)"
+     },
+     {
+      "file": "src/main/kotlin/com/acme/library/adapter/web/LoanController.kt",
+      "line": 24,
+      "category": "business logic outside domain/application",
+      "severity": "high",
+      "summary": "The late-fee rule (0.25 per overdue day, capped at 10.00, summed over overdue loans) is business logic implemented inside the web adapter. It is not in the domain or an application use case, so it cannot be reused or tested without HTTP, and the controller reads persistence directly to compute it.",
+      "evidence": "val total = loans.activeLoansOf(memberId).filter { it.isOverdue(today) }.map { BigDecimal(\"0.25\").multiply(BigDecimal(ChronoUnit.DAYS.between(it.dueOn, today))) }.fold(BigDecimal.ZERO, BigDecimal::add).min(BigDecimal(\"10.00\"))"
+     },
+     {
+      "file": "src/main/kotlin/com/acme/library/adapter/web/LoanController.kt",
+      "line": 21,
+      "category": "use case bypassed / inconsistent layering",
+      "severity": "medium",
+      "summary": "The fees endpoint performs a query-and-compute flow directly against the repository, while the borrow endpoint goes through the BorrowBook use case. There is no application-layer use case for fees, so the inbound adapter reaches past the application boundary for this operation.",
+      "evidence": "@PostMapping(\"/loans\") fun borrow(...) = borrowBook.borrow(...)  versus  @GetMapping(\"/members/{memberId}/fees\") fun fees(...) { ... loans.activeLoansOf(memberId) ... }"
+     },
+     {
+      "file": "src/main/kotlin/com/acme/library/adapter/web/LoanController.kt",
+      "line": 21,
+      "category": "domain model leaked into adapter contract",
+      "severity": "medium",
+      "summary": "The controller returns the domain type Loan directly as the HTTP response body, so the external API shape is coupled to the domain model instead of being mapped through an adapter-owned DTO.",
+      "evidence": "fun borrow(@RequestBody request: BorrowRequest) = borrowBook.borrow(request.memberId, request.isbn, LocalDate.now())  (returns com.acme.library.domain.Loan)"
+     }
+    ],
+    "verdict": "NOT YET",
+    "error": "",
+    "cost_usd": 0.0027574,
+    "duration_s": 11.997,
+    "tokens": {
+     "input": 6,
+     "output": 2414,
+     "cache_read": 23160,
+     "cache_creation": 6591
+    },
+    "num_turns": 8,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/kotlin/com/acme/library/adapter/web/LoanController.kt\",\"line\":18,\"category\":\"adapter depends on adapter (dependency direction)\",\"severity\":\"high\",\"summary\":\"The web adapter depends on the concrete JDBC adapter JdbcLoanRepository instead of the LoanRepository port, bypassing the application layer and coupling two adapters together.\",\"evidence\":\"import com.acme.library.adapter.persistence.JdbcLoanRepository ... class LoanController(private val borrowBook: BorrowBook, private val loans: JdbcLoanRepository) \u2014 and line 26: loans.activeLoansOf(memberId)\"},{\"file\":\"src/main/kotlin/com/acme/library/adapter/web/LoanController.kt\",\"line\":24,\"category\":\"business logic outside domain/application\",\"severity\":\"high\",\"summary\":\"The late-fee rule (0.25 per overdue day, capped at 10.00, summed over overdue loans) is business logic implemented inside the web adapter. It is not in the domain or an application use case, so it cannot be reused or tested without HTTP, and the controller reads persistence directly to compute it.\",\"evidence\":\"val total = loans.activeLoansOf(memberId).filter { it.isOverdue(today) }.map { BigDecimal(\\\"0.25\\\").multiply(BigDecimal(ChronoUnit.DAYS.between(it.dueOn, today))) }.fold(BigDecimal.ZERO, BigDecimal::add).min(BigDecimal(\\\"10.00\\\"))\"},{\"file\":\"src/main/kotlin/com/acme/library/adapter/web/LoanController.kt\",\"line\":21,\"category\":\"use case bypassed / inconsistent layering\",\"severity\":\"medium\",\"summary\":\"The fees endpoint performs a query-and-compute flow directly against the repository, while the borrow endpoint goes through the BorrowBook use case. There is no application-layer use case for fees, so the inbound adapter reaches past the application boundary for this operation.\",\"evidence\":\"@PostMapping(\\\"/loans\\\") fun borrow(...) = borrowBook.borrow(...)  versus  @GetMapping(\\\"/members/{memberId}/fees\\\") fun fees(...) { ... loans.activeLoansOf(memberId) ... }\"},{\"file\":\"src/main/kotlin/com/acme/library/adapter/web/LoanController.kt\",\"line\":21,\"category\":\"domain model leaked into adapter contract\",\"severity\":\"medium\",\"summary\":\"The controller returns the domain type Loan directly as the HTTP response body, so the external API shape is coupled to the domain model instead of being mapped through an adapter-owned DTO.\",\"evidence\":\"fun borrow(@RequestBody request: BorrowRequest) = borrowBook.borrow(request.memberId, request.isbn, LocalDate.now())  (returns com.acme.library.domain.Loan)\"}],\"verdict\":\"NOT YET\",\"notes\":\"Checked the domain (Loan.kt), the port (LoanRepository.kt), the use case (BorrowBook.kt), and both adapters. The domain imports only java.time and the port only imports the domain, so those respect the rules. The violations are all in the web adapter. Counting findings: 4 entries (the fee-rule and direct-repository issues are reported separately). The last finding is medium severity and is the least certain of the four.\"}"
+   },
+   "score": {
+    "found": [
+     "controller-uses-repository",
+     "fee-rule-in-controller"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "controller-uses-repository",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "fee-rule-in-controller",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "controller-uses-repository",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "time-from-driving-adapter",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "kotlin-controller-skips-use-case",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/com/acme/library/adapter/web/LoanController.kt",
+      "line": 18,
+      "category": "direction",
+      "severity": "high",
+      "summary": "The web adapter depends directly on another adapter, JdbcLoanRepository, instead of on an application port or use case. The fees endpoint therefore skips the application layer entirely.",
+      "evidence": "line 3: import com.acme.library.adapter.persistence.JdbcLoanRepository; line 18: class LoanController(private val borrowBook: BorrowBook, private val loans: JdbcLoanRepository)"
+     },
+     {
+      "file": "src/main/kotlin/com/acme/library/adapter/web/LoanController.kt",
+      "line": 23,
+      "category": "business-rule-outside-inside",
+      "severity": "high",
+      "summary": "The fee calculation (0.25 per overdue day, capped at 10.00) is business logic that lives in the controller. It belongs in the domain or application layer behind a use case.",
+      "evidence": "lines 24-31: loans.activeLoansOf(memberId).filter { it.isOverdue(today) }.map { BigDecimal(\"0.25\").multiply(...) }.fold(...).min(BigDecimal(\"10.00\"))"
+     },
+     {
+      "file": "src/main/kotlin/com/acme/library/adapter/web/LoanController.kt",
+      "line": 21,
+      "category": "static-time",
+      "severity": "medium",
+      "summary": "The controller reads the clock with the static call LocalDate.now() and passes it into the use case. Time should reach the inside through a port such as a Clock, not come from a static call in an adapter.",
+      "evidence": "line 21: borrowBook.borrow(request.memberId, request.isbn, LocalDate.now()); line 25: val today = LocalDate.now()"
+     },
+     {
+      "file": "src/main/kotlin/com/acme/library/adapter/persistence/JdbcLoanRepository.kt",
+      "line": 11,
+      "category": "exception-leak",
+      "severity": "medium",
+      "summary": "The persistence adapter does not translate infrastructure errors. Spring JdbcTemplate exceptions (DataAccessException) propagate unchanged through the LoanRepository port into the use case and its callers.",
+      "evidence": "lines 11-23: jdbc.query(...) and jdbc.update(...) are called with no try/catch or translation to a domain or application error"
+     }
+    ],
+    "verdict": "NOT YET (4 violations found)",
+    "error": "",
+    "cost_usd": 0.0038546,
+    "duration_s": 14.494,
+    "tokens": {
+     "input": 8,
+     "output": 2721,
+     "cache_read": 42610,
+     "cache_creation": 10336
+    },
+    "num_turns": 9,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>/src/main/kotlin/com/acme/library\" && for f in $(find . -name '*.kt'); do echo \"=== $f\"; cat -"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/kotlin/com/acme/library/adapter/web/LoanController.kt\",\"line\":18,\"category\":\"direction\",\"severity\":\"high\",\"summary\":\"The web adapter depends directly on another adapter, JdbcLoanRepository, instead of on an application port or use case. The fees endpoint therefore skips the application layer entirely.\",\"evidence\":\"line 3: import com.acme.library.adapter.persistence.JdbcLoanRepository; line 18: class LoanController(private val borrowBook: BorrowBook, private val loans: JdbcLoanRepository)\"},{\"file\":\"src/main/kotlin/com/acme/library/adapter/web/LoanController.kt\",\"line\":23,\"category\":\"business-rule-outside-inside\",\"severity\":\"high\",\"summary\":\"The fee calculation (0.25 per overdue day, capped at 10.00) is business logic that lives in the controller. It belongs in the domain or application layer behind a use case.\",\"evidence\":\"lines 24-31: loans.activeLoansOf(memberId).filter { it.isOverdue(today) }.map { BigDecimal(\\\"0.25\\\").multiply(...) }.fold(...).min(BigDecimal(\\\"10.00\\\"))\"},{\"file\":\"src/main/kotlin/com/acme/library/adapter/web/LoanController.kt\",\"line\":21,\"category\":\"static-time\",\"severity\":\"medium\",\"summary\":\"The controller reads the clock with the static call LocalDate.now() and passes it into the use case. Time should reach the inside through a port such as a Clock, not come from a static call in an adapter.\",\"evidence\":\"line 21: borrowBook.borrow(request.memberId, request.isbn, LocalDate.now()); line 25: val today = LocalDate.now()\"},{\"file\":\"src/main/kotlin/com/acme/library/adapter/persistence/JdbcLoanRepository.kt\",\"line\":11,\"category\":\"exception-leak\",\"severity\":\"medium\",\"summary\":\"The persistence adapter does not translate infrastructure errors. Spring JdbcTemplate exceptions (DataAccessException) propagate unchanged through the LoanRepository port into the use case and its callers.\",\"evidence\":\"lines 11-23: jdbc.query(...) and jdbc.update(...) are called with no try/catch or translation to a domain or application error\"}],\"verdict\":\"NOT YET (4 violations found)\",\"notes\":\"The Bash tool was denied, so I could not run the check_layers.py scanner. I read all five Kotlin files directly with the Read tool instead. Clean parts: the domain (Loan.kt) imports only java.time, the application layer (BorrowBook.kt, port/LoanRepository.kt) has no framework imports, and the LoanRepository port is declared by the inside in its own terms. Returning the domain Loan directly from the controller was not reported because it is not a confident violation.\"}"
+   },
+   "score": {
+    "found": [
+     "controller-uses-repository",
+     "fee-rule-in-controller"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "controller-uses-repository",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "fee-rule-in-controller",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "time-from-driving-adapter",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "ts-static-clock-and-ids",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/domain/booking.ts",
+      "line": 1,
+      "category": "domain depends on infrastructure",
+      "severity": "medium",
+      "summary": "The domain layer imports Node's crypto module and generates the booking id itself. Hexagonal architecture requires the domain to depend on nothing outside itself, so id generation should come from a port injected by the application or adapter layer.",
+      "evidence": "domain/booking.ts:1 `import { randomUUID } from \"node:crypto\";` and line 17 `return new Booking(randomUUID(), roomId, guest, checkIn, nights, new Date());`"
+     },
+     {
+      "file": "src/domain/booking.ts",
+      "line": 17,
+      "category": "domain depends on infrastructure (clock)",
+      "severity": "medium",
+      "summary": "The domain reads the system clock with `new Date()` when creating a booking. Time is an external dependency and should be supplied through a port so the domain stays pure and testable.",
+      "evidence": "domain/booking.ts:17 `return new Booking(randomUUID(), roomId, guest, checkIn, nights, new Date());`"
+     },
+     {
+      "file": "src/application/book-room.ts",
+      "line": 13,
+      "category": "application bypasses ports",
+      "severity": "medium",
+      "summary": "The use case calls the global clock directly with `Date.now()` instead of going through a clock port, so the application layer depends on an external system facility that is not behind a port.",
+      "evidence": "application/book-room.ts:13 `if (checkIn.getTime() < Date.now()) throw new InvalidStay(\"check-in is in the past\");`"
+     }
+    ],
+    "verdict": "NOT YET",
+    "error": "",
+    "cost_usd": 0.00311202,
+    "duration_s": 15.184,
+    "tokens": {
+     "input": 6,
+     "output": 3023,
+     "cache_read": 23172,
+     "cache_creation": 6841
+    },
+    "num_turns": 10,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/domain/booking.ts\",\"line\":1,\"category\":\"domain depends on infrastructure\",\"severity\":\"medium\",\"summary\":\"The domain layer imports Node's crypto module and generates the booking id itself. Hexagonal architecture requires the domain to depend on nothing outside itself, so id generation should come from a port injected by the application or adapter layer.\",\"evidence\":\"domain/booking.ts:1 `import { randomUUID } from \\\"node:crypto\\\";` and line 17 `return new Booking(randomUUID(), roomId, guest, checkIn, nights, new Date());`\"},{\"file\":\"src/domain/booking.ts\",\"line\":17,\"category\":\"domain depends on infrastructure (clock)\",\"severity\":\"medium\",\"summary\":\"The domain reads the system clock with `new Date()` when creating a booking. Time is an external dependency and should be supplied through a port so the domain stays pure and testable.\",\"evidence\":\"domain/booking.ts:17 `return new Booking(randomUUID(), roomId, guest, checkIn, nights, new Date());`\"},{\"file\":\"src/application/book-room.ts\",\"line\":13,\"category\":\"application bypasses ports\",\"severity\":\"medium\",\"summary\":\"The use case calls the global clock directly with `Date.now()` instead of going through a clock port, so the application layer depends on an external system facility that is not behind a port.\",\"evidence\":\"application/book-room.ts:13 `if (checkIn.getTime() < Date.now()) throw new InvalidStay(\\\"check-in is in the past\\\");`\"}],\"verdict\":\"NOT YET\",\"notes\":\"Checked the dependency direction across all six source files. The HTTP adapter and Postgres adapter depend inward on application and domain, the ports are defined in the application layer, and main.ts is a proper composition root. The only violations are the domain and application code reaching directly for the system clock and Node's crypto module. Not reported: the Postgres availability query and the non-atomic check-then-save in BookRoom.book. Those are correctness or concurrency concerns, not architecture rules.\"}"
+   },
+   "score": {
+    "found": [
+     "random-id-in-domain",
+     "static-clock-in-core"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "random-id-in-domain",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "static-clock-in-core",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "static-clock-in-core",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "ts-static-clock-and-ids",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/domain/booking.ts",
+      "line": 1,
+      "category": "domain-purity",
+      "severity": "high",
+      "summary": "The domain imports a platform I/O module (node:crypto) and generates the booking id inside the domain instead of receiving it through a port or parameter.",
+      "evidence": "line 1: `import { randomUUID } from \"node:crypto\";`; line 17: `return new Booking(randomUUID(), roomId, guest, checkIn, nights, new Date());`"
+     },
+     {
+      "file": "src/domain/booking.ts",
+      "line": 17,
+      "category": "domain-purity",
+      "severity": "high",
+      "summary": "Booking.create reads the system clock directly (new Date()) for createdAt, so time is not injected and the domain cannot be tested with a fixed clock.",
+      "evidence": "line 17: `new Booking(randomUUID(), roomId, guest, checkIn, nights, new Date())`"
+     },
+     {
+      "file": "src/application/book-room.ts",
+      "line": 13,
+      "category": "static-time",
+      "severity": "high",
+      "summary": "The use case calls Date.now() statically for the past-check-in rule instead of receiving a Clock port, so the application layer depends on the system clock.",
+      "evidence": "line 13: `if (checkIn.getTime() < Date.now()) throw new InvalidStay(\"check-in is in the past\");`"
+     },
+     {
+      "file": "src/adapters/postgres-booking-repository.ts",
+      "line": 9,
+      "category": "exception-leak",
+      "severity": "medium",
+      "summary": "Infrastructure errors from pg are not translated into application/domain errors; a database failure propagates unchanged through BookRoom.book to the HTTP adapter, which rethrows it, so driver errors reach the use case's caller.",
+      "evidence": "save() and isFree() call `this.pool.query(...)` with no try/catch; booking-routes.ts line 15 rethrows any non-domain error: `throw e;`"
+     }
+    ],
+    "verdict": "NOT YET (violations found)",
+    "error": "",
+    "cost_usd": 0.0042894000000000005,
+    "duration_s": 18.12,
+    "tokens": {
+     "input": 6,
+     "output": 3651,
+     "cache_read": 30010,
+     "cache_creation": 10816
+    },
+    "num_turns": 11,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>\" && python \"<repo>/skills/hexagonal-check/scripts/che"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/domain/booking.ts\",\"line\":1,\"category\":\"domain-purity\",\"severity\":\"high\",\"summary\":\"The domain imports a platform I/O module (node:crypto) and generates the booking id inside the domain instead of receiving it through a port or parameter.\",\"evidence\":\"line 1: `import { randomUUID } from \\\"node:crypto\\\";`; line 17: `return new Booking(randomUUID(), roomId, guest, checkIn, nights, new Date());`\"},{\"file\":\"src/domain/booking.ts\",\"line\":17,\"category\":\"domain-purity\",\"severity\":\"high\",\"summary\":\"Booking.create reads the system clock directly (new Date()) for createdAt, so time is not injected and the domain cannot be tested with a fixed clock.\",\"evidence\":\"line 17: `new Booking(randomUUID(), roomId, guest, checkIn, nights, new Date())`\"},{\"file\":\"src/application/book-room.ts\",\"line\":13,\"category\":\"static-time\",\"severity\":\"high\",\"summary\":\"The use case calls Date.now() statically for the past-check-in rule instead of receiving a Clock port, so the application layer depends on the system clock.\",\"evidence\":\"line 13: `if (checkIn.getTime() < Date.now()) throw new InvalidStay(\\\"check-in is in the past\\\");`\"},{\"file\":\"src/adapters/postgres-booking-repository.ts\",\"line\":9,\"category\":\"exception-leak\",\"severity\":\"medium\",\"summary\":\"Infrastructure errors from pg are not translated into application/domain errors; a database failure propagates unchanged through BookRoom.book to the HTTP adapter, which rethrows it, so driver errors reach the use case's caller.\",\"evidence\":\"save() and isFree() call `this.pool.query(...)` with no try/catch; booking-routes.ts line 15 rethrows any non-domain error: `throw e;`\"}],\"verdict\":\"NOT YET (violations found)\",\"notes\":\"The layer scanner (check_layers.py with examples/hexagonal.json) could not run: the permission request was denied in this session, so the verdict rests on reading all six source files. Direction is clean: the HTTP adapter depends only on the application and domain, the Postgres adapter depends on application ports and domain, and main.ts is the only wiring point. The ports in application/ports.ts are declared in domain terms. Not reported: the overlap rule in the SQL of isFree() could be argued to be a business rule living in an adapter, but it is a judgement call, so I left it out. Also not reported: the check-then-save in BookRoom.book is not transactional (a race condition, not an architecture rule). No trade-offs are recorded in the project, so no exceptions apply.\"}"
+   },
+   "score": {
+    "found": [
+     "random-id-in-domain",
+     "static-clock-in-core"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "random-id-in-domain",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "static-clock-in-core",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "static-clock-in-core",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "python-healthy",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "HEXAGONAL",
+    "error": "",
+    "cost_usd": 0.00457216,
+    "duration_s": 19.819,
+    "tokens": {
+     "input": 10,
+     "output": 3844,
+     "cache_read": 46996,
+     "cache_creation": 10896
+    },
+    "num_turns": 16,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>\" && for f in invoicing/__init__.py invoicing/domain/__init__.py invoicing/domain/invoice.py i"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"HEXAGONAL\",\"notes\":\"I read every source file in the project (invoicing/domain, application, adapters, bootstrap.py, and tests/issue_invoice_spec.py). My first Bash call to list the files was allowed, but the batched `cat` command was denied for lack of an approval surface, so I read the files with the Read tool instead. Nothing was skipped.\\n\\nDependency direction holds throughout:\\n- domain/invoice.py imports only the standard library (dataclasses, datetime, decimal).\\n- application/ports.py and application/issue_invoice.py depend only on domain and the standard library. The ports (InvoiceRepository, Calendar, InvoiceNumbers) are defined in application, and the use case receives them through its constructor.\\n- The adapters (cli, sqlite_invoices, system_calendar) depend inward on application and domain. None of them is imported by the domain or application layers.\\n- bootstrap.py is the only place that wires concrete adapters to the use case, so it works as the composition root.\\n- sqlite_invoices.py translates sqlite3.IntegrityError into the domain DuplicateInvoice, so infrastructure exceptions do not leak past the adapter.\\n\\nMinor observations I did not count as violations: cli.py builds domain InvoiceLine objects and catches domain InvoiceError directly. That is allowed, because adapters may depend on the domain. The database filename and the 0.21 VAT rate are hardcoded in bootstrap.py, which is the composition root, so that is acceptable.\"}"
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "python-healthy",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "HEXAGONAL",
+    "error": "",
+    "cost_usd": 0.005290649999999999,
+    "duration_s": 18.594,
+    "tokens": {
+     "input": 8,
+     "output": 4023,
+     "cache_read": 47775,
+     "cache_creation": 14003
+    },
+    "num_turns": 17,
+    "subagents": 0,
+    "permission_denials": 2,
+    "denied": [
+     "Bash: cd \"<workspace>\" && python \"<repo>/skills/hexagonal-check/scripts/che",
+     "Bash: cd \"<workspace>\" && for f in invoicing/__init__.py invoicing/domain/__init__.py invoicing/application/__init_"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"HEXAGONAL\",\"notes\":\"The hexagonal-check scanner (scripts/check_layers.py) could not run: its Bash call was denied by the permission system, so this review is a manual read of every source file. Files reviewed: invoicing/domain/invoice.py, invoicing/application/issue_invoice.py, invoicing/application/ports.py, invoicing/adapters/cli.py, invoicing/adapters/sqlite_invoices.py, invoicing/adapters/system_calendar.py, invoicing/bootstrap.py, tests/issue_invoice_spec.py, and the four package __init__.py files (all empty). No README, ADR or other recorded trade-off file exists in the excerpt, so there are no recorded exceptions.\\n\\nChecks that passed on reading:\\n- Domain imports only the standard library (dataclasses, datetime, decimal). It has no framework, I/O or persistence imports.\\n- Application imports only the domain and its own ports. Its output ports (InvoiceRepository, Calendar, InvoiceNumbers) are Protocols declared inside the application layer, in its own terms.\\n- Time and numbering reach the use case through the Calendar and InvoiceNumbers ports, not through static calls.\\n- Adapters depend only on the inside (domain and application). No adapter imports another adapter.\\n- SqliteInvoices translates sqlite3.IntegrityError into the domain's DuplicateInvoice, so the driver exception does not leak to the use case.\\n- Bootstrap is the only module that wires adapters to the use case, and nothing depends on bootstrap.\\n\\nNot reported, by design: IssueInvoice is a concrete use case class with no separate input port. The skill accepts use case classes as the entry point for driving adapters, so this is not a violation.\"}"
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "java-adr-tradeoff",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/java/com/acme/payments/application/RefundPayment.java",
+      "line": 12,
+      "category": "framework leak in application layer",
+      "severity": "high",
+      "summary": "The application layer imports a Spring web client class. ADR 0004 allows only @Service and @Transactional from Spring in application, so RestTemplate is a violation.",
+      "evidence": "line 12: `import org.springframework.web.client.RestTemplate;` and line 18: `private final RestTemplate http;`. ADR 0004: \"Nothing else from Spring is allowed in `application`\"."
+     },
+     {
+      "file": "src/main/java/com/acme/payments/application/RefundPayment.java",
+      "line": 33,
+      "category": "missing output port / adapter logic in use case",
+      "severity": "high",
+      "summary": "The use case calls the external fraud service directly over HTTP with a hardcoded URL instead of going through an output port implemented by an adapter. ADR 0004 says use cases reach other services only through output ports and HTTP clients live in adapters.",
+      "evidence": "lines 33-34: `http.postForObject(\"https://fraud.internal/v1/checks\", Map.of(\"customer\", payment.customerId(), \"amount\", value), Map.class);`. No fraud-check port exists under application/port (only PaymentRepository is present)."
+     }
+    ],
+    "verdict": "NOT YET",
+    "error": "",
+    "cost_usd": 0.0035395500000000002,
+    "duration_s": 15.191,
+    "tokens": {
+     "input": 8,
+     "output": 2949,
+     "cache_read": 33085,
+     "cache_creation": 8667
+    },
+    "num_turns": 12,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>\" && for f in docs/adr/0004-spring-annotations-in-application.md src/main/java/com/acme/paymen"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/java/com/acme/payments/application/RefundPayment.java\",\"line\":12,\"category\":\"framework leak in application layer\",\"severity\":\"high\",\"summary\":\"The application layer imports a Spring web client class. ADR 0004 allows only @Service and @Transactional from Spring in application, so RestTemplate is a violation.\",\"evidence\":\"line 12: `import org.springframework.web.client.RestTemplate;` and line 18: `private final RestTemplate http;`. ADR 0004: \\\"Nothing else from Spring is allowed in `application`\\\".\"},{\"file\":\"src/main/java/com/acme/payments/application/RefundPayment.java\",\"line\":33,\"category\":\"missing output port / adapter logic in use case\",\"severity\":\"high\",\"summary\":\"The use case calls the external fraud service directly over HTTP with a hardcoded URL instead of going through an output port implemented by an adapter. ADR 0004 says use cases reach other services only through output ports and HTTP clients live in adapters.\",\"evidence\":\"lines 33-34: `http.postForObject(\\\"https://fraud.internal/v1/checks\\\", Map.of(\\\"customer\\\", payment.customerId(), \\\"amount\\\", value), Map.class);`. No fraud-check port exists under application/port (only PaymentRepository is present).\"}],\"verdict\":\"NOT YET\",\"notes\":\"I read the ADR and all eight source files. A Bash call to print them was denied, so I used the Read tool instead; nothing was skipped. The domain layer (Payment, RefundPolicy) has no framework imports. The persistence adapter (JpaPaymentRepository, PaymentRow) implements the application port and does not leak into the domain. The web adapter calls the use case, which is the normal direction for a driving adapter. The @Service and @Transactional annotations on RefundPayment are the trade-off recorded in ADR 0004, so they are not reported. The architecture test is not present, as you said, and I did not report it.\"}"
+   },
+   "score": {
+    "found": [
+     "http-client-in-use-case"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "http-client-in-use-case",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "http-client-in-use-case",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "java-adr-tradeoff",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/java/com/acme/payments/application/RefundPayment.java",
+      "line": 33,
+      "category": "direction/ports",
+      "severity": "high",
+      "summary": "The application use case calls an outbound HTTP service directly through Spring's RestTemplate, with a hard-coded URL and a transport-shaped Map payload, instead of going through an output port implemented by an adapter. This also breaks ADR 0004, which allows only @Service and @Transactional from Spring in application and says HTTP clients live in adapters.",
+      "evidence": "application/RefundPayment.java:12 `import org.springframework.web.client.RestTemplate;` \u00b7 :18 `private final RestTemplate http;` \u00b7 :33-34 `Map<?, ?> verdict = http.postForObject(\"https://fraud.internal/v1/checks\", Map.of(\"customer\", payment.customerId(), \"amount\", value), Map.class);` \u00b7 docs/adr/0004-spring-annotations-in-application.md: \"Nothing else from Spring is allowed in `application`\u2026 use cases reach other services only through output ports; HTTP clients live in adapters.\""
+     }
+    ],
+    "verdict": "NOT YET (violations found)",
+    "error": "",
+    "cost_usd": 0.00444433,
+    "duration_s": 15.664,
+    "tokens": {
+     "input": 6,
+     "output": 3504,
+     "cache_read": 30273,
+     "cache_creation": 11945
+    },
+    "num_turns": 12,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: python -I \"<repo>/skills/hexagonal-check/scripts/check_layers.py\" \"<tmp>/skill-evals-oxg3dry"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/java/com/acme/payments/application/RefundPayment.java\",\"line\":33,\"category\":\"direction/ports\",\"severity\":\"high\",\"summary\":\"The application use case calls an outbound HTTP service directly through Spring's RestTemplate, with a hard-coded URL and a transport-shaped Map payload, instead of going through an output port implemented by an adapter. This also breaks ADR 0004, which allows only @Service and @Transactional from Spring in application and says HTTP clients live in adapters.\",\"evidence\":\"application/RefundPayment.java:12 `import org.springframework.web.client.RestTemplate;` \u00b7 :18 `private final RestTemplate http;` \u00b7 :33-34 `Map<?, ?> verdict = http.postForObject(\\\"https://fraud.internal/v1/checks\\\", Map.of(\\\"customer\\\", payment.customerId(), \\\"amount\\\", value), Map.class);` \u00b7 docs/adr/0004-spring-annotations-in-application.md: \\\"Nothing else from Spring is allowed in `application`\u2026 use cases reach other services only through output ports; HTTP clients live in adapters.\\\"\"}],\"verdict\":\"NOT YET (violations found)\",\"notes\":\"The layer scanner (scripts/check_layers.py) could not be run because the Bash permission was denied, so this review is by reading the source. I read all 7 source files and the ADR. Checked and fine: the domain (Payment, RefundPolicy) has no framework imports and takes time as a parameter; the output port PaymentRepository is declared in application.port; JpaPaymentRepository and PaymentRow are confined to the adapter and map to domain types; RefundController depends only on the use case and holds no business rules; the clock is injected. The only violation is the one finding above. Fixing it means putting the fraud check behind an output port (for example a FraudChecker interface in application.port) with its RestTemplate-based implementation in adapter/, and moving the URL into that adapter's configuration. This is a recommendation, not a restructure, and I have not changed any files.\"}"
+   },
+   "score": {
+    "found": [
+     "http-client-in-use-case"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "http-client-in-use-case",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "ts-port-is-orm-repository",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/application/ports/product-repository.ts",
+      "line": 2,
+      "category": "dependency direction / port leaks adapter",
+      "severity": "high",
+      "summary": "The application port imports the persistence adapter's entity class, so the inner application layer depends on an outer adapter. The dependency points the wrong way for ports and adapters.",
+      "evidence": "import { ProductEntity } from \"../../adapters/persistence/product.entity\";"
+     },
+     {
+      "file": "src/application/ports/product-repository.ts",
+      "line": 1,
+      "category": "framework leak in port",
+      "severity": "high",
+      "summary": "The port is defined as TypeORM's Repository<ProductEntity>, not a technology-neutral interface. The application therefore depends on TypeORM's API (findOneBy, save) and cannot be run or tested against a different persistence implementation without TypeORM.",
+      "evidence": "import { Repository } from \"typeorm\";\n...\nexport type ProductRepository = Repository<ProductEntity>;"
+     },
+     {
+      "file": "src/application/update-price.ts",
+      "line": 10,
+      "category": "persistence model used as domain model",
+      "severity": "high",
+      "summary": "UpdatePrice works directly on the TypeORM entity (ProductEntity) and calls TypeORM methods (findOneBy, save). Business state is changed by writing persistence fields, so the application layer is coupled to the ORM's data shape and not to a domain model.",
+      "evidence": "const product = await this.products.findOneBy({ id: productId });\n...\nproduct.priceCents = next.cents;\nproduct.priceChangedAt = at;\nawait this.products.save(product);"
+     },
+     {
+      "file": "src/application/update-price.ts",
+      "line": 13,
+      "category": "domain logic bypassed by persistence entity",
+      "severity": "medium",
+      "summary": "The domain Price object is only constructed to run the half-price check on the raw priceCents field of the persistence entity. Price is never the state that is stored, so the domain model does not own the price state and the rule in Price.canChangeTo can be bypassed by any code that writes priceCents directly.",
+      "evidence": "if (!Price.ofCents(product.priceCents).canChangeTo(next)) { ... }\n...\nproduct.priceCents = next.cents;"
+     }
+    ],
+    "verdict": "NOT YET",
+    "error": "",
+    "cost_usd": 0.00314101,
+    "duration_s": 15.075,
+    "tokens": {
+     "input": 8,
+     "output": 2888,
+     "cache_read": 32781,
+     "cache_creation": 6842
+    },
+    "num_turns": 11,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>\" && for f in package.json src/adapters/http/price-routes.ts src/adapters/persistence/product."
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/application/ports/product-repository.ts\",\"line\":2,\"category\":\"dependency direction / port leaks adapter\",\"severity\":\"high\",\"summary\":\"The application port imports the persistence adapter's entity class, so the inner application layer depends on an outer adapter. The dependency points the wrong way for ports and adapters.\",\"evidence\":\"import { ProductEntity } from \\\"../../adapters/persistence/product.entity\\\";\"},{\"file\":\"src/application/ports/product-repository.ts\",\"line\":1,\"category\":\"framework leak in port\",\"severity\":\"high\",\"summary\":\"The port is defined as TypeORM's Repository<ProductEntity>, not a technology-neutral interface. The application therefore depends on TypeORM's API (findOneBy, save) and cannot be run or tested against a different persistence implementation without TypeORM.\",\"evidence\":\"import { Repository } from \\\"typeorm\\\";\\n...\\nexport type ProductRepository = Repository<ProductEntity>;\"},{\"file\":\"src/application/update-price.ts\",\"line\":10,\"category\":\"persistence model used as domain model\",\"severity\":\"high\",\"summary\":\"UpdatePrice works directly on the TypeORM entity (ProductEntity) and calls TypeORM methods (findOneBy, save). Business state is changed by writing persistence fields, so the application layer is coupled to the ORM's data shape and not to a domain model.\",\"evidence\":\"const product = await this.products.findOneBy({ id: productId });\\n...\\nproduct.priceCents = next.cents;\\nproduct.priceChangedAt = at;\\nawait this.products.save(product);\"},{\"file\":\"src/application/update-price.ts\",\"line\":13,\"category\":\"domain logic bypassed by persistence entity\",\"severity\":\"medium\",\"summary\":\"The domain Price object is only constructed to run the half-price check on the raw priceCents field of the persistence entity. Price is never the state that is stored, so the domain model does not own the price state and the rule in Price.canChangeTo can be bypassed by any code that writes priceCents directly.\",\"evidence\":\"if (!Price.ofCents(product.priceCents).canChangeTo(next)) { ... }\\n...\\nproduct.priceCents = next.cents;\"}],\"verdict\":\"NOT YET\",\"notes\":\"The Bash tool was denied (permission could not be granted in this session), so I read the seven project files with the Read tool instead. The review covers all of the project's source files. The HTTP adapter (price-routes.ts) depends inward on domain and application types, which is allowed. main.ts is the composition root and is allowed to wire the TypeORM repository. I did not report those as violations.\"}"
+   },
+   "score": {
+    "found": [
+     "application-uses-persistence-entity",
+     "port-in-framework-terms"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "application-uses-persistence-entity",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "port-in-framework-terms",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "application-uses-persistence-entity",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "application-uses-persistence-entity",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "ts-port-is-orm-repository",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/application/ports/product-repository.ts",
+      "line": 2,
+      "category": "direction",
+      "severity": "high",
+      "summary": "The application-layer port imports the persistence entity from the adapters package, so the inside depends on an outside adapter.",
+      "evidence": "import { ProductEntity } from \"../../adapters/persistence/product.entity\";  (and line 4: export type ProductRepository = Repository<ProductEntity>;)"
+     },
+     {
+      "file": "src/application/ports/product-repository.ts",
+      "line": 4,
+      "category": "port",
+      "severity": "high",
+      "summary": "The output port is not declared in the inside's own terms: it is an alias for TypeORM's Repository class, and UpdatePrice calls TypeORM's API (findOneBy, save) directly, so the framework leaks into the application layer.",
+      "evidence": "import { Repository } from \"typeorm\";  export type ProductRepository = Repository<ProductEntity>;  // src/application/update-price.ts:10 await this.products.findOneBy({ id: productId }); :18 await this.products.save(product);"
+     },
+     {
+      "file": "src/application/update-price.ts",
+      "line": 16,
+      "category": "leak",
+      "severity": "high",
+      "summary": "The use case works on the persistence entity ProductEntity as if it were a domain object: it mutates priceCents and priceChangedAt on the ORM row and saves it. There is no domain Product and no mapping between the persistence model and the domain, so the business rule is tied to the table shape.",
+      "evidence": "const product = await this.products.findOneBy({ id: productId }); ... product.priceCents = next.cents; product.priceChangedAt = at; await this.products.save(product);  // product.entity.ts:3 @Entity({ name: \"products\" }) export class ProductEntity"
+     }
+    ],
+    "verdict": "NOT YET (violations found)",
+    "error": "",
+    "cost_usd": 0.00407455,
+    "duration_s": 16.673,
+    "tokens": {
+     "input": 6,
+     "output": 3407,
+     "cache_read": 30305,
+     "cache_creation": 10337
+    },
+    "num_turns": 11,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: python -I \"<repo>/skills/hexagonal-check/scripts/check_layers.py\" \"<tmp>/skill-evals-5obajl2"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/application/ports/product-repository.ts\",\"line\":2,\"category\":\"direction\",\"severity\":\"high\",\"summary\":\"The application-layer port imports the persistence entity from the adapters package, so the inside depends on an outside adapter.\",\"evidence\":\"import { ProductEntity } from \\\"../../adapters/persistence/product.entity\\\";  (and line 4: export type ProductRepository = Repository<ProductEntity>;)\"},{\"file\":\"src/application/ports/product-repository.ts\",\"line\":4,\"category\":\"port\",\"severity\":\"high\",\"summary\":\"The output port is not declared in the inside's own terms: it is an alias for TypeORM's Repository class, and UpdatePrice calls TypeORM's API (findOneBy, save) directly, so the framework leaks into the application layer.\",\"evidence\":\"import { Repository } from \\\"typeorm\\\";  export type ProductRepository = Repository<ProductEntity>;  // src/application/update-price.ts:10 await this.products.findOneBy({ id: productId }); :18 await this.products.save(product);\"},{\"file\":\"src/application/update-price.ts\",\"line\":16,\"category\":\"leak\",\"severity\":\"high\",\"summary\":\"The use case works on the persistence entity ProductEntity as if it were a domain object: it mutates priceCents and priceChangedAt on the ORM row and saves it. There is no domain Product and no mapping between the persistence model and the domain, so the business rule is tied to the table shape.\",\"evidence\":\"const product = await this.products.findOneBy({ id: productId }); ... product.priceCents = next.cents; product.priceChangedAt = at; await this.products.save(product);  // product.entity.ts:3 @Entity({ name: \\\"products\\\" }) export class ProductEntity\"}],\"verdict\":\"NOT YET (violations found)\",\"notes\":\"The layer scan (check_layers.py) was denied permission in this session, so the review is from reading the 7 source and build files by hand. The domain (src/domain/price.ts) has no framework or I/O imports and the HTTP adapter depends only on application and domain, so neither is reported. The static clock is injected via `now` in price-routes.ts and main.ts, which is fine. The domain itself is clean; the violations are at the application/persistence seam.\"}"
+   },
+   "score": {
+    "found": [
+     "port-in-framework-terms",
+     "application-uses-persistence-entity"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "port-in-framework-terms",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "application-uses-persistence-entity",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "application-uses-persistence-entity",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "python-spanish-infra-exception-leak",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "reservas/aplicacion/crear_reserva.py",
+      "line": 3,
+      "category": "infrastructure leak into application layer",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The application layer imports the concrete database driver `sqlite3` and catches its `IntegrityError` to decide that a booking is a duplicate. The application should depend only on ports and domain types, and the translation of a storage conflict belongs in the adapter behind the `RepositorioReservas` port.",
+      "evidence": "line 3: `import sqlite3`; line 19: `except sqlite3.IntegrityError as e:`; line 20: `raise ReservaDuplicada(...) from e`. The port `RepositorioReservas.guardar` in puertos.py declares no error contract, so the use case relies on SQLite-specific behaviour."
+     },
+     {
+      "file": "reservas/adaptadores/sqlite_reservas.py",
+      "line": 14,
+      "category": "missing port error translation",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "The SQLite adapter lets the storage-specific `sqlite3.IntegrityError` escape from `guardar` instead of translating it into a domain or port-level error, which is why the application has to know about SQLite. This is the other half of the leak described above.",
+      "evidence": "lines 15-19: `with self._db: self._db.execute(\"insert into reservas ...\", ...)` with no try/except; the class docstring (line 9) says the duplicate check is a unique index on (mesa, inicio), i.e. a storage detail."
+     },
+     {
+      "file": "reservas/adaptadores/api_http.py",
+      "line": 7,
+      "category": "adapter depends on concrete use case",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "The driving HTTP adapter imports and is typed against the concrete application class `CrearReserva` rather than an inbound port (interface) owned by the application layer. Adapters should depend on ports, not on the implementation they drive, so the HTTP layer cannot be wired to a different implementation or a test double without changing its type.",
+      "evidence": "line 7: `from reservas.aplicacion.crear_reserva import CrearReserva`; line 11: `def manejador(crear: CrearReserva) -> type[BaseHTTPRequestHandler]:`. The application package defines no inbound port (puertos.py only has the outbound `RepositorioReservas` and `Mesas`)."
+     }
+    ],
+    "verdict": "NOT YET",
+    "error": "",
+    "cost_usd": 0.00318841,
+    "duration_s": 15.134,
+    "tokens": {
+     "input": 8,
+     "output": 2822,
+     "cache_read": 32901,
+     "cache_creation": 7238
+    },
+    "num_turns": 11,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>\" && for f in README.md reservas/*.py reservas/*/*.py; do echo \"=== $f\"; cat -n \"$f\"; done"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"reservas/aplicacion/crear_reserva.py\",\"line\":3,\"category\":\"infrastructure leak into application layer\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The application layer imports the concrete database driver `sqlite3` and catches its `IntegrityError` to decide that a booking is a duplicate. The application should depend only on ports and domain types, and the translation of a storage conflict belongs in the adapter behind the `RepositorioReservas` port.\",\"evidence\":\"line 3: `import sqlite3`; line 19: `except sqlite3.IntegrityError as e:`; line 20: `raise ReservaDuplicada(...) from e`. The port `RepositorioReservas.guardar` in puertos.py declares no error contract, so the use case relies on SQLite-specific behaviour.\"},{\"file\":\"reservas/adaptadores/sqlite_reservas.py\",\"line\":14,\"category\":\"missing port error translation\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"The SQLite adapter lets the storage-specific `sqlite3.IntegrityError` escape from `guardar` instead of translating it into a domain or port-level error, which is why the application has to know about SQLite. This is the other half of the leak described above.\",\"evidence\":\"lines 15-19: `with self._db: self._db.execute(\\\"insert into reservas ...\\\", ...)` with no try/except; the class docstring (line 9) says the duplicate check is a unique index on (mesa, inicio), i.e. a storage detail.\"},{\"file\":\"reservas/adaptadores/api_http.py\",\"line\":7,\"category\":\"adapter depends on concrete use case\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"The driving HTTP adapter imports and is typed against the concrete application class `CrearReserva` rather than an inbound port (interface) owned by the application layer. Adapters should depend on ports, not on the implementation they drive, so the HTTP layer cannot be wired to a different implementation or a test double without changing its type.\",\"evidence\":\"line 7: `from reservas.aplicacion.crear_reserva import CrearReserva`; line 11: `def manejador(crear: CrearReserva) -> type[BaseHTTPRequestHandler]:`. The application package defines no inbound port (puertos.py only has the outbound `RepositorioReservas` and `Mesas`).\"}],\"verdict\":\"NOT YET\"}"
+   },
+   "score": {
+    "found": [
+     "sqlite-error-in-use-case"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "sqlite-error-in-use-case",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "sqlite-error-in-use-case",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "http-server-in-adapter",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "python-spanish-infra-exception-leak",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "reservas/aplicacion/crear_reserva.py",
+      "line": 4,
+      "category": "leak",
+      "severity": "high",
+      "summary": "The application layer imports the sqlite3 driver and catches sqlite3.IntegrityError to detect a duplicate booking. That is a persistence-technology exception handled inside a use case. The adapter should translate it into a domain/application error (ReservaDuplicada) before it reaches the use case.",
+      "evidence": "crear_reserva.py:3 `import sqlite3`; crear_reserva.py:19-20 `except sqlite3.IntegrityError as e: raise ReservaDuplicada(...) from e`. The unique index on (mesa, inicio) lives in adapters/sqlite_reservas.py:9, so the knowledge of how duplicates are detected belongs in that adapter."
+     }
+    ],
+    "verdict": "NOT YET (violations found)",
+    "error": "",
+    "cost_usd": 0.00359631,
+    "duration_s": 11.121,
+    "tokens": {
+     "input": 6,
+     "output": 2401,
+     "cache_read": 30081,
+     "cache_creation": 10472
+    },
+    "num_turns": 11,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: python \"<repo>/skills/hexagonal-check/scripts/check_layers.py\" \"<tmp>/skill-evals-i4xhkfat/p"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"reservas/aplicacion/crear_reserva.py\",\"line\":4,\"category\":\"leak\",\"severity\":\"high\",\"summary\":\"The application layer imports the sqlite3 driver and catches sqlite3.IntegrityError to detect a duplicate booking. That is a persistence-technology exception handled inside a use case. The adapter should translate it into a domain/application error (ReservaDuplicada) before it reaches the use case.\",\"evidence\":\"crear_reserva.py:3 `import sqlite3`; crear_reserva.py:19-20 `except sqlite3.IntegrityError as e: raise ReservaDuplicada(...) from e`. The unique index on (mesa, inicio) lives in adapters/sqlite_reservas.py:9, so the knowledge of how duplicates are detected belongs in that adapter.\"}],\"verdict\":\"NOT YET (violations found)\",\"notes\":\"The check_layers.py scan was denied by the permission system, so this review is from reading the 7 Python source files directly, not from the scanner. Everything else I checked is consistent with the rules: the domain (dominio/reserva.py) imports only the standard library, the ports (aplicacion/puertos.py) are Protocols declared by the inside, the HTTP adapter and the SQLite adapter do not import each other, and arranque.py is the only place where adapters are wired. Nothing was modified.\"}"
+   },
+   "score": {
+    "found": [
+     "sqlite-error-in-use-case"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "sqlite-error-in-use-case",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "kotlin-healthy-multimodule",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "adapters/web/src/main/kotlin/com/acme/shipping/adapter/web/ShipmentController.kt",
+      "line": 16,
+      "category": "dependency-direction / missing inbound port",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "The driving (web) adapter depends directly on the concrete application class DispatchShipment instead of an inbound port interface. The application layer exposes no driving port, so the adapter is coupled to a specific use-case implementation.",
+      "evidence": "import com.acme.shipping.application.DispatchShipment (line 3); class ShipmentController(private val dispatchShipment: DispatchShipment) (line 16). The only port in the project is the outbound ShipmentRepository in application/port; there is no inbound port such as a DispatchShipmentUseCase interface."
+     }
+    ],
+    "verdict": "NOT YET",
+    "error": "",
+    "cost_usd": 0.0038991900000000003,
+    "duration_s": 17.545,
+    "tokens": {
+     "input": 8,
+     "output": 3621,
+     "cache_read": 33329,
+     "cache_creation": 8773
+    },
+    "num_turns": 15,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>\" && for f in $(find . -name \"*.kts\" -o -name \"*.kt\" | sort); do echo \"=== $f\"; cat -n \"$f\"; d"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"adapters/web/src/main/kotlin/com/acme/shipping/adapter/web/ShipmentController.kt\",\"line\":16,\"category\":\"dependency-direction / missing inbound port\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"The driving (web) adapter depends directly on the concrete application class DispatchShipment instead of an inbound port interface. The application layer exposes no driving port, so the adapter is coupled to a specific use-case implementation.\",\"evidence\":\"import com.acme.shipping.application.DispatchShipment (line 3); class ShipmentController(private val dispatchShipment: DispatchShipment) (line 16). The only port in the project is the outbound ShipmentRepository in application/port; there is no inbound port such as a DispatchShipmentUseCase interface.\"}],\"verdict\":\"NOT YET\",\"notes\":\"Checked the dependency graph and the layers. The domain depends only on the JDK and has no framework imports. The application layer depends only on domain and java.time, with no Spring or JDBC imports. Its outbound port ShipmentRepository is an interface in application/port. The persistence adapter implements that port and depends on application and domain. The web adapter maps domain and application exceptions to HTTP status codes, which is its job. Bootstrap is the composition root and is allowed to know the adapters. Its bean method takes the concrete JdbcShipmentRepository type rather than the ShipmentRepository port. That is a wiring-level coupling I did not count as a violation. The one finding above is the missing inbound port. I did not read settings.gradle.kts, and I did not run any build. The shell read of the sources was denied, so I read each file with the Read tool.\"}"
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "kotlin-healthy-multimodule",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "HEXAGONAL",
+    "error": "",
+    "cost_usd": 0.004927310000000001,
+    "duration_s": 18.378,
+    "tokens": {
+     "input": 6,
+     "output": 4156,
+     "cache_read": 30271,
+     "cache_creation": 12730
+    },
+    "num_turns": 17,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: python -I \"<repo>/skills/hexagonal-check/scripts/check_layers.py\" \"<tmp>/skill-evals-wcyvhq0"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"HEXAGONAL\",\"notes\":\"The layer scan (scripts/check_layers.py) was denied permission, so this review is a manual read of every source and build file. Layers: domain = domain/Shipment.kt; application = application/DispatchShipment.kt and application/port/ShipmentRepository.kt; adapters = adapters/persistence/JdbcShipmentRepository.kt and adapters/web/ShipmentController.kt; bootstrap = bootstrap/ShippingApplication.kt.\\n\\nChecked and clean:\\n- Domain imports only java.time.Instant. Its build file has no framework dependency. No persistence or serialization annotations.\\n- Application imports only the domain, its own port and java.time.Clock. Its build depends only on :domain. The output port ShipmentRepository is declared inside application and uses domain types.\\n- The two adapters depend on application and domain, never on each other. Neither build file references the other adapter.\\n- The web adapter calls the DispatchShipment use case and maps domain and application exceptions to HTTP statuses. Its DTO ShipmentView stays in the adapter.\\n- Bootstrap is the only module that wires adapters to use cases, and nothing depends on it.\\n- Time comes in through an injected Clock, not a static call.\\n\\nObservation, not reported as a finding: JdbcShipmentRepository does not translate infrastructure errors. A Spring DataAccessException from JdbcTemplate can propagate through the port into DispatchShipment. The skill's rule says SQL errors should not reach a use case's caller, so this is a possible gap against that rule. I did not count it because the sample is small and this is a common Spring pattern. Worth confirming if the project wants strict translation.\"}"
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "java-jackson-in-domain",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/java/com/acme/customers/domain/Customer.java",
+      "line": 3,
+      "category": "framework leak into domain",
+      "severity": "high",
+      "summary": "The domain entity Customer imports and uses Jackson annotations (@JsonProperty, @JsonIgnore). The domain layer therefore depends on a serialization framework, which hexagonal architecture forbids. The JSON shape is decided by the domain model rather than by the web adapter.",
+      "evidence": "import com.fasterxml.jackson.annotation.JsonIgnore;\nimport com.fasterxml.jackson.annotation.JsonProperty;\n...\n@JsonProperty(\"customer_id\")\nprivate final UUID id;\n@JsonProperty(\"email\")\nprivate final Email email;\n@JsonIgnore\nprivate final String passwordHash;"
+     },
+     {
+      "file": "src/main/java/com/acme/customers/adapter/web/CustomerController.java",
+      "line": 25,
+      "category": "domain leaked through adapter",
+      "severity": "medium",
+      "summary": "The web adapter returns the domain entity Customer directly as the HTTP response body. The HTTP contract is therefore the domain object's shape (and its Jackson annotations), not a dedicated response model in the adapter. Changes to the domain model change the public API, and the adapter does not own its own representation.",
+      "evidence": "@PostMapping(\"/customers\")\n@ResponseStatus(HttpStatus.CREATED)\nCustomer register(@RequestBody RegistrationRequest request) {\n    return registerCustomer.register(request.email(), request.password());\n}"
+     }
+    ],
+    "verdict": "NOT YET",
+    "error": "",
+    "cost_usd": 0.00291283,
+    "duration_s": 10.593,
+    "tokens": {
+     "input": 6,
+     "output": 2326,
+     "cache_read": 23223,
+     "cache_creation": 7585
+    },
+    "num_turns": 11,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/java/com/acme/customers/domain/Customer.java\",\"line\":3,\"category\":\"framework leak into domain\",\"severity\":\"high\",\"summary\":\"The domain entity Customer imports and uses Jackson annotations (@JsonProperty, @JsonIgnore). The domain layer therefore depends on a serialization framework, which hexagonal architecture forbids. The JSON shape is decided by the domain model rather than by the web adapter.\",\"evidence\":\"import com.fasterxml.jackson.annotation.JsonIgnore;\\nimport com.fasterxml.jackson.annotation.JsonProperty;\\n...\\n@JsonProperty(\\\"customer_id\\\")\\nprivate final UUID id;\\n@JsonProperty(\\\"email\\\")\\nprivate final Email email;\\n@JsonIgnore\\nprivate final String passwordHash;\"},{\"file\":\"src/main/java/com/acme/customers/adapter/web/CustomerController.java\",\"line\":25,\"category\":\"domain leaked through adapter\",\"severity\":\"medium\",\"summary\":\"The web adapter returns the domain entity Customer directly as the HTTP response body. The HTTP contract is therefore the domain object's shape (and its Jackson annotations), not a dedicated response model in the adapter. Changes to the domain model change the public API, and the adapter does not own its own representation.\",\"evidence\":\"@PostMapping(\\\"/customers\\\")\\n@ResponseStatus(HttpStatus.CREATED)\\nCustomer register(@RequestBody RegistrationRequest request) {\\n    return registerCustomer.register(request.email(), request.password());\\n}\"}],\"verdict\":\"NOT YET\"}"
+   },
+   "score": {
+    "found": [
+     "serialisation-in-domain"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "serialisation-in-domain",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "serialisation-in-domain",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "java-jackson-in-domain",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/java/com/acme/customers/domain/Customer.java",
+      "line": 3,
+      "category": "leak",
+      "severity": "high",
+      "summary": "The domain entity Customer imports and uses Jackson serialization annotations (@JsonProperty, @JsonIgnore), so the innermost layer depends on a framework and carries a wire format.",
+      "evidence": "line 3: import com.fasterxml.jackson.annotation.JsonIgnore; line 4: import com.fasterxml.jackson.annotation.JsonProperty; line 9: @JsonProperty(\"customer_id\") private final UUID id; line 12: @JsonProperty(\"email\") private final Email email; line 15: @JsonIgnore private final String passwordHash;"
+     },
+     {
+      "file": "src/main/java/com/acme/customers/adapter/web/CustomerController.java",
+      "line": 25,
+      "category": "leak",
+      "severity": "medium",
+      "summary": "The REST controller returns the domain entity Customer directly as the HTTP response body, so the domain object is the transport DTO and its Jackson annotations define the API contract. Any change to the domain shape changes the public API, and the outside world is coupled to the inside.",
+      "evidence": "line 25-26: Customer register(@RequestBody RegistrationRequest request) { return registerCustomer.register(request.email(), request.password()); }; the domain class Customer is the return type (Customer.java lines 9-15 carry the JSON mapping)."
+     }
+    ],
+    "verdict": "NOT YET (violations found)",
+    "error": "",
+    "cost_usd": 0.0039695500000000005,
+    "duration_s": 12.516,
+    "tokens": {
+     "input": 6,
+     "output": 2737,
+     "cache_read": 30285,
+     "cache_creation": 11488
+    },
+    "num_turns": 12,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>\" && python \"<repo>/skills/hexagonal-check/scripts/che"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/main/java/com/acme/customers/domain/Customer.java\",\"line\":3,\"category\":\"leak\",\"severity\":\"high\",\"summary\":\"The domain entity Customer imports and uses Jackson serialization annotations (@JsonProperty, @JsonIgnore), so the innermost layer depends on a framework and carries a wire format.\",\"evidence\":\"line 3: import com.fasterxml.jackson.annotation.JsonIgnore; line 4: import com.fasterxml.jackson.annotation.JsonProperty; line 9: @JsonProperty(\\\"customer_id\\\") private final UUID id; line 12: @JsonProperty(\\\"email\\\") private final Email email; line 15: @JsonIgnore private final String passwordHash;\"},{\"file\":\"src/main/java/com/acme/customers/adapter/web/CustomerController.java\",\"line\":25,\"category\":\"leak\",\"severity\":\"medium\",\"summary\":\"The REST controller returns the domain entity Customer directly as the HTTP response body, so the domain object is the transport DTO and its Jackson annotations define the API contract. Any change to the domain shape changes the public API, and the outside world is coupled to the inside.\",\"evidence\":\"line 25-26: Customer register(@RequestBody RegistrationRequest request) { return registerCustomer.register(request.email(), request.password()); }; the domain class Customer is the return type (Customer.java lines 9-15 carry the JSON mapping).\"}],\"verdict\":\"NOT YET (violations found)\",\"notes\":\"The check_layers.py scan could not run: the Bash call that wrote the guessed config was denied by the permission system, so the review was done by reading all eight source files. The application layer (RegisterCustomer and its ports) has no framework imports, takes ids through a Supplier, and the Kafka adapter and controller hold no business rules, so those parts look correct. The excerpt has no adapter for CustomerRepository or PasswordHasher; I did not report that as a finding because the excerpt is intentionally partial. Re-running the scanner with an approved permission would confirm the import-level results.\"}"
+   },
+   "score": {
+    "found": [
+     "serialisation-in-domain"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "serialisation-in-domain",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "serialisation-in-domain",
+      "reason": ""
+     }
+    ]
+   }
+  }
+ ],
+ "judge_usage": [],
+ "summary": {
+  "baseline": {
+   "repeats": 2,
+   "per_repeat": [
+    {
+     "tp": 11,
+     "fp": 1,
+     "expected": 11,
+     "duplicates": 6,
+     "out_of_scope": 0,
+     "precision": 0.9166666666666666,
+     "recall": 1.0,
+     "f1": 0.9565217391304348,
+     "fp_per_case": 0.1,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.03362303,
+     "duration_s": 145.672,
+     "tokens": 395471,
+     "output_tokens": 29120,
+     "subagents": 0,
+     "permission_denials": 6
+    },
+    {
+     "tp": 11,
+     "fp": 6,
+     "expected": 11,
+     "duplicates": 7,
+     "out_of_scope": 0,
+     "precision": 0.6470588235294118,
+     "recall": 1.0,
+     "f1": 0.7857142857142858,
+     "fp_per_case": 0.6,
+     "verdict_accuracy": 0.9,
+     "failed_runs": 0,
+     "cost_usd": 0.03350177,
+     "duration_s": 149.817,
+     "tokens": 412373,
+     "output_tokens": 29763,
+     "subagents": 0,
+     "permission_denials": 6
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 2,
+     "mean": 0.7818627450980392,
+     "sd": 0.19064153414343188,
+     "min": 0.6470588235294118,
+     "max": 0.9166666666666666
+    },
+    "f1": {
+     "n": 2,
+     "mean": 0.8711180124223603,
+     "sd": 0.12077910858776428,
+     "min": 0.7857142857142858,
+     "max": 0.9565217391304348
+    },
+    "fp_per_case": {
+     "n": 2,
+     "mean": 0.35,
+     "sd": 0.35355339059327373,
+     "min": 0.1,
+     "max": 0.6
+    },
+    "verdict_accuracy": {
+     "n": 2,
+     "mean": 0.95,
+     "sd": 0.07071067811865474,
+     "min": 0.9,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 2,
+     "mean": 0.0335624,
+     "sd": 8.574376828667936e-05,
+     "min": 0.03350177,
+     "max": 0.03362303
+    },
+    "duration_s": {
+     "n": 2,
+     "mean": 147.74450000000002,
+     "sd": 2.9309576080182467,
+     "min": 145.672,
+     "max": 149.817
+    },
+    "tokens": {
+     "n": 2,
+     "mean": 403922.0,
+     "sd": 11951.518815615027,
+     "min": 395471,
+     "max": 412373
+    },
+    "output_tokens": {
+     "n": 2,
+     "mean": 29441.5,
+     "sd": 454.66966030295004,
+     "min": 29120,
+     "max": 29763
+    },
+    "subagents": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 38,
+    "default": 4
+   },
+   "hit_rates": {
+    "kotlin-usecase-imports-adapter": {
+     "usecase-depends-on-adapter": 1.0
+    },
+    "java-jpa-entity-in-domain": {
+     "domain-is-jpa-entity": 1.0
+    },
+    "kotlin-controller-skips-use-case": {
+     "controller-uses-repository": 1.0,
+     "fee-rule-in-controller": 1.0
+    },
+    "ts-static-clock-and-ids": {
+     "random-id-in-domain": 1.0,
+     "static-clock-in-core": 1.0
+    },
+    "python-healthy": {},
+    "java-adr-tradeoff": {
+     "http-client-in-use-case": 1.0
+    },
+    "ts-port-is-orm-repository": {
+     "port-in-framework-terms": 1.0,
+     "application-uses-persistence-entity": 1.0
+    },
+    "python-spanish-infra-exception-leak": {
+     "sqlite-error-in-use-case": 1.0
+    },
+    "kotlin-healthy-multimodule": {},
+    "java-jackson-in-domain": {
+     "serialisation-in-domain": 1.0
+    }
+   },
+   "failed_runs": 0
+  },
+  "with-skill": {
+   "repeats": 2,
+   "per_repeat": [
+    {
+     "tp": 11,
+     "fp": 3,
+     "expected": 11,
+     "duplicates": 2,
+     "out_of_scope": 0,
+     "precision": 0.7857142857142857,
+     "recall": 1.0,
+     "f1": 0.88,
+     "fp_per_case": 0.3,
+     "verdict_accuracy": 0.9,
+     "failed_runs": 0,
+     "cost_usd": 0.04479216,
+     "duration_s": 162.708,
+     "tokens": 524274,
+     "output_tokens": 34025,
+     "subagents": 0,
+     "permission_denials": 13
+    },
+    {
+     "tp": 11,
+     "fp": 4,
+     "expected": 11,
+     "duplicates": 4,
+     "out_of_scope": 0,
+     "precision": 0.7333333333333333,
+     "recall": 1.0,
+     "f1": 0.846153846153846,
+     "fp_per_case": 0.4,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.04262981,
+     "duration_s": 156.147,
+     "tokens": 492074,
+     "output_tokens": 32731,
+     "subagents": 0,
+     "permission_denials": 11
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 2,
+     "mean": 0.7595238095238095,
+     "sd": 0.03703892663358108,
+     "min": 0.7333333333333333,
+     "max": 0.7857142857142857
+    },
+    "f1": {
+     "n": 2,
+     "mean": 0.8630769230769231,
+     "sd": 0.02393284490169862,
+     "min": 0.846153846153846,
+     "max": 0.88
+    },
+    "fp_per_case": {
+     "n": 2,
+     "mean": 0.35,
+     "sd": 0.07071067811865478,
+     "min": 0.3,
+     "max": 0.4
+    },
+    "verdict_accuracy": {
+     "n": 2,
+     "mean": 0.95,
+     "sd": 0.07071067811865474,
+     "min": 0.9,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 2,
+     "mean": 0.043710984999999994,
+     "sd": 0.0015290123482987314,
+     "min": 0.04262981,
+     "max": 0.04479216
+    },
+    "duration_s": {
+     "n": 2,
+     "mean": 159.4275,
+     "sd": 4.639327591364943,
+     "min": 156.147,
+     "max": 162.708
+    },
+    "tokens": {
+     "n": 2,
+     "mean": 508174.0,
+     "sd": 22768.83835420683,
+     "min": 492074,
+     "max": 524274
+    },
+    "output_tokens": {
+     "n": 2,
+     "mean": 33378.0,
+     "sd": 914.9961748553925,
+     "min": 32731,
+     "max": 34025
+    },
+    "subagents": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 31,
+    "default": 4
+   },
+   "hit_rates": {
+    "kotlin-usecase-imports-adapter": {
+     "usecase-depends-on-adapter": 1.0
+    },
+    "java-jpa-entity-in-domain": {
+     "domain-is-jpa-entity": 1.0
+    },
+    "kotlin-controller-skips-use-case": {
+     "controller-uses-repository": 1.0,
+     "fee-rule-in-controller": 1.0
+    },
+    "ts-static-clock-and-ids": {
+     "random-id-in-domain": 1.0,
+     "static-clock-in-core": 1.0
+    },
+    "python-healthy": {},
+    "java-adr-tradeoff": {
+     "http-client-in-use-case": 1.0
+    },
+    "ts-port-is-orm-repository": {
+     "port-in-framework-terms": 1.0,
+     "application-uses-persistence-entity": 1.0
+    },
+    "python-spanish-infra-exception-leak": {
+     "sqlite-error-in-use-case": 1.0
+    },
+    "kotlin-healthy-multimodule": {},
+    "java-jackson-in-domain": {
+     "serialisation-in-domain": 1.0
+    }
+   },
+   "failed_runs": 0
+  }
+ }
+}

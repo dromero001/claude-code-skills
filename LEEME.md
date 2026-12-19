@@ -46,6 +46,13 @@ primer tipo de problema que encuentra. Solo leen y ejecutan órdenes, nunca edit
 problemas son locales y salen más baratos de arreglar pronto); la de riesgos, sobre el plan entero, porque los riesgos
 de producción suelen estar *entre* tareas.
 
+### Medir las skills
+
+| Skill | Qué hace |
+|---|---|
+| [`skill-evals`](skills/skill-evals/README.md) | Mide si una skill ayuda de verdad: ejecuta un agente sobre casos con respuesta conocida, **con y sin la skill**, en copias desechables sin nada instalado, y puntúa recall, precisión, F1, falsos positivos, coste, tokens y tiempo (media ± dispersión). `tune.py` propone una mejora a partir de los fallos, la vuelve a medir con casos que no ha visto y solo la acepta si mejora sin regresiones. Con la mejora aceptada, `hexagonal-check` pasó de 0,71 a **1,00** de precisión (cero falsos positivos en 20 ejecuciones). |
+| [`adversarial-review`](skills/adversarial-review/README.md) + [`finding-refuter`](agents/finding-refuter.md) | Revisores en paralelo y tres refutadores por hallazgo que intentan desmentirlo contra el código; solo sobrevive lo que resiste, con nivel de confianza. Medida con honestidad: da más amplitud a 15–25 veces el coste y en nuestro conjunto **no** mejoró la precisión ([cifras y análisis](skills/adversarial-review/README.md)). |
+
 ### Arquitectura
 
 | Skill | Qué hace |

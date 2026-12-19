@@ -51,7 +51,9 @@ Go through these by reading the code; each one is a finding when it fails.
 - Application depends only on the domain; it never imports an adapter, a framework type or a driver.
 - Adapters depend on application and domain, **never on another adapter** (a REST controller calling a JPA
   repository directly skips the use case).
-- Bootstrap may depend on everything; nothing depends on bootstrap.
+- Bootstrap may depend on everything; nothing depends on bootstrap. Wiring that constructs or injects concrete
+  adapters, framework repositories or beans is bootstrap doing its job — never a finding, not even as a consequence
+  of a violation elsewhere.
 
 **Ports**
 - Output ports are interfaces **declared by the inside** (application or domain) in its own terms
@@ -66,9 +68,13 @@ Go through these by reading the code; each one is a finding when it fails.
 - No framework annotations on domain or application types (`@Service`, `@Component`, `@Transactional`, `@Inject`)
   unless the project made that trade-off explicitly in a recorded decision — then note it, do not flag it.
 - Time, randomness, ids and configuration reach the inside through ports or parameters (`Clock`, `IdGenerator`),
-  not static calls (`LocalDateTime.now()`, `UUID.randomUUID()`, `Date.now()`, `os.environ`).
+  not static calls (`LocalDateTime.now()`, `UUID.randomUUID()`, `Date.now()`, `os.environ`). This rule is about
+  domain and application code only: an adapter or controller that reads the clock and passes the value in as a
+  parameter is the correct pattern.
 - Exceptions: adapters translate infrastructure errors into domain/application errors; a `SQLException` or an HTTP
   client error never reaches a use case's caller.
+- Frameworks and libraries used *inside an adapter* (an ORM, a JSON mapper, an HTTP client) are what adapters are for;
+  they are not leaks.
 
 **Tests**
 - The domain and the use cases are tested without starting the framework, with in-memory adapters or fakes of the
@@ -101,6 +107,11 @@ HEXAGONAL · or · HEXAGONAL WITH EXCEPTIONS (<n> recorded trade-offs) · or · 
 Severity: a dependency in the wrong direction or an adapter-to-adapter call is the most severe (it breaks the
 promise); leaks of entities, DTOs or framework types are next; missing ports, static time/ids and missing tests after
 that. Write the report in the language of the request.
+
+What goes under Violations: only breaches of the rules in step 3, one entry per root cause, at the place where the
+rule is broken. Do not add separate entries for consequences of a violation you already listed ("this follows from…"),
+for things you checked and found acceptable (those go under Healthy or nowhere), or for general code quality outside
+the architecture (naming, duplicated constants, message texts).
 
 ## 5. Leave a guard
 

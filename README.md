@@ -33,6 +33,7 @@ before it merges.**
 |---|---|
 | [`diff-cleanup`](skills/diff-cleanup/SKILL.md) | Removes the noise code assistants leave in a branch (narrating comments, impossible-case guards, leftover logging, type escapes, dead options) without changing behaviour, and proves it with the tests. |
 | [`structural-review`](skills/structural-review/SKILL.md) | A strict maintainability review in four passes — what could be removed, where each piece should live, contracts and partial failures, the overall design — with located findings, concrete alternatives, a cap on nits and a clear verdict. |
+| [`adversarial-review`](skills/adversarial-review/README.md) + [`finding-refuter`](agents/finding-refuter.md) (subagent) | Reviewers in parallel, then three refuters per finding try to disprove it against the code (find the guard, reproduce it, check the premise); a finding survives only with evidence, and a deterministic tally gives each one a confidence. Measured honestly: it adds breadth (a small model found a bug plain review missed) at 15–25× the tokens, and did **not** raise precision on our set — [the numbers and the analysis](skills/adversarial-review/README.md). |
 | [`functional-reviewer`](agents/functional-reviewer.md) (subagent) | Does the change deliver what the brief, the specification and the plan ask, with nothing missing and no unapproved extra? |
 | [`code-reviewer`](agents/code-reviewer.md) (subagent) | Is the code maintainable (with `structural-review`) and correct, and does it respect the architecture's boundaries? |
 | [`risk-reviewer`](agents/risk-reviewer.md) (subagent) | What can go wrong in production: security, data loss, silent failures, half-applied state, concurrency, resilience, supply chain? |
@@ -41,6 +42,24 @@ Each reviewer answers **one** question — a single reviewer asked to check ever
 of problem it finds. They only read and run commands, never edit, and end with `Verdict: APPROVED` or
 `Verdict: CHANGES REQUIRED`. Functional and code review fit after every task (their problems are local and cheapest
 to fix early); risk review fits the whole plan, because operational risks usually live *between* tasks.
+
+### Measuring skills
+
+| Skill | What it does |
+|---|---|
+| [`skill-evals`](skills/skill-evals/README.md) | Measures whether a skill actually helps: runs an agent headless on cases with known answers, **with and without the skill**, in throw-away copies with nothing installed, and scores recall, precision, F1, false positives, cost, tokens and time (mean ± spread over repeats; deterministic matching, optional LLM judge, every decision recorded). `tune.py` proposes an edit from the misses on training cases, re-runs everything including held-out cases, and keeps it only if it improves without regressions. Ships eval sets, 60 tests, and real results. |
+
+Real runs, 19/12/2026, two repeats per case (cost = API-equivalent reported by the CLI):
+
+| What was measured | Recall | Precision | F1 |
+|---|---|---|---|
+| `hexagonal-check`, Sonnet, without → with the skill | 0.82 → **1.00** | 0.78 → 0.71 | 0.80 → 0.83 |
+| `hexagonal-check` after `tune.py`'s accepted edit (now in the skill) | 1.00 | 0.71 → **1.00** | 0.83 → **1.00** |
+| `adversarial-review` vs plain review, Haiku | 0.83 → **1.00** | 1.00 → 0.43 | 0.91 → 0.60 |
+
+The tuned edit had zero false positives in all 20 runs, held-out cases included — so it was applied to
+`hexagonal-check`. The adversarial result is published as measured: more breadth, not more precision, at a much
+higher cost.
 
 ### Architecture
 

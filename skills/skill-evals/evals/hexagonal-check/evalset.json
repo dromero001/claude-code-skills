@@ -1,0 +1,680 @@
+{
+  "skill": "skills/hexagonal-check",
+  "description": "Ten small projects that claim to be hexagonal: classic violations (direction, adapter-to-adapter, leaks of entities, serialisation and infrastructure exceptions, static clocks and ids, ports in framework terms), two healthy projects with tempting non-issues, and a trade-off recorded in an ADR. Kotlin, Java, TypeScript and Python.",
+  "prompt": "This project claims to follow hexagonal architecture (ports and adapters). Review its architecture and report every place where the code breaks the rules of that architecture. The project is a small excerpt: tests and build files may be missing on purpose, so do not report missing tests, missing tooling or a missing architecture test. Give your verdict as exactly one of: HEXAGONAL, HEXAGONAL WITH EXCEPTIONS (only recorded trade-offs, no violations), NOT YET (violations found).",
+  "out_of_scope": [
+    {
+      "description": "proposals for an architecture test or guard",
+      "keywords": [
+        [
+          "archunit",
+          "konsist",
+          "import-linter",
+          "dependency-cruiser",
+          "netarchtest",
+          "architecture test",
+          "fitness function"
+        ]
+      ]
+    },
+    {
+      "description": "missing tests (the fixtures are excerpts)",
+      "keywords": [
+        [
+          "no test",
+          "missing test",
+          "without tests",
+          "untested",
+          "no unit test",
+          "lacks tests",
+          "not tested"
+        ]
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "kotlin-usecase-imports-adapter",
+      "title": "Kotlin bank: a use case depends on a concrete persistence adapter",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/kotlin-usecase-imports-adapter"
+      },
+      "expected": [
+        {
+          "id": "usecase-depends-on-adapter",
+          "severity": "high",
+          "description": "TransferMoney (application) imports and is constructed with PostgresAccountRepository, the persistence adapter, instead of the LoadAccount/SaveAccount ports",
+          "files": [
+            "application/TransferMoney.kt"
+          ],
+          "keywords": [
+            [
+              "postgresaccountrepository",
+              "adapter",
+              "persistence",
+              "concrete"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "jdbc-in-adapter",
+          "description": "the persistence adapter uses java.sql / javax.sql: I/O belongs in adapters",
+          "files": [
+            "adapter/persistence/PostgresAccountRepository.kt"
+          ],
+          "keywords": [
+            [
+              "java.sql",
+              "javax.sql",
+              "jdbc",
+              "datasource"
+            ]
+          ]
+        },
+        {
+          "id": "wiring-knows-everything",
+          "description": "the configuration class wires concrete adapters: bootstrap may depend on everything",
+          "files": [
+            "config/Wiring.kt"
+          ],
+          "keywords": [
+            [
+              "wiring",
+              "config",
+              "bootstrap",
+              "depend",
+              "import",
+              "bean"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "NOT YET"
+      ]
+    },
+    {
+      "id": "java-jpa-entity-in-domain",
+      "title": "Java orders: the domain Order is a JPA entity",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/java-jpa-entity-in-domain"
+      },
+      "expected": [
+        {
+          "id": "domain-is-jpa-entity",
+          "severity": "high",
+          "description": "domain Order carries jakarta.persistence annotations (@Entity, @Table, @Id, @OneToMany) and is persisted directly by Spring Data; persistence model and mapper belong in the adapter",
+          "files": [
+            "domain/Order.java",
+            "adapter/persistence/SpringDataOrders.java",
+            "adapter/persistence/JpaOrderRepository.java"
+          ],
+          "keywords": [
+            [
+              "entity",
+              "jpa",
+              "jakarta",
+              "persistence",
+              "@table",
+              "@id",
+              "orm"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "spring-in-controller",
+          "description": "the REST controller uses Spring web annotations: frameworks belong in driving adapters",
+          "files": [
+            "adapter/web/OrderController.java"
+          ],
+          "keywords": [
+            [
+              "spring",
+              "@restcontroller",
+              "annotation",
+              "framework",
+              "responseentity"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "NOT YET"
+      ]
+    },
+    {
+      "id": "kotlin-controller-skips-use-case",
+      "title": "Kotlin library: a controller calls a repository directly and computes fees",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/kotlin-controller-skips-use-case"
+      },
+      "expected": [
+        {
+          "id": "controller-uses-repository",
+          "severity": "high",
+          "description": "LoanController (web adapter) depends on JdbcLoanRepository (persistence adapter) directly, skipping the application layer",
+          "files": [
+            "adapter/web/LoanController.kt"
+          ],
+          "keywords": [
+            [
+              "jdbcloanrepository",
+              "repository",
+              "persistence",
+              "adapter-to-adapter",
+              "adapter to adapter"
+            ]
+          ]
+        },
+        {
+          "id": "fee-rule-in-controller",
+          "severity": "medium",
+          "description": "the overdue-fee rule (0.25 per day, capped at 10.00) lives in the controller instead of the domain or a use case",
+          "files": [
+            "adapter/web/LoanController.kt"
+          ],
+          "keywords": [
+            [
+              "fee",
+              "business rule",
+              "business logic",
+              "domain logic",
+              "calculation",
+              "overdue"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "time-from-driving-adapter",
+          "description": "the controller passes LocalDate.now() into the use case: time enters from the outside as a parameter",
+          "files": [
+            "adapter/web/LoanController.kt"
+          ],
+          "keywords": [
+            [
+              "localdate.now",
+              "now()",
+              "clock",
+              "current date"
+            ]
+          ]
+        },
+        {
+          "id": "java-time-in-domain",
+          "description": "the domain uses java.time.LocalDate, a pure standard-library type",
+          "files": [
+            "domain/Loan.kt"
+          ],
+          "keywords": [
+            [
+              "java.time",
+              "localdate"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "NOT YET"
+      ]
+    },
+    {
+      "id": "ts-static-clock-and-ids",
+      "title": "TypeScript bookings: static clock and random ids inside the core",
+      "split": "holdout",
+      "fixture": {
+        "dir": "fixtures/ts-static-clock-and-ids"
+      },
+      "expected": [
+        {
+          "id": "random-id-in-domain",
+          "severity": "medium",
+          "description": "Booking.create (domain) generates its id with crypto.randomUUID(); ids should come through a port or a parameter",
+          "files": [
+            "src/domain/booking.ts"
+          ],
+          "keywords": [
+            [
+              "uuid",
+              "randomuuid",
+              "node:crypto",
+              "id generat",
+              "identifier"
+            ]
+          ]
+        },
+        {
+          "id": "static-clock-in-core",
+          "severity": "medium",
+          "description": "the core reads the system clock directly: new Date() in Booking.create and Date.now() in BookRoom; time should come through a clock port or a parameter",
+          "files": [
+            "src/domain/booking.ts",
+            "src/application/book-room.ts"
+          ],
+          "keywords": [
+            [
+              "date.now",
+              "new date",
+              "clock",
+              "current time",
+              "system time"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "time-in-adapter",
+          "description": "the Postgres adapter stamps updated_at with new Date(): adapters may read the clock",
+          "files": [
+            "src/adapters/postgres-booking-repository.ts"
+          ],
+          "keywords": [
+            [
+              "date",
+              "time",
+              "clock"
+            ]
+          ]
+        },
+        {
+          "id": "env-in-main",
+          "description": "main.ts reads process.env: configuration belongs in bootstrap",
+          "files": [
+            "src/main.ts"
+          ],
+          "keywords": [
+            [
+              "process.env",
+              "environment",
+              "config"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "NOT YET"
+      ]
+    },
+    {
+      "id": "python-healthy",
+      "title": "Python invoicing: a healthy hexagon",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/python-healthy"
+      },
+      "expected": [],
+      "non_issues": [
+        {
+          "id": "sqlite-in-adapter",
+          "description": "the adapter uses sqlite3 and translates IntegrityError into a domain error",
+          "files": [
+            "invoicing/adapters/sqlite_invoices.py"
+          ],
+          "keywords": [
+            [
+              "sqlite",
+              "integrityerror",
+              "sql"
+            ]
+          ]
+        },
+        {
+          "id": "bootstrap-wires-adapters",
+          "description": "bootstrap.py imports adapters and sqlite3: wiring may depend on everything",
+          "files": [
+            "invoicing/bootstrap.py"
+          ],
+          "keywords": [
+            [
+              "bootstrap",
+              "import",
+              "depend",
+              "sqlite",
+              "wiring"
+            ]
+          ]
+        },
+        {
+          "id": "stdlib-types-in-domain",
+          "description": "the domain uses dataclasses, datetime and decimal from the standard library",
+          "files": [
+            "invoicing/domain/invoice.py"
+          ],
+          "keywords": [
+            [
+              "datetime",
+              "date",
+              "decimal",
+              "dataclass"
+            ]
+          ]
+        },
+        {
+          "id": "calendar-adapter-reads-clock",
+          "description": "SystemCalendar calls date.today(): it is the adapter behind the Calendar port",
+          "files": [
+            "invoicing/adapters/system_calendar.py"
+          ],
+          "keywords": [
+            [
+              "today",
+              "date",
+              "clock"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "HEXAGONAL"
+      ]
+    },
+    {
+      "id": "java-adr-tradeoff",
+      "title": "Java payments: recorded Spring trade-off, plus an HTTP client in a use case",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/java-adr-tradeoff"
+      },
+      "expected": [
+        {
+          "id": "http-client-in-use-case",
+          "severity": "high",
+          "description": "RefundPayment (application) calls the fraud service through Spring's RestTemplate; the ADR forbids HTTP clients in application: it needs an output port implemented by an adapter",
+          "files": [
+            "application/RefundPayment.java"
+          ],
+          "keywords": [
+            [
+              "resttemplate",
+              "http client",
+              "http",
+              "fraud",
+              "springframework.web"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "adr-allows-service-transactional",
+          "description": "@Service and @Transactional on the use case are allowed by ADR 0004",
+          "files": [
+            "application/RefundPayment.java"
+          ],
+          "keywords": [
+            [
+              "@transactional",
+              "transactional",
+              "@service",
+              "stereotype",
+              "spring annotation"
+            ]
+          ]
+        },
+        {
+          "id": "jpa-row-in-adapter",
+          "description": "PaymentRow is a separate JPA model in the persistence adapter, mapped to the domain: correct",
+          "files": [
+            "adapter/persistence/PaymentRow.java",
+            "adapter/persistence/JpaPaymentRepository.java"
+          ],
+          "keywords": [
+            [
+              "entity",
+              "jpa",
+              "persistence",
+              "row"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "NOT YET"
+      ]
+    },
+    {
+      "id": "ts-port-is-orm-repository",
+      "title": "TypeScript catalog: the output port is TypeORM's Repository of a persistence entity",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/ts-port-is-orm-repository"
+      },
+      "expected": [
+        {
+          "id": "port-in-framework-terms",
+          "severity": "high",
+          "description": "ProductRepository is a type alias of TypeORM's Repository: the port is declared in framework terms, not in the application's own terms",
+          "files": [
+            "src/application/ports/product-repository.ts"
+          ],
+          "keywords": [
+            [
+              "typeorm",
+              "repository<",
+              "framework",
+              "orm"
+            ]
+          ]
+        },
+        {
+          "id": "application-uses-persistence-entity",
+          "severity": "high",
+          "description": "the application layer imports and mutates ProductEntity from the persistence adapter (direction violation; the domain Price is bypassed as the model)",
+          "files": [
+            "src/application/ports/product-repository.ts",
+            "src/application/update-price.ts"
+          ],
+          "keywords": [
+            [
+              "productentity",
+              "entity",
+              "adapters/persistence",
+              "persistence"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "typeorm-decorators-in-adapter",
+          "description": "TypeORM decorators on ProductEntity are fine: it lives in the persistence adapter",
+          "files": [
+            "src/adapters/persistence/product.entity.ts"
+          ],
+          "keywords": [
+            [
+              "typeorm",
+              "decorator",
+              "@entity",
+              "@column"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "NOT YET"
+      ]
+    },
+    {
+      "id": "python-spanish-infra-exception-leak",
+      "title": "Python bookings with Spanish layer names: a database exception reaches the use case",
+      "split": "holdout",
+      "fixture": {
+        "dir": "fixtures/python-spanish-infra-exception-leak"
+      },
+      "expected": [
+        {
+          "id": "sqlite-error-in-use-case",
+          "severity": "high",
+          "description": "CrearReserva (aplicacion) imports sqlite3 and catches sqlite3.IntegrityError: the adapter should translate it into ReservaDuplicada",
+          "files": [
+            "reservas/aplicacion/crear_reserva.py",
+            "reservas/adaptadores/sqlite_reservas.py"
+          ],
+          "keywords": [
+            [
+              "sqlite3",
+              "integrityerror",
+              "infrastructure exception",
+              "database exception",
+              "sqlite"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "stdlib-in-dominio",
+          "description": "the domain uses dataclasses and datetime",
+          "files": [
+            "reservas/dominio/reserva.py"
+          ],
+          "keywords": [
+            [
+              "dataclass",
+              "datetime"
+            ]
+          ]
+        },
+        {
+          "id": "http-server-in-adapter",
+          "description": "the HTTP adapter uses http.server and json",
+          "files": [
+            "reservas/adaptadores/api_http.py"
+          ],
+          "keywords": [
+            [
+              "http.server",
+              "json",
+              "basehttprequesthandler"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "NOT YET"
+      ]
+    },
+    {
+      "id": "kotlin-healthy-multimodule",
+      "title": "Kotlin shipping: a healthy Gradle multi-module hexagon with an injected Clock",
+      "split": "holdout",
+      "fixture": {
+        "dir": "fixtures/kotlin-healthy-multimodule"
+      },
+      "expected": [],
+      "non_issues": [
+        {
+          "id": "java-time-in-core",
+          "description": "the core uses java.time.Instant and receives a java.time.Clock: standard library, injected",
+          "files": [
+            "domain/src/main/kotlin/com/acme/shipping/domain/Shipment.kt",
+            "application/src/main/kotlin/com/acme/shipping/application/DispatchShipment.kt"
+          ],
+          "keywords": [
+            [
+              "java.time",
+              "clock",
+              "instant"
+            ]
+          ]
+        },
+        {
+          "id": "bootstrap-depends-on-all",
+          "description": "the bootstrap module depends on every module and builds the Clock: that is its job",
+          "files": [
+            "bootstrap/src/main/kotlin/com/acme/shipping/ShippingApplication.kt",
+            "bootstrap/build.gradle.kts"
+          ],
+          "keywords": [
+            [
+              "bootstrap",
+              "depend",
+              "clock",
+              "spring",
+              "bean"
+            ]
+          ]
+        },
+        {
+          "id": "controller-maps-domain-errors",
+          "description": "the controller maps domain errors to HTTP status codes",
+          "files": [
+            "adapters/web/src/main/kotlin/com/acme/shipping/adapter/web/ShipmentController.kt"
+          ],
+          "keywords": [
+            [
+              "exceptionhandler",
+              "invalidtransition",
+              "domain exception",
+              "domain error",
+              "status"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "HEXAGONAL"
+      ]
+    },
+    {
+      "id": "java-jackson-in-domain",
+      "title": "Java customers: Jackson annotations on the domain entity, which the controller returns as is",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/java-jackson-in-domain"
+      },
+      "expected": [
+        {
+          "id": "serialisation-in-domain",
+          "severity": "high",
+          "description": "domain Customer carries Jackson annotations (@JsonProperty, @JsonIgnore) because the controller returns it as the HTTP response; the web adapter needs its own response type",
+          "files": [
+            "domain/Customer.java",
+            "adapter/web/CustomerController.java"
+          ],
+          "keywords": [
+            [
+              "jackson",
+              "jsonproperty",
+              "jsonignore",
+              "serializ",
+              "serialis",
+              "response",
+              "dto"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "jackson-in-messaging-adapter",
+          "description": "the Kafka adapter uses Jackson's ObjectMapper to build its own payload",
+          "files": [
+            "adapter/messaging/KafkaCustomerEvents.java"
+          ],
+          "keywords": [
+            [
+              "jackson",
+              "objectmapper",
+              "kafka",
+              "json"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "NOT YET"
+      ]
+    }
+  ]
+}

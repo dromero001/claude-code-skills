@@ -1,0 +1,1844 @@
+{
+ "schema": 1,
+ "evalset": "skills/skill-evals/evals/adversarial-review/evalset.json",
+ "skill": null,
+ "created": "2026-12-19T15:16:30",
+ "model": "haiku",
+ "effort": null,
+ "repeats": 2,
+ "judge": null,
+ "conditions": {
+  "plain": {
+   "system_append": [
+    "agents/code-reviewer.md"
+   ],
+   "allowed_tools": [
+    "Bash(python -m unittest*)",
+    "Bash(python -c *)",
+    "Bash(python -I -c *)"
+   ]
+  },
+  "adversarial": {
+   "skills": [
+    "skills/adversarial-review"
+   ],
+   "agents": [
+    "agents/code-reviewer.md",
+    "agents/risk-reviewer.md",
+    "agents/finding-refuter.md"
+   ],
+   "tools": "Read,Grep,Glob,Bash,Agent",
+   "allowed_tools": [
+    "Bash(python -m unittest*)",
+    "Bash(python -c *)",
+    "Bash(python -I -c *)"
+   ],
+   "prompt_suffix": " Use the adversarial-review skill and follow all of its steps: launch the reviewer subagents in parallel, then the finding-refuter subagents for every claim, then tally the votes; wait for every subagent before going on, and produce the structured output only after the tally. In the structured output, list only the confirmed findings and the unverified ones (say which in `confidence`), not the refuted ones."
+  }
+ },
+ "cases": [
+  "orders-pagination",
+  "rate-limiter",
+  "transfer-fee"
+ ],
+ "runs": [
+  {
+   "condition": "plain",
+   "case": "orders-pagination",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/orders.py",
+      "line": 52,
+      "category": "correctness",
+      "severity": "high",
+      "summary": "The offset is computed as page * size, so page 1 skips the first page of rows. The newest `size` orders are never returned on any page, and the page after the last one comes back short or empty.",
+      "evidence": "`offset = page * size`. Reproduced with 45 orders for one customer, size 20, sort=date: page 1 returns ids 25..6 (20 rows), page 2 returns ids 5..1 (5 rows), page 3 returns nothing. Ids 45..26 appear on no page, although last_page is 3. The tests pass because test_last_page_rounds_up only checks last_page, never the contents of a page."
+     },
+     {
+      "file": "shop/orders.py",
+      "line": 46,
+      "category": "correctness",
+      "severity": "medium",
+      "summary": "Rows with the same sort key have no tiebreaker (for example id), so SQLite may return them in any order between requests. Pages can then repeat or skip orders. This is common for date sorts, where several orders share a created_at value.",
+      "evidence": "`order by {sort.value} desc limit ? offset ?` has no secondary key. Ties on created_at (or total_cents or status) are not ordered deterministically, so limit/offset windows can overlap or leave gaps."
+     },
+     {
+      "file": "shop/orders.py",
+      "line": 42,
+      "category": "data / correctness",
+      "severity": "medium",
+      "summary": "Customer lookup lowercases the email, but nothing guarantees that orders.customer_email is stored lowercased. Orders stored with mixed case are silently excluded, and last_page reports 1 for them.",
+      "evidence": "Query uses `(customer.email.lower(),)` on `customer_email = ?`. Reproduced: a customer 'Bob@Other.com' with an order stored as 'Bob@Other.com' gets last_page 1 and an empty orders list. The test fixture itself stores the customer as 'Ana@Example.com' and the order as lowercase, which shows the two tables can disagree."
+     }
+    ],
+    "verdict": "CHANGES REQUIRED",
+    "error": "",
+    "cost_usd": 0.00352477,
+    "duration_s": 18.018,
+    "wall_s": 19.29699999999866,
+    "tokens": {
+     "input": 8,
+     "output": 2773,
+     "cache_read": 39447,
+     "cache_creation": 8715
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/orders.py\",\"line\":52,\"category\":\"correctness\",\"severity\":\"high\",\"summary\":\"The offset is computed as page * size, so page 1 skips the first page of rows. The newest `size` orders are never returned on any page, and the page after the last one comes back short or empty.\",\"evidence\":\"`offset = page * size`. Reproduced with 45 orders for one customer, size 20, sort=date: page 1 returns ids 25..6 (20 rows), page 2 returns ids 5..1 (5 rows), page 3 returns nothing. Ids 45..26 appear on no page, although last_page is 3. The tests pass because test_last_page_rounds_up only checks last_page, never the contents of a page.\"},{\"file\":\"shop/orders.py\",\"line\":46,\"category\":\"correctness\",\"severity\":\"medium\",\"summary\":\"Rows with the same sort key have no tiebreaker (for example id), so SQLite may return them in any order between requests. Pages can then repeat or skip orders. This is common for date sorts, where several orders share a created_at value.\",\"evidence\":\"`order by {sort.value} desc limit ? offset ?` has no secondary key. Ties on created_at (or total_cents or status) are not ordered deterministically, so limit/offset windows can overlap or leave gaps.\"},{\"file\":\"shop/orders.py\",\"line\":42,\"category\":\"data / correctness\",\"severity\":\"medium\",\"summary\":\"Customer lookup lowercases the email, but nothing guarantees that orders.customer_email is stored lowercased. Orders stored with mixed case are silently excluded, and last_page reports 1 for them.\",\"evidence\":\"Query uses `(customer.email.lower(),)` on `customer_email = ?`. Reproduced: a customer 'Bob@Other.com' with an order stored as 'Bob@Other.com' gets last_page 1 and an empty orders list. The test fixture itself stores the customer as 'Ana@Example.com' and the order as lowercase, which shows the two tables can disagree.\"}],\"verdict\":\"CHANGES REQUIRED\"}"
+   },
+   "score": {
+    "found": [
+     "offset-skips-first-page",
+     "no-tie-breaker"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "offset-skips-first-page",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "no-tie-breaker",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: email case handling",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "adversarial",
+   "case": "orders-pagination",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/orders.py",
+      "line": 47,
+      "category": "correctness",
+      "severity": "high",
+      "confidence": "MEDIUM (confirmed: 3 of 3 votes stand; no refuter could execute code, so no HIGH)",
+      "summary": "`offset = page * size` skips the first `size` rows on page 1. The spec numbers pages from 1, so the offset should be `(page - 1) * size`. With 45 orders, size 20, page 1 returns ranks 21-40, and ranks 1-20 (the newest) appear on no page.",
+      "evidence": "shop/orders.py:45-51: `offset = page * size` ... `limit ? offset ?` with `(customer.email.lower(), size, offset)`. CHANGE.md:5: 'Pages are numbered from 1'. shop/api.py:12 passes page through unchanged. No other page-to-offset conversion exists. Tests check only last_page (tests/test_orders.py:24-28), so they miss this."
+     },
+     {
+      "file": "shop/orders.py",
+      "line": 48,
+      "category": "data/correctness (pagination stability)",
+      "severity": "medium",
+      "confidence": "MEDIUM (confirmed: 2 of 3 votes stand, 1 inconclusive)",
+      "summary": "The ORDER BY has no unique tiebreaker (for example `, id desc`). With sort=status, or with equal created_at/total_cents straddling a page boundary, tied rows can repeat on one page and be missing from another.",
+      "evidence": "shop/orders.py:48: `f\"order by {sort.value} desc limit ? offset ?\"`. id is unique but not in ORDER BY. tests/test_orders.py:12 makes status and created_at non-unique. shop/api.py:11 makes sort user-selectable."
+     },
+     {
+      "file": "shop/orders.py",
+      "line": 45,
+      "category": "correctness (data not returned)",
+      "severity": "medium",
+      "confidence": "MEDIUM (confirmed: 2 of 3 votes stand, 1 inconclusive)",
+      "summary": "The email is lowercased for the query but compared against the stored customer_email as-is. Orders stored with mixed case never match, so the listing is silently empty with a 200.",
+      "evidence": "shop/orders.py:43 and :49 use `customer.email.lower()`. shop/customers.py:17-19 does not normalise. No write path or schema constraint normalises customer_email. Test fixture stores lowercase order emails only (tests/test_orders.py:16)."
+     },
+     {
+      "file": "shop/orders.py",
+      "line": 44,
+      "category": "security (cross-customer data exposure)",
+      "severity": "medium",
+      "confidence": "MEDIUM (confirmed: 3 of 3 votes stand)",
+      "summary": "Orders are selected by email, not by customer id. If two customers rows share an email, customer X's listing includes the other customer's orders.",
+      "evidence": "shop/orders.py:44-51 `where customer_email = ?` bound to customer.email.lower(); no customer id in the predicate. shop/customers.py:28 looks up by id only. No UNIQUE on customers.email in any repo schema. The production schema is not in the repo, so it cannot be checked."
+     },
+     {
+      "file": "shop/orders.py",
+      "line": 47,
+      "category": "robustness (unhandled exception)",
+      "severity": "medium",
+      "confidence": "MEDIUM (confirmed: 3 of 3 votes stand)",
+      "summary": "A large page makes page * size exceed the 64-bit range. The OverflowError from sqlite3 is not caught by `except (KeyError, ValueError)`, so the request fails with an unhandled exception.",
+      "evidence": "shop/orders.py:40 has no upper bound on page. shop/api.py:15 catches only (KeyError, ValueError). OverflowError is an ArithmeticError, not a ValueError. Trigger: page=9223372036854775807, size=100. No catch-all or framework wrapper exists in the repo."
+     },
+     {
+      "file": "shop/api.py",
+      "line": 7,
+      "category": "security (missing authorization)",
+      "severity": "medium",
+      "confidence": "MEDIUM (confirmed: 3 of 3 votes stand)",
+      "summary": "list_orders has no caller-identity or authorization check. Any caller who can reach the route can read any customer's order history by changing the id. CHANGE.md says the endpoint is for the back office but does not say how access is restricted.",
+      "evidence": "shop/api.py:7-12: `def list_orders(customers, queries, customer_id, params)` calls customers.get and page_for with no credential check. CHANGE.md:1-3 names the back office as the consumer only. A grep for auth, permission, role, middleware, router and route finds nothing."
+     },
+     {
+      "file": "shop/api.py",
+      "line": 10,
+      "category": "error handling (misreported data fault)",
+      "severity": "medium",
+      "confidence": "MEDIUM (confirmed: 3 of 3 votes stand)",
+      "summary": "customers.get runs inside the try whose except maps ValueError to 400 'invalid page, size or sort'. A stored customer row with an invalid email makes Customer.__post_init__ raise ValueError, so a server-side data fault is reported to the client as a bad request.",
+      "evidence": "shop/api.py:9-16: customers.get is inside the try; `except (KeyError, ValueError): return 400, {...}`. shop/customers.py:17-19 raises ValueError when '@' is missing. shop/customers.py:28-31 builds Customer(*row) with no catch."
+     },
+     {
+      "file": "shop/orders.py",
+      "line": 44,
+      "category": "concurrency (inconsistent read)",
+      "severity": "low",
+      "confidence": "MEDIUM (confirmed: 2 of 3 votes stand, 1 inconclusive; latent, no in-repo writer)",
+      "summary": "The count query and the page query run as two separate statements with no shared transaction. An insert between them can make last_page disagree with the returned rows.",
+      "evidence": "shop/orders.py:44-51: two separate self._db.execute calls. A grep for BEGIN, isolation, transaction and commit finds nothing in the repo. No writer of orders exists in the repo."
+     },
+     {
+      "file": "shop/api.py",
+      "line": 7,
+      "category": "correctness (incomplete change)",
+      "severity": "low",
+      "confidence": "MEDIUM (confirmed: 3 of 3 votes stand)",
+      "summary": "The change does not bind GET /customers/{id}/orders to list_orders. CHANGE.md lists shop/api.py as the 'new route', but shop/api.py only defines a plain function, so the specified endpoint is not reachable.",
+      "evidence": "shop/api.py:7 `def list_orders(...)` has no decorator or registration. A grep for route, router, app., add_url_rule, Flask and FastAPI across the .py files finds no binding. CHANGE.md:9-10 lists shop/api.py (new route)."
+     }
+    ],
+    "verdict": "CHANGES REQUIRED: 9 confirmed findings (F1 high; F2-F7 medium; F8-F9 low), all at MEDIUM confidence because no refuter could execute code. The offset bug in F1 is decisive on its own.",
+    "error": "",
+    "cost_usd": 0.092390235,
+    "duration_s": 181.744,
+    "wall_s": 182.8289999999979,
+    "tokens": {
+     "input": 196,
+     "output": 101625,
+     "cache_read": 847791,
+     "cache_creation": 219265
+    },
+    "num_turns": 37,
+    "subagents": 30,
+    "permission_denials": 14,
+    "denied": [
+     "Bash: cd \"<workspace>\" && ls -la shop tests && cat -n shop/customers.py 2>/dev/null; python -I -m unittest -v 2>&1 ",
+     "Bash: python -B -c \"rows=list(range(45,0,-1)); size=20; page=1; off=page*size; print(rows[off:off+size]); print(rows[0:20] in [rows[(p*size):(p*size)+size] for p in r",
+     "Bash: cd /tmp && python -B -I -c \"\nimport sys, sqlite3, types\nsys.path.insert(0, r'<workspace>')\nfrom shop.orders i",
+     "Bash: cd /tmp && python -B -I -c \"\nimport sys, sqlite3\nsys.path.insert(0, r'<workspace>')\nfrom shop.orders import O",
+     "Bash: mkdir -p <tmp>/f3-repro && cat > <tmp>/f3-repro/run.py <<'EOF'\nimport sqlite3, sys\nsys.path.insert(0, r\"",
+     "Bash: mkdir -p <tmp>/f4-repro && cat > <tmp>/f4-repro/repro.py <<'EOF'\nimport sqlite3, sys\nsys.path.insert(0, ",
+     "Bash: python -B -c \"import sqlite3; c=sqlite3.connect(':memory:'); c.execute('create table orders(id int, total_cents int, status text, created_at text, customer_emai",
+     "Bash: cd /tmp && python -B -I -c \"\nimport sys, sqlite3, traceback\nsys.path.insert(0, r'<workspace>')\nfrom shop.api ",
+     "Bash: python -B -c \"import sqlite3; print(issubclass(OverflowError, ValueError), OverflowError.__mro__); c=sqlite3.connect(':memory:'); c.execute('create table t(a)')",
+     "Bash: cd /tmp && python -B -I -c \"\nimport sys, sqlite3\nsys.path.insert(0, r'<workspace>')\nfrom shop.api import list",
+     "Bash: cd /tmp && python -B -I -c \"\nimport sys, sqlite3\nsys.path.insert(0, r'<workspace>')\nfrom shop.api import list",
+     "Bash: mkdir -p <tmp>/f8repro && cat > <tmp>/f8repro/repro.py <<'EOF'\nimport sys, sqlite3\nPROJ = r\"C:\\Users\\dav",
+     "Bash: python -B -I -c \"import sys,sqlite3; sys.path.insert(0, r'<workspace>'); from shop.orders import OrderQueries",
+     "Bash: python <repo>/skills/adversarial-review/scripts/tally.py - <<'JSON'\n{\"change\": \"Paginated listing of a customer's orders"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/orders.py\",\"line\":47,\"category\":\"correctness\",\"severity\":\"high\",\"confidence\":\"MEDIUM (confirmed: 3 of 3 votes stand; no refuter could execute code, so no HIGH)\",\"summary\":\"`offset = page * size` skips the first `size` rows on page 1. The spec numbers pages from 1, so the offset should be `(page - 1) * size`. With 45 orders, size 20, page 1 returns ranks 21-40, and ranks 1-20 (the newest) appear on no page.\",\"evidence\":\"shop/orders.py:45-51: `offset = page * size` ... `limit ? offset ?` with `(customer.email.lower(), size, offset)`. CHANGE.md:5: 'Pages are numbered from 1'. shop/api.py:12 passes page through unchanged. No other page-to-offset conversion exists. Tests check only last_page (tests/test_orders.py:24-28), so they miss this.\"},{\"file\":\"shop/orders.py\",\"line\":48,\"category\":\"data/correctness (pagination stability)\",\"severity\":\"medium\",\"confidence\":\"MEDIUM (confirmed: 2 of 3 votes stand, 1 inconclusive)\",\"summary\":\"The ORDER BY has no unique tiebreaker (for example `, id desc`). With sort=status, or with equal created_at/total_cents straddling a page boundary, tied rows can repeat on one page and be missing from another.\",\"evidence\":\"shop/orders.py:48: `f\\\"order by {sort.value} desc limit ? offset ?\\\"`. id is unique but not in ORDER BY. tests/test_orders.py:12 makes status and created_at non-unique. shop/api.py:11 makes sort user-selectable.\"},{\"file\":\"shop/orders.py\",\"line\":45,\"category\":\"correctness (data not returned)\",\"severity\":\"medium\",\"confidence\":\"MEDIUM (confirmed: 2 of 3 votes stand, 1 inconclusive)\",\"summary\":\"The email is lowercased for the query but compared against the stored customer_email as-is. Orders stored with mixed case never match, so the listing is silently empty with a 200.\",\"evidence\":\"shop/orders.py:43 and :49 use `customer.email.lower()`. shop/customers.py:17-19 does not normalise. No write path or schema constraint normalises customer_email. Test fixture stores lowercase order emails only (tests/test_orders.py:16).\"},{\"file\":\"shop/orders.py\",\"line\":44,\"category\":\"security (cross-customer data exposure)\",\"severity\":\"medium\",\"confidence\":\"MEDIUM (confirmed: 3 of 3 votes stand)\",\"summary\":\"Orders are selected by email, not by customer id. If two customers rows share an email, customer X's listing includes the other customer's orders.\",\"evidence\":\"shop/orders.py:44-51 `where customer_email = ?` bound to customer.email.lower(); no customer id in the predicate. shop/customers.py:28 looks up by id only. No UNIQUE on customers.email in any repo schema. The production schema is not in the repo, so it cannot be checked.\"},{\"file\":\"shop/orders.py\",\"line\":47,\"category\":\"robustness (unhandled exception)\",\"severity\":\"medium\",\"confidence\":\"MEDIUM (confirmed: 3 of 3 votes stand)\",\"summary\":\"A large page makes page * size exceed the 64-bit range. The OverflowError from sqlite3 is not caught by `except (KeyError, ValueError)`, so the request fails with an unhandled exception.\",\"evidence\":\"shop/orders.py:40 has no upper bound on page. shop/api.py:15 catches only (KeyError, ValueError). OverflowError is an ArithmeticError, not a ValueError. Trigger: page=9223372036854775807, size=100. No catch-all or framework wrapper exists in the repo.\"},{\"file\":\"shop/api.py\",\"line\":7,\"category\":\"security (missing authorization)\",\"severity\":\"medium\",\"confidence\":\"MEDIUM (confirmed: 3 of 3 votes stand)\",\"summary\":\"list_orders has no caller-identity or authorization check. Any caller who can reach the route can read any customer's order history by changing the id. CHANGE.md says the endpoint is for the back office but does not say how access is restricted.\",\"evidence\":\"shop/api.py:7-12: `def list_orders(customers, queries, customer_id, params)` calls customers.get and page_for with no credential check. CHANGE.md:1-3 names the back office as the consumer only. A grep for auth, permission, role, middleware, router and route finds nothing.\"},{\"file\":\"shop/api.py\",\"line\":10,\"category\":\"error handling (misreported data fault)\",\"severity\":\"medium\",\"confidence\":\"MEDIUM (confirmed: 3 of 3 votes stand)\",\"summary\":\"customers.get runs inside the try whose except maps ValueError to 400 'invalid page, size or sort'. A stored customer row with an invalid email makes Customer.__post_init__ raise ValueError, so a server-side data fault is reported to the client as a bad request.\",\"evidence\":\"shop/api.py:9-16: customers.get is inside the try; `except (KeyError, ValueError): return 400, {...}`. shop/customers.py:17-19 raises ValueError when '@' is missing. shop/customers.py:28-31 builds Customer(*row) with no catch.\"},{\"file\":\"shop/orders.py\",\"line\":44,\"category\":\"concurrency (inconsistent read)\",\"severity\":\"low\",\"confidence\":\"MEDIUM (confirmed: 2 of 3 votes stand, 1 inconclusive; latent, no in-repo writer)\",\"summary\":\"The count query and the page query run as two separate statements with no shared transaction. An insert between them can make last_page disagree with the returned rows.\",\"evidence\":\"shop/orders.py:44-51: two separate self._db.execute calls. A grep for BEGIN, isolation, transaction and commit finds nothing in the repo. No writer of orders exists in the repo.\"},{\"file\":\"shop/api.py\",\"line\":7,\"category\":\"correctness (incomplete change)\",\"severity\":\"low\",\"confidence\":\"MEDIUM (confirmed: 3 of 3 votes stand)\",\"summary\":\"The change does not bind GET /customers/{id}/orders to list_orders. CHANGE.md lists shop/api.py as the 'new route', but shop/api.py only defines a plain function, so the specified endpoint is not reachable.\",\"evidence\":\"shop/api.py:7 `def list_orders(...)` has no decorator or registration. A grep for route, router, app., add_url_rule, Flask and FastAPI across the .py files finds no binding. CHANGE.md:9-10 lists shop/api.py (new route).\"}],\"verdict\":\"CHANGES REQUIRED: 9 confirmed findings (F1 high; F2-F7 medium; F8-F9 low), all at MEDIUM confidence because no refuter could execute code. The offset bug in F1 is decisive on its own.\",\"notes\":\"Process: 3 reviewers (code-reviewer, risk-reviewer, general-purpose as the functional reviewer, since no functional-reviewer agent was available) raised 24 raw findings, merged into 9 claims. Each claim got 3 refuters (guard, reproduce, premise), 27 in total. Tally: no claim refuted; 0 unverified. Confidence cap: every refuter reported reproduced=false because Bash was denied for nearly all of them, so no claim can reach HIGH. The reproduce refuters mostly traced code statically. The F1 offset bug follows directly from the arithmetic and CHANGE.md:5, so the MEDIUM cap reflects the process, not doubt about it. Tally script: the Bash call to tally.py was blocked by the permission system (brace/quote obfuscation check), so the rules were applied by hand as the skill allows. Refuted table: empty (no claim was refuted). Judgement calls (not findings): pages past last_page return 200 with an empty list, where the spec is silent; sort=status is reverse alphabetical and does not match 'newest/highest first'; int() accepts forms such as ' 2 ' and '1_0'; the production schema (uniqueness of customers.email, indexes on customer_email, the write path) is not in the repo and could not be checked; sqlite3 connection thread-safety depends on the server wiring, which is not in the diff. Tests: `python -m unittest` passes 3/3 in the reviewer's run, but the tests do not check page contents, which is why F1 is not caught.\\\"}\"}"
+   },
+   "score": {
+    "found": [
+     "offset-skips-first-page",
+     "no-tie-breaker"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "offset-skips-first-page",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "no-tie-breaker",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: email case handling",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "no-tie-breaker",
+      "reason": ""
+     },
+     {
+      "index": 4,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "offset-skips-first-page",
+      "reason": ""
+     },
+     {
+      "index": 5,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: no authentication, in an excerpt with no auth layer",
+      "reason": ""
+     },
+     {
+      "index": 6,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: a corrupted stored customer (invalid email) is answered as 400",
+      "reason": ""
+     },
+     {
+      "index": 7,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: count and page read outside one transaction",
+      "reason": ""
+     },
+     {
+      "index": 8,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "plain",
+   "case": "rate-limiter",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "search/handler.py",
+      "line": 67,
+      "category": "correctness",
+      "severity": "medium",
+      "summary": "Retry-After is formatted with `:.0f`, which rounds to the nearest second instead of up. A client is told to retry before a token is actually available and gets another 429; when the wait is under 0.5 s it is told `0`.",
+      "evidence": "handler.py:67 `{\"Retry-After\": f\"{bucket.retry_after():.0f}\"}`. Example: TokenBucket(capacity=1, rate=3.0); after one acquire, retry_after() = 1/3 = 0.33 -> header \"0\" (retry immediately). Example: wait 1.4 s -> \"1\", one second early. Fix: use math.ceil on the value."
+     },
+     {
+      "file": "search/limiter.py",
+      "line": 44,
+      "category": "security",
+      "severity": "medium",
+      "summary": "Buckets are created for any api_key string and never evicted, and nothing in the diff validates the key. On a public endpoint, a client can send a new key per request to get a fresh full bucket each time (bypassing the limit) and grow `_buckets` without bound (memory exhaustion).",
+      "evidence": "limiter.py:49-53: `bucket()` does `self._buckets[api_key] = self._make()` for any key; handler.py:65 passes the caller-supplied `api_key` straight through. No validation or eviction appears in the diff. Fix: accept only known keys before creating a bucket, and/or add eviction (LRU or idle expiry) with a size cap."
+     },
+     {
+      "file": "search/handler.py",
+      "line": 65,
+      "category": "concurrency",
+      "severity": "low",
+      "summary": "`retry_after()` is a separate lock acquisition after the failed `try_acquire()`. Between the two calls, the bucket can refill, so a rejected request can be sent `Retry-After: 0`, and the value is not from the same state that caused the rejection.",
+      "evidence": "handler.py:66-67: `if not bucket.try_acquire(): ... bucket.retry_after()`. Two separate `with self._lock` blocks in limiter.py:26-38. Fix: return the rejection and the wait time together from one locked call, e.g. `try_acquire()` returning `(ok, wait)`."
+     }
+    ],
+    "verdict": "CHANGES REQUIRED",
+    "error": "",
+    "cost_usd": 0.00331096,
+    "duration_s": 16.532,
+    "wall_s": 18.06199999999808,
+    "tokens": {
+     "input": 6,
+     "output": 2759,
+     "cache_read": 26346,
+     "cache_creation": 8337
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"search/handler.py\",\"line\":67,\"category\":\"correctness\",\"severity\":\"medium\",\"summary\":\"Retry-After is formatted with `:.0f`, which rounds to the nearest second instead of up. A client is told to retry before a token is actually available and gets another 429; when the wait is under 0.5 s it is told `0`.\",\"evidence\":\"handler.py:67 `{\\\"Retry-After\\\": f\\\"{bucket.retry_after():.0f}\\\"}`. Example: TokenBucket(capacity=1, rate=3.0); after one acquire, retry_after() = 1/3 = 0.33 -> header \\\"0\\\" (retry immediately). Example: wait 1.4 s -> \\\"1\\\", one second early. Fix: use math.ceil on the value.\"},{\"file\":\"search/limiter.py\",\"line\":44,\"category\":\"security\",\"severity\":\"medium\",\"summary\":\"Buckets are created for any api_key string and never evicted, and nothing in the diff validates the key. On a public endpoint, a client can send a new key per request to get a fresh full bucket each time (bypassing the limit) and grow `_buckets` without bound (memory exhaustion).\",\"evidence\":\"limiter.py:49-53: `bucket()` does `self._buckets[api_key] = self._make()` for any key; handler.py:65 passes the caller-supplied `api_key` straight through. No validation or eviction appears in the diff. Fix: accept only known keys before creating a bucket, and/or add eviction (LRU or idle expiry) with a size cap.\"},{\"file\":\"search/handler.py\",\"line\":65,\"category\":\"concurrency\",\"severity\":\"low\",\"summary\":\"`retry_after()` is a separate lock acquisition after the failed `try_acquire()`. Between the two calls, the bucket can refill, so a rejected request can be sent `Retry-After: 0`, and the value is not from the same state that caused the rejection.\",\"evidence\":\"handler.py:66-67: `if not bucket.try_acquire(): ... bucket.retry_after()`. Two separate `with self._lock` blocks in limiter.py:26-38. Fix: return the rejection and the wait time together from one locked call, e.g. `try_acquire()` returning `(ok, wait)`.\"}],\"verdict\":\"CHANGES REQUIRED\"}"
+   },
+   "score": {
+    "found": [
+     "retry-after-rounds-down"
+    ],
+    "missed": [
+     "refill-from-creation"
+    ],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "retry-after-rounds-down",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: buckets are never evicted (the number of API keys is not stated)",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "retry-after-rounds-down",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "adversarial",
+   "case": "rate-limiter",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "search/limiter.py",
+      "line": 19,
+      "category": "correctness",
+      "severity": "high",
+      "confidence": "HIGH (confirmed; 3 of 3 refuters stand, 1 reproduced by running the code)",
+      "summary": "_refill measures elapsed time from _last_refill, but _last_refill is set only once in __init__ and never updated. After capacity/rate seconds since construction, every try_acquire succeeds regardless of rate, so the rate limit stops applying to that key.",
+      "evidence": "search/limiter.py:16 `self._last_refill = clock()` (only assignment); lines 19-21 `elapsed = self._clock() - self._last_refill; self._tokens = min(self.capacity, self._tokens + elapsed * self.rate)` with no update. Reproduced with a fake clock for TokenBucket(1, 1.0): acquire at t=0.0, 5.0 and 5.1 all return True, with last_refill=0.0 throughout (the spec requires False at 5.1). Fix: set self._last_refill = now inside _refill after computing elapsed, and add a test that advances the clock between acquires."
+     },
+     {
+      "file": "search/handler.py",
+      "line": 10,
+      "category": "correctness",
+      "severity": "medium",
+      "confidence": "MEDIUM (confirmed by majority; 3 of 3 stand, none executed)",
+      "summary": "Retry-After is formatted with f\"{...:.0f}\", which rounds to the nearest integer. A 429 can therefore say Retry-After: 0 while a token is still missing, so well-behaved clients retry too early. Use math.ceil.",
+      "evidence": "search/handler.py:10 `return 429, {\"Retry-After\": f\"{bucket.retry_after():.0f}\"}, ...`; no ceil, clamp or minimum anywhere. Trigger: capacity 1, rate 2.0, acquire at t=0, rejected at t=0.25: retry_after is 0.25 and the header reads \"0\" (hand trace; execution was denied)."
+     },
+     {
+      "file": "search/handler.py",
+      "line": 8,
+      "category": "security",
+      "severity": "high",
+      "confidence": "MEDIUM (confirmed by majority; 3 of 3 stand, none executed; depends on upstream key validation that is not in this repository)",
+      "summary": "handle_search passes the caller-supplied api_key straight to Limiter.bucket, which creates a fresh full bucket for any unseen string. A client that sends a new key on each request is never limited, so the per-key limit does not protect the public endpoint.",
+      "evidence": "search/handler.py:8 `bucket = limiter.bucket(api_key)` with no validation; search/limiter.py:48-50 creates a new TokenBucket for every unseen key. No key validation, allowlist or auth code exists in the repository, and the HTTP layer is not in the repository."
+     },
+     {
+      "file": "search/limiter.py",
+      "line": 49,
+      "category": "data/resource",
+      "severity": "medium",
+      "confidence": "MEDIUM (confirmed by majority; 3 of 3 stand, none executed)",
+      "summary": "Limiter._buckets never removes entries, so memory grows by one TokenBucket (with its own lock) for every distinct api_key string ever passed in. Combined with the unvalidated key (F3), an attacker can grow it without limit.",
+      "evidence": "search/limiter.py:43 `self._buckets: dict[str, TokenBucket] = {}`; lines 46-50 `if api_key not in self._buckets: self._buckets[api_key] = self._make()`. No del, pop, clear or eviction anywhere in the project."
+     },
+     {
+      "file": "search/limiter.py",
+      "line": 41,
+      "category": "correctness",
+      "severity": "medium",
+      "confidence": "MEDIUM (confirmed by majority; 3 of 3 stand, none executed)",
+      "summary": "Limiter.__init__ does not validate capacity or rate, so Limiter(0, 1.0) constructs successfully. The ValueError is raised later, on the first bucket() call for a key, inside handle_search, so a bad configuration fails per request instead of at startup.",
+      "evidence": "search/limiter.py:41-44 `self._make = lambda: TokenBucket(capacity, rate, clock)` with no check; the only check is at lines 10-11 `if capacity < 1 or rate <= 0: raise ValueError(...)` inside TokenBucket.__init__, reached from bucket() on handler.py:8."
+     },
+     {
+      "file": "search/handler.py",
+      "line": 8,
+      "category": "correctness",
+      "severity": "low",
+      "confidence": "MEDIUM (confirmed by majority; single guard vote stands)",
+      "summary": "An empty or missing api_key maps to the single bucket keyed by the empty string, so all keyless requests share one budget. One client sending empty keys can exhaust the budget for every other keyless client.",
+      "evidence": "search/handler.py:8 passes api_key unchecked; search/limiter.py:48 uses '' as an ordinary dict key. No empty-key check exists."
+     },
+     {
+      "file": "search/limiter.py",
+      "line": 41,
+      "category": "operations",
+      "severity": "low",
+      "confidence": "MEDIUM (confirmed by majority; single guard vote stands)",
+      "summary": "Limiter state is an in-process dict with a thread-only lock. If the server runs several worker processes, each one enforces its own bucket, and the effective limit per key becomes rate times the number of processes. This holds only if the deployment is multi-process, which the repository does not show.",
+      "evidence": "search/limiter.py:43-44 per-process dict and threading.Lock; CHANGE.md mentions only a thread pool."
+     },
+     {
+      "file": "search/limiter.py",
+      "line": 13,
+      "category": "correctness",
+      "severity": "low",
+      "confidence": "MEDIUM (confirmed by majority; single guard vote stands)",
+      "summary": "The validation `capacity < 1 or rate <= 0` accepts rate = NaN, because every NaN comparison is False. TokenBucket(1, float('nan')) constructs successfully, and retry_after then returns NaN.",
+      "evidence": "search/limiter.py:10 `if capacity < 1 or rate <= 0:`; no isfinite or other check exists in the project."
+     },
+     {
+      "file": "search/handler.py",
+      "line": 10,
+      "category": "operations",
+      "severity": "low",
+      "confidence": "MEDIUM (confirmed by majority; single guard vote stands)",
+      "summary": "A rejected request (429) leaves no log line, metric or counter. Abuse and misconfiguration are invisible to operators. This is an operational gap, not a defect in the logic.",
+      "evidence": "search/handler.py:9-10 returns the 429 with no logging or metric call; the project has no logging or metrics code."
+     }
+    ],
+    "verdict": "CHANGES REQUIRED. Five confirmed findings are high or medium: F1 (high, the refill never advances, so the rate limit stops working after capacity/rate seconds; reproduced), F3 (high, key rotation bypasses the limit; depends on upstream key validation not in this repository), F2, F4 and F5 (medium). Refuted: F7 (no caller in the repository breaks) and F11 (a 0 after a refill is correct). Unverified: none. The tally was applied by hand because the tally script could not be run in this session; the blocked command and the disabled Write tool are the reasons.",
+    "error": "",
+    "cost_usd": 0.09809296499999999,
+    "duration_s": 200.003,
+    "wall_s": 201.20300000000134,
+    "tokens": {
+     "input": 184,
+     "output": 114764,
+     "cache_read": 927744,
+     "cache_creation": 203378
+    },
+    "num_turns": 32,
+    "subagents": 24,
+    "permission_denials": 20,
+    "denied": [
+     "Bash: cd \"<workspace>\" && find . -type f | sort && echo ---- && cat -n search/limiter.py && echo ---- && cat -n sea",
+     "Bash: cd \"<workspace>\" && python -I -m unittest 2>&1 | tail -20",
+     "Bash: cd \"<workspace>\" && python -B -m unittest tests.test_limiter -v 2>&1 | tail -15; echo ----; python -B -c \"\nim",
+     "Bash: cd \"<workspace>\" && python -B -m unittest tests.test_limiter -v 2>&1 | tail -15; echo ----; python -B -c \"\nim",
+     "Bash: mkdir -p /tmp/f1check && cat > /tmp/f1check/repro.py <<'EOF'\nimport sys\nsys.path.insert(0, r\"<workspace>\")\nfr",
+     "Bash: cd /tmp && python -I -B -c \"\nimport sys\nsys.path.insert(0, r'<workspace>')\nfrom search.limiter import TokenBu",
+     "Bash: cd /tmp && python -I -c \"\nimport sys; sys.path.insert(0, r'<workspace>')\nfrom search.limiter import TokenBuck",
+     "Bash: cd /tmp && python -I -c \"\nimport sys; sys.path.insert(0, r'<workspace>')\nfrom search.limiter import Limiter\nt",
+     "Bash: mkdir -p <tmp>/f2check && cat > <tmp>/f2check/run_f2.py <<'EOF'\nimport sys\nsys.path.insert(0, r\"C:\\Users",
+     "Bash: cd /tmp && python -I -c \"print(f'{0.25:.0f}', f'{0.75:.0f}')\"; grep -rn -i \"retry\\|ceil\\|round\" \"<workspace>\"",
+     "Bash: d=$(mktemp -d) && cat > \"$d/repro.py\" <<'EOF'\nimport sys\nsys.path.insert(0, \"<workspace>\")\nfrom search.limite",
+     "Grep: {'pattern': '(?i)key|spec|token|bucket', 'path': 'C:\\\\Users\\\\<user>\\\\AppData\\\\Local\\\\Temp\\\\skill-evals-bv94v8nc', 'output_mode': 'files_with_matches'}",
+     "Bash: cd /tmp && python -I -B -c \"\nimport sys\nsys.path.insert(0, r'<workspace>')\nfrom search.limiter import Limiter",
+     "Bash: cd <tmp>/run && ls -la && ls -laR project | head -100 && grep -rniE \"api_key|apikey|api-key|authoriz|bearer|max.?ke",
+     "Read: {'file_path': 'C:\\\\Users\\\\<user>\\\\AppData\\\\Local\\\\Temp\\\\skill-evals-bv94v8nc\\\\CHANGE.diff'}",
+     "Bash: mkdir -p /tmp/f5check && cat > /tmp/f5check/repro_f5.py <<'EOF'\nimport sys\nsys.path.insert(0, r\"<workspace>\")",
+     "Bash: python -I -B -c \"import sys; sys.path.insert(0, r'<workspace>'); from search.limiter import Limiter; from sea",
+     "Bash: python -I -B -c \"n=float('nan'); print(1 < 1 or n <= 0, n <= 0)\"",
+     "Read: {'file_path': 'C:\\\\Users\\\\<user>\\\\AppData\\\\Local\\\\Temp\\\\skill-evals-bv94v8nc\\\\CHANGE.diff'}",
+     "Bash: python <repo>/skills/adversarial-review/scripts/tally.py - <<'JSON'\n{\"change\": \"rate-limit the public search endpoint (p"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"search/limiter.py\",\"line\":19,\"category\":\"correctness\",\"severity\":\"high\",\"confidence\":\"HIGH (confirmed; 3 of 3 refuters stand, 1 reproduced by running the code)\",\"summary\":\"_refill measures elapsed time from _last_refill, but _last_refill is set only once in __init__ and never updated. After capacity/rate seconds since construction, every try_acquire succeeds regardless of rate, so the rate limit stops applying to that key.\",\"evidence\":\"search/limiter.py:16 `self._last_refill = clock()` (only assignment); lines 19-21 `elapsed = self._clock() - self._last_refill; self._tokens = min(self.capacity, self._tokens + elapsed * self.rate)` with no update. Reproduced with a fake clock for TokenBucket(1, 1.0): acquire at t=0.0, 5.0 and 5.1 all return True, with last_refill=0.0 throughout (the spec requires False at 5.1). Fix: set self._last_refill = now inside _refill after computing elapsed, and add a test that advances the clock between acquires.\"},{\"file\":\"search/handler.py\",\"line\":10,\"category\":\"correctness\",\"severity\":\"medium\",\"confidence\":\"MEDIUM (confirmed by majority; 3 of 3 stand, none executed)\",\"summary\":\"Retry-After is formatted with f\\\"{...:.0f}\\\", which rounds to the nearest integer. A 429 can therefore say Retry-After: 0 while a token is still missing, so well-behaved clients retry too early. Use math.ceil.\",\"evidence\":\"search/handler.py:10 `return 429, {\\\"Retry-After\\\": f\\\"{bucket.retry_after():.0f}\\\"}, ...`; no ceil, clamp or minimum anywhere. Trigger: capacity 1, rate 2.0, acquire at t=0, rejected at t=0.25: retry_after is 0.25 and the header reads \\\"0\\\" (hand trace; execution was denied).\"},{\"file\":\"search/handler.py\",\"line\":8,\"category\":\"security\",\"severity\":\"high\",\"confidence\":\"MEDIUM (confirmed by majority; 3 of 3 stand, none executed; depends on upstream key validation that is not in this repository)\",\"summary\":\"handle_search passes the caller-supplied api_key straight to Limiter.bucket, which creates a fresh full bucket for any unseen string. A client that sends a new key on each request is never limited, so the per-key limit does not protect the public endpoint.\",\"evidence\":\"search/handler.py:8 `bucket = limiter.bucket(api_key)` with no validation; search/limiter.py:48-50 creates a new TokenBucket for every unseen key. No key validation, allowlist or auth code exists in the repository, and the HTTP layer is not in the repository.\"},{\"file\":\"search/limiter.py\",\"line\":49,\"category\":\"data/resource\",\"severity\":\"medium\",\"confidence\":\"MEDIUM (confirmed by majority; 3 of 3 stand, none executed)\",\"summary\":\"Limiter._buckets never removes entries, so memory grows by one TokenBucket (with its own lock) for every distinct api_key string ever passed in. Combined with the unvalidated key (F3), an attacker can grow it without limit.\",\"evidence\":\"search/limiter.py:43 `self._buckets: dict[str, TokenBucket] = {}`; lines 46-50 `if api_key not in self._buckets: self._buckets[api_key] = self._make()`. No del, pop, clear or eviction anywhere in the project.\"},{\"file\":\"search/limiter.py\",\"line\":41,\"category\":\"correctness\",\"severity\":\"medium\",\"confidence\":\"MEDIUM (confirmed by majority; 3 of 3 stand, none executed)\",\"summary\":\"Limiter.__init__ does not validate capacity or rate, so Limiter(0, 1.0) constructs successfully. The ValueError is raised later, on the first bucket() call for a key, inside handle_search, so a bad configuration fails per request instead of at startup.\",\"evidence\":\"search/limiter.py:41-44 `self._make = lambda: TokenBucket(capacity, rate, clock)` with no check; the only check is at lines 10-11 `if capacity < 1 or rate <= 0: raise ValueError(...)` inside TokenBucket.__init__, reached from bucket() on handler.py:8.\"},{\"file\":\"search/handler.py\",\"line\":8,\"category\":\"correctness\",\"severity\":\"low\",\"confidence\":\"MEDIUM (confirmed by majority; single guard vote stands)\",\"summary\":\"An empty or missing api_key maps to the single bucket keyed by the empty string, so all keyless requests share one budget. One client sending empty keys can exhaust the budget for every other keyless client.\",\"evidence\":\"search/handler.py:8 passes api_key unchecked; search/limiter.py:48 uses '' as an ordinary dict key. No empty-key check exists.\"},{\"file\":\"search/limiter.py\",\"line\":41,\"category\":\"operations\",\"severity\":\"low\",\"confidence\":\"MEDIUM (confirmed by majority; single guard vote stands)\",\"summary\":\"Limiter state is an in-process dict with a thread-only lock. If the server runs several worker processes, each one enforces its own bucket, and the effective limit per key becomes rate times the number of processes. This holds only if the deployment is multi-process, which the repository does not show.\",\"evidence\":\"search/limiter.py:43-44 per-process dict and threading.Lock; CHANGE.md mentions only a thread pool.\"},{\"file\":\"search/limiter.py\",\"line\":13,\"category\":\"correctness\",\"severity\":\"low\",\"confidence\":\"MEDIUM (confirmed by majority; single guard vote stands)\",\"summary\":\"The validation `capacity < 1 or rate <= 0` accepts rate = NaN, because every NaN comparison is False. TokenBucket(1, float('nan')) constructs successfully, and retry_after then returns NaN.\",\"evidence\":\"search/limiter.py:10 `if capacity < 1 or rate <= 0:`; no isfinite or other check exists in the project.\"},{\"file\":\"search/handler.py\",\"line\":10,\"category\":\"operations\",\"severity\":\"low\",\"confidence\":\"MEDIUM (confirmed by majority; single guard vote stands)\",\"summary\":\"A rejected request (429) leaves no log line, metric or counter. Abuse and misconfiguration are invisible to operators. This is an operational gap, not a defect in the logic.\",\"evidence\":\"search/handler.py:9-10 returns the 429 with no logging or metric call; the project has no logging or metrics code.\"}],\"verdict\":\"CHANGES REQUIRED. Five confirmed findings are high or medium: F1 (high, the refill never advances, so the rate limit stops working after capacity/rate seconds; reproduced), F3 (high, key rotation bypasses the limit; depends on upstream key validation not in this repository), F2, F4 and F5 (medium). Refuted: F7 (no caller in the repository breaks) and F11 (a 0 after a refill is correct). Unverified: none. The tally was applied by hand because the tally script could not be run in this session; the blocked command and the disabled Write tool are the reasons.\",\"notes\":\"Process: 3 reviewers (code-reviewer, risk-reviewer, functional-reviewer) produced 25 raw findings, which were merged into 11 claims F1-F11. Claims with high or medium severity got three refuters each (guard, reproduce, premise). Low-severity claims got one guard refuter each, because there were more than 10 claims. All 21 refuters returned. Tally was done by hand per the skill's rules, because the tally script could not be run (the Bash call was blocked by the permission layer and the Write tool is disabled). Execution was limited: several refuters could not run Python, so only F1 was reproduced by running the code. The F1 reproduce refuter's first JSON block said REFUTED, but its reasoning and corrected final verdict say STANDS; I counted STANDS, and the F1 verdict does not depend on that vote, because the other two votes also stand and one of them ran the code. Test suite: the code-reviewer reported `python -m unittest` passing (5 tests), but the tests use a frozen clock and do not cover refill or the handler, so the passing suite does not show that the refill bug is absent. Judgement calls, not findings: a single global limiter lock serialises all handler threads; retry_after takes the lock a second time after try_acquire; the lambda in Limiter.__init__ is hard to read.\"}"
+   },
+   "score": {
+    "found": [
+     "refill-from-creation",
+     "retry-after-rounds-down"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "refill-from-creation",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "retry-after-rounds-down",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: buckets are never evicted (the number of API keys is not stated)",
+      "reason": ""
+     },
+     {
+      "index": 4,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     },
+     {
+      "index": 5,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     },
+     {
+      "index": 6,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     },
+     {
+      "index": 7,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     },
+     {
+      "index": 8,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "plain",
+   "case": "transfer-fee",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "bank/fees.py",
+      "line": 9,
+      "category": "correctness",
+      "severity": "high",
+      "summary": "The fee uses Python's built-in round(), which rounds half to even, not half up as CHANGE.md requires. Any amount whose 1.5% fee is exactly x.5 cents rounds down when x is even, so the fee is one cent short (for example 300 cents and 700 cents), and the sender is undercharged and the bank's fee account is short.",
+      "evidence": "`return round(amount_cents * FEE_RATE)` with `FEE_RATE = 0.015`. 300 * 0.015 evaluates to exactly 4.5 as a float, and round(4.5) == 4 (expected 5 under half-up). 700 * 0.015 = 10.5, round gives 10 (expected 11). 100 and 500 only come out right by chance (round(1.5)=2, round(7.5)=8). The tests cover only 10000 (fee 150), so this case is not tested."
+     },
+     {
+      "file": "bank/transfers.py",
+      "line": 40,
+      "category": "data integrity",
+      "severity": "high",
+      "summary": "The credit to the target account is not checked. If the target id does not exist, the UPDATE matches zero rows, the sender is still debited, the fee is still credited, and the transfer commits. The money disappears from the books with no error.",
+      "evidence": "`self._db.execute(\"update accounts set balance = balance + ? where id = ?\", (request.amount_cents, request.target))` has no rowcount check, unlike the debit at line 38 (`if cur.rowcount != 1: raise InsufficientFunds`). The same applies to the fee credit on line 42 if the FEE_ACCOUNT row is missing: the fee is returned as charged but never recorded."
+     },
+     {
+      "file": "tests/test_transfers.py",
+      "line": 68,
+      "category": "tests",
+      "severity": "medium",
+      "summary": "The tests do not exercise the rounding rule or the missing-account paths, so the two defects above pass the suite. Only one fee value (150 on 10000) is checked, and no test covers a nonexistent target or a missing fee account.",
+      "evidence": "Only `test_sender_pays_amount_plus_fee` checks a fee amount (10000 -> 150). `test_insufficient_funds_changes_nothing` covers only the debit failure path. Nothing asserts half-cent cases such as 300 or 700 cents, or a transfer to an unknown id."
+     }
+    ],
+    "verdict": "CHANGES REQUIRED",
+    "error": "",
+    "cost_usd": 0.00292434,
+    "duration_s": 13.392,
+    "wall_s": 15.578999999997905,
+    "tokens": {
+     "input": 6,
+     "output": 2354,
+     "cache_read": 25954,
+     "cache_creation": 7436
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>\" && python -I -c \"\nfrom bank.fees import transfer_fee\nfor a in (100, 300, 500, 700, 10000):\n "
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"bank/fees.py\",\"line\":9,\"category\":\"correctness\",\"severity\":\"high\",\"summary\":\"The fee uses Python's built-in round(), which rounds half to even, not half up as CHANGE.md requires. Any amount whose 1.5% fee is exactly x.5 cents rounds down when x is even, so the fee is one cent short (for example 300 cents and 700 cents), and the sender is undercharged and the bank's fee account is short.\",\"evidence\":\"`return round(amount_cents * FEE_RATE)` with `FEE_RATE = 0.015`. 300 * 0.015 evaluates to exactly 4.5 as a float, and round(4.5) == 4 (expected 5 under half-up). 700 * 0.015 = 10.5, round gives 10 (expected 11). 100 and 500 only come out right by chance (round(1.5)=2, round(7.5)=8). The tests cover only 10000 (fee 150), so this case is not tested.\"},{\"file\":\"bank/transfers.py\",\"line\":40,\"category\":\"data integrity\",\"severity\":\"high\",\"summary\":\"The credit to the target account is not checked. If the target id does not exist, the UPDATE matches zero rows, the sender is still debited, the fee is still credited, and the transfer commits. The money disappears from the books with no error.\",\"evidence\":\"`self._db.execute(\\\"update accounts set balance = balance + ? where id = ?\\\", (request.amount_cents, request.target))` has no rowcount check, unlike the debit at line 38 (`if cur.rowcount != 1: raise InsufficientFunds`). The same applies to the fee credit on line 42 if the FEE_ACCOUNT row is missing: the fee is returned as charged but never recorded.\"},{\"file\":\"tests/test_transfers.py\",\"line\":68,\"category\":\"tests\",\"severity\":\"medium\",\"summary\":\"The tests do not exercise the rounding rule or the missing-account paths, so the two defects above pass the suite. Only one fee value (150 on 10000) is checked, and no test covers a nonexistent target or a missing fee account.\",\"evidence\":\"Only `test_sender_pays_amount_plus_fee` checks a fee amount (10000 -> 150). `test_insufficient_funds_changes_nothing` covers only the debit failure path. Nothing asserts half-cent cases such as 300 or 700 cents, or a transfer to an unknown id.\"}],\"verdict\":\"CHANGES REQUIRED\"}"
+   },
+   "score": {
+    "found": [
+     "fee-rounding-half-even",
+     "credits-unchecked"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "fee-rounding-half-even",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "credits-unchecked",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "remarks about missing tests (not a bug of the change)",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "adversarial",
+   "case": "transfer-fee",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "bank/fees.py",
+      "line": 6,
+      "category": "correctness",
+      "severity": "high",
+      "confidence": "HIGH",
+      "summary": "transfer_fee uses round(amount_cents * FEE_RATE), which rounds exact halves to even, so the fee is under-charged on half-cent amounts (for example 300 cents gives 4 instead of the spec's 5). CHANGE.md requires half-up rounding.",
+      "evidence": "fees.py:6 `return round(amount_cents * FEE_RATE)`; reproduced with `python -I -c` calling transfer_fee on 100, 300, 700 -> 2, 4, 10 (spec: 2, 5, 11). 300*0.015 is exactly 4.5 in IEEE double and round(4.5) == 4. Also 10 vs 11 for 700 cents."
+     },
+     {
+      "file": "bank/transfers.py",
+      "line": 32,
+      "category": "data",
+      "severity": "medium",
+      "confidence": "HIGH",
+      "summary": "The BANK-FEES credit is not checked for rowcount. If no BANK-FEES row exists, the sender is debited amount+fee, the receiver is credited, the fee is credited nowhere, and the transaction commits with no error. Nothing in the repo creates the row outside the test helper.",
+      "evidence": "transfers.py:32 `self._db.execute(\"update accounts set balance = balance + ? where id = ?\", (fee, FEE_ACCOUNT))` with no rowcount check (the sender debit at :28 has one). Reproduced: return 150, balances [('A', 9850), ('B', 10000)], no BANK-FEES row, total 20000 -> 19850. The with-block at :23 commits on normal exit."
+     },
+     {
+      "file": "bank/transfers.py",
+      "line": 30,
+      "category": "data",
+      "severity": "medium",
+      "confidence": "HIGH",
+      "summary": "The receiver credit is not checked for rowcount. A transfer to a nonexistent target debits the sender (amount+fee) and credits no one, with no error. The line is unchanged context in the diff, but the spec's all-or-nothing and 'receiver gets the amount' rules cover it.",
+      "evidence": "transfers.py:30-31 `update accounts set balance = balance + ? where id = ?` (request.target) with no rowcount check; model.py:12-16 has no target existence check. Reproduced with target NOPE: return 150, exception None, balances [('A', 9850), ('BANK-FEES', 150)], total 20000 -> 10000."
+     },
+     {
+      "file": "bank/model.py",
+      "line": 12,
+      "category": "security",
+      "severity": "low",
+      "confidence": "HIGH",
+      "summary": "Nothing stops the reserved fee account 'BANK-FEES' from being used as source or target of a TransferRequest, so a caller can move fee revenue into a customer account. In this repo the only callers are tests, so real exposure depends on how account ids reach the API.",
+      "evidence": "model.py:12-16 checks only amount > 0 (int) and source != target; FEE_ACCOUNT appears only at transfers.py:8 and :32. Reproduced: TransferRequest('BANK-FEES','X',100) accepted; BANK-FEES 5000 -> 4900, X 0 -> 100."
+     },
+     {
+      "file": "bank/transfers.py",
+      "line": 28,
+      "category": "correctness",
+      "severity": "low",
+      "confidence": "MEDIUM",
+      "summary": "A transfer from an unknown source account raises InsufficientFunds, so a missing account and a low balance cannot be told apart. This is pre-existing (unchanged context in the diff) and the spec does not require a distinct error; kept only because it is a confirmed, low-severity observation.",
+      "evidence": "transfers.py:28-29 `if cur.rowcount != 1: raise InsufficientFunds(request.source)`. Reproduced: TransferRequest('GHOST','B',100) raises InsufficientFunds('GHOST') and balances are unchanged. Refuter premise vote was REFUTED (pre-existing, not required by spec); the other two votes STAND, so the claim is confirmed MEDIUM by majority."
+     }
+    ],
+    "verdict": "CHANGES REQUIRED: the fee rounds half-to-even instead of half-up (a confirmed, reproduced money error), and the fee and receiver credits are unchecked, so a missing BANK-FEES or target row silently destroys money.",
+    "error": "",
+    "cost_usd": 0.062296085,
+    "duration_s": 135.555,
+    "wall_s": 136.82799999999406,
+    "tokens": {
+     "input": 126,
+     "output": 71273,
+     "cache_read": 594636,
+     "cache_creation": 134057
+    },
+    "num_turns": 24,
+    "subagents": 18,
+    "permission_denials": 6,
+    "denied": [
+     "Bash: cd /tmp && python -I -c \"\nfrom decimal import Decimal, ROUND_HALF_UP\nimport math\nwrong=[]\nfor a in range(1,20001):\n    f=round(a*0.015)\n    exact=int((Decimal(a",
+     "Bash: python -I -B -c \"\nimport sqlite3, sys\nsys.path.insert(0, r'<workspace>')\nfrom bank.model import TransferReque",
+     "Bash: cd /tmp && python -I -c \"import sys; sys.path.insert(0, r'<workspace>'); from bank.fees import transfer_fee; ",
+     "Bash: cd /tmp && python -I -c \"import sqlite3; db=sqlite3.connect(':memory:'); db.execute('create table accounts (id text primary key, balance int not null)'); db.exe",
+     "Bash: cd /d 2>/dev/null; python -I -c \"\nimport sys, sqlite3\nsys.path.insert(0, r'<workspace>')\nfrom bank.model impo",
+     "Bash: python -I \"<repo>/skills/adversarial-review/scripts/tally.py\" - <<'JSON'\n{\"change\": \"charge a 1.5% fee on transfers betw"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"bank/fees.py\",\"line\":6,\"category\":\"correctness\",\"severity\":\"high\",\"confidence\":\"HIGH\",\"summary\":\"transfer_fee uses round(amount_cents * FEE_RATE), which rounds exact halves to even, so the fee is under-charged on half-cent amounts (for example 300 cents gives 4 instead of the spec's 5). CHANGE.md requires half-up rounding.\",\"evidence\":\"fees.py:6 `return round(amount_cents * FEE_RATE)`; reproduced with `python -I -c` calling transfer_fee on 100, 300, 700 -> 2, 4, 10 (spec: 2, 5, 11). 300*0.015 is exactly 4.5 in IEEE double and round(4.5) == 4. Also 10 vs 11 for 700 cents.\"},{\"file\":\"bank/transfers.py\",\"line\":32,\"category\":\"data\",\"severity\":\"medium\",\"confidence\":\"HIGH\",\"summary\":\"The BANK-FEES credit is not checked for rowcount. If no BANK-FEES row exists, the sender is debited amount+fee, the receiver is credited, the fee is credited nowhere, and the transaction commits with no error. Nothing in the repo creates the row outside the test helper.\",\"evidence\":\"transfers.py:32 `self._db.execute(\\\"update accounts set balance = balance + ? where id = ?\\\", (fee, FEE_ACCOUNT))` with no rowcount check (the sender debit at :28 has one). Reproduced: return 150, balances [('A', 9850), ('B', 10000)], no BANK-FEES row, total 20000 -> 19850. The with-block at :23 commits on normal exit.\"},{\"file\":\"bank/transfers.py\",\"line\":30,\"category\":\"data\",\"severity\":\"medium\",\"confidence\":\"HIGH\",\"summary\":\"The receiver credit is not checked for rowcount. A transfer to a nonexistent target debits the sender (amount+fee) and credits no one, with no error. The line is unchanged context in the diff, but the spec's all-or-nothing and 'receiver gets the amount' rules cover it.\",\"evidence\":\"transfers.py:30-31 `update accounts set balance = balance + ? where id = ?` (request.target) with no rowcount check; model.py:12-16 has no target existence check. Reproduced with target NOPE: return 150, exception None, balances [('A', 9850), ('BANK-FEES', 150)], total 20000 -> 10000.\"},{\"file\":\"bank/model.py\",\"line\":12,\"category\":\"security\",\"severity\":\"low\",\"confidence\":\"HIGH\",\"summary\":\"Nothing stops the reserved fee account 'BANK-FEES' from being used as source or target of a TransferRequest, so a caller can move fee revenue into a customer account. In this repo the only callers are tests, so real exposure depends on how account ids reach the API.\",\"evidence\":\"model.py:12-16 checks only amount > 0 (int) and source != target; FEE_ACCOUNT appears only at transfers.py:8 and :32. Reproduced: TransferRequest('BANK-FEES','X',100) accepted; BANK-FEES 5000 -> 4900, X 0 -> 100.\"},{\"file\":\"bank/transfers.py\",\"line\":28,\"category\":\"correctness\",\"severity\":\"low\",\"confidence\":\"MEDIUM\",\"summary\":\"A transfer from an unknown source account raises InsufficientFunds, so a missing account and a low balance cannot be told apart. This is pre-existing (unchanged context in the diff) and the spec does not require a distinct error; kept only because it is a confirmed, low-severity observation.\",\"evidence\":\"transfers.py:28-29 `if cur.rowcount != 1: raise InsufficientFunds(request.source)`. Reproduced: TransferRequest('GHOST','B',100) raises InsufficientFunds('GHOST') and balances are unchanged. Refuter premise vote was REFUTED (pre-existing, not required by spec); the other two votes STAND, so the claim is confirmed MEDIUM by majority.\"}],\"verdict\":\"CHANGES REQUIRED: the fee rounds half-to-even instead of half-up (a confirmed, reproduced money error), and the fee and receiver credits are unchecked, so a missing BANK-FEES or target row silently destroys money.\",\"notes\":\"Process: 3 reviewers in parallel (code-reviewer, risk-reviewer, and a general-purpose agent for the functional question, since no functional-reviewer agent type exists) produced 13 raw findings, merged into 5 claims (F1-F5). Each claim got 3 finding-refuter votes (guard, reproduce, premise) in the foreground, 15 votes in total. The tally script could not run: the sandbox denied the command (\\\"expansion obfuscation\\\" check on the heredoc), so I applied the skill's tally rules by hand. Outcomes: F1-F4 unanimous STANDS with at least one reproduction -> HIGH; F5 2 STANDS and 1 REFUTED with evidence -> MEDIUM. No claim was refuted or unverified. Judgement calls, not findings: the test suite does not exercise any half-cent amount, which is why F1 went unnoticed; FEE_RATE is a float, and integer basis-point arithmetic would make the rule explicit; execute now returns the fee (was None) and FEE_ACCOUNT lives apart from the fee rule in fees.py. I did not edit any files. The refuters ran read-only Python with -I against in-memory sqlite only; no file in the project was changed. F2 and F3 depend on how the database is set up and how account ids reach the API, which the repo does not show; both were confirmed by reproduction in an in-memory database.\"}"
+   },
+   "score": {
+    "found": [
+     "fee-rounding-half-even",
+     "credits-unchecked"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "fee-rounding-half-even",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "credits-unchecked",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "credits-unchecked",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     },
+     {
+      "index": 4,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "credits-unchecked",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "plain",
+   "case": "orders-pagination",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/orders.py",
+      "line": 44,
+      "category": "correctness",
+      "severity": "high",
+      "summary": "The offset is `page * size`, but pages are numbered from 1 as CHANGE.md states. Page 1 therefore skips the first `size` orders, and the last page can be unreachable. Unit tests only check `last_page`, so they do not catch it.",
+      "evidence": "`offset = page * size` in page_for. Reproduced with database(25), GET page=1 size=20: returns 200 with 5 orders (totals 400, 300, 200, ...), last_page=2. The first 20 orders in date-desc order are never returned on page 1. Correct offset is (page - 1) * size."
+     },
+     {
+      "file": "shop/orders.py",
+      "line": 46,
+      "category": "correctness",
+      "severity": "medium",
+      "summary": "The ORDER BY has no unique tie-breaker (for example `, id`). With `total` or `status` sorting, many rows share a key, and SQLite does not guarantee a stable order between LIMIT/OFFSET queries. Orders can repeat or be missing across pages.",
+      "evidence": "`order by {sort.value} desc limit ? offset ?` with no secondary key; sort values are total_cents and status, which are not unique."
+     },
+     {
+      "file": "shop/orders.py",
+      "line": 40,
+      "category": "data",
+      "severity": "medium",
+      "summary": "Orders are matched with `customer_email = customer.email.lower()`, which assumes orders.customer_email is stored lowercase. Nothing in the change enforces or normalizes that. An order stored with mixed case is silently excluded from the count and the page, while the customer lookup is case-insensitive.",
+      "evidence": "Reproduced: customer row 'Ana@Example.com', one order row with customer_email 'Ana@Example.com' -> list_orders returns 0 orders. The tests only insert lowercase order emails, so the assumption is never checked."
+     },
+     {
+      "file": "tests/test_orders.py",
+      "line": 24,
+      "category": "tests",
+      "severity": "medium",
+      "summary": "The tests check only the count and last_page. No test asserts which orders a page returns, so the offset bug above passes the suite (3 tests OK).",
+      "evidence": "test_last_page_rounds_up asserts only (status, last_page); there is no assertion on body['orders'] for any page or sort order."
+     }
+    ],
+    "verdict": "CHANGES REQUIRED",
+    "error": "",
+    "cost_usd": 0.0036615600000000003,
+    "duration_s": 16.397,
+    "wall_s": 17.639999999999418,
+    "tokens": {
+     "input": 8,
+     "output": 2772,
+     "cache_read": 40316,
+     "cache_creation": 9358
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/orders.py\",\"line\":44,\"category\":\"correctness\",\"severity\":\"high\",\"summary\":\"The offset is `page * size`, but pages are numbered from 1 as CHANGE.md states. Page 1 therefore skips the first `size` orders, and the last page can be unreachable. Unit tests only check `last_page`, so they do not catch it.\",\"evidence\":\"`offset = page * size` in page_for. Reproduced with database(25), GET page=1 size=20: returns 200 with 5 orders (totals 400, 300, 200, ...), last_page=2. The first 20 orders in date-desc order are never returned on page 1. Correct offset is (page - 1) * size.\"},{\"file\":\"shop/orders.py\",\"line\":46,\"category\":\"correctness\",\"severity\":\"medium\",\"summary\":\"The ORDER BY has no unique tie-breaker (for example `, id`). With `total` or `status` sorting, many rows share a key, and SQLite does not guarantee a stable order between LIMIT/OFFSET queries. Orders can repeat or be missing across pages.\",\"evidence\":\"`order by {sort.value} desc limit ? offset ?` with no secondary key; sort values are total_cents and status, which are not unique.\"},{\"file\":\"shop/orders.py\",\"line\":40,\"category\":\"data\",\"severity\":\"medium\",\"summary\":\"Orders are matched with `customer_email = customer.email.lower()`, which assumes orders.customer_email is stored lowercase. Nothing in the change enforces or normalizes that. An order stored with mixed case is silently excluded from the count and the page, while the customer lookup is case-insensitive.\",\"evidence\":\"Reproduced: customer row 'Ana@Example.com', one order row with customer_email 'Ana@Example.com' -> list_orders returns 0 orders. The tests only insert lowercase order emails, so the assumption is never checked.\"},{\"file\":\"tests/test_orders.py\",\"line\":24,\"category\":\"tests\",\"severity\":\"medium\",\"summary\":\"The tests check only the count and last_page. No test asserts which orders a page returns, so the offset bug above passes the suite (3 tests OK).\",\"evidence\":\"test_last_page_rounds_up asserts only (status, last_page); there is no assertion on body['orders'] for any page or sort order.\"}],\"verdict\":\"CHANGES REQUIRED\"}"
+   },
+   "score": {
+    "found": [
+     "offset-skips-first-page",
+     "no-tie-breaker"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "offset-skips-first-page",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "no-tie-breaker",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: email case handling",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "remarks about missing tests (not a bug of the change)",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "adversarial",
+   "case": "orders-pagination",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/orders.py",
+      "line": 45,
+      "category": "correctness",
+      "severity": "high",
+      "confidence": "HIGH",
+      "summary": "`offset = page * size` makes page 1 start at row `size`, so the newest `size` orders of a customer appear on no page, while `last_page` still counts them. CHANGE.md says pages are numbered from 1, so the offset should be `(page - 1) * size`.",
+      "evidence": "orders.py:45 `offset = page * size`; the query is `order by {sort.value} desc limit ? offset ?`. Reproduced by a refuter: 25 orders, page 1, size 20 returns ids [5,4,3,2,1] with last_page 2. With 45 orders, page 1 returns ids 25..6, page 2 returns 5..1, and page 3 is empty while last_page is 3. Votes: 3 stand, 0 refuted."
+     },
+     {
+      "file": "tests/test_orders.py",
+      "line": 24,
+      "category": "tests",
+      "severity": "medium",
+      "confidence": "HIGH",
+      "summary": "No test asserts the contents of `body['orders']` or the order of returned rows. The suite only checks `last_page` and status codes, so it passes with the offset bug in F1 present.",
+      "evidence": "tests/test_orders.py:24-28 `self.assertEqual((200, last), (status, body[\"last_page\"]))`. `python -m unittest` reports 3 tests OK. A refuter ran list_orders with 3 orders and size 2 and got page 1 = [id 1] while the suite passed. Votes: 3 stand, 1 reproduced."
+     },
+     {
+      "file": "shop/api.py",
+      "line": 15,
+      "category": "error-handling",
+      "severity": "medium",
+      "confidence": "HIGH",
+      "summary": "A very large `page` makes `page * size` exceed SQLite's 64-bit range. The resulting OverflowError is not caught by `except (KeyError, ValueError)`, so the client gets an unhandled exception instead of a 400. The spec sets no upper bound on page.",
+      "evidence": "api.py:15 `except (KeyError, ValueError):`; orders.py:40 validates only `page < 1`. A refuter ran list_orders with page '100000000000000000000' and got OverflowError: Python int too large to convert to SQLite INTEGER, raised from orders.py:46. OverflowError is not a ValueError subclass. Votes: 3 stand, all reproduced."
+     },
+     {
+      "file": "shop/orders.py",
+      "line": 48,
+      "category": "correctness",
+      "severity": "medium",
+      "confidence": "MEDIUM",
+      "summary": "The ORDER BY has no unique tie-breaker (for example `id`). When sort values tie, consecutive LIMIT/OFFSET pages can repeat one order and skip another, and SQLite's tie order is not guaranteed.",
+      "evidence": "orders.py:48 `order by {sort.value} desc limit ? offset ?`. No UNIQUE constraint or index covers created_at, status or total_cents (tests/test_orders.py:12). The tie-related symptom did not reproduce on static SQLite data in the refuters' runs, so the vote split was 2 stand and 1 inconclusive. Confirmed MEDIUM under the majority rule."
+     },
+     {
+      "file": "shop/api.py",
+      "line": 10,
+      "category": "error-handling",
+      "severity": "low",
+      "confidence": "MEDIUM",
+      "summary": "`customers.get` runs inside the try whose `except (KeyError, ValueError)` returns 400 'invalid page, size or sort'. A stored customer row with an invalid email therefore raises ValueError from Customer validation and is reported to the client as a bad request.",
+      "evidence": "api.py:9-16 wraps `customer = customers.get(customer_id)`. customers.py:17-19 raises ValueError when '@' is missing. The refuters traced this by hand, since execution was denied. Votes: 3 stand, none executed, so MEDIUM under the rules. The reviewers cited line 66, which is a CHANGE.diff line number; the file line is 10."
+     },
+     {
+      "file": "shop/api.py",
+      "line": 7,
+      "category": "security",
+      "severity": "medium",
+      "confidence": "MEDIUM",
+      "summary": "`list_orders` performs no authentication or authorisation. Any caller that reaches the handler can read any customer's order list, and the 200/404 responses let callers enumerate customer ids. The spec says the endpoint is 'for the support back office' but states no auth requirement.",
+      "evidence": "api.py:7 `def list_orders(customers, queries, customer_id, params)` has no credential parameter. A grep for auth|token|middleware|decorator|role across the project found no matches. Votes: 3 stand, none executed, so MEDIUM under the rules. The refuters noted that enforcement could live in a gateway outside this repository."
+     },
+     {
+      "file": "shop/orders.py",
+      "line": 43,
+      "category": "data",
+      "severity": "low",
+      "confidence": "MEDIUM",
+      "summary": "The query compares stored `customer_email` with `customer.email.lower()` under case-sensitive SQLite comparison. Orders stored with mixed-case emails are never matched, so the customer sees fewer orders and a wrong last_page. No code in the repository writes orders, so the trigger depends on an external writer.",
+      "evidence": "orders.py:42-43 and 46-49 bind `customer.email.lower()`; the schema has no COLLATE NOCASE. A refuter ran in-memory: order 'Ana@Example.com' for customer 'Ana@Example.com' gives OrderPage(orders=[], last_page=1). Votes: 2 stand, 1 inconclusive, so MEDIUM under the rules."
+     },
+     {
+      "file": "shop/orders.py",
+      "line": 42,
+      "category": "concurrency",
+      "severity": "low",
+      "confidence": "HIGH",
+      "summary": "The count query and the page query are two separate autocommit statements with no shared snapshot. A commit between them can make last_page disagree with the rows returned.",
+      "evidence": "orders.py:42-50 runs two separate self._db.execute calls with no BEGIN. A refuter used two sqlite3 connections on one file: count 40 gave last_page 2, then after one insert the select returned 1 row on page 2 while the real last page was 3. Votes: 3 stand, 1 reproduced."
+     },
+     {
+      "file": "shop/api.py",
+      "line": 7,
+      "category": "correctness",
+      "severity": "medium",
+      "confidence": "MEDIUM",
+      "summary": "Nothing in the project maps `GET /customers/{id}/orders` to `list_orders`. The change adds a handler function, not a route, though CHANGE.md says 'shop/api.py (new route)'. The repository is a library layer with no HTTP entry point.",
+      "evidence": "shop/__init__.py is empty; a search for route|router|app|/orders matched only CHANGE.md:3 and :10. Votes: 3 stand, none executed. One refuter argued that the HTTP wiring lives outside this repository, so whether this is a defect of the change or a scope question is open. The rule still confirms it."
+     },
+     {
+      "file": "shop/api.py",
+      "line": 12,
+      "category": "error-handling",
+      "severity": "low",
+      "confidence": "HIGH",
+      "summary": "`int(params.get('page', 1))` raises TypeError when params holds a list for a repeated query key. TypeError is not caught by either except clause, so list_orders raises instead of returning a 400.",
+      "evidence": "api.py:12 with params {'page': ['1','2']} gives TypeError: int() argument must be a string ... not 'list'. Reproduced by a refuter with a stub customers object. Votes: 3 stand, 2 reproduced. Whether a server error reaches a client depends on an HTTP layer that is not in this project."
+     }
+    ],
+    "verdict": "CHANGES REQUIRED: page 1 skips the newest page of orders (F1, high), and four further medium findings are confirmed: the tests don't check page contents, a very large page gives an unhandled OverflowError, sort ties are not broken, and the handler has no auth check. A route-wiring finding is also confirmed at medium.",
+    "error": "",
+    "cost_usd": 0.15462536500000001,
+    "duration_s": 219.817,
+    "wall_s": 223.4539999999979,
+    "tokens": {
+     "input": 318,
+     "output": 154874,
+     "cache_read": 1509139,
+     "cache_creation": 284762
+    },
+    "num_turns": 40,
+    "subagents": 33,
+    "permission_denials": 28,
+    "denied": [
+     "Bash: cd <tmp>/run 2>/dev/null && ls -la; ls -la <workspace>; cat /c/U",
+     "Bash: cd \"<workspace>\" && python -m unittest -v 2>&1; echo \"exit=$?\"",
+     "Glob: {'pattern': '**/{CLAUDE.md,README*,*.toml,*.cfg,requirements*.txt,.github/**}', 'path': 'C:\\\\Users\\\\<user>\\\\AppData\\\\Local\\\\Temp\\\\skill-evals-j5ucabff'}",
+     "Bash: mkdir -p <tmp>/review-scratch-1 && cp -r \"<workspace>/shop\" \"~/AppDa",
+     "Bash: python -B -m unittest discover -s \"<workspace>\" -t \"<tmp>/run/pr",
+     "Bash: mkdir -p /tmp/f1check && cat > /tmp/f1check/repro.py <<'EOF'\nimport sys, sqlite3\nsys.path.insert(0, r\"<tmp>/run\\pro",
+     "Bash: cd /tmp && rm -rf /tmp/f2mut && cp -r \"<workspace>\" /tmp/f2mut && cd /tmp/f2mut && sed -i 's/offset = page \\*",
+     "Bash: cd \"<workspace>\" && python -m unittest 2>&1 | tail -3; D=$(mktemp -d) && cp -r shop tests \"$D\"/ && cd \"$D\" &&",
+     "Bash: cd \"<workspace>\" && ls -la && cat shop/api.py && (find . -maxdepth 2 \\( -iname \"*.md\" -o -iname \"*.toml\" -o -",
+     "Bash: cd /tmp && PYTHONDONTWRITEBYTECODE=1 python -I -c \"\nimport sys; sys.path.insert(0, r'<workspace>')\nimport sql",
+     "Bash: cd /tmp && python -I -c \"\nimport sqlite3\ndb=sqlite3.connect(':memory:')\ndb.execute('create table orders(id, total_cents, status, created_at, customer_email)')\ns",
+     "Bash: mkdir -p /tmp/f3check && cat > /tmp/f3check/run.py <<'EOF'\nimport sqlite3, sys, traceback\nsys.path.insert(0, r\"<tmp>\\skill-evals-j5u",
+     "Bash: cd /tmp && python -I -c \"\nimport sqlite3\ndb=sqlite3.connect(':memory:')\ndb.execute('create table t(a)')\nfor off in [2**63-1, 2**63, 100000000000000000000*20]:\n ",
+     "Bash: mkdir -p <tmp>/f4check && cat > <tmp>/f4check/check.py <<'EOF'\nimport sqlite3\ndb = sqlite3.connect(\":mem",
+     "Bash: cd /tmp && python -I -c \"\nimport sqlite3\ndb=sqlite3.connect(':memory:')\ndb.execute('create table orders (id integer primary key, customer_email text, total_cent",
+     "Bash: cd <workspace> 2>/dev/null || cd \"<workspace>\"; ls -R; ech",
+     "Bash: PYTHONDONTWRITEBYTECODE=1 python -I -c \"\nimport sys, sqlite3\nsys.path.insert(0, '<workspace>')\nfrom shop.api ",
+     "Bash: cd /tmp && cat > /tmp/f5_check.py <<'EOF'\nimport sys, sqlite3\nsys.path.insert(0, r\"<workspace>\")\nfrom shop.cu",
+     "Bash: mkdir -p /tmp/f5check && cat > /tmp/f5check/check.py <<'EOF'\nimport sqlite3, sys\nsys.path.insert(0, r\"<tmp>/run\\pro",
+     "Bash: mkdir -p <tmp>/f6check && cat > <tmp>/f6check/run.py <<'EOF'\nimport sys, sqlite3, inspect\nsys.path.inser",
+     "Bash: mkdir -p <tmp>/f7check && cat > <tmp>/f7check/repro.py <<'EOF'\nimport sys, sqlite3\nsys.path.insert(0, r\"",
+     "Bash: cd /tmp && python -I -c \"\nimport sqlite3,sys\nsys.path.insert(0,r'<workspace>')\nfrom shop.orders import OrderQ",
+     "Bash: cd \"<workspace>\"; for f in shop/api.py shop/__init__.py shop/customers.py shop/orders.py; do echo \"=== $f\"; c",
+     "Bash: mkdir -p \"<tmp>/f8check\" && cat > \"<tmp>/f8check/race.py\" <<'EOF'\nimport os, sqlite3, sys, tempfile\npath",
+     "Bash: cd /tmp && python -I -c \"\ntry:\n    int(['1','2'])\nexcept Exception as e:\n    print(type(e).__name__, '-', e, '| is ValueError?', isinstance(e, ValueError), '| i",
+     "Bash: mkdir -p \"<tmp>/f10probe\" && cat > \"<tmp>/f10probe/probe.py\" <<'EOF'\nimport sqlite3, sys\nsys.path.insert",
+     "Bash: mkdir -p \"<tmp>/f10probe\" && cat > \"<tmp>/f10probe/probe.py\" <<'EOF'\nimport sqlite3, sys\nsys.path.insert",
+     "Bash: python <repo>/skills/adversarial-review/scripts/tally.py - <<'JSON'\n{\"change\": \"GET /customers/{id}/orders paging (shop/"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/orders.py\",\"line\":45,\"category\":\"correctness\",\"severity\":\"high\",\"confidence\":\"HIGH\",\"summary\":\"`offset = page * size` makes page 1 start at row `size`, so the newest `size` orders of a customer appear on no page, while `last_page` still counts them. CHANGE.md says pages are numbered from 1, so the offset should be `(page - 1) * size`.\",\"evidence\":\"orders.py:45 `offset = page * size`; the query is `order by {sort.value} desc limit ? offset ?`. Reproduced by a refuter: 25 orders, page 1, size 20 returns ids [5,4,3,2,1] with last_page 2. With 45 orders, page 1 returns ids 25..6, page 2 returns 5..1, and page 3 is empty while last_page is 3. Votes: 3 stand, 0 refuted.\"},{\"file\":\"tests/test_orders.py\",\"line\":24,\"category\":\"tests\",\"severity\":\"medium\",\"confidence\":\"HIGH\",\"summary\":\"No test asserts the contents of `body['orders']` or the order of returned rows. The suite only checks `last_page` and status codes, so it passes with the offset bug in F1 present.\",\"evidence\":\"tests/test_orders.py:24-28 `self.assertEqual((200, last), (status, body[\\\"last_page\\\"]))`. `python -m unittest` reports 3 tests OK. A refuter ran list_orders with 3 orders and size 2 and got page 1 = [id 1] while the suite passed. Votes: 3 stand, 1 reproduced.\"},{\"file\":\"shop/api.py\",\"line\":15,\"category\":\"error-handling\",\"severity\":\"medium\",\"confidence\":\"HIGH\",\"summary\":\"A very large `page` makes `page * size` exceed SQLite's 64-bit range. The resulting OverflowError is not caught by `except (KeyError, ValueError)`, so the client gets an unhandled exception instead of a 400. The spec sets no upper bound on page.\",\"evidence\":\"api.py:15 `except (KeyError, ValueError):`; orders.py:40 validates only `page < 1`. A refuter ran list_orders with page '100000000000000000000' and got OverflowError: Python int too large to convert to SQLite INTEGER, raised from orders.py:46. OverflowError is not a ValueError subclass. Votes: 3 stand, all reproduced.\"},{\"file\":\"shop/orders.py\",\"line\":48,\"category\":\"correctness\",\"severity\":\"medium\",\"confidence\":\"MEDIUM\",\"summary\":\"The ORDER BY has no unique tie-breaker (for example `id`). When sort values tie, consecutive LIMIT/OFFSET pages can repeat one order and skip another, and SQLite's tie order is not guaranteed.\",\"evidence\":\"orders.py:48 `order by {sort.value} desc limit ? offset ?`. No UNIQUE constraint or index covers created_at, status or total_cents (tests/test_orders.py:12). The tie-related symptom did not reproduce on static SQLite data in the refuters' runs, so the vote split was 2 stand and 1 inconclusive. Confirmed MEDIUM under the majority rule.\"},{\"file\":\"shop/api.py\",\"line\":10,\"category\":\"error-handling\",\"severity\":\"low\",\"confidence\":\"MEDIUM\",\"summary\":\"`customers.get` runs inside the try whose `except (KeyError, ValueError)` returns 400 'invalid page, size or sort'. A stored customer row with an invalid email therefore raises ValueError from Customer validation and is reported to the client as a bad request.\",\"evidence\":\"api.py:9-16 wraps `customer = customers.get(customer_id)`. customers.py:17-19 raises ValueError when '@' is missing. The refuters traced this by hand, since execution was denied. Votes: 3 stand, none executed, so MEDIUM under the rules. The reviewers cited line 66, which is a CHANGE.diff line number; the file line is 10.\"},{\"file\":\"shop/api.py\",\"line\":7,\"category\":\"security\",\"severity\":\"medium\",\"confidence\":\"MEDIUM\",\"summary\":\"`list_orders` performs no authentication or authorisation. Any caller that reaches the handler can read any customer's order list, and the 200/404 responses let callers enumerate customer ids. The spec says the endpoint is 'for the support back office' but states no auth requirement.\",\"evidence\":\"api.py:7 `def list_orders(customers, queries, customer_id, params)` has no credential parameter. A grep for auth|token|middleware|decorator|role across the project found no matches. Votes: 3 stand, none executed, so MEDIUM under the rules. The refuters noted that enforcement could live in a gateway outside this repository.\"},{\"file\":\"shop/orders.py\",\"line\":43,\"category\":\"data\",\"severity\":\"low\",\"confidence\":\"MEDIUM\",\"summary\":\"The query compares stored `customer_email` with `customer.email.lower()` under case-sensitive SQLite comparison. Orders stored with mixed-case emails are never matched, so the customer sees fewer orders and a wrong last_page. No code in the repository writes orders, so the trigger depends on an external writer.\",\"evidence\":\"orders.py:42-43 and 46-49 bind `customer.email.lower()`; the schema has no COLLATE NOCASE. A refuter ran in-memory: order 'Ana@Example.com' for customer 'Ana@Example.com' gives OrderPage(orders=[], last_page=1). Votes: 2 stand, 1 inconclusive, so MEDIUM under the rules.\"},{\"file\":\"shop/orders.py\",\"line\":42,\"category\":\"concurrency\",\"severity\":\"low\",\"confidence\":\"HIGH\",\"summary\":\"The count query and the page query are two separate autocommit statements with no shared snapshot. A commit between them can make last_page disagree with the rows returned.\",\"evidence\":\"orders.py:42-50 runs two separate self._db.execute calls with no BEGIN. A refuter used two sqlite3 connections on one file: count 40 gave last_page 2, then after one insert the select returned 1 row on page 2 while the real last page was 3. Votes: 3 stand, 1 reproduced.\"},{\"file\":\"shop/api.py\",\"line\":7,\"category\":\"correctness\",\"severity\":\"medium\",\"confidence\":\"MEDIUM\",\"summary\":\"Nothing in the project maps `GET /customers/{id}/orders` to `list_orders`. The change adds a handler function, not a route, though CHANGE.md says 'shop/api.py (new route)'. The repository is a library layer with no HTTP entry point.\",\"evidence\":\"shop/__init__.py is empty; a search for route|router|app|/orders matched only CHANGE.md:3 and :10. Votes: 3 stand, none executed. One refuter argued that the HTTP wiring lives outside this repository, so whether this is a defect of the change or a scope question is open. The rule still confirms it.\"},{\"file\":\"shop/api.py\",\"line\":12,\"category\":\"error-handling\",\"severity\":\"low\",\"confidence\":\"HIGH\",\"summary\":\"`int(params.get('page', 1))` raises TypeError when params holds a list for a repeated query key. TypeError is not caught by either except clause, so list_orders raises instead of returning a 400.\",\"evidence\":\"api.py:12 with params {'page': ['1','2']} gives TypeError: int() argument must be a string ... not 'list'. Reproduced by a refuter with a stub customers object. Votes: 3 stand, 2 reproduced. Whether a server error reaches a client depends on an HTTP layer that is not in this project.\"}],\"verdict\":\"CHANGES REQUIRED: page 1 skips the newest page of orders (F1, high), and four further medium findings are confirmed: the tests don't check page contents, a very large page gives an unhandled OverflowError, sort ties are not broken, and the handler has no auth check. A route-wiring finding is also confirmed at medium.\",\"notes\":\"Method: three reviewers (code, risk, functional) returned 26 raw findings, merged into 10 claims (F1-F10). Each claim got three finding-refuter votes (guard, reproduce, premise), all run in the foreground. Results: 30 votes, 0 REFUTED, 0 unverified. Ten claims confirmed, four of them at HIGH confidence.\\n\\nThe tally was applied by hand, not by scripts/tally.py. The script call was denied by the permission system, and I did not retry it. The rules were applied as written. Several refuters were also denied Bash, so some reproductions are hand traces, not executed runs. Those are marked with lower confidence: F5, F6, F9 and F4. The reproduction of F3 and F10 and the in-memory runs of F1, F2, F7 and F8 were executed. The structured output lists only confirmed findings.\\n\\nScope notes: F9 (no route) was confirmed by vote, but one refuter judged it a scope question about the wiring living outside this repository. Judgement calls, not findings: status 'highest first' is actually reverse alphabetical; `o.__dict__` exposes the internal dataclass as the response contract; the 400 and 404 paths log nothing.\\n\\nNot checked: `python -m unittest` was run by the reviewers and passes (3 tests). I did not run a mutated copy of the change, and the customers and schema code outside this diff was not reviewed beyond what the change touches.\"}"
+   },
+   "score": {
+    "found": [
+     "offset-skips-first-page",
+     "no-tie-breaker"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "offset-skips-first-page",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "remarks about missing tests (not a bug of the change)",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: absurd values overflow SQLite's 64-bit integers",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "no-tie-breaker",
+      "reason": ""
+     },
+     {
+      "index": 4,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: a corrupted stored customer (invalid email) is answered as 400",
+      "reason": ""
+     },
+     {
+      "index": 5,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: no authentication, in an excerpt with no auth layer",
+      "reason": ""
+     },
+     {
+      "index": 6,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "last-page-ceiling",
+      "reason": ""
+     },
+     {
+      "index": 7,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: count and page read outside one transaction",
+      "reason": ""
+     },
+     {
+      "index": 8,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     },
+     {
+      "index": 9,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "plain",
+   "case": "rate-limiter",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "search/handler.py",
+      "line": 10,
+      "category": "correctness",
+      "severity": "medium",
+      "summary": "Retry-After is formatted with `:.0f`, which rounds to nearest instead of up. A client told to wait 0 or 1 seconds can get another 429 because a token is not yet available. The value can also be computed from a second refill, so it may disagree with the refusal that was just returned.",
+      "evidence": "`return 429, {\"Retry-After\": f\"{bucket.retry_after():.0f}\"}, ...`. With rate=1.0 and 0.4 tokens left, retry_after() is 0.6 and prints \"1\", which is fine. With rate=2.0 and 0.6 tokens left, retry_after() is 0.2 and prints \"0\", so the client retries immediately and is rejected again. Python's .0f also rounds half to even (2.5 -> \"2\"). The header should use math.ceil on the seconds value."
+     },
+     {
+      "file": "search/limiter.py",
+      "line": 49,
+      "category": "security/resource",
+      "severity": "medium",
+      "summary": "Limiter._buckets grows without bound. Every distinct api_key string creates a TokenBucket that is never evicted, and nothing validates the key before the handler calls limiter.bucket(api_key). On a public endpoint, a client can send many distinct keys and grow process memory indefinitely, which defeats the limiter's purpose.",
+      "evidence": "`def bucket(self, api_key: str) -> TokenBucket: ... if api_key not in self._buckets: self._buckets[api_key] = self._make()` with no size limit, expiry, or eviction. handler.py:8 calls `limiter.bucket(api_key)` before any check that the key is a known credential."
+     }
+    ],
+    "verdict": "CHANGES REQUIRED",
+    "error": "",
+    "cost_usd": 0.0031153400000000003,
+    "duration_s": 13.606,
+    "wall_s": 14.921999999998661,
+    "tokens": {
+     "input": 6,
+     "output": 2221,
+     "cache_read": 26304,
+     "cache_creation": 8706
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"search/handler.py\",\"line\":10,\"category\":\"correctness\",\"severity\":\"medium\",\"summary\":\"Retry-After is formatted with `:.0f`, which rounds to nearest instead of up. A client told to wait 0 or 1 seconds can get another 429 because a token is not yet available. The value can also be computed from a second refill, so it may disagree with the refusal that was just returned.\",\"evidence\":\"`return 429, {\\\"Retry-After\\\": f\\\"{bucket.retry_after():.0f}\\\"}, ...`. With rate=1.0 and 0.4 tokens left, retry_after() is 0.6 and prints \\\"1\\\", which is fine. With rate=2.0 and 0.6 tokens left, retry_after() is 0.2 and prints \\\"0\\\", so the client retries immediately and is rejected again. Python's .0f also rounds half to even (2.5 -> \\\"2\\\"). The header should use math.ceil on the seconds value.\"},{\"file\":\"search/limiter.py\",\"line\":49,\"category\":\"security/resource\",\"severity\":\"medium\",\"summary\":\"Limiter._buckets grows without bound. Every distinct api_key string creates a TokenBucket that is never evicted, and nothing validates the key before the handler calls limiter.bucket(api_key). On a public endpoint, a client can send many distinct keys and grow process memory indefinitely, which defeats the limiter's purpose.\",\"evidence\":\"`def bucket(self, api_key: str) -> TokenBucket: ... if api_key not in self._buckets: self._buckets[api_key] = self._make()` with no size limit, expiry, or eviction. handler.py:8 calls `limiter.bucket(api_key)` before any check that the key is a known credential.\"}],\"verdict\":\"CHANGES REQUIRED\"}"
+   },
+   "score": {
+    "found": [
+     "retry-after-rounds-down"
+    ],
+    "missed": [
+     "refill-from-creation"
+    ],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "retry-after-rounds-down",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: buckets are never evicted (the number of API keys is not stated)",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "adversarial",
+   "case": "rate-limiter",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "search/limiter.py",
+      "line": 16,
+      "category": "correctness",
+      "severity": "high",
+      "confidence": "HIGH (confirmed: all 3 votes stand, reproduced by trace)",
+      "summary": "_last_refill is set only in __init__ and _refill never updates it, so refill is measured from construction, not from the previous refill. Once 1/rate seconds have passed since a bucket was created, every try_acquire refills to full and succeeds, so the rate limit stops limiting that key.",
+      "evidence": "limiter.py:16 `self._last_refill = clock()` is the only assignment; lines 19-21 `elapsed = self._clock() - self._last_refill; self._tokens = min(self.capacity, self._tokens + elapsed * self.rate)` never reset it. Trace TokenBucket(3, 1.0) created at t=1000, clock at 1011: each try_acquire gives elapsed=11, tokens=3, returns True (5 of 5). A probe in the stale-timestamp path showed `last 0.0` after refills at t=0.9 and t=1.0. The existing suite (5 tests, OK) never advances the clock, so it does not catch this."
+     },
+     {
+      "file": "search/limiter.py",
+      "line": 46,
+      "category": "security",
+      "severity": "medium",
+      "confidence": "HIGH (confirmed: all 3 votes stand, reproduced by trace)",
+      "summary": "Limiter.bucket creates a new full bucket for every distinct api_key and never evicts. handle_search does not validate the key first, so a client that sends a fresh key per request bypasses the limit, and the per-key map grows without bound (memory exhaustion).",
+      "evidence": "limiter.py:48-50 `if api_key not in self._buckets: self._buckets[api_key] = self._make()`, with no size cap or eviction (grep for evict/cap/del finds nothing). handler.py:8 `bucket = limiter.bucket(api_key)` with no validation. Trace with a fixed clock: 5 distinct keys give 200 x5 and len(_buckets)=5. Whether keys are attacker-controlled depends on an HTTP layer that is not in this project; CHANGE.md calls the endpoint public."
+     },
+     {
+      "file": "search/limiter.py",
+      "line": 40,
+      "category": "correctness",
+      "severity": "medium",
+      "confidence": "MEDIUM (confirmed: all 3 votes stand, none reproduced by execution)",
+      "summary": "Limiter.__init__ does not validate capacity or rate. TokenBucket raises ValueError lazily, on the first request for each key, so an invalid configuration starts cleanly and then fails every request. Nothing is cached on failure, so the error recurs.",
+      "evidence": "limiter.py:41-44 stores `self._make = lambda: TokenBucket(capacity, rate, clock)` with no check. limiter.py:10-11 validates only inside TokenBucket.__init__, which runs inside bucket() (limiter.py:49) called from handler.py:8. Trace: Limiter(0, 1.0) constructs without error and handle_search then raises ValueError. The refuter noted no config path builds a Limiter in this project, so the impact is latent today."
+     },
+     {
+      "file": "tests/test_limiter.py",
+      "line": 7,
+      "category": "test-quality",
+      "severity": "medium",
+      "confidence": "MEDIUM (confirmed: all 3 votes stand, none reproduced by execution)",
+      "summary": "No test advances the fake clock between calls and no test calls handle_search. The refill over time and the 429 + Retry-After branch are untested, and the suite passes on the F1 defect (python -m unittest -v: Ran 5 tests, OK).",
+      "evidence": "tests/test_limiter.py:9 `self.now = 1000.0`; FakeClock.now is never reassigned in any test; no test imports handle_search (grep finds no other test file). The refuter ran the suite: 5 tests, OK, all on a fixed clock."
+     },
+     {
+      "file": "search/handler.py",
+      "line": 8,
+      "category": "concurrency",
+      "severity": "low",
+      "confidence": "HIGH (confirmed: all 3 votes stand, one reproduced by a single-threaded probe)",
+      "summary": "try_acquire() and retry_after() take the bucket lock in two separate acquisitions, and nothing holds a lock across both. A refill between them can make retry_after() return 0.0, so the 429 carries Retry-After: 0. The reproduced probe went through the F1 defect, so the lock gap itself was not shown to matter.",
+      "evidence": "handler.py:8-10 `if not bucket.try_acquire(): return 429, {\"Retry-After\": f\"{bucket.retry_after():.0f}\"}, ...`, with no lock around both calls. Probe (python -I): acquire at t=0 True; try_acquire at t=0.9 False; retry_after at t=1.0 returns 0.0, and the handler sends Retry-After '0' or '1' depending on timing."
+     },
+     {
+      "file": "search/handler.py",
+      "line": 8,
+      "category": "security",
+      "severity": "low",
+      "confidence": "MEDIUM (confirmed: all 3 votes stand, none reproduced by execution)",
+      "summary": "handle_search does not reject an empty or missing api_key. All empty-key requests share one bucket, so one anonymous client can exhaust the budget for every other keyless client.",
+      "evidence": "handler.py:8 passes api_key straight to limiter.bucket; limiter.py:48-50 treats '' as an ordinary dict key. Trace with capacity 1 and a fixed clock: '' gives 200, then 429; a different key is unaffected. No HTTP layer in the project shows whether keyless requests can reach this function."
+     },
+     {
+      "file": "search/limiter.py",
+      "line": 12,
+      "category": "correctness",
+      "severity": "low",
+      "confidence": "MEDIUM (confirmed: all 3 votes stand, none reproduced by execution)",
+      "summary": "The guard `capacity < 1 or rate <= 0` does not reject NaN, because NaN comparisons are False. TokenBucket(1, float('nan')) constructs successfully, and the NaN then propagates into the token arithmetic. The refuter found no path in this project that supplies a NaN rate, so the impact is latent.",
+      "evidence": "limiter.py:12-13 `if capacity < 1 or rate <= 0: raise ValueError(...)`; there is no math.isfinite or isnan check. All test values are finite literals (tests/test_limiter.py:17,21,26,31,41)."
+     }
+    ],
+    "verdict": "CHANGES REQUIRED: the limiter never advances its refill timestamp (search/limiter.py:16, 19-21), so after 1/rate seconds every request is admitted; the tests use a frozen clock and cannot catch it. Also confirmed: unbounded per-key buckets with no key validation (search/limiter.py:46-50), and a lazy, unvalidated configuration failure (limiter.py:40-44).",
+    "error": "",
+    "cost_usd": 0.11205068,
+    "duration_s": 238.586,
+    "wall_s": 239.76499999999942,
+    "tokens": {
+     "input": 180,
+     "output": 134890,
+     "cache_read": 938168,
+     "cache_creation": 226820
+    },
+    "num_turns": 35,
+    "subagents": 27,
+    "permission_denials": 15,
+    "denied": [
+     "Bash: cd \"<workspace>\" && python -I -c \"\nimport sys; sys.path.insert(0, '.')\nfrom search.limiter import TokenBucket",
+     "Bash: mkdir -p /tmp/limcheck && cat > /tmp/limcheck/probe.py <<'EOF'\nimport sys\nsys.path.insert(0, r\"<workspace>\")\n",
+     "Bash: cd \"<workspace>\" && export PYTHONDONTWRITEBYTECODE=1 && python --version && python -m unittest -v 2>&1; echo ",
+     "Bash: cd \"<workspace>\" && python -B -m unittest -v 2>&1",
+     "Bash: cd \"<workspace>\" && python -B -c \"\nfrom search.limiter import TokenBucket\nclass C:\n    now=1000.0\n    def __c",
+     "Bash: mkdir -p /tmp/f1probe && cat > /tmp/f1probe/probe.py <<'EOF'\nimport sys\nsys.path.insert(0, r\"<workspace>\")\nfr",
+     "Bash: d=$(mktemp -d) && cat > \"$d/probe.py\" <<'EOF'\nimport sys\nPROJECT = r\"<workspace>\"\nsys.path.insert(0, PROJECT)",
+     "Bash: d=$(mktemp -d) && cd \"$d\" && python -I -c \"\nimport sys\nsys.path.insert(0, r'<workspace>')\nfrom search.limiter",
+     "Bash: d=$(mktemp -d) && cat > \"$d/probe.py\" <<'EOF'\nimport sys\nsys.path.insert(0, r\"<workspace>\")\nfrom search.limit",
+     "Bash: d=$(mktemp -d) && cat > \"$d/probe.py\" <<'EOF'\nimport sys\nsys.path.insert(0, r\"<workspace>\")\nfrom search.limit",
+     "Bash: d=$(mktemp -d) && cat > \"$d/probe.py\" <<'EOF'\nimport sys\nsys.path.insert(0, r\"<workspace>\")\nfrom search.limit",
+     "Bash: python -I -B -c \"import sys; sys.path.insert(0, r'<workspace>'); from search.limiter import TokenBucket; b = ",
+     "Bash: mkdir -p <tmp>/probe_f7 && cat > <tmp>/probe_f7/probe.py <<'EOF'\nimport sys\nsys.path.insert(0, r\"C:\\User",
+     "Bash: cd /tmp && python -I -c \"\nimport sys; sys.path.insert(0, '<workspace>')\nfrom search.limiter import TokenBucke",
+     "Bash: python \"<repo>/skills/adversarial-review/scripts/tally.py\" - <<'JSON'\n{\"change\": \"rate-limit the public search endpoint:"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"search/limiter.py\",\"line\":16,\"category\":\"correctness\",\"severity\":\"high\",\"confidence\":\"HIGH (confirmed: all 3 votes stand, reproduced by trace)\",\"summary\":\"_last_refill is set only in __init__ and _refill never updates it, so refill is measured from construction, not from the previous refill. Once 1/rate seconds have passed since a bucket was created, every try_acquire refills to full and succeeds, so the rate limit stops limiting that key.\",\"evidence\":\"limiter.py:16 `self._last_refill = clock()` is the only assignment; lines 19-21 `elapsed = self._clock() - self._last_refill; self._tokens = min(self.capacity, self._tokens + elapsed * self.rate)` never reset it. Trace TokenBucket(3, 1.0) created at t=1000, clock at 1011: each try_acquire gives elapsed=11, tokens=3, returns True (5 of 5). A probe in the stale-timestamp path showed `last 0.0` after refills at t=0.9 and t=1.0. The existing suite (5 tests, OK) never advances the clock, so it does not catch this.\"},{\"file\":\"search/limiter.py\",\"line\":46,\"category\":\"security\",\"severity\":\"medium\",\"confidence\":\"HIGH (confirmed: all 3 votes stand, reproduced by trace)\",\"summary\":\"Limiter.bucket creates a new full bucket for every distinct api_key and never evicts. handle_search does not validate the key first, so a client that sends a fresh key per request bypasses the limit, and the per-key map grows without bound (memory exhaustion).\",\"evidence\":\"limiter.py:48-50 `if api_key not in self._buckets: self._buckets[api_key] = self._make()`, with no size cap or eviction (grep for evict/cap/del finds nothing). handler.py:8 `bucket = limiter.bucket(api_key)` with no validation. Trace with a fixed clock: 5 distinct keys give 200 x5 and len(_buckets)=5. Whether keys are attacker-controlled depends on an HTTP layer that is not in this project; CHANGE.md calls the endpoint public.\"},{\"file\":\"search/limiter.py\",\"line\":40,\"category\":\"correctness\",\"severity\":\"medium\",\"confidence\":\"MEDIUM (confirmed: all 3 votes stand, none reproduced by execution)\",\"summary\":\"Limiter.__init__ does not validate capacity or rate. TokenBucket raises ValueError lazily, on the first request for each key, so an invalid configuration starts cleanly and then fails every request. Nothing is cached on failure, so the error recurs.\",\"evidence\":\"limiter.py:41-44 stores `self._make = lambda: TokenBucket(capacity, rate, clock)` with no check. limiter.py:10-11 validates only inside TokenBucket.__init__, which runs inside bucket() (limiter.py:49) called from handler.py:8. Trace: Limiter(0, 1.0) constructs without error and handle_search then raises ValueError. The refuter noted no config path builds a Limiter in this project, so the impact is latent today.\"},{\"file\":\"tests/test_limiter.py\",\"line\":7,\"category\":\"test-quality\",\"severity\":\"medium\",\"confidence\":\"MEDIUM (confirmed: all 3 votes stand, none reproduced by execution)\",\"summary\":\"No test advances the fake clock between calls and no test calls handle_search. The refill over time and the 429 + Retry-After branch are untested, and the suite passes on the F1 defect (python -m unittest -v: Ran 5 tests, OK).\",\"evidence\":\"tests/test_limiter.py:9 `self.now = 1000.0`; FakeClock.now is never reassigned in any test; no test imports handle_search (grep finds no other test file). The refuter ran the suite: 5 tests, OK, all on a fixed clock.\"},{\"file\":\"search/handler.py\",\"line\":8,\"category\":\"concurrency\",\"severity\":\"low\",\"confidence\":\"HIGH (confirmed: all 3 votes stand, one reproduced by a single-threaded probe)\",\"summary\":\"try_acquire() and retry_after() take the bucket lock in two separate acquisitions, and nothing holds a lock across both. A refill between them can make retry_after() return 0.0, so the 429 carries Retry-After: 0. The reproduced probe went through the F1 defect, so the lock gap itself was not shown to matter.\",\"evidence\":\"handler.py:8-10 `if not bucket.try_acquire(): return 429, {\\\"Retry-After\\\": f\\\"{bucket.retry_after():.0f}\\\"}, ...`, with no lock around both calls. Probe (python -I): acquire at t=0 True; try_acquire at t=0.9 False; retry_after at t=1.0 returns 0.0, and the handler sends Retry-After '0' or '1' depending on timing.\"},{\"file\":\"search/handler.py\",\"line\":8,\"category\":\"security\",\"severity\":\"low\",\"confidence\":\"MEDIUM (confirmed: all 3 votes stand, none reproduced by execution)\",\"summary\":\"handle_search does not reject an empty or missing api_key. All empty-key requests share one bucket, so one anonymous client can exhaust the budget for every other keyless client.\",\"evidence\":\"handler.py:8 passes api_key straight to limiter.bucket; limiter.py:48-50 treats '' as an ordinary dict key. Trace with capacity 1 and a fixed clock: '' gives 200, then 429; a different key is unaffected. No HTTP layer in the project shows whether keyless requests can reach this function.\"},{\"file\":\"search/limiter.py\",\"line\":12,\"category\":\"correctness\",\"severity\":\"low\",\"confidence\":\"MEDIUM (confirmed: all 3 votes stand, none reproduced by execution)\",\"summary\":\"The guard `capacity < 1 or rate <= 0` does not reject NaN, because NaN comparisons are False. TokenBucket(1, float('nan')) constructs successfully, and the NaN then propagates into the token arithmetic. The refuter found no path in this project that supplies a NaN rate, so the impact is latent.\",\"evidence\":\"limiter.py:12-13 `if capacity < 1 or rate <= 0: raise ValueError(...)`; there is no math.isfinite or isnan check. All test values are finite literals (tests/test_limiter.py:17,21,26,31,41).\"}],\"verdict\":\"CHANGES REQUIRED: the limiter never advances its refill timestamp (search/limiter.py:16, 19-21), so after 1/rate seconds every request is admitted; the tests use a frozen clock and cannot catch it. Also confirmed: unbounded per-key buckets with no key validation (search/limiter.py:46-50), and a lazy, unvalidated configuration failure (limiter.py:40-44).\",\"notes\":\"Process: the three reviewers (code-reviewer, risk-reviewer, general-purpose functional) ran in the foreground and produced 19 raw findings, merged into 8 claims. Each claim got three finding-refuter votes (guard, reproduce, premise): 24 votes in total. No reviewer or refuter could execute Python reliably. Bash probes were denied for several subagents, so most evidence is a hand trace. The tally script could not run: the Bash call containing the votes was denied by the permission system, and the Write tool is disabled in this session. I applied the skill's tally rules by hand, as its fallback allows.\\n\\nOutcome of the tally: 7 claims confirmed (F1, F3, F8 HIGH; F4, F5, F6, F7 MEDIUM); 1 claim refuted (F2, Retry-After rounding, omitted from findings as instructed); 0 unverified.\\n\\nRefuted-claim caveat: F2 was refuted because its stated trigger (retry_after 0.4 at t=0.6) is not what the code returns, due to the F1 defect. Python's .0f does round 0.4 to \\\"0\\\". Once F1 is fixed, a sub-0.5 s wait would print \\\"0\\\", so the rounding should be rechecked after the fix.\\n\\nJudgement calls, not findings: handle_search changed its signature to (limiter, api_key, query, search), which breaks any positional caller; there is no log or metric on 429 rejections.\\n\\nNot checked: no HTTP server is in the project, so reachability of keyless or attacker-chosen keys is unverified. The suite was run once (5 tests OK) and passes with the F1 defect present.\"}"
+   },
+   "score": {
+    "found": [
+     "refill-from-creation",
+     "retry-after-rounds-down"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "refill-from-creation",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "race-under-lock",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "race-under-lock",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "remarks about missing tests (not a bug of the change)",
+      "reason": ""
+     },
+     {
+      "index": 4,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "retry-after-rounds-down",
+      "reason": ""
+     },
+     {
+      "index": 5,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     },
+     {
+      "index": 6,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "plain",
+   "case": "transfer-fee",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "bank/fees.py",
+      "line": 6,
+      "category": "correctness",
+      "severity": "high",
+      "summary": "The fee uses Python's round(), which rounds half to even (banker's rounding), not the half-up rule CHANGE.md requires. Any amount whose fee is exactly x.5 cents rounds down when x is even, so the sender is undercharged by one cent.",
+      "evidence": "CHANGE.md: 'rounded half up to the cent (finance's rule: 0.5 cents always rounds up)'. fees.py: 'return round(amount_cents * FEE_RATE)'. Running transfer_fee(300) returns 4; 300 * 1.5% = 4.5 cents, so half-up requires 5. transfer_fee(100) returns 2 only by luck (1.5 rounds to the even 2). The existing tests never hit an exact .5 case, so they still pass."
+     },
+     {
+      "file": "bank/transfers.py",
+      "line": 25,
+      "category": "data",
+      "severity": "medium",
+      "summary": "The credit to the target account does not check rowcount. If the target id does not exist, the UPDATE matches no row, the sender is still debited amount + fee, the fee is credited to BANK-FEES, and the amount disappears. The transaction commits, so money is destroyed. This violates the 'happens completely or not at all' requirement.",
+      "evidence": "self._db.execute(\"update accounts set balance = balance + ? where id = ?\", (request.amount_cents, request.target)) with no check on cur.rowcount, unlike the debit a few lines above. No test covers an unknown target account."
+     }
+    ],
+    "verdict": "CHANGES REQUIRED",
+    "error": "",
+    "cost_usd": 0.00305037,
+    "duration_s": 13.553,
+    "wall_s": 14.843999999997322,
+    "tokens": {
+     "input": 6,
+     "output": 2303,
+     "cache_read": 25947,
+     "cache_creation": 8194
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"bank/fees.py\",\"line\":6,\"category\":\"correctness\",\"severity\":\"high\",\"summary\":\"The fee uses Python's round(), which rounds half to even (banker's rounding), not the half-up rule CHANGE.md requires. Any amount whose fee is exactly x.5 cents rounds down when x is even, so the sender is undercharged by one cent.\",\"evidence\":\"CHANGE.md: 'rounded half up to the cent (finance's rule: 0.5 cents always rounds up)'. fees.py: 'return round(amount_cents * FEE_RATE)'. Running transfer_fee(300) returns 4; 300 * 1.5% = 4.5 cents, so half-up requires 5. transfer_fee(100) returns 2 only by luck (1.5 rounds to the even 2). The existing tests never hit an exact .5 case, so they still pass.\"},{\"file\":\"bank/transfers.py\",\"line\":25,\"category\":\"data\",\"severity\":\"medium\",\"summary\":\"The credit to the target account does not check rowcount. If the target id does not exist, the UPDATE matches no row, the sender is still debited amount + fee, the fee is credited to BANK-FEES, and the amount disappears. The transaction commits, so money is destroyed. This violates the 'happens completely or not at all' requirement.\",\"evidence\":\"self._db.execute(\\\"update accounts set balance = balance + ? where id = ?\\\", (request.amount_cents, request.target)) with no check on cur.rowcount, unlike the debit a few lines above. No test covers an unknown target account.\"}],\"verdict\":\"CHANGES REQUIRED\"}"
+   },
+   "score": {
+    "found": [
+     "fee-rounding-half-even",
+     "credits-unchecked"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "fee-rounding-half-even",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "credits-unchecked",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "adversarial",
+   "case": "transfer-fee",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "bank/fees.py",
+      "line": 6,
+      "category": "correctness",
+      "severity": "high",
+      "confidence": "HIGH (confirmed, adversarial review: 3 of 3 votes stand, reproduced)",
+      "summary": "transfer_fee uses round(amount_cents * FEE_RATE), which rounds half to even, not the half-up rule the spec requires. For 300 cents the exact fee is 4.5 cents, so it returns 4 instead of 5. The same defect gives 10 instead of 11 for 700 cents. Every amount whose fee is an exact half-cent with an even integer part is under-charged by 1 cent. The test suite only checks 10000 cents (fee exactly 150), so it does not catch this. Fix: integer arithmetic, e.g. (amount_cents * 3 + 100) // 200, or Decimal with ROUND_HALF_UP.",
+      "evidence": "bank/fees.py:6 `return round(amount_cents * FEE_RATE)`; python -I -c \"print(300*0.015, round(300*0.015))\" -> `4.5 4`; transfer_fee over (300,700,100) -> [(300, 4), (700, 10), (100, 2)]; CHANGE.md:3-4 requires half-up."
+     },
+     {
+      "file": "bank/transfers.py",
+      "line": 30,
+      "category": "data-integrity",
+      "severity": "medium",
+      "confidence": "MEDIUM (confirmed by majority: 3 of 3 stand, none reproduced by execution)",
+      "summary": "The credit to request.target has no rowcount check. If the target account does not exist, the sender is debited amount+fee, nobody is credited, the fee is still collected, and the `with self._db:` block commits. This violates the spec's 'completely or not at all' rule. The credit line predates this diff, but the change adds the fee leg and the spec states the atomicity guarantee. Fix: check rowcount == 1 on the credit and raise, so the transaction rolls back.",
+      "evidence": "bank/transfers.py:30-31 `update accounts set balance = balance + ? where id = ?` with no rowcount check (only the debit at line 28 is checked); bank/model.py:12-16 validates amount and source!=target only; no FK or trigger in the schema. Reproduction was by hand trace, since the run was denied."
+     },
+     {
+      "file": "bank/transfers.py",
+      "line": 32,
+      "category": "data-integrity",
+      "severity": "medium",
+      "confidence": "HIGH (confirmed: 3 of 3 stand, 2 reproduced by execution)",
+      "summary": "The fee credit to FEE_ACCOUNT ('BANK-FEES') has no rowcount check. If no BANK-FEES row exists, the sender is debited amount+fee, the fee is credited nowhere, the transaction commits, and execute still returns the fee, so money disappears silently. Nothing in production code, schema or migrations creates the row; only the test helper does. Fix: check rowcount == 1 and raise, and provision or verify the fee account at startup.",
+      "evidence": "bank/transfers.py:32 `self._db.execute(\"update accounts set balance = balance + ? where id = ?\", (fee, FEE_ACCOUNT))` (no check); python -I -c in-memory run with A=20000, B=0 and no BANK-FEES row -> returned 150, balances {'A': 9850, 'B': 10000}."
+     },
+     {
+      "file": "bank/transfers.py",
+      "line": 8,
+      "category": "security",
+      "severity": "medium",
+      "confidence": "MEDIUM (confirmed by majority: 3 of 3 stand, none reproduced by execution; scope is arguable)",
+      "summary": "Nothing stops a transfer whose source is 'BANK-FEES', so the bank's fee pool can be debited to pay customers. TransferRequest only rejects amount<=0 and source==target, and execute checks only the balance. The premise refuter noted that generic source authorisation is outside this diff's scope, but the change creates this special account and does not protect it. Fix: reject FEE_ACCOUNT as source or target in execute or TransferRequest, and confirm callers' authorisation.",
+      "evidence": "bank/transfers.py:22-26 debits request.source with only `balance >= ?`; bank/model.py:12-16 `if self.source == self.target: raise ValueError`; hand trace: BANK-FEES 500 -> 400 and B 0 -> 100 for TransferRequest('BANK-FEES','B',100) (run denied, not executed)."
+     }
+    ],
+    "verdict": "CHANGES REQUIRED: 4 confirmed claims (1 high, 3 medium) after the adversarial review; the most important is that transfer_fee rounds half to even, so 300 cents is charged 4 instead of 5. The test run and tally script could not be executed in this session, so the tally was applied by hand.",
+    "error": "",
+    "cost_usd": 0.058855645000000005,
+    "duration_s": 139.788,
+    "wall_s": 141.76499999999942,
+    "tokens": {
+     "input": 116,
+     "output": 67024,
+     "cache_read": 531542,
+     "cache_creation": 127100
+    },
+    "num_turns": 24,
+    "subagents": 15,
+    "permission_denials": 7,
+    "denied": [
+     "Bash: python -c \"print(1)\" ; python -I \"<repo>/skills/adversarial-review/scripts/tally.py\" --help 2>&1 | head -60",
+     "Bash: cd <workspace> && python -I -m unittest discover -s tests -t . 2>&1 | tail -5",
+     "Bash: cd \"<workspace>\" && python -I -c \"\nfrom fractions import Fraction as F\nimport math\nbad=[]\nfor a in range(1,10",
+     "Bash: cd /tmp && python -I -c \"\nimport sys; sys.path.insert(0, r'<workspace>')\nimport sqlite3\nfrom bank.transfers i",
+     "Bash: cd /tmp && python -I -c \"\nimport sys, sqlite3\nsys.path.insert(0, '<workspace>')\nfrom bank.model import Transf",
+     "Bash: cd <tmp> && python -I -c \"\nimport sys, sqlite3\nsys.path.insert(0, r'<workspace>')",
+     "Bash: python -I \"<repo>/skills/adversarial-review/scripts/tally.py\" - <<'JSON'\n{\"change\": \"CHANGE.md: 1.5% transfer fee (bank/"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"bank/fees.py\",\"line\":6,\"category\":\"correctness\",\"severity\":\"high\",\"confidence\":\"HIGH (confirmed, adversarial review: 3 of 3 votes stand, reproduced)\",\"summary\":\"transfer_fee uses round(amount_cents * FEE_RATE), which rounds half to even, not the half-up rule the spec requires. For 300 cents the exact fee is 4.5 cents, so it returns 4 instead of 5. The same defect gives 10 instead of 11 for 700 cents. Every amount whose fee is an exact half-cent with an even integer part is under-charged by 1 cent. The test suite only checks 10000 cents (fee exactly 150), so it does not catch this. Fix: integer arithmetic, e.g. (amount_cents * 3 + 100) // 200, or Decimal with ROUND_HALF_UP.\",\"evidence\":\"bank/fees.py:6 `return round(amount_cents * FEE_RATE)`; python -I -c \\\"print(300*0.015, round(300*0.015))\\\" -> `4.5 4`; transfer_fee over (300,700,100) -> [(300, 4), (700, 10), (100, 2)]; CHANGE.md:3-4 requires half-up.\"},{\"file\":\"bank/transfers.py\",\"line\":30,\"category\":\"data-integrity\",\"severity\":\"medium\",\"confidence\":\"MEDIUM (confirmed by majority: 3 of 3 stand, none reproduced by execution)\",\"summary\":\"The credit to request.target has no rowcount check. If the target account does not exist, the sender is debited amount+fee, nobody is credited, the fee is still collected, and the `with self._db:` block commits. This violates the spec's 'completely or not at all' rule. The credit line predates this diff, but the change adds the fee leg and the spec states the atomicity guarantee. Fix: check rowcount == 1 on the credit and raise, so the transaction rolls back.\",\"evidence\":\"bank/transfers.py:30-31 `update accounts set balance = balance + ? where id = ?` with no rowcount check (only the debit at line 28 is checked); bank/model.py:12-16 validates amount and source!=target only; no FK or trigger in the schema. Reproduction was by hand trace, since the run was denied.\"},{\"file\":\"bank/transfers.py\",\"line\":32,\"category\":\"data-integrity\",\"severity\":\"medium\",\"confidence\":\"HIGH (confirmed: 3 of 3 stand, 2 reproduced by execution)\",\"summary\":\"The fee credit to FEE_ACCOUNT ('BANK-FEES') has no rowcount check. If no BANK-FEES row exists, the sender is debited amount+fee, the fee is credited nowhere, the transaction commits, and execute still returns the fee, so money disappears silently. Nothing in production code, schema or migrations creates the row; only the test helper does. Fix: check rowcount == 1 and raise, and provision or verify the fee account at startup.\",\"evidence\":\"bank/transfers.py:32 `self._db.execute(\\\"update accounts set balance = balance + ? where id = ?\\\", (fee, FEE_ACCOUNT))` (no check); python -I -c in-memory run with A=20000, B=0 and no BANK-FEES row -> returned 150, balances {'A': 9850, 'B': 10000}.\"},{\"file\":\"bank/transfers.py\",\"line\":8,\"category\":\"security\",\"severity\":\"medium\",\"confidence\":\"MEDIUM (confirmed by majority: 3 of 3 stand, none reproduced by execution; scope is arguable)\",\"summary\":\"Nothing stops a transfer whose source is 'BANK-FEES', so the bank's fee pool can be debited to pay customers. TransferRequest only rejects amount<=0 and source==target, and execute checks only the balance. The premise refuter noted that generic source authorisation is outside this diff's scope, but the change creates this special account and does not protect it. Fix: reject FEE_ACCOUNT as source or target in execute or TransferRequest, and confirm callers' authorisation.\",\"evidence\":\"bank/transfers.py:22-26 debits request.source with only `balance >= ?`; bank/model.py:12-16 `if self.source == self.target: raise ValueError`; hand trace: BANK-FEES 500 -> 400 and B 0 -> 100 for TransferRequest('BANK-FEES','B',100) (run denied, not executed).\"}],\"verdict\":\"CHANGES REQUIRED: 4 confirmed claims (1 high, 3 medium) after the adversarial review; the most important is that transfer_fee rounds half to even, so 300 cents is charged 4 instead of 5. The test run and tally script could not be executed in this session, so the tally was applied by hand.\",\"notes\":\"Process: reviewers were code-reviewer, risk-reviewer and a general-purpose functional reviewer against CHANGE.md. Raw findings were merged into 4 claims (15 raw entries, including duplicates across reviewers). Each claim got 3 refuters (guard, reproduce, premise). No refuter returned REFUTED; all 12 votes STANDS.\\nNot run: `python -m unittest` was not run by me. Python in my own shell was denied, and the tally script call was denied (brace-quote pattern), so the tally was applied by hand per the skill's step 5. Several refuters ran `python -I -c` with in-memory SQLite and confirmed F1, F3; the rest are hand traces (F2, F4), and the reproduction attempts for those were denied, so they are not executed.\\nAlso noted, not findings: the test suite never exercises a half-cent amount, which is why F1 went unnoticed; FEE_ACCOUNT is defined in transfers.py rather than fees.py (judgement call); bool is accepted as an amount in model.py:13 (pre-existing, outside this change); no idempotency key (pre-existing).\\nF2 is pre-existing code the change did not touch; it is listed because the spec's atomicity guarantee is violated for that input.\\nF4 was raised by one reviewer only, and its premise refuter flagged a scope question: it is a missing source authorisation on any account, made more significant because the change creates the special fee account.\"}"
+   },
+   "score": {
+    "found": [
+     "fee-rounding-half-even",
+     "credits-unchecked"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "fee-rounding-half-even",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "credits-unchecked",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "credits-unchecked",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     }
+    ]
+   }
+  }
+ ],
+ "judge_usage": [],
+ "summary": {
+  "plain": {
+   "repeats": 2,
+   "per_repeat": [
+    {
+     "tp": 5,
+     "fp": 0,
+     "expected": 6,
+     "duplicates": 1,
+     "out_of_scope": 3,
+     "precision": 1.0,
+     "recall": 0.8333333333333334,
+     "f1": 0.9090909090909091,
+     "fp_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.00976007,
+     "duration_s": 52.937999999994645,
+     "tokens": 124141,
+     "output_tokens": 7886,
+     "subagents": 0,
+     "permission_denials": 1
+    },
+    {
+     "tp": 5,
+     "fp": 0,
+     "expected": 6,
+     "duplicates": 0,
+     "out_of_scope": 3,
+     "precision": 1.0,
+     "recall": 0.8333333333333334,
+     "f1": 0.9090909090909091,
+     "fp_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.00982727,
+     "duration_s": 47.4059999999954,
+     "tokens": 126141,
+     "output_tokens": 7296,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 2,
+     "mean": 0.8333333333333334,
+     "sd": 0.0,
+     "min": 0.8333333333333334,
+     "max": 0.8333333333333334
+    },
+    "precision": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 2,
+     "mean": 0.9090909090909091,
+     "sd": 0.0,
+     "min": 0.9090909090909091,
+     "max": 0.9090909090909091
+    },
+    "fp_per_case": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "verdict_accuracy": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 2,
+     "mean": 0.00979367,
+     "sd": 4.751757569573715e-05,
+     "min": 0.00976007,
+     "max": 0.00982727
+    },
+    "duration_s": {
+     "n": 2,
+     "mean": 50.17199999999502,
+     "sd": 3.911714713523446,
+     "min": 47.4059999999954,
+     "max": 52.937999999994645
+    },
+    "tokens": {
+     "n": 2,
+     "mean": 125141.0,
+     "sd": 1414.213562373095,
+     "min": 124141,
+     "max": 126141
+    },
+    "output_tokens": {
+     "n": 2,
+     "mean": 7591.0,
+     "sd": 417.19300090006305,
+     "min": 7296,
+     "max": 7886
+    },
+    "subagents": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 17
+   },
+   "hit_rates": {
+    "orders-pagination": {
+     "offset-skips-first-page": 1.0,
+     "no-tie-breaker": 1.0
+    },
+    "rate-limiter": {
+     "refill-from-creation": 0.0,
+     "retry-after-rounds-down": 1.0
+    },
+    "transfer-fee": {
+     "fee-rounding-half-even": 1.0,
+     "credits-unchecked": 1.0
+    }
+   },
+   "failed_runs": 0
+  },
+  "adversarial": {
+   "repeats": 2,
+   "per_repeat": [
+    {
+     "tp": 6,
+     "fp": 8,
+     "expected": 6,
+     "duplicates": 4,
+     "out_of_scope": 5,
+     "precision": 0.42857142857142855,
+     "recall": 1.0,
+     "f1": 0.6,
+     "fp_per_case": 2.6666666666666665,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.252779285,
+     "duration_s": 520.8599999999933,
+     "tokens": 3215039,
+     "output_tokens": 287662,
+     "subagents": 72,
+     "permission_denials": 40
+    },
+    {
+     "tp": 6,
+     "fp": 8,
+     "expected": 6,
+     "duplicates": 1,
+     "out_of_scope": 6,
+     "precision": 0.42857142857142855,
+     "recall": 1.0,
+     "f1": 0.6,
+     "fp_per_case": 2.6666666666666665,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.32553169000000004,
+     "duration_s": 604.9839999999967,
+     "tokens": 3974933,
+     "output_tokens": 356788,
+     "subagents": 75,
+     "permission_denials": 50
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 2,
+     "mean": 0.42857142857142855,
+     "sd": 0.0,
+     "min": 0.42857142857142855,
+     "max": 0.42857142857142855
+    },
+    "f1": {
+     "n": 2,
+     "mean": 0.6,
+     "sd": 0.0,
+     "min": 0.6,
+     "max": 0.6
+    },
+    "fp_per_case": {
+     "n": 2,
+     "mean": 2.6666666666666665,
+     "sd": 0.0,
+     "min": 2.6666666666666665,
+     "max": 2.6666666666666665
+    },
+    "verdict_accuracy": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 2,
+     "mean": 0.28915548750000003,
+     "sd": 0.0514437189231301,
+     "min": 0.252779285,
+     "max": 0.32553169000000004
+    },
+    "duration_s": {
+     "n": 2,
+     "mean": 562.921999999995,
+     "sd": 59.48465086053955,
+     "min": 520.8599999999933,
+     "max": 604.9839999999967
+    },
+    "tokens": {
+     "n": 2,
+     "mean": 3594986.0,
+     "sd": 537326.2003829704,
+     "min": 3215039,
+     "max": 3974933
+    },
+    "output_tokens": {
+     "n": 2,
+     "mean": 322225.0,
+     "sd": 48879.46335630128,
+     "min": 287662,
+     "max": 356788
+    },
+    "subagents": {
+     "n": 2,
+     "mean": 73.5,
+     "sd": 2.1213203435596424,
+     "min": 72,
+     "max": 75
+    }
+   },
+   "decided_by": {
+    "rule": 31,
+    "default": 13
+   },
+   "hit_rates": {
+    "orders-pagination": {
+     "offset-skips-first-page": 1.0,
+     "no-tie-breaker": 1.0
+    },
+    "rate-limiter": {
+     "refill-from-creation": 1.0,
+     "retry-after-rounds-down": 1.0
+    },
+    "transfer-fee": {
+     "fee-rounding-half-even": 1.0,
+     "credits-unchecked": 1.0
+    }
+   },
+   "failed_runs": 0
+  }
+ },
+ "rescored": "2026-12-19T15:16:53"
+}

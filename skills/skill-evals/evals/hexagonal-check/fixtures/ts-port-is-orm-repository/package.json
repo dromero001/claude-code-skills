@@ -1,0 +1,5 @@
+{
+  "name": "catalog-service",
+  "private": true,
+  "dependencies": { "express": "^4.19.2", "typeorm": "^0.3.20", "reflect-metadata": "^0.2.2" }
+}

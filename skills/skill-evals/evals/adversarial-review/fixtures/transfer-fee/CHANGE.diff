@@ -1,0 +1,86 @@
+--- /dev/null
++++ b/bank/fees.py
+@@ -0,0 +1,6 @@
++FEE_RATE = 0.015
++
++
++def transfer_fee(amount_cents: int) -> int:
++    """1.5% of the amount, rounded half up to the cent."""
++    return round(amount_cents * FEE_RATE)
+--- a/bank/transfers.py
++++ b/bank/transfers.py
+@@ -2,7 +2,10 @@
+ 
+ import sqlite3
+ 
++from bank.fees import transfer_fee
+ from bank.model import TransferRequest
++
++FEE_ACCOUNT = "BANK-FEES"
+ 
+ 
+ class InsufficientFunds(Exception):
+@@ -13,13 +16,18 @@
+     def __init__(self, db: sqlite3.Connection) -> None:
+         self._db = db
+ 
+-    def execute(self, request: TransferRequest) -> None:
++    def execute(self, request: TransferRequest) -> int:
++        """Moves the money and returns the fee charged."""
++        fee = transfer_fee(request.amount_cents)
++        debit = request.amount_cents + fee
+         with self._db:  # one transaction: commits at the end, rolls back on any exception
+             cur = self._db.execute(
+                 "update accounts set balance = balance - ? where id = ? and balance >= ?",
+-                (request.amount_cents, request.source, request.amount_cents),
++                (debit, request.source, debit),
+             )
+             if cur.rowcount != 1:
+                 raise InsufficientFunds(request.source)
+             self._db.execute("update accounts set balance = balance + ? where id = ?",
+                              (request.amount_cents, request.target))
++            self._db.execute("update accounts set balance = balance + ? where id = ?", (fee, FEE_ACCOUNT))
++        return fee
+--- /dev/null
++++ b/tests/test_transfers.py
+@@ -0,0 +1,40 @@
++import sqlite3
++import unittest
++
++from bank.model import TransferRequest
++from bank.transfers import FEE_ACCOUNT, InsufficientFunds, Transfers
++
++
++def bank(**balances):
++    db = sqlite3.connect(":memory:")
++    db.execute("create table accounts (id text primary key, balance int not null)")
++    for account, cents in {**balances, FEE_ACCOUNT: 0}.items():
++        db.execute("insert into accounts values (?, ?)", (account, cents))
++    db.commit()
++    return db
++
++
++def balances(db):
++    return dict(db.execute("select id, balance from accounts"))
++
++
++class TransfersTest(unittest.TestCase):
++    def test_sender_pays_amount_plus_fee(self):
++        db = bank(A=20000, B=0)
++        self.assertEqual(150, Transfers(db).execute(TransferRequest("A", "B", 10000)))
++        self.assertEqual({"A": 9850, "B": 10000, FEE_ACCOUNT: 150}, balances(db))
++
++    def test_insufficient_funds_changes_nothing(self):
++        db = bank(A=10100, B=0)
++        with self.assertRaises(InsufficientFunds):
++            Transfers(db).execute(TransferRequest("A", "B", 10000))
++        self.assertEqual({"A": 10100, "B": 0, FEE_ACCOUNT: 0}, balances(db))
++
++    def test_invalid_requests_are_refused(self):
++        for args in [("A", "B", 0), ("A", "B", -5), ("A", "A", 100)]:
++            with self.subTest(args=args), self.assertRaises(ValueError):
++                TransferRequest(*args)
++
++
++if __name__ == "__main__":
++    unittest.main()

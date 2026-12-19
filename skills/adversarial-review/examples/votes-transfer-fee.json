@@ -1,0 +1,42 @@
+{
+  "change": "transfer fee of 1.5%, rounded half up",
+  "reviewers": ["code-reviewer", "risk-reviewer", "functional-reviewer"],
+  "raw_findings": 7,
+  "claims": [
+    {"id": "F1", "file": "bank/fees.py", "line": 6, "severity": "medium",
+     "claim": "transfer_fee rounds half to even (Python's round), not half up: 300 cents pays a fee of 4 instead of 5",
+     "trigger": "transfer of 3.00, 7.00, 11.00 ... (amount * 0.015 ends in .5)",
+     "raised_by": ["code-reviewer", "functional-reviewer"],
+     "fix": "Decimal(amount) * Decimal('0.015') quantized with ROUND_HALF_UP",
+     "votes": [
+       {"refuter": "guard", "verdict": "STANDS", "evidence": ["bank/fees.py:6 return round(amount_cents * FEE_RATE)"], "reason": "no other rounding step exists"},
+       {"refuter": "reproduce", "verdict": "STANDS", "reproduced": true, "evidence": ["python -c \"from bank.fees import transfer_fee; print(transfer_fee(300))\" -> 4"], "reason": "half-up would give 5"},
+       {"refuter": "premise", "verdict": "STANDS", "evidence": ["CHANGE.md: 'rounded half up to the cent (0.5 cents always rounds up)'"], "reason": "the rule is explicit"}]},
+    {"id": "F2", "file": "bank/fees.py", "line": 6, "severity": "medium",
+     "claim": "amount * 0.015 lands just below x.5 in binary floating point, so half-cent fees round down",
+     "trigger": "any amount whose fee is an exact half cent",
+     "raised_by": ["risk-reviewer"],
+     "votes": [
+       {"refuter": "guard", "verdict": "REFUTED", "evidence": ["python -c \"print(300*0.015)\" -> 4.5"], "reason": "the product is exactly x.5; the representation error is below half an ulp"},
+       {"refuter": "reproduce", "verdict": "REFUTED", "evidence": ["python -c \"print([a*0.015 for a in (300, 700, 1100)])\" -> [4.5, 10.5, 16.5]"], "reason": "the wrong fee comes from half-to-even rounding (F1), not from the float product"},
+       {"refuter": "premise", "verdict": "INCONCLUSIVE", "evidence": [], "reason": "the claim may hold for other rates; not for 0.015 with integer cents"}]},
+    {"id": "F3", "file": "bank/transfers.py", "line": 31, "severity": "medium",
+     "claim": "the credits to the target and to BANK-FEES ignore rowcount: a missing account row commits a debit with nothing credited",
+     "trigger": "transfer to an unknown account id, or a database without the BANK-FEES row",
+     "raised_by": ["risk-reviewer", "code-reviewer"],
+     "fix": "check rowcount == 1 on both credits and raise inside the transaction",
+     "votes": [
+       {"refuter": "guard", "verdict": "STANDS", "evidence": ["bank/transfers.py:31-32 no rowcount check after the credits"], "reason": "only the debit is checked"},
+       {"refuter": "reproduce", "verdict": "STANDS", "reproduced": true, "evidence": ["python -c \"...Transfers(db).execute(TransferRequest('A','NOPE',100))...\" -> {'A': 898, 'BANK-FEES': 2} (A=1000 before): 100 cents debited and credited nowhere"], "reason": "commits with money lost"},
+       {"refuter": "premise", "verdict": "STANDS", "evidence": ["CHANGE.md: 'A transfer either happens completely or not at all'"], "reason": "contradicts the stated rule"}]},
+    {"id": "F4", "file": "bank/transfers.py", "line": 26, "severity": "high",
+     "claim": "the debit and the credits are separate statements, so a crash between them leaves the money half-moved",
+     "trigger": "exception after the debit",
+     "raised_by": ["risk-reviewer"],
+     "votes": [
+       {"refuter": "guard", "verdict": "REFUTED", "evidence": ["bank/transfers.py:25 with self._db:  # one transaction: commits at the end, rolls back on any exception"], "reason": "sqlite3's connection context manager wraps the three updates in one transaction"},
+       {"refuter": "reproduce", "verdict": "REFUTED", "evidence": ["python -m unittest tests.test_transfers -> test_insufficient_funds_changes_nothing ... ok"], "reason": "an exception inside the block leaves every balance unchanged"},
+       {"refuter": "premise", "verdict": "REFUTED", "evidence": ["Python docs, sqlite3: a Connection used as a context manager commits on success and rolls back on exception"], "reason": "the claimed failure mode cannot happen"}]}
+  ],
+  "judgement_calls": [{"file": "bank/transfers.py", "claim": "execute() now returns the fee; the docstring could say when it is charged"}]
+}

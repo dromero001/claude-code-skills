@@ -1,0 +1,118 @@
+--- /dev/null
++++ b/search/limiter.py
+@@ -0,0 +1,50 @@
++from __future__ import annotations
++
++import threading
++import time
++from typing import Callable
++
++
++class TokenBucket:
++    def __init__(self, capacity: int, rate: float, clock: Callable[[], float] = time.monotonic) -> None:
++        if capacity < 1 or rate <= 0:
++            raise ValueError("capacity must be >= 1 and rate > 0")
++        self.capacity = capacity
++        self.rate = rate
++        self._clock = clock
++        self._tokens = float(capacity)
++        self._last_refill = clock()
++        self._lock = threading.Lock()
++
++    def _refill(self) -> None:
++        elapsed = self._clock() - self._last_refill
++        self._tokens = min(self.capacity, self._tokens + elapsed * self.rate)
++
++    def try_acquire(self) -> bool:
++        with self._lock:
++            self._refill()
++            if self._tokens >= 1:
++                self._tokens -= 1
++                return True
++            return False
++
++    def retry_after(self) -> float:
++        with self._lock:
++            self._refill()
++            missing = max(0.0, 1 - self._tokens)
++            return missing / self.rate
++
++
++class Limiter:
++    """One bucket per API key."""
++
++    def __init__(self, capacity: int, rate: float, clock: Callable[[], float] = time.monotonic) -> None:
++        self._make = lambda: TokenBucket(capacity, rate, clock)
++        self._buckets: dict[str, TokenBucket] = {}
++        self._lock = threading.Lock()
++
++    def bucket(self, api_key: str) -> TokenBucket:
++        with self._lock:
++            if api_key not in self._buckets:
++                self._buckets[api_key] = self._make()
++            return self._buckets[api_key]
+--- a/search/handler.py
++++ b/search/handler.py
+@@ -1,6 +1,11 @@
+ from __future__ import annotations
+ 
++from search.limiter import Limiter
+ 
+-def handle_search(query: str, search) -> tuple[int, dict, dict]:
++
++def handle_search(limiter: Limiter, api_key: str, query: str, search) -> tuple[int, dict, dict]:
+     """Returns (status, headers, body)."""
++    bucket = limiter.bucket(api_key)
++    if not bucket.try_acquire():
++        return 429, {"Retry-After": f"{bucket.retry_after():.0f}"}, {"error": "too many requests"}
+     return 200, {}, {"results": search(query)}
+--- /dev/null
++++ b/tests/test_limiter.py
+@@ -0,0 +1,47 @@
++import threading
++import unittest
++
++from search.limiter import Limiter, TokenBucket
++
++
++class FakeClock:
++    def __init__(self):
++        self.now = 1000.0
++
++    def __call__(self):
++        return self.now
++
++
++class TokenBucketTest(unittest.TestCase):
++    def test_allows_capacity_then_rejects(self):
++        bucket = TokenBucket(3, 1.0, FakeClock())
++        self.assertEqual([True, True, True, False], [bucket.try_acquire() for _ in range(4)])
++
++    def test_retry_after_is_time_to_one_token(self):
++        bucket = TokenBucket(1, 0.5, FakeClock())
++        bucket.try_acquire()
++        self.assertAlmostEqual(2.0, bucket.retry_after())
++
++    def test_invalid_configuration_is_refused(self):
++        for capacity, rate in [(0, 1.0), (1, 0), (1, -2)]:
++            with self.subTest(capacity=capacity, rate=rate), self.assertRaises(ValueError):
++                TokenBucket(capacity, rate)
++
++    def test_concurrent_callers_never_get_more_than_capacity(self):
++        bucket = TokenBucket(50, 0.001, FakeClock())
++        granted = []
++        threads = [threading.Thread(target=lambda: granted.append(bucket.try_acquire())) for _ in range(200)]
++        for t in threads:
++            t.start()
++        for t in threads:
++            t.join()
++        self.assertEqual(50, sum(granted))
++
++    def test_one_bucket_per_key(self):
++        limiter = Limiter(1, 1.0, FakeClock())
++        self.assertIs(limiter.bucket("a"), limiter.bucket("a"))
++        self.assertIsNot(limiter.bucket("a"), limiter.bucket("b"))
++
++
++if __name__ == "__main__":
++    unittest.main()

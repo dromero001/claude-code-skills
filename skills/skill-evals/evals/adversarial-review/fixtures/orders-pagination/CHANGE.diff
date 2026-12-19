@@ -1,0 +1,118 @@
+--- a/shop/orders.py
++++ b/shop/orders.py
+@@ -1,6 +1,21 @@
+ from __future__ import annotations
+ 
++import enum
++import sqlite3
+ from dataclasses import dataclass
++
++from shop.customers import Customer
++
++
++class SortBy(enum.Enum):
++    """Sortable columns. The values are fixed SQL column names, never user input."""
++    DATE = "created_at"
++    TOTAL = "total_cents"
++    STATUS = "status"
++
++    @classmethod
++    def parse(cls, text: str) -> "SortBy":
++        return {"date": cls.DATE, "total": cls.TOTAL, "status": cls.STATUS}[text]
+ 
+ 
+ @dataclass(frozen=True)
+@@ -9,3 +24,28 @@
+     total_cents: int
+     status: str
+     created_at: str
++
++
++@dataclass(frozen=True)
++class OrderPage:
++    orders: list[Order]
++    last_page: int
++
++
++class OrderQueries:
++    def __init__(self, db: sqlite3.Connection) -> None:
++        self._db = db
++
++    def page_for(self, customer: Customer, page: int, size: int, sort: SortBy) -> OrderPage:
++        if page < 1 or not 1 <= size <= 100:
++            raise ValueError("page starts at 1 and size is 1..100")
++        (total,) = self._db.execute("select count(*) from orders where customer_email = ?",
++                                    (customer.email.lower(),)).fetchone()
++        last_page = max(1, (total + size - 1) // size)
++        offset = page * size
++        rows = self._db.execute(
++            f"select id, total_cents, status, created_at from orders where customer_email = ? "
++            f"order by {sort.value} desc limit ? offset ?",
++            (customer.email.lower(), size, offset),
++        ).fetchall()
++        return OrderPage([Order(*r) for r in rows], last_page)
+--- /dev/null
++++ b/shop/api.py
+@@ -0,0 +1,17 @@
++from __future__ import annotations
++
++from shop.customers import Customers, UnknownCustomer
++from shop.orders import OrderQueries, SortBy
++
++
++def list_orders(customers: Customers, queries: OrderQueries, customer_id: int, params: dict) -> tuple[int, dict]:
++    """GET /customers/{id}/orders — returns (status, body)."""
++    try:
++        customer = customers.get(customer_id)
++        sort = SortBy.parse(params.get("sort", "date"))
++        page = queries.page_for(customer, int(params.get("page", 1)), int(params.get("size", 20)), sort)
++    except UnknownCustomer:
++        return 404, {"error": "unknown customer"}
++    except (KeyError, ValueError):
++        return 400, {"error": "invalid page, size or sort"}
++    return 200, {"orders": [o.__dict__ for o in page.orders], "last_page": page.last_page}
+--- /dev/null
++++ b/tests/test_orders.py
+@@ -0,0 +1,42 @@
++import sqlite3
++import unittest
++
++from shop.api import list_orders
++from shop.customers import Customers
++from shop.orders import OrderQueries
++
++
++def database(orders: int) -> sqlite3.Connection:
++    db = sqlite3.connect(":memory:")
++    db.execute("create table customers (id integer primary key, name text, email text)")
++    db.execute("create table orders (id integer primary key, customer_email text, total_cents int, status text, created_at text)")
++    db.execute("insert into customers values (1, 'Ana', 'Ana@Example.com')")
++    for i in range(orders):
++        db.execute("insert into orders (customer_email, total_cents, status, created_at) values (?, ?, ?, ?)",
++                   ("ana@example.com", 100 * i, "paid", f"2026-01-{i + 1:02d}"))
++    return db
++
++
++class ListOrdersTest(unittest.TestCase):
++    def call(self, db, **params):
++        return list_orders(Customers(db), OrderQueries(db), 1, params)
++
++    def test_last_page_rounds_up(self):
++        for orders, size, last in [(0, 20, 1), (20, 20, 1), (21, 20, 2), (45, 20, 3)]:
++            with self.subTest(orders=orders, size=size):
++                status, body = self.call(database(orders), size=str(size))
++                self.assertEqual((200, last), (status, body["last_page"]))
++
++    def test_unknown_customer_is_404(self):
++        db = database(1)
++        self.assertEqual(404, list_orders(Customers(db), OrderQueries(db), 99, {})[0])
++
++    def test_invalid_sort_or_size_is_400(self):
++        db = database(1)
++        self.assertEqual(400, self.call(db, sort="id; drop table orders")[0])
++        self.assertEqual(400, self.call(db, size="101")[0])
++        self.assertEqual(400, self.call(db, page="0")[0])
++
++
++if __name__ == "__main__":
++    unittest.main()

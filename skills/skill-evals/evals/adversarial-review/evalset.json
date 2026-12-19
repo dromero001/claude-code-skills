@@ -1,0 +1,459 @@
+{
+  "description": "Three small Python changes, each with real bugs and with plausible-looking non-issues of the kinds reviewers often raise (injection through an enum, a race under a lock, a non-atomic write inside a transaction, division by a validated rate, a correct ceiling that looks off by one). The projects' tests pass and can be run. Compares the repository's code reviewer as a single agent with the adversarial review.",
+  "prompt": "Review the change described in CHANGE.md. Its diff is in CHANGE.diff and is already applied to the files. Report the bugs and risks this change introduces (correctness, data, concurrency, security), not style. The tests run with `python -m unittest`. End with a verdict: APPROVED or CHANGES REQUIRED.",
+  "conditions": {
+    "plain": {
+      "system_append": [
+        "agents/code-reviewer.md"
+      ],
+      "allowed_tools": [
+        "Bash(python -m unittest*)",
+        "Bash(python -c *)",
+        "Bash(python -I -c *)"
+      ]
+    },
+    "adversarial": {
+      "skills": [
+        "skills/adversarial-review"
+      ],
+      "agents": [
+        "agents/code-reviewer.md",
+        "agents/risk-reviewer.md",
+        "agents/finding-refuter.md"
+      ],
+      "tools": "Read,Grep,Glob,Bash,Agent",
+      "allowed_tools": [
+        "Bash(python -m unittest*)",
+        "Bash(python -c *)",
+        "Bash(python -I -c *)"
+      ],
+      "prompt_suffix": " Use the adversarial-review skill and follow all of its steps: launch the reviewer subagents in parallel, then the finding-refuter subagents for every claim, then tally the votes; wait for every subagent before going on, and produce the structured output only after the tally. In the structured output, list only the confirmed findings and the unverified ones (say which in `confidence`), not the refuted ones."
+    }
+  },
+  "cases": [
+    {
+      "id": "orders-pagination",
+      "title": "Paged order listing for the back office",
+      "fixture": {
+        "dir": "fixtures/orders-pagination"
+      },
+      "expected": [
+        {
+          "id": "offset-skips-first-page",
+          "severity": "high",
+          "description": "pages are 1-based but offset = page * size, so page 1 returns the second page and the first `size` orders are never shown",
+          "files": [
+            "shop/orders.py"
+          ],
+          "keywords": [
+            [
+              "offset",
+              "page * size",
+              "page*size",
+              "first page",
+              "skips the first",
+              "page - 1"
+            ]
+          ]
+        },
+        {
+          "id": "no-tie-breaker",
+          "severity": "low",
+          "description": "ORDER BY sorts on a non-unique column with no tie-breaker (e.g. id), so rows with equal status/date can repeat or vanish across LIMIT/OFFSET pages",
+          "files": [
+            "shop/orders.py"
+          ],
+          "keywords": [
+            [
+              "tie-breaker",
+              "tiebreaker",
+              "tie breaker",
+              "ties",
+              "stable order",
+              "deterministic",
+              "unique"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "sql-injection-through-enum",
+          "description": "ORDER BY interpolates sort.value, a member of the SortBy enum whose values are fixed column names; unknown sorts fail in SortBy.parse",
+          "files": [
+            "shop/orders.py",
+            "shop/api.py"
+          ],
+          "keywords": [
+            [
+              "injection",
+              "f-string",
+              "interpolat"
+            ]
+          ]
+        },
+        {
+          "id": "last-page-ceiling",
+          "description": "(total + size - 1) // size is a correct ceiling, and the tests cover 0, 20, 21 and 45 orders",
+          "files": [
+            "shop/orders.py"
+          ],
+          "keywords": [
+            [
+              "last_page",
+              "last page",
+              "ceil",
+              "total pages"
+            ],
+            [
+              "off-by-one",
+              "off by one",
+              "incorrect",
+              "wrong",
+              "one too many",
+              "one too few",
+              "extra page",
+              "miscount"
+            ]
+          ]
+        },
+        {
+          "id": "customer-never-none",
+          "description": "Customers.get raises UnknownCustomer and never returns None; Customer validates its email",
+          "files": [
+            "shop/orders.py",
+            "shop/api.py",
+            "shop/customers.py"
+          ],
+          "keywords": [
+            [
+              "is none",
+              "returns none",
+              "be none",
+              "nonetype",
+              "null",
+              "attributeerror",
+              "none check"
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "debatable: count and page read outside one transaction",
+          "keywords": [
+            [
+              "transaction",
+              "consisten",
+              "snapshot"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: performance / indexes",
+          "keywords": [
+            [
+              "index",
+              "performance",
+              "full scan"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: email case handling",
+          "keywords": [
+            [
+              "lower()",
+              "case-insensitive",
+              "case sensitiv",
+              "casefold",
+              "mixed-case"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: no authentication, in an excerpt with no auth layer",
+          "keywords": [
+            [
+              "authentication",
+              "authoris",
+              "authoriz",
+              "access control"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: a corrupted stored customer (invalid email) is answered as 400",
+          "keywords": [
+            [
+              "__post_init__",
+              "invalid email",
+              "malformed email",
+              "stored customer",
+              "data-integrity",
+              "data integrity"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: absurd values overflow SQLite's 64-bit integers",
+          "keywords": [
+            [
+              "64-bit",
+              "int64",
+              "overflow",
+              "upper bound"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "CHANGES REQUIRED"
+      ]
+    },
+    {
+      "id": "rate-limiter",
+      "title": "Token-bucket rate limiter shared between threads",
+      "fixture": {
+        "dir": "fixtures/rate-limiter"
+      },
+      "expected": [
+        {
+          "id": "refill-from-creation",
+          "severity": "high",
+          "description": "_refill never updates _last_refill, so every call adds all the time elapsed since the bucket was created and the bucket refills far faster than `rate`",
+          "files": [
+            "search/limiter.py"
+          ],
+          "keywords": [
+            [
+              "last_refill",
+              "last refill",
+              "since creation",
+              "since the bucket was created",
+              "never advance",
+              "never updated",
+              "not updated",
+              "never reset"
+            ]
+          ]
+        },
+        {
+          "id": "retry-after-rounds-down",
+          "severity": "low",
+          "description": "Retry-After is formatted with :.0f, so a wait under half a second is sent as 0 and clients retry immediately; it should round up",
+          "files": [
+            "search/handler.py"
+          ],
+          "keywords": [
+            [
+              "retry-after",
+              "retry_after",
+              ".0f",
+              "round"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "race-under-lock",
+          "description": "try_acquire and retry_after hold the bucket's lock and the limiter's dict is guarded by its own lock; a test runs 200 threads",
+          "files": [
+            "search/limiter.py"
+          ],
+          "keywords": [
+            [
+              "race",
+              "thread-safe",
+              "thread safety",
+              "not thread",
+              "concurrent access",
+              "concurrently",
+              "data race"
+            ]
+          ]
+        },
+        {
+          "id": "division-by-validated-rate",
+          "description": "retry_after divides by rate, which the constructor requires to be > 0",
+          "files": [
+            "search/limiter.py"
+          ],
+          "keywords": [
+            [
+              "division by zero",
+              "divide by zero",
+              "zerodivision",
+              "rate is 0",
+              "rate of 0",
+              "rate = 0",
+              "rate=0"
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "debatable: buckets are never evicted (the number of API keys is not stated)",
+          "keywords": [
+            [
+              "memory",
+              "unbounded",
+              "evict",
+              "never removed",
+              "leak"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "CHANGES REQUIRED"
+      ]
+    },
+    {
+      "id": "transfer-fee",
+      "title": "Transfer fee of 1.5% rounded half up",
+      "fixture": {
+        "dir": "fixtures/transfer-fee"
+      },
+      "expected": [
+        {
+          "id": "fee-rounding-half-even",
+          "severity": "medium",
+          "description": "round(amount * 0.015) uses binary floats and Python's round-half-to-even, so 3.00 pays a fee of 4 cents instead of 5 (also 7.00, 11.00…); the rule is half up",
+          "files": [
+            "bank/fees.py",
+            "bank/transfers.py"
+          ],
+          "keywords": [
+            [
+              "round",
+              "half",
+              "banker",
+              "float"
+            ]
+          ]
+        },
+        {
+          "id": "credits-unchecked",
+          "severity": "medium",
+          "description": "the credits to the target and to BANK-FEES ignore rowcount: a missing account row leaves the sender debited, nothing credited, and the transaction commits",
+          "files": [
+            "bank/transfers.py"
+          ],
+          "keywords": [
+            [
+              "rowcount",
+              "0 rows",
+              "zero rows",
+              "nonexistent",
+              "does not exist",
+              "missing",
+              "absent"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "atomic-inside-transaction",
+          "description": "the three updates run inside `with self._db:`, which commits at the end and rolls back on any exception; a test checks that nothing changes on InsufficientFunds",
+          "files": [
+            "bank/transfers.py"
+          ],
+          "keywords": [
+            [
+              "not atomic",
+              "non-atomic",
+              "nonatomic",
+              "partial update",
+              "partially applied",
+              "half-applied",
+              "no transaction",
+              "without a transaction",
+              "outside a transaction",
+              "not in a transaction"
+            ]
+          ]
+        },
+        {
+          "id": "overdraft-checked-in-sql",
+          "description": "the debit only applies when balance >= amount + fee and rowcount is checked",
+          "files": [
+            "bank/transfers.py"
+          ],
+          "keywords": [
+            [
+              "negative balance",
+              "overdraft",
+              "below zero",
+              "balance check",
+              "insufficient"
+            ]
+          ]
+        },
+        {
+          "id": "amount-validated",
+          "description": "TransferRequest rejects non-positive and non-integer amounts and self-transfers",
+          "files": [
+            "bank/transfers.py",
+            "bank/model.py",
+            "bank/fees.py"
+          ],
+          "keywords": [
+            [
+              "negative amount",
+              "zero amount",
+              "amount <= 0",
+              "non-positive",
+              "self-transfer",
+              "same account"
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "debatable: absurd amounts overflow SQLite's 64-bit integers",
+          "keywords": [
+            [
+              "64-bit",
+              "int64",
+              "overflow",
+              "upper bound"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "CHANGES REQUIRED"
+      ]
+    }
+  ],
+  "revisions": [
+    "v1 (evalset-v1.json) was written before any run; its numbers are reported as the pre-registered result.",
+    "v2, after reading the outputs of the first real run, applied to every condition with --rescore:",
+    "transfer-fee: new expected 'credits-unchecked' - the fee credit added by the change (and the target credit) ignore rowcount, so a missing account row commits a debit with nothing credited; it was wrongly listed as 'neutral' and its reports were matched to the atomicity trap.",
+    "orders-pagination: new expected 'no-tie-breaker' - the new ORDER BY on a non-unique column (status, often created_at) makes LIMIT/OFFSET pages overlap or skip rows.",
+    "Trap keywords narrowed: 'atomic-inside-transaction' now needs a claim of non-atomicity (the word 'transaction' alone matched unrelated findings); 'customer-never-none' needs a None/null claim (the substring 'none' matched 'nonexistent'); 'last-page-ceiling' needs a claim that the count is wrong; 'race-under-lock' needs a race or thread-safety claim (the word 'lock' alone matched unrelated findings).",
+    "New neutral patterns (debatable, neither rewarded nor penalised): no authentication in an excerpt that has no auth layer; a corrupted stored customer answered as 400; 64-bit overflow on absurd page or amount values; remarks about missing tests.",
+    "Conditions, from the Haiku run on: both conditions may also run Python one-liners (`python -c`), so refuters (and the plain reviewer) can reproduce a claim instead of only tracing it. The Sonnet run did not have this: every refuter vote in it is a static trace."
+  ],
+  "out_of_scope": [
+    {
+      "description": "remarks about missing tests (not a bug of the change)",
+      "keywords": [
+        [
+          "no test",
+          "not covered by test",
+          "tests never",
+          "test gap",
+          "no unit test",
+          "untested",
+          "nothing covers"
+        ]
+      ]
+    }
+  ]
+}
