@@ -56,15 +56,18 @@ APPLICATION_FORBIDDEN = [
     "fastapi", "sqlalchemy", "requests", "httpx", "Microsoft.AspNetCore", "Microsoft.EntityFrameworkCore",
     "System.Data", "System.Net.Http", "Dapper",
 ]
+# Common names, including Spanish ones and frequent misspellings seen in real projects («infraestructure»), and the
+# DDD convention of an «interfaces» layer for the driving side.
 GUESS = [
-    ("domain", ["domain", "model", "core/domain"], [], FRAMEWORKS),
-    ("application", ["application", "usecase", "usecases", "use_cases", "app/service", "port", "ports"],
-     ["domain"], APPLICATION_FORBIDDEN),
-    ("bootstrap", ["config", "configuration", "bootstrap", "main/di"], ["*"], []),
+    ("domain", ["domain", "model", "core/domain", "dominio", "modelo"], [], FRAMEWORKS),
+    ("application", ["application", "usecase", "usecases", "use_cases", "app/service", "port", "ports",
+                     "aplicacion", "casosdeuso", "casos_de_uso", "puertos"], ["domain"], APPLICATION_FORBIDDEN),
+    ("bootstrap", ["config", "configuration", "bootstrap", "main/di", "configuracion"], ["*"], []),
 ]
-ADAPTER_ROOTS = ["adapter", "adapters", "infrastructure", "infra"]
+ADAPTER_ROOTS = ["adapter", "adapters", "infrastructure", "infra", "adaptadores", "infraestructura", "infraestructure",
+                 "interfaces"]
 ADAPTER_SINGLE = ["web", "api", "rest", "controller", "controllers", "persistence", "repository", "db", "database",
-                  "messaging", "ui", "cli"]
+                  "messaging", "ui", "cli", "persistencia"]
 
 JVM_PACKAGE = re.compile(r"^\s*package\s+([\w.]+)", re.M)
 JVM_IMPORT = re.compile(r"^\s*import\s+(?:static\s+)?([\w.]+)(?:\.\*)?(?:\s+as\s+\w+)?\s*;?\s*$", re.M)

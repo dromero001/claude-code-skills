@@ -82,7 +82,9 @@ python scripts/check_layers.py <project> --show-unassigned  # files that belong 
 
 Without a config it recognises the usual names: `domain`/`model`; `application`/`usecase(s)`/`port(s)`;
 `adapter(s)`/`infrastructure`/`infra` — **one layer per adapter subfolder**, so adapter-to-adapter calls show up —
-plus `web`/`api`/`persistence`/`controller`…; and `config`/`bootstrap`. Test folders are excluded.
+plus `web`/`api`/`persistence`/`controller`…; and `config`/`bootstrap`. It also knows Spanish names
+(`dominio`, `aplicacion`, `casos_de_uso`, `puertos`, `adaptadores`, `infraestructura`), the common misspelling
+`infraestructure` and the DDD `interfaces` layer for the driving side. Test folders are excluded.
 
 ### Configuration
 
@@ -123,9 +125,9 @@ jobs:
 
 ### Tested
 
-`scripts/test_check_layers.py` (13 tests, `python -m unittest -v`) builds small projects in every supported language
+`scripts/test_check_layers.py` (14 tests, `python -m unittest -v`) builds small projects in every supported language
 — healthy and broken — and checks each kind of violation, test-folder exclusion, explicit configs, the guessed
-config round trip and exact line numbers.
+config round trip, Spanish and DDD folder names, and exact line numbers.
 
 ## The review
 

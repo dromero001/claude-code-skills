@@ -167,6 +167,21 @@ class CSharp(unittest.TestCase):
         self.assertEqual(kinds(root), [("Invoice.cs", "forbidden")])
 
 
+class Names(unittest.TestCase):
+    def test_spanish_names_misspellings_and_a_ddd_interfaces_layer_are_recognised(self):
+        root = project({
+            "src/main/kotlin/acme/dominio/Producto.kt": "package acme.dominio\n\nclass Producto\n",
+            "src/main/kotlin/acme/aplicacion/Listar.kt": "package acme.aplicacion\n\nimport acme.dominio.Producto\n",
+            "src/main/kotlin/acme/infraestructure/persistence/Repo.kt":
+                "package acme.infraestructure.persistence\n\nimport acme.dominio.Producto\n",
+            "src/main/kotlin/acme/interfaces/rest/Api.kt":
+                "package acme.interfaces.rest\n\nimport acme.infraestructure.persistence.Repo\n",
+        })
+        violations, unassigned, counts = check_layers.scan(root, check_layers.guess_config(root))
+        self.assertEqual(unassigned, [])
+        self.assertEqual([(os.path.basename(v[0]), v[2]) for v in violations], [("Api.kt", "adapter-to-adapter")])
+
+
 class Config(unittest.TestCase):
     def test_an_explicit_config_and_a_recorded_trade_off(self):
         root = project({
