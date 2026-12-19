@@ -1,0 +1,7 @@
+{
+  "sources": {
+    "decision": ["architecture/decisions/**"],
+    "design": ["docs/**", "handbook/**", "**/DESIGN.md"]
+  },
+  "exclude": ["docs/archive/**", "docs/meeting-notes/**"]
+}

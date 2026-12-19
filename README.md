@@ -75,6 +75,25 @@ repository only configures it, it does not include its code.
 - On Windows, if Claude Code cannot start `npx` directly, use CodeGraph's own installer instead
   (`npx @colbymchenry/codegraph`), which configures the server for you.
 
+### Project knowledge: an MCP server of your own decisions
+
+**[`project-knowledge`](mcp/project-knowledge/README.md)** — agents ignore decisions they cannot find. This MCP
+server (Python standard library, nothing to install) indexes a project's ADRs, design documents, glossary, binding
+rules and changelog, and gives Claude seven tools to use them while it works: `search_knowledge` (BM25 with a
+Spanish/English stemmer, every result cited as `path:lines`), `get_decision`, `list_decisions`, `define_term`,
+`check_terms` (flags words the glossary says to avoid), `project_rules` and `what_changed`. It speaks the current MCP
+specification (2026-07-28) and the classic `initialize` handshake, and ships 92 tests including a real stdio
+protocol test.
+
+```console
+$ python mcp/project-knowledge/server.py --root sepa-ledger --search "what happens if a payment file is exported twice"
+1. [ADR-0007 · accepted] docs/adr/0007-store-then-deliver-payment-files.md:6-13 — Store payment messages in the
+   transaction, deliver their files after commit > Context
+```
+
+The plugin starts it with `${PYTHON:-python3}`: on Windows set `PYTHON=python` (or `py`) in your environment.
+[Read more →](mcp/project-knowledge/README.md)
+
 ## A typical flow
 
 1. `clarify-first` until nothing is open → `domain-glossary` for the vocabulary → `brief-scope` on the proposal → `task-plan`.

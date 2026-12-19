@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "project-knowledge": {
+      "command": "python3",
+      "args": ["tools/project-knowledge/server.py", "--root", "."]
+    }
+  }
+}

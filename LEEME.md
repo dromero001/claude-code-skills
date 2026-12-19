@@ -71,6 +71,15 @@ proyecto aparte: este repositorio solo lo configura, no incluye su código.
 - En Windows, si Claude Code no consigue arrancar `npx` directamente, usa el instalador del propio CodeGraph
   (`npx @colbymchenry/codegraph`), que configura el servidor por ti.
 
+### Conocimiento del proyecto: un servidor MCP con tus propias decisiones
+
+**[`project-knowledge`](mcp/project-knowledge/README.md)**: los agentes ignoran las decisiones que no encuentran. Este
+servidor MCP (Python estándar, nada que instalar) indexa las ADR, los documentos de diseño, el glosario, las reglas y
+el changelog de un proyecto, y da a Claude siete herramientas para consultarlos mientras trabaja: búsqueda BM25 con
+stemmer español/inglés y cita `fichero:líneas`, decisiones, términos del glosario (y las palabras que hay que evitar),
+reglas del proyecto y cambios recientes. Habla la especificación MCP vigente (2026-07-28) y el `initialize` clásico, y
+trae 92 tests. En Windows define `PYTHON=python` (o `py`) para que el plugin lo arranque.
+
 ## Un flujo típico
 
 1. `clarify-first` hasta que no quede nada abierto → `domain-glossary` para el vocabulario → `brief-scope` sobre la propuesta → `task-plan`.
