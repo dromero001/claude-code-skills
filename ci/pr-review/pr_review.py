@@ -40,6 +40,7 @@ MARKER_PREFIX = "<!-- pr-review:sticky"
 BOT_LOGIN = "github-actions[bot]"
 MAX_COMMENT_CHARS = 60000
 USER_AGENT = "pr-review-ci/" + TOOL_VERSION
+README_URL = "https://github.com/dromero001/claude-code-skills/blob/v%s/ci/pr-review/README.md#use-it" % TOOL_VERSION
 DEFAULT_SKIP = ["*.lock", "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "Cargo.lock", "poetry.lock",
                 "gradle/wrapper/*", "*.min.js", "*.min.css", "*.svg", "*.snap"]
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
@@ -519,8 +520,8 @@ def render_comment(scan, ai, checklist, triage=None, triage_note=None, run_url=N
         out.append("**AI review:** turned off (`ai-review: false`).")
     elif status == "no-key":
         out.append("**AI review:** skipped: no API key. The caller passes none in `ai-api-key`, or the secret it "
-                   "names is empty or missing (for example `GROQ_API_KEY` not created yet). See the workflow's "
-                   "README to enable it.")
+                   "names is empty or missing (for example `GROQ_API_KEY` not created yet). [How to enable it](%s)."
+                   % README_URL)
     elif status == "nothing":
         out.append("**AI review:** nothing to review (no added lines in reviewable files).")
     else:
