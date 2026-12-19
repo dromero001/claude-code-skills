@@ -14,14 +14,21 @@ Input:
                             "evidence": ["python -c ... -> ids [21..40] for page=1"], "reason": "..."}]}],
      "judgement_calls": [{"file": "...", "claim": "...", "raised_by": ["code-reviewer"]}]}
 
+A vote may also say ACCEPTED (the fact is true, but the specification, an ADR or the change's own documents accept
+it) and may carry "narrowed": how the claim really holds when it is narrower than written. A claim may carry
+"latent": true when step 3 found no trigger reachable today.
+
 Rules (the same ones SKILL.md states, applied mechanically):
-- A REFUTED vote without evidence counts as INCONCLUSIVE: disproving needs a guard, a test or an output.
-- `reproduced: true` without evidence counts as not reproduced.
-- REFUTED by a strict majority of the votes          -> REFUTED.
-- Every vote STANDS and at least one reproduced it    -> CONFIRMED, confidence HIGH.
-- A strict majority STANDS                            -> CONFIRMED, confidence MEDIUM.
-- Anything else (split, inconclusive, no votes)       -> UNVERIFIED, confidence LOW (reported, not hidden).
-Verdict: CHANGES REQUIRED when a confirmed claim has severity high or medium; otherwise APPROVED.
+- A REFUTED or ACCEPTED vote without evidence counts as INCONCLUSIVE: it needs a guard, a document or an output.
+- `reproduced: true` counts only with evidence and only from the reproduce angle (guard and premise do not run it).
+- REFUTED by a strict majority of the votes                        -> REFUTED.
+- An ACCEPTED vote and a strict majority of STANDS + ACCEPTED      -> ACCEPTED (true but allowed; reported apart).
+- Every vote STANDS and the reproduce angle reproduced it          -> CONFIRMED, confidence HIGH.
+- A strict majority STANDS                                         -> CONFIRMED, confidence MEDIUM.
+- Anything else (split, inconclusive, no votes)                    -> UNVERIFIED, confidence LOW (reported, not hidden).
+- A STANDS vote with "narrowed" caps the confidence at MEDIUM; a confirmed claim labelled latent becomes LATENT.
+Verdict: CHANGES REQUIRED when a CONFIRMED claim has severity high or medium; otherwise APPROVED. ACCEPTED, LATENT
+and UNVERIFIED claims are reported and never block.
 Python 3.9+, standard library only.
 """
 
@@ -31,22 +38,27 @@ import argparse
 import json
 import sys
 
-VERDICTS = ("REFUTED", "STANDS", "INCONCLUSIVE")
+VERDICTS = ("REFUTED", "STANDS", "ACCEPTED", "INCONCLUSIVE")
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
+NON_RUNNING_ANGLES = ("guard", "premise")
 
 
 def normalise_vote(vote: dict) -> dict:
     verdict = str(vote.get("verdict", "")).strip().upper().replace(" ", "_")
-    verdict = {"NOT_REFUTED": "STANDS", "CONFIRMED": "STANDS", "UPHELD": "STANDS"}.get(verdict, verdict)
+    verdict = {"NOT_REFUTED": "STANDS", "CONFIRMED": "STANDS", "UPHELD": "STANDS",
+               "TRUE_BUT_ACCEPTED": "ACCEPTED"}.get(verdict, verdict)
     if verdict not in VERDICTS:
         verdict = "INCONCLUSIVE"
     evidence = [e for e in (vote.get("evidence") or []) if str(e).strip()]
     note = ""
-    if verdict == "REFUTED" and not evidence:
-        verdict, note = "INCONCLUSIVE", "refutation without evidence ignored"
-    return {"refuter": vote.get("refuter", ""), "verdict": verdict, "evidence": evidence,
-            "reproduced": bool(vote.get("reproduced")) and bool(evidence), "reason": vote.get("reason", ""),
-            "note": note}
+    if verdict in ("REFUTED", "ACCEPTED") and not evidence:
+        note = ("refutation" if verdict == "REFUTED" else "acceptance") + " without evidence ignored"
+        verdict = "INCONCLUSIVE"
+    refuter = str(vote.get("refuter", ""))
+    reproduced = bool(vote.get("reproduced")) and bool(evidence) and refuter.lower() not in NON_RUNNING_ANGLES
+    narrowed = str(vote.get("narrowed") or "").strip() if verdict == "STANDS" else ""
+    return {"refuter": refuter, "verdict": verdict, "evidence": evidence, "reproduced": reproduced,
+            "reason": vote.get("reason", ""), "narrowed": narrowed, "note": note}
 
 
 def decide(claim: dict) -> dict:
@@ -54,16 +66,25 @@ def decide(claim: dict) -> dict:
     n = len(votes)
     refuted = sum(v["verdict"] == "REFUTED" for v in votes)
     stands = sum(v["verdict"] == "STANDS" for v in votes)
+    accepted = sum(v["verdict"] == "ACCEPTED" for v in votes)
+    narrowed = next((v["narrowed"] for v in votes if v["narrowed"]), "")
     if n and refuted * 2 > n:
         status, confidence = "REFUTED", None
-    elif n and stands == n and any(v["reproduced"] for v in votes):
+    elif accepted and (stands + accepted) * 2 > n:
+        status, confidence = "ACCEPTED", None
+    elif n and stands == n and any(v["reproduced"] for v in votes) and not narrowed:
         status, confidence = "CONFIRMED", "HIGH"
     elif n and stands * 2 > n:
         status, confidence = "CONFIRMED", "MEDIUM"
     else:
         status, confidence = "UNVERIFIED", "LOW"
+    if status == "CONFIRMED" and claim.get("latent"):
+        status = "LATENT"
+    inconclusive = n - stands - refuted - accepted
+    counts = f"{stands} stand · {refuted} refuted · " + (f"{accepted} accepted · " if accepted else "") + \
+        f"{inconclusive} inconclusive"
     return {**{k: v for k, v in claim.items() if k != "votes"}, "votes": votes, "status": status,
-            "confidence": confidence, "tally": f"{stands} stand · {refuted} refuted · {n - stands - refuted} inconclusive"}
+            "confidence": confidence, "narrowed": narrowed, "tally": counts}
 
 
 def tally(doc: dict) -> dict:
@@ -76,7 +97,7 @@ def tally(doc: dict) -> dict:
             "raw_findings": doc.get("raw_findings"), "claims": claims,
             "judgement_calls": doc.get("judgement_calls", []),
             "counts": {"claims": len(claims), "confirmed": count("CONFIRMED"), "refuted": count("REFUTED"),
-                       "unverified": count("UNVERIFIED")},
+                       "unverified": count("UNVERIFIED"), "accepted": count("ACCEPTED"), "latent": count("LATENT")},
             "verdict": "CHANGES REQUIRED" if blocking else "APPROVED"}
 
 
@@ -107,6 +128,8 @@ def markdown(result: dict) -> str:
                   c.get("claim", ""), ""]
         if c.get("trigger"):
             lines += [f"- Trigger: {c['trigger']}"]
+        if c.get("narrowed"):
+            lines += [f"- Holds only: {c['narrowed']}"]
         lines += [f"- Votes: {c['tally']}" + (" (reproduced)" if any(v["reproduced"] for v in c["votes"]) else ""),
                   f"- Evidence: {_best_evidence(c, 'STANDS') or 'see votes'}",
                   f"- Raised by: {', '.join(c.get('raised_by', [])) or 'n/a'}"]
@@ -118,6 +141,19 @@ def markdown(result: dict) -> str:
         lines += ["## Unverified (split or inconclusive — check by hand)", ""]
         lines += [f"- {c.get('id', '')} [{c.get('severity', '?')}] `{_loc(c)}` — {c.get('claim', '')} ({c['tally']})"
                   for c in unverified]
+        lines.append("")
+    accepted = [c for c in result["claims"] if c["status"] == "ACCEPTED"]
+    if accepted:
+        lines += ["## True but accepted (the specification, an ADR or the change's documents allow it)", ""]
+        lines += [f"- {c.get('id', '')} [{c.get('severity', '?')}] `{_loc(c)}` — {c.get('claim', '')}"
+                  + (f" ({_best_evidence(c, 'ACCEPTED')})" if _best_evidence(c, "ACCEPTED") else "")
+                  for c in accepted]
+        lines.append("")
+    latent = [c for c in result["claims"] if c["status"] == "LATENT"]
+    if latent:
+        lines += ["## Latent (the mechanism is real, but no trigger reaches it today)", ""]
+        lines += [f"- {c.get('id', '')} [{c.get('severity', '?')}] `{_loc(c)}` — {c.get('claim', '')} ({c['tally']})"
+                  for c in latent]
         lines.append("")
     refuted = [c for c in result["claims"] if c["status"] == "REFUTED"]
     lines += ["## Refuted", ""]
@@ -151,7 +187,12 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    text = sys.stdin.read() if args.votes == "-" else open(args.votes, encoding="utf-8").read()
+    # Read stdin as UTF-8 bytes: the console code page (cp1252 on many Windows machines) would garble the evidence.
+    stdin = getattr(sys.stdin, "buffer", None)
+    if args.votes != "-":
+        text = open(args.votes, encoding="utf-8-sig").read()
+    else:
+        text = stdin.read().decode("utf-8-sig") if stdin is not None else sys.stdin.read()
     result = tally(json.loads(text))
     print(json.dumps(result, indent=1, ensure_ascii=False) if args.json else markdown(result), end="")
     return 0

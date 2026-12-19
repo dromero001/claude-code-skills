@@ -10,15 +10,20 @@ already rules out, the "SQL injection" through an enum, the "race" under a lock.
 time and teaches them to skim the review. This skill keeps the reviewers' breadth and removes their false alarms by
 making every finding survive an attempt to disprove it **against the code**, by agents that did not write it.
 
-Cost: reviewers + about three refuters per claim — measured at 15–25× the tokens of a single reviewer on small
-changes (README, *Measured*). Use it where a wrong finding is expensive; for a quick look, a single reviewer is
-enough.
+Cost: reviewers + one to three refuters per claim — measured at 14–25× the tokens of a single reviewer on small
+changes (README, *Measured*). Every subagent carries a fixed context of tens of thousands of tokens, so the price
+follows the **number of agents**, not the size of the claims. Use it where a wrong finding is expensive; for a quick
+look, a single reviewer is enough.
 
 ## 1. Scope the change
 
 Settle what is under review before launching anything: the diff (`git diff <base>..HEAD`, or the patch or file list
 you were given), the change's description or specification, and the project's `CLAUDE.md`/`README` and decision
 records (ADRs). Write the scope in two lines; every brief below starts with it.
+
+Then run the project's existing tests once (read-only, the command the project documents) and add the result — passed,
+failed with which tests, or could not run and why — to the scope. On real changes, the false alarms came from
+reviewers who wrote before the tests had answered.
 
 ## 2. Review in parallel
 
@@ -47,31 +52,48 @@ start a general-purpose subagent with the reviewer's question as its brief. Add 
 - Number the claims `F1…Fn` and rewrite any vague finding as a falsifiable sentence with a trigger ("`page_for`
   skips the first `size` orders when `page=1`", not "pagination looks wrong"). A finding that cannot be made
   falsifiable is a judgement call, not a claim.
+- Split compound claims: "X happens, and no test covers X" is two claims, because the second half can stand while
+  the first is refuted.
+- Check the trigger starts somewhere that exists **today**: an entry point, a caller or input the project accepts
+  now. If it needs a caller, a value or a data size that no current path produces, keep the claim but label it
+  `latent` — it is reported apart and never blocks.
 - Do **not** pre-filter claims you believe are wrong; that is the refuters' job, and your belief is not evidence.
 
 ## 4. Refute
 
-For each claim, launch **three `finding-refuter` subagents in parallel**, one per angle — `guard` (what prevents
-the trigger), `reproduce` (run or trace it), `premise` (is the code reachable, does the library behave like that,
-does the spec or an ADR allow it). Launch all claims' refuters together, in the foreground, and wait for every
-vote before tallying. Each refuter gets the claim, its trigger and its angle — not the reviewer's reasoning and not
-the other refuters' votes — and returns `REFUTED`, `STANDS` or `INCONCLUSIVE` with evidence. With more than 10
-claims, give low-severity claims a single `guard` refuter.
+Launch `finding-refuter` subagents by the claim's severity — each on one angle: `guard` (code that prevents the
+trigger), `reproduce` (run or trace it), `premise` (is the trigger reachable today, does the pinned library version
+behave like that, does the spec, an ADR or the change's documents allow it):
+
+| Severity | Refuters |
+|---|---|
+| high | three: `guard`, `reproduce`, `premise` |
+| medium | two: `reproduce`, `premise` |
+| low | one: `premise` |
+
+On real changes, one refuter per low claim gave the same statuses as three at a third of the cost. Launch all
+claims' refuters together, in the foreground, and wait for every vote before tallying. Each refuter gets the scope
+(with the test result), the claim, its trigger and its angle — not the reviewer's reasoning and not the other
+refuters' votes — and returns `REFUTED`, `STANDS`, `ACCEPTED` (true, but a document allows it) or `INCONCLUSIVE`
+with evidence, plus `narrowed` when the claim holds only in a narrower case than written.
 
 Never vote yourself, never re-run refuters on a claim to get a different result, and never drop a claim because
 its refuters were inconclusive.
 
 ## 5. Tally
 
-The rules, applied by `scripts/tally.py` — pipe the votes into it as a single command, without a `cd` in front, so a
-permission rule for the script matches: `python <this skill>/scripts/tally.py - <<'JSON'` … `JSON` (the input
-format is in the script's header):
+The rules, applied by `scripts/tally.py` — write the votes to a JSON file and run
+`python <this skill>/scripts/tally.py <votes.json>` as a single command, without a `cd` in front, so a permission rule
+for the script matches (stdin with `-` also works; the input format is in the script's header):
 
-- A `REFUTED` vote without evidence (a quoted guard with `path:line`, a command output, a document passage)
-  counts as `INCONCLUSIVE`.
+- A `REFUTED` or `ACCEPTED` vote without evidence (a quoted guard with `path:line`, a command output, a document
+  passage) counts as `INCONCLUSIVE`.
 - **Refuted** when a strict majority of the votes refute it.
-- **Confirmed, HIGH** when every vote stands and at least one refuter reproduced it.
+- **True but accepted** when a vote shows a document that allows it and a strict majority stands or accepts it.
+- **Confirmed, HIGH** when every vote stands and the `reproduce` refuter reproduced it; any `narrowed` vote caps
+  the confidence at MEDIUM and the report says how the claim really holds.
 - **Confirmed, MEDIUM** when a strict majority stands.
+- **Latent** when a claim labelled `latent` in step 3 is confirmed: real mechanism, no trigger today.
 - **Unverified, LOW** otherwise (split or inconclusive): reported in its own section, never silently dropped.
 
 If the script cannot be run, apply the same rules by hand and say so in the report.
@@ -89,6 +111,8 @@ Reviewers: <names> · <n> raw findings → <n> claims → **<n> confirmed**, <n>
 - Trigger: <input>  · Votes: 3 stand · 0 refuted (reproduced)  · Evidence: <command → output>  · Fix: <smallest fix>
 
 ## Unverified (split or inconclusive — check by hand)
+## True but accepted (the specification, an ADR or the change's documents allow it)
+## Latent (the mechanism is real, but no trigger reaches it today)
 ## Refuted
 | Claim | Raised by | Why it does not hold | Votes |
 ## Judgement calls (not refutable, not blocking; three at most)
@@ -96,9 +120,9 @@ Reviewers: <names> · <n> raw findings → <n> claims → **<n> confirmed**, <n>
 Verdict: APPROVED · or · CHANGES REQUIRED
 ```
 
-`CHANGES REQUIRED` when a confirmed claim has severity high or medium. The refuted table is part of the value: it
-tells the author which plausible-looking problems were checked and why they do not apply. Write the report in the
-language of the request.
+`CHANGES REQUIRED` only when a **confirmed** claim has severity high or medium; accepted, latent and unverified
+claims are reported and never block. The refuted table is part of the value: it tells the author which
+plausible-looking problems were checked and why they do not apply. Write the report in the language of the request.
 
 ## Rules
 
@@ -117,4 +141,6 @@ language of the request.
 - A refuter's `REFUTED` is a general argument ("this is a common pattern", "the framework handles it") with no file
   and line.
 - You merged two different mechanisms into one claim to make the list shorter.
+- A confirmed claim's own text says "a future caller", "if someone passes" or "latent": it needed the `latent`
+  label in step 3.
 - A finding disappeared between the reviewers' output and the report without appearing in the refuted table.

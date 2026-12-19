@@ -60,13 +60,17 @@ Real runs, 19/12/2026, two repeats per case (cost = API-equivalent reported by t
 | `structural-review`, Haiku, without → with the skill | 1.00 → 1.00 | 0.80 → 0.86 | 0.89 → 0.92 |
 | `adversarial-review` vs plain, set built to provoke false alarms, Haiku | 1.00 → 1.00 | 0.88 → 0.38 | 0.93 → 0.55 |
 | `adversarial-review` vs plain, set built to provoke false alarms, Sonnet | 1.00 → 1.00 | 0.88 → 0.80 | 0.93 → 0.88 |
+| `adversarial-review` 2.5 → 2.6 (changes from two real reviews), same set, Haiku | 1.00 → 1.00 | 0.38 → 0.50 | 0.55 → 0.63 |
 
 The tuned edit had zero false positives in all 20 runs, held-out cases included — so it was applied to
 `hexagonal-check`. `structural-review` sits at a ceiling: without it both models already find almost every planted
 structural problem, and the gains (steadier verdicts, slightly fewer false alarms) are about the size of the
 run-to-run spread. The adversarial results are published as measured: on a second set built to make a single
 reviewer raise false alarms, plain review took the bait once in 16 runs per model, while Haiku's refuters *confirmed*
-planted false alarms — more breadth, not more precision, at 14–22× the cost.
+planted false alarms — more breadth, not more precision, at 14–22× the cost. Version 2.6 took what two real reviews
+taught (tests before reviewing, refuters by severity, latent and accepted claims, a tally fix): on the same set its
+verdict accuracy rose from 0.38 to 0.69 with 39% fewer subagents, but it is still below plain review (precision 0.50
+vs 0.88) at 17× the cost.
 
 ### Architecture
 

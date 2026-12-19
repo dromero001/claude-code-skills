@@ -205,6 +205,37 @@ none to remove, and a weaker model's refuters confirm what they are shown. What 
 of real edge cases, each with a reproduction or a trace — at 14–22× the cost, and its verdict should not be read as
 "the change is wrong" when the confirmed claims are peripheral.
 
+### 2.6: what two real reviews suggested, measured on the same set
+
+The skill was then run on two real changes (a metrics PR of a Java/Spring service and a hexagonal refactor of a
+Kotlin service; read-only): 19 raw findings, 14 claims, 42 refuters, everything that survived was low severity, and
+one refuter per claim would have given the same statuses. The notes from those runs became version 2.6:
+
+- **Tests first:** the project's tests run once before the reviewers start, and every brief carries the result (both
+  false alarms on the real changes came from reviewers who wrote before the tests had answered).
+- **Refuters by severity:** high three, medium two, low one (the `premise` angle, which also checks reachability).
+- **Claims:** compound claims are split; a claim whose trigger no current path reaches is labelled `latent`, reported
+  apart and never blocks. Unlike the rejected tune above, latent claims are kept and still refuted, not dropped.
+- **Refuter:** stays in its angle, reads the library version the project pins, votes `ACCEPTED` (with the passage)
+  when a document allows a true behaviour, and fills `narrowed` when the claim holds only in a narrower case.
+- **`tally.py`:** new statuses *true but accepted* and *latent* (neither blocks), `narrowed` caps the confidence at
+  MEDIUM, only the `reproduce` angle can mark a claim reproduced, and stdin is read as UTF-8 (it was decoded with the
+  Windows console code page, which garbled every em dash in the evidence). 22 tests.
+
+Haiku, hard set, ground truth v2, 2 repeats ([results](../skill-evals/results/adversarial-review-hard/haiku-skill-2.6/)):
+
+| Condition | Recall | Precision | F1 | Planted false alarms / case | Verdict | Cost / repeat | Subagents / repeat |
+|---|---|---|---|---|---|---|---|
+| plain review | 1.00 | 0.88 ± 0.18 | 0.93 ± 0.10 | 0.06 | 0.81 | $0.03 | 0 |
+| adversarial 2.5 | 1.00 | 0.38 | 0.55 | 0.50 | 0.38 | $0.67 | 188 |
+| adversarial **2.6** | 1.00 | 0.50 ± 0.35 | 0.63 ± 0.32 | 0.4 | **0.69** | **$0.52** | **114** |
+
+Better on every line than 2.5 — the verdict most clearly (0.38 → 0.69), with 39% fewer subagents and 22% less cost —
+but the precision gain is inside a wide spread over two repeats, and 2.6 is **still below plain review** on every
+quality metric at 17× its cost. Haiku's refuters still confirmed the unchecked header line, and the held-out
+`payment-retries` change still drew 1.5 false positives per run. The conclusion above stands; 2.6 makes the method
+cheaper and its verdict less misleading, not more precise than a single reviewer.
+
 ## Use it
 
 As part of the plugin, ask for it by name: *"run an adversarial review of this branch against main"*. It uses the
@@ -213,12 +244,12 @@ plugin's `code-reviewer`, `risk-reviewer`, `functional-reviewer` and `finding-re
 folder into `.claude/skills/`).
 
 `scripts/tally.py` is Python 3.9+, standard library only, and is tested (`python -m unittest` in `scripts/`,
-12 tests: every vote rule, evidence-less refutations, verdict spellings, ordering, the verdict, the Markdown report
-and the stdin CLI).
+22 tests: every vote rule, evidence-less refutations and acceptances, accepted, latent and narrowed claims, which
+angle may reproduce, verdict spellings, ordering, the verdict, the Markdown report and the stdin CLI in UTF-8).
 
 ## Limits
 
-- **Cost and time.** Reviewers plus about three refuters per claim: several times the tokens of one reviewer. Use it
+- **Cost and time.** Reviewers plus one to three refuters per claim: many times the tokens of one reviewer. Use it
   where a wrong finding is expensive (a release, a risky migration, a review someone else must act on), not on every
   small commit.
 - **Correlated refuters.** The refuters are the same model as the reviewers. Different angles and isolated briefs
@@ -256,3 +287,10 @@ sola vez en 16 ejecuciones con cada modelo; con Sonnet la refutación funcionó 
 con Haiku los refutadores *confirmaron* ocho falsas alarmas sembradas. Además, los hallazgos periféricos confirmados
 convierten cambios sanos en «CHANGES REQUIRED». Coste: 14 a 22 veces más. Una ronda de ajuste (exigir que el
 disparador sea alcanzable hoy) mejoró el entrenamiento, pero se rechazó por una regresión en un caso reservado.
+
+La versión 2.6 aplica lo aprendido al usarla en dos cambios reales: ejecutar las pruebas antes de revisar, refutadores
+según la severidad (3, 2 o 1), separar las afirmaciones compuestas, marcar como «latente» lo que hoy no puede pasar,
+el voto «cierto pero aceptado» cuando un documento lo permite y el arreglo de `tally.py` con la codificación de
+Windows. Medida con Haiku en el conjunto difícil: mejora en todo respecto a la 2.5 —sobre todo el veredicto, de 0,38 a
+0,69— con un 39 % menos de subagentes y un 22 % menos de coste, pero la precisión (0,38 → 0,50) se mueve dentro de
+una dispersión amplia y sigue por debajo de la revisión simple (0,88), que cuesta 17 veces menos.
