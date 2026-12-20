@@ -43,7 +43,7 @@ Each run gets a fresh temporary copy of the fixture and a `claude -p` session wi
 servers or installed skills; the skill under test is injected for that one call (its SKILL.md appended to the system
 prompt, its folder added read-only, its scripts pre-approved). Commands that change files are denied. Conditions
 default to `baseline` vs `with-skill`; a set can define others (subagents from `agents/*.md`, extra system text,
-tools). Use at least two repeats: the report gives mean ± standard deviation (min–max) per metric, and a difference
+tools, an MCP server of its own through `mcp_config`). Use at least two repeats: the report gives mean ± standard deviation (min–max) per metric, and a difference
 smaller than the spread is not a difference.
 
 A run that failed for a reason outside the agent (the account's usage limit, a timeout of the machine) is not a

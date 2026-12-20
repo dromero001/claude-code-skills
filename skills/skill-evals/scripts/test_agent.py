@@ -50,6 +50,36 @@ class ParseResultTest(unittest.TestCase):
         self.assertEqual(["Bash: rm -rf x"], out.denied)
         self.assertFalse(agent.parse_result("not json").ok)
 
+    def test_the_structured_output_is_kept_whatever_its_schema(self):
+        out = agent.parse_result(cli_output(structured_output={"answer": "42", "status": "answered"}))
+        self.assertTrue(out.ok)
+        self.assertEqual({"answer": "42", "status": "answered"}, out.payload)
+        self.assertEqual([], out.findings)
+
+    def test_a_verbose_transcript_gives_the_result_and_the_tool_calls(self):
+        def call(name, **inp):
+            return {"type": "tool_use", "name": name, "input": inp}
+        transcript = [
+            {"type": "system", "subtype": "init"},
+            {"type": "assistant", "message": {"content": [{"type": "text", "text": "looking"},
+                                                          call("Bash", command="python -c 'print(1)'")]}},
+            {"type": "user", "message": {"content": [{"type": "tool_result", "content": "1"}]}},
+            {"type": "assistant", "message": {"content": [call("mcp__db__run_query", sql="SELECT 1"),
+                                                          call("Bash", command="ls")]}},
+            {"type": "assistant", "message": {"content": [call("StructuredOutput", findings=[], verdict="OK")]}},
+            json.loads(cli_output()),
+        ]
+        out = agent.parse_result(json.dumps(transcript))
+        self.assertTrue(out.ok)
+        self.assertEqual(0.0712, out.cost_usd)
+        self.assertEqual({"Bash": 2, "mcp__db__run_query": 1}, out.tool_calls)  # the answer itself is not a call
+        self.assertEqual(["Bash: python -c 'print(1)'", "mcp__db__run_query: SELECT 1", "Bash: ls"], out.tool_log)
+
+    def test_a_transcript_without_a_result_is_a_failure(self):
+        out = agent.parse_result(json.dumps([{"type": "system", "subtype": "init"}]))
+        self.assertFalse(out.ok)
+        self.assertIn("no result", out.error)
+
     def test_round_trip_through_a_dict(self):
         out = agent.parse_result(cli_output())
         self.assertEqual(out, agent.RunOutput.from_dict(json.loads(json.dumps(out.to_dict()))))
@@ -102,6 +132,32 @@ class BuildCommandTest(unittest.TestCase):
         spec = agent.RunSpec.from_condition("with-skill", {"skill": "skills/demo"}, self.tmp, skill_override=other)
         self.assertEqual([other], spec.skills)
         self.assertEqual([], agent.RunSpec.from_condition("baseline", {}, self.tmp, skill_override=other).skills)
+
+    def test_the_transcript_is_asked_for_so_tool_calls_can_be_counted(self):
+        self.assertIn("--verbose", agent.build_command(agent.RunSpec("baseline"), "Review.", self.tmp, "sonnet"))
+
+    def test_an_mcp_server_is_attached_to_a_condition_and_nothing_else(self):
+        config = self.tmp / "conf" / "db.mcp.json"
+        config.parent.mkdir()
+        config.write_text('{"mcpServers": {}}', encoding="utf-8")
+        spec = agent.RunSpec.from_condition("gateway", {"mcp_config": "conf/db.mcp.json", "tools": "",
+                                                        "allowed_tools": ["mcp__db"]}, self.tmp)
+        cmd = agent.build_command(spec, "Answer.", self.tmp, "sonnet")
+        self.assertEqual(str(config.resolve()), cmd[cmd.index("--mcp-config") + 1])
+        self.assertIn("--strict-mcp-config", cmd)  # still no MCP server of the machine
+        self.assertEqual(("", "mcp__db"), (cmd[cmd.index("--tools") + 1], cmd[cmd.index("--allowedTools") + 1]))
+        self.assertNotIn("--mcp-config", agent.build_command(agent.RunSpec("raw"), "Answer.", self.tmp, "sonnet"))
+
+    def test_a_missing_mcp_config_is_an_error(self):
+        with self.assertRaises(FileNotFoundError):
+            agent.RunSpec.from_condition("gateway", {"mcp_config": "conf/none.json"}, self.tmp)
+
+    def test_a_set_can_replace_the_output_contract_and_schema(self):
+        schema = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
+        cmd = agent.build_command(agent.RunSpec("raw"), "How many?", self.tmp, "sonnet", schema=schema,
+                                  contract="\n\nReturn the answer as structured output.")
+        self.assertEqual("How many?\n\nReturn the answer as structured output.", cmd[2])
+        self.assertEqual(schema, json.loads(cmd[cmd.index("--json-schema") + 1]))
 
     def test_missing_skill_is_an_error(self):
         with self.assertRaises(FileNotFoundError):

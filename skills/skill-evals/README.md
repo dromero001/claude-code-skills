@@ -48,7 +48,12 @@ Nothing is installed. With `--permission-mode default --permission-prompts none`
 (any command that changes files) is denied and recorded; a set can pre-approve more (the adversarial-review set
 allows `python -m unittest` and, from its Haiku run on, `python -c` one-liners — which could in principle write
 files, a trade-off made so refuters can reproduce claims inside the temporary workspace). Subagents for a condition come from `agents/*.md` through
-`--agents`. Paths of the machine are scrubbed from the recorded outputs.
+`--agents`. A condition can attach its own MCP server with `"mcp_config": "path/to/servers.json"` (passed as
+`--mcp-config`; `--strict-mcp-config` still keeps out every server of the machine) and give the agent no built-in
+tools at all with `"tools": ""`. The CLI runs with `--verbose`, so every run records its tool calls (`tool_calls`
+per tool, and `tool_log` with each call's command or query, shortened) and the structured output as returned
+(`payload`), whatever schema a caller passes to `agent.build_command`. Paths of the machine are scrubbed from the
+recorded outputs.
 
 ## The eval set
 
@@ -245,12 +250,12 @@ python scripts/tune.py evals/hexagonal-check/evalset.json --before results/hexag
 
 ### Tested
 
-`python -m unittest` in `scripts/` — **64 tests**, no CLI calls (fake agent outputs): path normalisation and
+`python -m unittest` in `scripts/` — **71 tests**, no CLI calls (fake agent outputs): path normalisation and
 segment matching, keyword groups, every outcome and who decided it, judge placement (only for unplaced findings,
 duplicates, unknown ids), verdict labels, micro metrics, spread, hit rates, eval-set validation and fixture
 materialisation (no path escapes), the seed sets' ground truth pointing at real fixture files, CLI output parsing
-(structured output, fallback to a JSON block, errors, denials, tokens across subagents), command building (skill
-injection, allow rules, agents), path scrubbing, summaries (planted false alarms counted apart), retrying only failed runs, finding the repository root from a relative path, the Markdown report and the SVG chart, and every
+(structured output, fallback to a JSON block, errors, denials, tokens across subagents, tool calls from the
+transcript, any output schema), command building (skill injection, allow rules, agents, a condition's MCP server), path scrubbing, summaries (planted false alarms counted apart), retrying only failed runs, finding the repository root from a relative path, the Markdown report and the SVG chart, and every
 acceptance and rejection rule of the tuner.
 
 ## Limits
