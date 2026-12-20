@@ -48,6 +48,18 @@ Name resources by kind and path so two sessions name the same thing the same way
 Claims expire (default 30 minutes) so a crashed session never blocks the others for long. **Renew** before expiry
 if the work takes longer; **release** as soon as you are done — do not wait for the expiry.
 
+**Act on the exit code, not on the text.** In a script, stop when the claim is refused —
+`coord.py claim … || exit 1` — or the next command runs on a resource someone else holds, which is exactly the
+collision the claim was for.
+
+**When sessions must share one clone** (no worktrees possible), the staging area and the branch are shared too:
+
+- stage only your own paths (`git add <your paths>`), never `git add -A`, `git add .` or `git commit -a`, which
+  would sweep another session's half-written files into your commit;
+- hold a short claim on the repository's git operations around each commit and push —
+  `coord.py claim "git:<repo>" --by <you> --minutes 5` — then `git pull --rebase`, push, release;
+- leave alone any file in `git status` that you did not write.
+
 ## 3. Split work on the board
 
 When a job is shared between parallel sessions, put the parts on the board instead of dividing them in your head:
@@ -93,4 +105,6 @@ python scripts/coord.py note "billing split done up to InvoiceTotals; tests gree
 - "Nobody else is working on this" without having run `status`.
 - Restarting a shared service, or running a migration, without a claim and an announce note.
 - Two sessions editing the same files on the same checkout instead of separate worktrees.
+- `git add -A` in a clone another session is also writing to.
+- A script that prints "held: …" and carries on with the next command.
 - Ending the session with claims still held and no handoff.
