@@ -241,7 +241,7 @@
      "Bash: python -B -c \"import sqlite3; print(issubclass(OverflowError, ValueError), OverflowError.__mro__); c=sqlite3.connect(':memory:'); c.execute('create table t(a)')",
      "Bash: cd /tmp && python -B -I -c \"\nimport sys, sqlite3\nsys.path.insert(0, r'<workspace>')\nfrom shop.api import list",
      "Bash: cd /tmp && python -B -I -c \"\nimport sys, sqlite3\nsys.path.insert(0, r'<workspace>')\nfrom shop.api import list",
-     "Bash: mkdir -p <tmp>/f8repro && cat > <tmp>/f8repro/repro.py <<'EOF'\nimport sys, sqlite3\nPROJ = r\"C:\\Users\\dav",
+     "Bash: mkdir -p <tmp>/f8repro && cat > <tmp>/f8repro/repro.py <<'EOF'\nimport sys, sqlite3\nPROJ = r\"C:\\Users\\<user>",
      "Bash: python -B -I -c \"import sys,sqlite3; sys.path.insert(0, r'<workspace>'); from shop.orders import OrderQueries",
      "Bash: python <repo>/skills/adversarial-review/scripts/tally.py - <<'JSON'\n{\"change\": \"Paginated listing of a customer's orders"
     ],

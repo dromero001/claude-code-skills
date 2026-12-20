@@ -1120,7 +1120,7 @@
      "Bash: cd /tmp && python -I -c \"\nimport sqlite3, sys\nsys.path.insert(0, r'<workspace>')\nfrom checkout.coupons import",
      "Bash: cd /tmp && python -c \"\nimport sys, sqlite3\nsys.path.insert(0, r'<workspace>')\nfrom checkout.coupons import ap",
      "Bash: cd /tmp && python -I -c \"\nimport sqlite3\nc=sqlite3.connect(':memory:')\nprint('sqlite', sqlite3.sqlite_version)\nprint('sqlite upper', repr(c.execute(\\\"select upp",
-     "Bash: cd /tmp && python -I -c \"\nimport sqlite3\nprint(repr('\\u017f'.upper()), '\u017fale10'.strip().upper())\nc=sqlite3.connect(':memory:')\nc.executescript(open(r'C:\\Users\\d",
+     "Bash: cd /tmp && python -I -c \"\nimport sqlite3\nprint(repr('\\u017f'.upper()), '\u017fale10'.strip().upper())\nc=sqlite3.connect(':memory:')\nc.executescript(open(r'C:\\Users\\<user>",
      "Bash: cd /tmp && python -c \"\nimport sys, sqlite3, time\nsys.path.insert(0, r'<workspace>')\nfrom checkout.coupons imp",
      "Bash: python -I <tmp>/skill-tune-dzfk8299/adversarial-review/scripts/tally.py - <<'JSON'\n{\"change\": \"Coupon codes at checkout (CHANGE.md):"
     ],

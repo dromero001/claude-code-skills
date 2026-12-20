@@ -175,6 +175,14 @@ class HomeNameTest(unittest.TestCase):
         self.assertEqual("/home/<user>/x", out["b"])
         self.assertEqual(f"C:/Users/{name}2/x", out["c"])
 
+    def test_a_home_path_cut_short_by_the_tool_log_does_not_leak_the_start_of_the_name(self):
+        name = Path.home().name
+        data = {"log": ["Bash: python C:/Users/" + name[:3], "Read: C:\\Users\\" + name[:1]],
+                "kept": "C:/Users/" + name[:3] + "x/y"}
+        out = run_evals.scrub(data, {})
+        self.assertEqual(["Bash: python C:/Users/<user>", "Read: C:\\Users\\<user>"], out["log"])
+        self.assertEqual("C:/Users/" + name[:3] + "x/y", out["kept"])
+
 
 class PlanTest(unittest.TestCase):
     def test_jobs_cover_repeats_cases_and_conditions_with_filters(self):
