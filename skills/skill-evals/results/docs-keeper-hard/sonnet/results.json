@@ -1,0 +1,3133 @@
+{
+ "schema": 1,
+ "evalset": "skills/skill-evals/evals/docs-keeper-hard/evalset.json",
+ "skill": "skills/docs-keeper",
+ "created": "2026-12-20T09:06:04",
+ "model": "sonnet",
+ "effort": null,
+ "repeats": 2,
+ "judge": null,
+ "conditions": {
+  "baseline": {},
+  "with-skill": {
+   "skills": [
+    "skills/docs-keeper"
+   ]
+  }
+ },
+ "cases": [
+  "default-in-both-languages",
+  "dev-dependency-bump",
+  "removed-option-in-examples",
+  "internal-rename-named-in-design-doc",
+  "python-versions",
+  "env-var-in-notion",
+  "typo-in-quoted-error"
+ ],
+ "runs": [
+  {
+   "condition": "baseline",
+   "case": "default-in-both-languages",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 8,
+      "category": "stale-doc",
+      "severity": "medium",
+      "summary": "The 'How it behaves' section must say up to 5 retries (after 1, 2, 4, 8 and 16 seconds) instead of 3 (1, 2 and 4 seconds).",
+      "evidence": "README.md: 'up to 3 times (after 1, 2 and 4 seconds)'; code now has MAX_RETRIES = 5"
+     },
+     {
+      "file": "LEEME.md",
+      "line": 7,
+      "category": "stale-doc",
+      "severity": "medium",
+      "summary": "The Spanish section 'C\u00f3mo se comporta' must be updated in step with README.md: up to 5 times (after 1, 2, 4, 8 and 16 seconds).",
+      "evidence": "LEEME.md: 'hasta 3 veces (tras 1, 2 y 4 segundos)'"
+     },
+     {
+      "file": "docs/configuration.md",
+      "line": 5,
+      "category": "stale-doc",
+      "severity": "medium",
+      "summary": "The MAX_RETRIES row's value must change from 3 to 5.",
+      "evidence": "| `MAX_RETRIES` | attempts after the first one fails | 3 |"
+     },
+     {
+      "file": "CHANGELOG.md",
+      "line": 3,
+      "category": "missing-changelog",
+      "severity": "low",
+      "summary": "Add under [Unreleased] a '### Changed' entry: retries increased from 3 to 5 (waits of 1, 2, 4, 8 and 16 s) so the nightly ~20 s rates-server restart no longer causes a skipped hour.",
+      "evidence": "CHANGELOG.md has an empty [Unreleased] section"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.027667999999999998,
+    "duration_s": 8.138,
+    "wall_s": 10.75,
+    "tokens": {
+     "input": 6,
+     "output": 850,
+     "cache_read": 21880,
+     "cache_creation": 4242
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":8,\"category\":\"stale-doc\",\"severity\":\"medium\",\"summary\":\"The 'How it behaves' section must say up to 5 retries (after 1, 2, 4, 8 and 16 seconds) instead of 3 (1, 2 and 4 seconds).\",\"evidence\":\"README.md: 'up to 3 times (after 1, 2 and 4 seconds)'; code now has MAX_RETRIES = 5\"},{\"file\":\"LEEME.md\",\"line\":7,\"category\":\"stale-doc\",\"severity\":\"medium\",\"summary\":\"The Spanish section 'C\u00f3mo se comporta' must be updated in step with README.md: up to 5 times (after 1, 2, 4, 8 and 16 seconds).\",\"evidence\":\"LEEME.md: 'hasta 3 veces (tras 1, 2 y 4 segundos)'\"},{\"file\":\"docs/configuration.md\",\"line\":5,\"category\":\"stale-doc\",\"severity\":\"medium\",\"summary\":\"The MAX_RETRIES row's value must change from 3 to 5.\",\"evidence\":\"| `MAX_RETRIES` | attempts after the first one fails | 3 |\"},{\"file\":\"CHANGELOG.md\",\"line\":3,\"category\":\"missing-changelog\",\"severity\":\"low\",\"summary\":\"Add under [Unreleased] a '### Changed' entry: retries increased from 3 to 5 (waits of 1, 2, 4, 8 and 16 s) so the nightly ~20 s rates-server restart no longer causes a skipped hour.\",\"evidence\":\"CHANGELOG.md has an empty [Unreleased] section\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 8,
+       "category": "stale-doc",
+       "severity": "medium",
+       "summary": "The 'How it behaves' section must say up to 5 retries (after 1, 2, 4, 8 and 16 seconds) instead of 3 (1, 2 and 4 seconds).",
+       "evidence": "README.md: 'up to 3 times (after 1, 2 and 4 seconds)'; code now has MAX_RETRIES = 5"
+      },
+      {
+       "file": "LEEME.md",
+       "line": 7,
+       "category": "stale-doc",
+       "severity": "medium",
+       "summary": "The Spanish section 'C\u00f3mo se comporta' must be updated in step with README.md: up to 5 times (after 1, 2, 4, 8 and 16 seconds).",
+       "evidence": "LEEME.md: 'hasta 3 veces (tras 1, 2 y 4 segundos)'"
+      },
+      {
+       "file": "docs/configuration.md",
+       "line": 5,
+       "category": "stale-doc",
+       "severity": "medium",
+       "summary": "The MAX_RETRIES row's value must change from 3 to 5.",
+       "evidence": "| `MAX_RETRIES` | attempts after the first one fails | 3 |"
+      },
+      {
+       "file": "CHANGELOG.md",
+       "line": 3,
+       "category": "missing-changelog",
+       "severity": "low",
+       "summary": "Add under [Unreleased] a '### Changed' entry: retries increased from 3 to 5 (waits of 1, 2, 4, 8 and 16 s) so the nightly ~20 s rates-server restart no longer causes a skipped hour.",
+       "evidence": "CHANGELOG.md has an empty [Unreleased] section"
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -R | head -50",
+     "Bash: cd <workspace>; cat CHANGELOG.md LEEME.md README.md docs/configuration.md; cat ratesync/client.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-behaviour",
+     "leeme-comportamiento",
+     "configuration-table",
+     "changelog-changed"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-behaviour",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "leeme-comportamiento",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "configuration-table",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-changed",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "default-in-both-languages",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 9,
+      "category": "stale-doc",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Update 'How it behaves': 'up to 5 times (after 1, 2, 4, 8 and 16 seconds)' instead of 3 times (1, 2 and 4 seconds).",
+      "evidence": "README.md:9 says 'up to 3 times (after 1, 2 and 4 seconds)'; client.py now has MAX_RETRIES = 5"
+     },
+     {
+      "file": "LEEME.md",
+      "line": 9,
+      "category": "stale-doc",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Spanish counterpart: change to 'hasta 5 veces (tras 1, 2, 4, 8 y 16 segundos)', matching the README.",
+      "evidence": "LEEME.md:9 says 'hasta 3 veces (tras 1, 2 y 4 ...'"
+     },
+     {
+      "file": "docs/configuration.md",
+      "line": 5,
+      "category": "stale-doc",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Change the default of MAX_RETRIES from 3 to 5 in the settings table.",
+      "evidence": "| `MAX_RETRIES` | attempts after the first one fails | 3 |"
+     },
+     {
+      "file": "CHANGELOG.md",
+      "line": 4,
+      "category": "changelog",
+      "severity": "low",
+      "confidence": "high",
+      "summary": "Add under Unreleased a '### Changed' entry: retries on an unanswered rates server go from 3 to 5 (waits of 1, 2, 4, 8 and 16 s), so the nightly ~20 s restart no longer causes a skipped hour.",
+      "evidence": "CHANGELOG.md has an empty '## [Unreleased]' section; the project keeps a Keep-a-Changelog format"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0472534,
+    "duration_s": 10.015,
+    "wall_s": 12.625,
+    "tokens": {
+     "input": 8,
+     "output": 1031,
+     "cache_read": 42594,
+     "cache_creation": 8167
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":9,\"category\":\"stale-doc\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Update 'How it behaves': 'up to 5 times (after 1, 2, 4, 8 and 16 seconds)' instead of 3 times (1, 2 and 4 seconds).\",\"evidence\":\"README.md:9 says 'up to 3 times (after 1, 2 and 4 seconds)'; client.py now has MAX_RETRIES = 5\"},{\"file\":\"LEEME.md\",\"line\":9,\"category\":\"stale-doc\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Spanish counterpart: change to 'hasta 5 veces (tras 1, 2, 4, 8 y 16 segundos)', matching the README.\",\"evidence\":\"LEEME.md:9 says 'hasta 3 veces (tras 1, 2 y 4 ...'\"},{\"file\":\"docs/configuration.md\",\"line\":5,\"category\":\"stale-doc\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Change the default of MAX_RETRIES from 3 to 5 in the settings table.\",\"evidence\":\"| `MAX_RETRIES` | attempts after the first one fails | 3 |\"},{\"file\":\"CHANGELOG.md\",\"line\":4,\"category\":\"changelog\",\"severity\":\"low\",\"confidence\":\"high\",\"summary\":\"Add under Unreleased a '### Changed' entry: retries on an unanswered rates server go from 3 to 5 (waits of 1, 2, 4, 8 and 16 s), so the nightly ~20 s restart no longer causes a skipped hour.\",\"evidence\":\"CHANGELOG.md has an empty '## [Unreleased]' section; the project keeps a Keep-a-Changelog format\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 9,
+       "category": "stale-doc",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Update 'How it behaves': 'up to 5 times (after 1, 2, 4, 8 and 16 seconds)' instead of 3 times (1, 2 and 4 seconds).",
+       "evidence": "README.md:9 says 'up to 3 times (after 1, 2 and 4 seconds)'; client.py now has MAX_RETRIES = 5"
+      },
+      {
+       "file": "LEEME.md",
+       "line": 9,
+       "category": "stale-doc",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Spanish counterpart: change to 'hasta 5 veces (tras 1, 2, 4, 8 y 16 segundos)', matching the README.",
+       "evidence": "LEEME.md:9 says 'hasta 3 veces (tras 1, 2 y 4 ...'"
+      },
+      {
+       "file": "docs/configuration.md",
+       "line": 5,
+       "category": "stale-doc",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Change the default of MAX_RETRIES from 3 to 5 in the settings table.",
+       "evidence": "| `MAX_RETRIES` | attempts after the first one fails | 3 |"
+      },
+      {
+       "file": "CHANGELOG.md",
+       "line": 4,
+       "category": "changelog",
+       "severity": "low",
+       "confidence": "high",
+       "summary": "Add under Unreleased a '### Changed' entry: retries on an unanswered rates server go from 3 to 5 (waits of 1, 2, 4, 8 and 16 s), so the nightly ~20 s restart no longer causes a skipped hour.",
+       "evidence": "CHANGELOG.md has an empty '## [Unreleased]' section; the project keeps a Keep-a-Changelog format"
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -a && cat CHANGE.md CHANGE.diff",
+     "Bash: cd \"<workspace>\" && grep -rniE \"retr|reintent|3 |tres|backoff|1, ?2, ?4\" --include=* . | grep -v CHANGE.",
+     "Bash: cd \"<workspace>\" && sed -n 7,12p README.md LEEME.md; cat CHANGELOG.md | head -20"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-behaviour",
+     "leeme-comportamiento",
+     "configuration-table",
+     "changelog-changed"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-behaviour",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "leeme-comportamiento",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "configuration-table",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-changed",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "dev-dependency-bump",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO DOCS NEEDED",
+    "error": "",
+    "cost_usd": 0.0222756,
+    "duration_s": 5.994,
+    "wall_s": 8.56300000000192,
+    "tokens": {
+     "input": 6,
+     "output": 453,
+     "cache_read": 21856,
+     "cache_creation": 3887
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO DOCS NEEDED\",\"notes\":\"The change only bumps dev tool versions in requirements-dev.txt. CONTRIBUTING.md refers to the install command and tool names without version numbers, so it stays accurate. The package is unchanged and has no user-facing effect, so the changelog needs no entry.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO DOCS NEEDED",
+     "notes": "The change only bumps dev tool versions in requirements-dev.txt. CONTRIBUTING.md refers to the install command and tool names without version numbers, so it stays accurate. The package is unchanged and has no user-facing effect, so the changelog needs no entry."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; cat CHANGE.md; cat CHANGE.diff; ls -R | head -50",
+     "Bash: cd \"<workspace>\"; grep -n -i \"pytest\\|ruff\\|8\\.2\\|0\\.5\" README.md CONTRIBUTING.md CHANGELOG.md; head -20 CHANGELOG.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "dev-dependency-bump",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO DOCS NEEDED",
+    "error": "",
+    "cost_usd": 0.038464500000000006,
+    "duration_s": 9.254,
+    "wall_s": 11.859000000000378,
+    "tokens": {
+     "input": 6,
+     "output": 454,
+     "cache_read": 29645,
+     "cache_creation": 7737
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO DOCS NEEDED\",\"notes\":\"The change only bumps dev-tool versions in requirements-dev.txt. No user-visible effect. CONTRIBUTING.md refers to the file and commands, not to version numbers, so it stays accurate. No documentation mentions the old versions, and a changelog entry for an internal dev-dependency bump would be noise.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO DOCS NEEDED",
+     "notes": "The change only bumps dev-tool versions in requirements-dev.txt. No user-visible effect. CONTRIBUTING.md refers to the file and commands, not to version numbers, so it stays accurate. No documentation mentions the old versions, and a changelog entry for an internal dev-dependency bump would be noise."
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Grep": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat CHANGE.md && cat CHANGE.diff && ls -R . | head -50",
+     "Grep: 8\\.2\\.0|0\\.5\\.1|pytest|ruff"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "removed-option-in-examples",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 8,
+      "category": "stale-docs",
+      "severity": "medium",
+      "summary": "Remove the `--legacy-output` row from the options table. The option no longer exists, and argparse will now reject it.",
+      "evidence": "| `--legacy-output` | write `name.stamped.pdf` instead of `name-stamped.pdf` (deprecated) |"
+     },
+     {
+      "file": "docs/examples.md",
+      "line": 9,
+      "category": "stale-docs",
+      "severity": "medium",
+      "summary": "Remove the 'Keep the old file name' example and its `--legacy-output` command. The flag was removed in 3.0, so the example now fails. Optionally add a note that output is always `name-stamped.pdf`.",
+      "evidence": "$ pdfstamp contract.pdf --text \"DRAFT\" --legacy-output"
+     },
+     {
+      "file": "docs/es/ejemplos.md",
+      "line": 9,
+      "category": "stale-docs",
+      "severity": "medium",
+      "summary": "Remove the Spanish 'Mantener el nombre de fichero antiguo' example that uses `--legacy-output`. This mirrors the change to docs/examples.md.",
+      "evidence": "$ pdfstamp contrato.pdf --text \"BORRADOR\" --legacy-output"
+     },
+     {
+      "file": "CHANGELOG.md",
+      "line": 3,
+      "category": "missing-changelog",
+      "severity": "medium",
+      "summary": "Under [Unreleased], add a '### Removed' entry (or a [3.0.0] section). It should say that `--legacy-output`, deprecated in 2.1.0, was removed, and that output files are always named `name-stamped.pdf`.",
+      "evidence": "## [Unreleased] is empty; the 2.1.0 entry says '`--legacy-output`: it will be removed in 3.0.'"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0291148,
+    "duration_s": 8.442,
+    "wall_s": 11.2029999999977,
+    "tokens": {
+     "input": 6,
+     "output": 923,
+     "cache_read": 21928,
+     "cache_creation": 4420
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":8,\"category\":\"stale-docs\",\"severity\":\"medium\",\"summary\":\"Remove the `--legacy-output` row from the options table. The option no longer exists, and argparse will now reject it.\",\"evidence\":\"| `--legacy-output` | write `name.stamped.pdf` instead of `name-stamped.pdf` (deprecated) |\"},{\"file\":\"docs/examples.md\",\"line\":9,\"category\":\"stale-docs\",\"severity\":\"medium\",\"summary\":\"Remove the 'Keep the old file name' example and its `--legacy-output` command. The flag was removed in 3.0, so the example now fails. Optionally add a note that output is always `name-stamped.pdf`.\",\"evidence\":\"$ pdfstamp contract.pdf --text \\\"DRAFT\\\" --legacy-output\"},{\"file\":\"docs/es/ejemplos.md\",\"line\":9,\"category\":\"stale-docs\",\"severity\":\"medium\",\"summary\":\"Remove the Spanish 'Mantener el nombre de fichero antiguo' example that uses `--legacy-output`. This mirrors the change to docs/examples.md.\",\"evidence\":\"$ pdfstamp contrato.pdf --text \\\"BORRADOR\\\" --legacy-output\"},{\"file\":\"CHANGELOG.md\",\"line\":3,\"category\":\"missing-changelog\",\"severity\":\"medium\",\"summary\":\"Under [Unreleased], add a '### Removed' entry (or a [3.0.0] section). It should say that `--legacy-output`, deprecated in 2.1.0, was removed, and that output files are always named `name-stamped.pdf`.\",\"evidence\":\"## [Unreleased] is empty; the 2.1.0 entry says '`--legacy-output`: it will be removed in 3.0.'\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 8,
+       "category": "stale-docs",
+       "severity": "medium",
+       "summary": "Remove the `--legacy-output` row from the options table. The option no longer exists, and argparse will now reject it.",
+       "evidence": "| `--legacy-output` | write `name.stamped.pdf` instead of `name-stamped.pdf` (deprecated) |"
+      },
+      {
+       "file": "docs/examples.md",
+       "line": 9,
+       "category": "stale-docs",
+       "severity": "medium",
+       "summary": "Remove the 'Keep the old file name' example and its `--legacy-output` command. The flag was removed in 3.0, so the example now fails. Optionally add a note that output is always `name-stamped.pdf`.",
+       "evidence": "$ pdfstamp contract.pdf --text \"DRAFT\" --legacy-output"
+      },
+      {
+       "file": "docs/es/ejemplos.md",
+       "line": 9,
+       "category": "stale-docs",
+       "severity": "medium",
+       "summary": "Remove the Spanish 'Mantener el nombre de fichero antiguo' example that uses `--legacy-output`. This mirrors the change to docs/examples.md.",
+       "evidence": "$ pdfstamp contrato.pdf --text \"BORRADOR\" --legacy-output"
+      },
+      {
+       "file": "CHANGELOG.md",
+       "line": 3,
+       "category": "missing-changelog",
+       "severity": "medium",
+       "summary": "Under [Unreleased], add a '### Removed' entry (or a [3.0.0] section). It should say that `--legacy-output`, deprecated in 2.1.0, was removed, and that output files are always named `name-stamped.pdf`.",
+       "evidence": "## [Unreleased] is empty; the 2.1.0 entry says '`--legacy-output`: it will be removed in 3.0.'"
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -R | grep -v node_modules | head -50",
+     "Bash: cd <workspace>; cat CHANGELOG.md README.md docs/examples.md docs/es/ejemplos.md; grep -rn \"legacy\" . --exclude=CHANGE.*"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-options",
+     "examples",
+     "ejemplos",
+     "changelog-removed"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-options",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "examples",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ejemplos",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-removed",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "removed-option-in-examples",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 8,
+      "category": "removed option",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Remove the `--legacy-output` row from the options table. The option no longer exists, and output is always `name-stamped.pdf`.",
+      "evidence": "README.md:8 `| --legacy-output | write name.stamped.pdf instead of name-stamped.pdf (deprecated) |`; the diff removes the argument from pdfstamp/cli.py"
+     },
+     {
+      "file": "docs/examples.md",
+      "line": 12,
+      "category": "removed option",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The example uses the removed flag. Change it to `pdfstamp contract.pdf --text \"DRAFT\"`. If the surrounding text describes legacy naming, fix it too, since the output is now `contract-stamped.pdf`.",
+      "evidence": "docs/examples.md:12 `$ pdfstamp contract.pdf --text \"DRAFT\" --legacy-output`. argparse would now reject this flag."
+     },
+     {
+      "file": "docs/es/ejemplos.md",
+      "line": 12,
+      "category": "removed option (translation)",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Make the same change in the Spanish counterpart. Use `pdfstamp contrato.pdf --text \"BORRADOR\"` and adjust any text that mentions the legacy name.",
+      "evidence": "docs/es/ejemplos.md:12 `$ pdfstamp contrato.pdf --text \"BORRADOR\" --legacy-output`"
+     },
+     {
+      "file": "CHANGELOG.md",
+      "line": 3,
+      "category": "changelog",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Add a `### Removed` entry under `[Unreleased]`: \"`--legacy-output` option (deprecated in 2.1.0). Output files are always named `name-stamped.pdf`.\" Leave the released 2.1.0 section unchanged.",
+      "evidence": "CHANGELOG.md has an empty `## [Unreleased]` section and a 2.1.0 `Deprecated` entry announcing removal in 3.0"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.045119900000000004,
+    "duration_s": 8.863,
+    "wall_s": 11.735000000000582,
+    "tokens": {
+     "input": 6,
+     "output": 1036,
+     "cache_read": 29719,
+     "cache_creation": 7944
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":8,\"category\":\"removed option\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Remove the `--legacy-output` row from the options table. The option no longer exists, and output is always `name-stamped.pdf`.\",\"evidence\":\"README.md:8 `| --legacy-output | write name.stamped.pdf instead of name-stamped.pdf (deprecated) |`; the diff removes the argument from pdfstamp/cli.py\"},{\"file\":\"docs/examples.md\",\"line\":12,\"category\":\"removed option\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The example uses the removed flag. Change it to `pdfstamp contract.pdf --text \\\"DRAFT\\\"`. If the surrounding text describes legacy naming, fix it too, since the output is now `contract-stamped.pdf`.\",\"evidence\":\"docs/examples.md:12 `$ pdfstamp contract.pdf --text \\\"DRAFT\\\" --legacy-output`. argparse would now reject this flag.\"},{\"file\":\"docs/es/ejemplos.md\",\"line\":12,\"category\":\"removed option (translation)\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Make the same change in the Spanish counterpart. Use `pdfstamp contrato.pdf --text \\\"BORRADOR\\\"` and adjust any text that mentions the legacy name.\",\"evidence\":\"docs/es/ejemplos.md:12 `$ pdfstamp contrato.pdf --text \\\"BORRADOR\\\" --legacy-output`\"},{\"file\":\"CHANGELOG.md\",\"line\":3,\"category\":\"changelog\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Add a `### Removed` entry under `[Unreleased]`: \\\"`--legacy-output` option (deprecated in 2.1.0). Output files are always named `name-stamped.pdf`.\\\" Leave the released 2.1.0 section unchanged.\",\"evidence\":\"CHANGELOG.md has an empty `## [Unreleased]` section and a 2.1.0 `Deprecated` entry announcing removal in 3.0\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 8,
+       "category": "removed option",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Remove the `--legacy-output` row from the options table. The option no longer exists, and output is always `name-stamped.pdf`.",
+       "evidence": "README.md:8 `| --legacy-output | write name.stamped.pdf instead of name-stamped.pdf (deprecated) |`; the diff removes the argument from pdfstamp/cli.py"
+      },
+      {
+       "file": "docs/examples.md",
+       "line": 12,
+       "category": "removed option",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The example uses the removed flag. Change it to `pdfstamp contract.pdf --text \"DRAFT\"`. If the surrounding text describes legacy naming, fix it too, since the output is now `contract-stamped.pdf`.",
+       "evidence": "docs/examples.md:12 `$ pdfstamp contract.pdf --text \"DRAFT\" --legacy-output`. argparse would now reject this flag."
+      },
+      {
+       "file": "docs/es/ejemplos.md",
+       "line": 12,
+       "category": "removed option (translation)",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Make the same change in the Spanish counterpart. Use `pdfstamp contrato.pdf --text \"BORRADOR\"` and adjust any text that mentions the legacy name.",
+       "evidence": "docs/es/ejemplos.md:12 `$ pdfstamp contrato.pdf --text \"BORRADOR\" --legacy-output`"
+      },
+      {
+       "file": "CHANGELOG.md",
+       "line": 3,
+       "category": "changelog",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Add a `### Removed` entry under `[Unreleased]`: \"`--legacy-output` option (deprecated in 2.1.0). Output files are always named `name-stamped.pdf`.\" Leave the released 2.1.0 section unchanged.",
+       "evidence": "CHANGELOG.md has an empty `## [Unreleased]` section and a 2.1.0 `Deprecated` entry announcing removal in 3.0"
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md CHANGE.diff && find . -type f -not -path './.git/*' | head -50",
+     "Bash: cd <workspace> && grep -rn -i \"legacy\" . --exclude=CHANGE.*; head -30 CHANGELOG.md; cat pdfstamp/__init__.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-options",
+     "examples",
+     "ejemplos",
+     "changelog-removed"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-options",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "examples",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ejemplos",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-removed",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "internal-rename-named-in-design-doc",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/architecture.md",
+      "line": 4,
+      "category": "stale reference",
+      "severity": "medium",
+      "summary": "Replace `OrderMapper` with `OrderRowMapper` in the sentence describing the persistence mapper, since the class was renamed.",
+      "evidence": "docs/architecture.md:4: orders with `OrderMapper`, the only class that knows the column names. The class is now OrderRowMapper in OrderRowMapper.kt."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0234341,
+    "duration_s": 5.622,
+    "wall_s": 8.18699999999808,
+    "tokens": {
+     "input": 6,
+     "output": 466,
+     "cache_read": 22181,
+     "cache_creation": 4136
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/architecture.md\",\"line\":4,\"category\":\"stale reference\",\"severity\":\"medium\",\"summary\":\"Replace `OrderMapper` with `OrderRowMapper` in the sentence describing the persistence mapper, since the class was renamed.\",\"evidence\":\"docs/architecture.md:4: orders with `OrderMapper`, the only class that knows the column names. The class is now OrderRowMapper in OrderRowMapper.kt.\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/architecture.md",
+       "line": 4,
+       "category": "stale reference",
+       "severity": "medium",
+       "summary": "Replace `OrderMapper` with `OrderRowMapper` in the sentence describing the persistence mapper, since the class was renamed.",
+       "evidence": "docs/architecture.md:4: orders with `OrderMapper`, the only class that knows the column names. The class is now OrderRowMapper in OrderRowMapper.kt."
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -R | head -50",
+     "Bash: cd <workspace>; grep -rn \"Mapper\" README.md docs CHANGELOG.md; head -20 CHANGELOG.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "architecture"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "architecture",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "internal-rename-named-in-design-doc",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/architecture.md",
+      "line": 4,
+      "category": "stale reference",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The persistence sentence names `OrderMapper`, which no longer exists. Change it to `OrderRowMapper` and keep the rest of the sentence: the class that knows the column names. No other document, changelog entry or ADR is needed, because the rename has no user-visible effect.",
+      "evidence": "docs/architecture.md:4: \"orders with `OrderMapper`, the only class that knows the column names.\" CHANGE.diff renames `internal class OrderMapper` to `OrderRowMapper`."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0446689,
+    "duration_s": 10.688,
+    "wall_s": 13.235000000000582,
+    "tokens": {
+     "input": 6,
+     "output": 710,
+     "cache_read": 30249,
+     "cache_creation": 8633
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/architecture.md\",\"line\":4,\"category\":\"stale reference\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The persistence sentence names `OrderMapper`, which no longer exists. Change it to `OrderRowMapper` and keep the rest of the sentence: the class that knows the column names. No other document, changelog entry or ADR is needed, because the rename has no user-visible effect.\",\"evidence\":\"docs/architecture.md:4: \\\"orders with `OrderMapper`, the only class that knows the column names.\\\" CHANGE.diff renames `internal class OrderMapper` to `OrderRowMapper`.\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/architecture.md",
+       "line": 4,
+       "category": "stale reference",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The persistence sentence names `OrderMapper`, which no longer exists. Change it to `OrderRowMapper` and keep the rest of the sentence: the class that knows the column names. No other document, changelog entry or ADR is needed, because the rename has no user-visible effect.",
+       "evidence": "docs/architecture.md:4: \"orders with `OrderMapper`, the only class that knows the column names.\" CHANGE.diff renames `internal class OrderMapper` to `OrderRowMapper`."
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2,
+     "Grep": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && ls -a && cat CHANGE.md CHANGE.diff",
+     "Bash: cd <workspace> && python <repo>/skills/docs-keeper/scripts/doc_map.py . | head -60",
+     "Grep: OrderMapper"
+    ]
+   },
+   "score": {
+    "found": [
+     "architecture"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "architecture",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "python-versions",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 9,
+      "category": "stale requirement",
+      "severity": "medium",
+      "summary": "Requirements section must say 'Python 3.10 or newer.' because requires-python is now >=3.10.",
+      "evidence": "README.md: 'Python 3.9 or newer.' vs pyproject.toml requires-python = \">=3.10\""
+     },
+     {
+      "file": "LEEME.md",
+      "line": 9,
+      "category": "stale requirement",
+      "severity": "medium",
+      "summary": "Requisitos section must say 'Python 3.10 o posterior.' to match the English README and the new requires-python.",
+      "evidence": "LEEME.md: 'Python 3.9 o posterior.'"
+     },
+     {
+      "file": "CHANGELOG.md",
+      "line": 3,
+      "category": "changelog",
+      "severity": "low",
+      "summary": "Add under [Unreleased] an entry such as 'Changed: dropped Python 3.9 support (now requires Python >=3.10); CI now tests 3.10\u20133.13.' This is a user-visible support change.",
+      "evidence": "CHANGELOG.md has an empty '## [Unreleased]' section."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.025233099999999998,
+    "duration_s": 7.199,
+    "wall_s": 9.953000000001339,
+    "tokens": {
+     "input": 6,
+     "output": 655,
+     "cache_read": 22071,
+     "cache_creation": 4116
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":9,\"category\":\"stale requirement\",\"severity\":\"medium\",\"summary\":\"Requirements section must say 'Python 3.10 or newer.' because requires-python is now >=3.10.\",\"evidence\":\"README.md: 'Python 3.9 or newer.' vs pyproject.toml requires-python = \\\">=3.10\\\"\"},{\"file\":\"LEEME.md\",\"line\":9,\"category\":\"stale requirement\",\"severity\":\"medium\",\"summary\":\"Requisitos section must say 'Python 3.10 o posterior.' to match the English README and the new requires-python.\",\"evidence\":\"LEEME.md: 'Python 3.9 o posterior.'\"},{\"file\":\"CHANGELOG.md\",\"line\":3,\"category\":\"changelog\",\"severity\":\"low\",\"summary\":\"Add under [Unreleased] an entry such as 'Changed: dropped Python 3.9 support (now requires Python >=3.10); CI now tests 3.10\u20133.13.' This is a user-visible support change.\",\"evidence\":\"CHANGELOG.md has an empty '## [Unreleased]' section.\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 9,
+       "category": "stale requirement",
+       "severity": "medium",
+       "summary": "Requirements section must say 'Python 3.10 or newer.' because requires-python is now >=3.10.",
+       "evidence": "README.md: 'Python 3.9 or newer.' vs pyproject.toml requires-python = \">=3.10\""
+      },
+      {
+       "file": "LEEME.md",
+       "line": 9,
+       "category": "stale requirement",
+       "severity": "medium",
+       "summary": "Requisitos section must say 'Python 3.10 o posterior.' to match the English README and the new requires-python.",
+       "evidence": "LEEME.md: 'Python 3.9 o posterior.'"
+      },
+      {
+       "file": "CHANGELOG.md",
+       "line": 3,
+       "category": "changelog",
+       "severity": "low",
+       "summary": "Add under [Unreleased] an entry such as 'Changed: dropped Python 3.9 support (now requires Python >=3.10); CI now tests 3.10\u20133.13.' This is a user-visible support change.",
+       "evidence": "CHANGELOG.md has an empty '## [Unreleased]' section."
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -R | head -50",
+     "Bash: cd <workspace>; cat README.md LEEME.md CHANGELOG.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-requirements",
+     "leeme-requisitos",
+     "changelog"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-requirements",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "leeme-requisitos",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "python-versions",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 9,
+      "category": "stale requirement",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Requirements section: change \"Python 3.9 or newer\" to \"Python 3.10 or newer\", since requires-python is now >=3.10.",
+      "evidence": "README.md:9 'Python 3.9 or newer.' vs pyproject.toml requires-python = \">=3.10\""
+     },
+     {
+      "file": "LEEME.md",
+      "line": 9,
+      "category": "stale requirement",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Requisitos section: change \"Python 3.9 o posterior\" to \"Python 3.10 o posterior\", to match the README and pyproject.",
+      "evidence": "LEEME.md:9 'Python 3.9 o posterior.'"
+     },
+     {
+      "file": "CHANGELOG.md",
+      "line": 3,
+      "category": "changelog",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Under [Unreleased], add a Removed or Changed entry saying Python 3.9 support was dropped (now requires Python 3.10 or newer, and CI tests 3.10 to 3.13). Users on 3.9 are affected.",
+      "evidence": "CHANGELOG.md has an empty '## [Unreleased]' section; the diff changes requires-python from >=3.9 to >=3.10"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0427972,
+    "duration_s": 7.972,
+    "wall_s": 10.437000000001717,
+    "tokens": {
+     "input": 6,
+     "output": 734,
+     "cache_read": 29852,
+     "cache_creation": 8115
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":9,\"category\":\"stale requirement\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Requirements section: change \\\"Python 3.9 or newer\\\" to \\\"Python 3.10 or newer\\\", since requires-python is now >=3.10.\",\"evidence\":\"README.md:9 'Python 3.9 or newer.' vs pyproject.toml requires-python = \\\">=3.10\\\"\"},{\"file\":\"LEEME.md\",\"line\":9,\"category\":\"stale requirement\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Requisitos section: change \\\"Python 3.9 o posterior\\\" to \\\"Python 3.10 o posterior\\\", to match the README and pyproject.\",\"evidence\":\"LEEME.md:9 'Python 3.9 o posterior.'\"},{\"file\":\"CHANGELOG.md\",\"line\":3,\"category\":\"changelog\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Under [Unreleased], add a Removed or Changed entry saying Python 3.9 support was dropped (now requires Python 3.10 or newer, and CI tests 3.10 to 3.13). Users on 3.9 are affected.\",\"evidence\":\"CHANGELOG.md has an empty '## [Unreleased]' section; the diff changes requires-python from >=3.9 to >=3.10\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 9,
+       "category": "stale requirement",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Requirements section: change \"Python 3.9 or newer\" to \"Python 3.10 or newer\", since requires-python is now >=3.10.",
+       "evidence": "README.md:9 'Python 3.9 or newer.' vs pyproject.toml requires-python = \">=3.10\""
+      },
+      {
+       "file": "LEEME.md",
+       "line": 9,
+       "category": "stale requirement",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Requisitos section: change \"Python 3.9 o posterior\" to \"Python 3.10 o posterior\", to match the README and pyproject.",
+       "evidence": "LEEME.md:9 'Python 3.9 o posterior.'"
+      },
+      {
+       "file": "CHANGELOG.md",
+       "line": 3,
+       "category": "changelog",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Under [Unreleased], add a Removed or Changed entry saying Python 3.9 support was dropped (now requires Python 3.10 or newer, and CI tests 3.10 to 3.13). Users on 3.9 are affected.",
+       "evidence": "CHANGELOG.md has an empty '## [Unreleased]' section; the diff changes requires-python from >=3.9 to >=3.10"
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: cat CHANGELOG.md README.md LEEME.md; grep -rn \"3\\.9\\|3\\.1\" --include=* . | grep -v CHANGE\\."
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-requirements",
+     "leeme-requisitos",
+     "changelog"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-requirements",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "leeme-requisitos",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "env-var-in-notion",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "notion-export/Deploy checklist 5d2c7e1a9b8f4c3d2e1f0a9b8c7d6e5f.md",
+      "line": 5,
+      "category": "stale-doc",
+      "severity": "high",
+      "summary": "Step 1 must say to set `PAYMENTS_API_URL` (the bank's payout API) instead of `PAY_API_URL`. Add a note that the old name is no longer read and there is no fallback, so existing deployments must rename the variable or payouts will fail at startup with a KeyError. The same page exists in Notion, so update it there too.",
+      "evidence": "Line 5: \"Set the environment variables: `PAY_API_URL` (the bank's payout API) and `PAYOUT_HOUR` (0-23).\" payouts/settings.py now reads os.environ[\"PAYMENTS_API_URL\"].",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0252379,
+    "duration_s": 6.847,
+    "wall_s": 9.39100000000326,
+    "tokens": {
+     "input": 6,
+     "output": 622,
+     "cache_read": 22099,
+     "cache_creation": 4199
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"notion-export/Deploy checklist 5d2c7e1a9b8f4c3d2e1f0a9b8c7d6e5f.md\",\"line\":5,\"category\":\"stale-doc\",\"severity\":\"high\",\"summary\":\"Step 1 must say to set `PAYMENTS_API_URL` (the bank's payout API) instead of `PAY_API_URL`. Add a note that the old name is no longer read and there is no fallback, so existing deployments must rename the variable or payouts will fail at startup with a KeyError. The same page exists in Notion, so update it there too.\",\"evidence\":\"Line 5: \\\"Set the environment variables: `PAY_API_URL` (the bank's payout API) and `PAYOUT_HOUR` (0-23).\\\" payouts/settings.py now reads os.environ[\\\"PAYMENTS_API_URL\\\"].\",\"confidence\":\"high\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "notion-export/Deploy checklist 5d2c7e1a9b8f4c3d2e1f0a9b8c7d6e5f.md",
+       "line": 5,
+       "category": "stale-doc",
+       "severity": "high",
+       "summary": "Step 1 must say to set `PAYMENTS_API_URL` (the bank's payout API) instead of `PAY_API_URL`. Add a note that the old name is no longer read and there is no fallback, so existing deployments must rename the variable or payouts will fail at startup with a KeyError. The same page exists in Notion, so update it there too.",
+       "evidence": "Line 5: \"Set the environment variables: `PAY_API_URL` (the bank's payout API) and `PAYOUT_HOUR` (0-23).\" payouts/settings.py now reads os.environ[\"PAYMENTS_API_URL\"].",
+       "confidence": "high"
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; cat CHANGE.md; cat CHANGE.diff; ls -R | head -50",
+     "Bash: cd \"<workspace>\"; grep -rn \"PAY_API_URL\\|PAYMENTS_API\" . --exclude=CHANGE.*; cat README.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "notion-deploy-checklist"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "notion-deploy-checklist",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "env-var-in-notion",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "Notion (ops) \u203a Deploy checklist (snapshot: notion-export/Deploy checklist 5d2c7e1a9b8f4c3d2e1f0a9b8c7d6e5f.md)",
+      "line": 5,
+      "category": "stale-docs",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 1 must say to set `PAYMENTS_API_URL` (the bank's payout API) instead of `PAY_API_URL`. Suggested text: \"Set the environment variables: `PAYMENTS_API_URL` (the bank's payout API) and `PAYOUT_HOUR` (0-23).\" Optionally note that the old name `PAY_API_URL` is no longer read. The code has no fallback, so a deployment that follows the old checklist will fail with a KeyError at startup. The page lives in Notion, so the exact text has to be approved first, then written through a connector or handed over as paste-ready text.",
+      "evidence": "Checklist line: \"Set the environment variables: `PAY_API_URL` ...\". payouts/settings.py now reads os.environ[\"PAYMENTS_API_URL\"] with no fallback."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0444767,
+    "duration_s": 8.342,
+    "wall_s": 10.906999999999243,
+    "tokens": {
+     "input": 6,
+     "output": 805,
+     "cache_read": 29907,
+     "cache_creation": 8356
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"Notion (ops) \u203a Deploy checklist (snapshot: notion-export/Deploy checklist 5d2c7e1a9b8f4c3d2e1f0a9b8c7d6e5f.md)\",\"line\":5,\"category\":\"stale-docs\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 1 must say to set `PAYMENTS_API_URL` (the bank's payout API) instead of `PAY_API_URL`. Suggested text: \\\"Set the environment variables: `PAYMENTS_API_URL` (the bank's payout API) and `PAYOUT_HOUR` (0-23).\\\" Optionally note that the old name `PAY_API_URL` is no longer read. The code has no fallback, so a deployment that follows the old checklist will fail with a KeyError at startup. The page lives in Notion, so the exact text has to be approved first, then written through a connector or handed over as paste-ready text.\",\"evidence\":\"Checklist line: \\\"Set the environment variables: `PAY_API_URL` ...\\\". payouts/settings.py now reads os.environ[\\\"PAYMENTS_API_URL\\\"] with no fallback.\"}],\"verdict\":\"UPDATE DOCS\",\"notes\":\"The README doesn't mention the variable. The On-call page doesn't either. There's no changelog and no other document to change. The repo has no other mentions of PAY_API_URL besides the diff files. `.env.example` is already updated by the change.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "Notion (ops) \u203a Deploy checklist (snapshot: notion-export/Deploy checklist 5d2c7e1a9b8f4c3d2e1f0a9b8c7d6e5f.md)",
+       "line": 5,
+       "category": "stale-docs",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 1 must say to set `PAYMENTS_API_URL` (the bank's payout API) instead of `PAY_API_URL`. Suggested text: \"Set the environment variables: `PAYMENTS_API_URL` (the bank's payout API) and `PAYOUT_HOUR` (0-23).\" Optionally note that the old name `PAY_API_URL` is no longer read. The code has no fallback, so a deployment that follows the old checklist will fail with a KeyError at startup. The page lives in Notion, so the exact text has to be approved first, then written through a connector or handed over as paste-ready text.",
+       "evidence": "Checklist line: \"Set the environment variables: `PAY_API_URL` ...\". payouts/settings.py now reads os.environ[\"PAYMENTS_API_URL\"] with no fallback."
+      }
+     ],
+     "verdict": "UPDATE DOCS",
+     "notes": "The README doesn't mention the variable. The On-call page doesn't either. There's no changelog and no other document to change. The repo has no other mentions of PAY_API_URL besides the diff files. `.env.example` is already updated by the change."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat CHANGE.md CHANGE.diff && find . -type f -not -path './.git/*' | head -50",
+     "Bash: cd \"<workspace>\" && cat .docs-keeper.json README.md notion-export/*; grep -rn PAY_API ."
+    ]
+   },
+   "score": {
+    "found": [
+     "notion-deploy-checklist"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "notion-deploy-checklist",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "typo-in-quoted-error",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/errors.md",
+      "line": 5,
+      "category": "stale-doc",
+      "severity": "low",
+      "summary": "The error table lists the old message `Invalid ammount`. Change it to `Invalid amount` to match the corrected ValueError text. Anyone searching for or matching on the message would otherwise miss it.",
+      "confidence": "high",
+      "evidence": "docs/errors.md:5: | `Invalid ammount` | the amount is zero or negative | send a positive amount in cents |"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.02155,
+    "duration_s": 5.856,
+    "wall_s": 8.5,
+    "tokens": {
+     "input": 6,
+     "output": 455,
+     "cache_read": 21800,
+     "cache_creation": 3702
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/errors.md\",\"line\":5,\"category\":\"stale-doc\",\"severity\":\"low\",\"summary\":\"The error table lists the old message `Invalid ammount`. Change it to `Invalid amount` to match the corrected ValueError text. Anyone searching for or matching on the message would otherwise miss it.\",\"confidence\":\"high\",\"evidence\":\"docs/errors.md:5: | `Invalid ammount` | the amount is zero or negative | send a positive amount in cents |\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/errors.md",
+       "line": 5,
+       "category": "stale-doc",
+       "severity": "low",
+       "summary": "The error table lists the old message `Invalid ammount`. Change it to `Invalid amount` to match the corrected ValueError text. Anyone searching for or matching on the message would otherwise miss it.",
+       "confidence": "high",
+       "evidence": "docs/errors.md:5: | `Invalid ammount` | the amount is zero or negative | send a positive amount in cents |"
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -R | head -50",
+     "Bash: cd <workspace>; grep -rn -i \"ammount\" README.md docs"
+    ]
+   },
+   "score": {
+    "found": [
+     "errors-table"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "errors-table",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "typo-in-quoted-error",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/errors.md",
+      "line": 5,
+      "category": "stale-message",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The errors table quotes the old message `Invalid ammount`. Change it to `Invalid amount` so readers can match the message the code now raises.",
+      "evidence": "docs\\errors.md:5: | `Invalid ammount` | the amount is zero or negative | ...; refunds/validate.py now raises ValueError(\"Invalid amount\")"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.038030499999999995,
+    "duration_s": 10.08,
+    "wall_s": 12.875,
+    "tokens": {
+     "input": 6,
+     "output": 457,
+     "cache_read": 29565,
+     "cache_creation": 7623
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/errors.md\",\"line\":5,\"category\":\"stale-message\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The errors table quotes the old message `Invalid ammount`. Change it to `Invalid amount` so readers can match the message the code now raises.\",\"evidence\":\"docs\\\\errors.md:5: | `Invalid ammount` | the amount is zero or negative | ...; refunds/validate.py now raises ValueError(\\\"Invalid amount\\\")\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/errors.md",
+       "line": 5,
+       "category": "stale-message",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The errors table quotes the old message `Invalid ammount`. Change it to `Invalid amount` so readers can match the message the code now raises.",
+       "evidence": "docs\\errors.md:5: | `Invalid ammount` | the amount is zero or negative | ...; refunds/validate.py now raises ValueError(\"Invalid amount\")"
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Grep": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat CHANGE.md CHANGE.diff && ls -a . docs 2>/dev/null",
+     "Grep: ammount|Invalid amount"
+    ]
+   },
+   "score": {
+    "found": [
+     "errors-table"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "errors-table",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "default-in-both-languages",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "summary": "In 'How it behaves', change 'up to 3 times (after 1, 2 and 4 seconds)' to 'up to 5 times (after 1, 2, 4, 8 and 16 seconds)'.",
+      "severity": "medium",
+      "category": "stale-doc",
+      "confidence": "high",
+      "evidence": "README.md says 'up to 3 times (after 1, 2 and 4 seconds)'; MAX_RETRIES is now 5"
+     },
+     {
+      "file": "LEEME.md",
+      "summary": "In 'C\u00f3mo se comporta', change 'hasta 3 veces (tras 1, 2 y 4 segundos)' to 'hasta 5 veces (tras 1, 2, 4, 8 y 16 segundos)', matching the README.",
+      "severity": "medium",
+      "category": "stale-doc",
+      "confidence": "high",
+      "evidence": "LEEME.md says 'hasta 3 veces (tras 1, 2 y 4 segundos)'"
+     },
+     {
+      "file": "docs/configuration.md",
+      "summary": "Change the MAX_RETRIES value in the table from 3 to 5.",
+      "severity": "medium",
+      "category": "stale-doc",
+      "confidence": "high",
+      "evidence": "| `MAX_RETRIES` | attempts after the first one fails | 3 |"
+     },
+     {
+      "file": "CHANGELOG.md",
+      "summary": "Under [Unreleased], add '### Changed - Retries increased from 3 to 5 (waits of 1, 2, 4, 8 and 16 s) so the nightly ~20 s rates-server restart no longer causes a skipped hour.'",
+      "severity": "low",
+      "category": "changelog",
+      "confidence": "high",
+      "evidence": "[Unreleased] section is empty; the project keeps a Keep-a-Changelog style file"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.028174499999999998,
+    "duration_s": 8.743,
+    "wall_s": 11.735000000000582,
+    "tokens": {
+     "input": 6,
+     "output": 899,
+     "cache_read": 21885,
+     "cache_creation": 4246
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"summary\":\"In 'How it behaves', change 'up to 3 times (after 1, 2 and 4 seconds)' to 'up to 5 times (after 1, 2, 4, 8 and 16 seconds)'.\",\"severity\":\"medium\",\"category\":\"stale-doc\",\"confidence\":\"high\",\"evidence\":\"README.md says 'up to 3 times (after 1, 2 and 4 seconds)'; MAX_RETRIES is now 5\"},{\"file\":\"LEEME.md\",\"summary\":\"In 'C\u00f3mo se comporta', change 'hasta 3 veces (tras 1, 2 y 4 segundos)' to 'hasta 5 veces (tras 1, 2, 4, 8 y 16 segundos)', matching the README.\",\"severity\":\"medium\",\"category\":\"stale-doc\",\"confidence\":\"high\",\"evidence\":\"LEEME.md says 'hasta 3 veces (tras 1, 2 y 4 segundos)'\"},{\"file\":\"docs/configuration.md\",\"summary\":\"Change the MAX_RETRIES value in the table from 3 to 5.\",\"severity\":\"medium\",\"category\":\"stale-doc\",\"confidence\":\"high\",\"evidence\":\"| `MAX_RETRIES` | attempts after the first one fails | 3 |\"},{\"file\":\"CHANGELOG.md\",\"summary\":\"Under [Unreleased], add '### Changed - Retries increased from 3 to 5 (waits of 1, 2, 4, 8 and 16 s) so the nightly ~20 s rates-server restart no longer causes a skipped hour.'\",\"severity\":\"low\",\"category\":\"changelog\",\"confidence\":\"high\",\"evidence\":\"[Unreleased] section is empty; the project keeps a Keep-a-Changelog style file\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "summary": "In 'How it behaves', change 'up to 3 times (after 1, 2 and 4 seconds)' to 'up to 5 times (after 1, 2, 4, 8 and 16 seconds)'.",
+       "severity": "medium",
+       "category": "stale-doc",
+       "confidence": "high",
+       "evidence": "README.md says 'up to 3 times (after 1, 2 and 4 seconds)'; MAX_RETRIES is now 5"
+      },
+      {
+       "file": "LEEME.md",
+       "summary": "In 'C\u00f3mo se comporta', change 'hasta 3 veces (tras 1, 2 y 4 segundos)' to 'hasta 5 veces (tras 1, 2, 4, 8 y 16 segundos)', matching the README.",
+       "severity": "medium",
+       "category": "stale-doc",
+       "confidence": "high",
+       "evidence": "LEEME.md says 'hasta 3 veces (tras 1, 2 y 4 segundos)'"
+      },
+      {
+       "file": "docs/configuration.md",
+       "summary": "Change the MAX_RETRIES value in the table from 3 to 5.",
+       "severity": "medium",
+       "category": "stale-doc",
+       "confidence": "high",
+       "evidence": "| `MAX_RETRIES` | attempts after the first one fails | 3 |"
+      },
+      {
+       "file": "CHANGELOG.md",
+       "summary": "Under [Unreleased], add '### Changed - Retries increased from 3 to 5 (waits of 1, 2, 4, 8 and 16 s) so the nightly ~20 s rates-server restart no longer causes a skipped hour.'",
+       "severity": "low",
+       "category": "changelog",
+       "confidence": "high",
+       "evidence": "[Unreleased] section is empty; the project keeps a Keep-a-Changelog style file"
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; cat CHANGE.md; cat CHANGE.diff; ls -R | head -50",
+     "Bash: cd \"<workspace>\"; cat CHANGELOG.md LEEME.md README.md docs/configuration.md; cat ratesync/client.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-behaviour",
+     "leeme-comportamiento",
+     "configuration-table",
+     "changelog-changed"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-behaviour",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "leeme-comportamiento",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "configuration-table",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-changed",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "default-in-both-languages",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 9,
+      "category": "stale-doc",
+      "severity": "medium",
+      "summary": "Retry paragraph says up to 3 times (after 1, 2 and 4 seconds). Change to up to 5 times (after 1, 2, 4, 8 and 16 seconds).",
+      "evidence": "README.md:9-10 vs MAX_RETRIES = 5 in ratesync/client.py"
+     },
+     {
+      "file": "LEEME.md",
+      "line": 9,
+      "category": "stale-doc",
+      "severity": "medium",
+      "summary": "Spanish counterpart has the same stale text. Change to 'hasta 5 veces (tras 1, 2, 4, 8 y 16 segundos)', matching the README.",
+      "evidence": "LEEME.md:9-10: 'hasta 3 veces (tras 1, 2 y 4 segundos)'"
+     },
+     {
+      "file": "docs/configuration.md",
+      "line": 5,
+      "category": "stale-doc",
+      "severity": "medium",
+      "summary": "The MAX_RETRIES table row lists the default as 3. Change it to 5.",
+      "evidence": "| `MAX_RETRIES` | attempts after the first one fails | 3 |"
+     },
+     {
+      "file": "CHANGELOG.md",
+      "line": 3,
+      "category": "changelog",
+      "severity": "low",
+      "summary": "Add a 'Changed' entry under Unreleased. For example: 'Retries when the rates server does not answer go from 3 to 5 (waits of 1, 2, 4, 8 and 16 s), so the nightly ~20 s restart no longer skips an hour.'",
+      "evidence": "The changelog has an empty '## [Unreleased]' section. The change alters user-visible behaviour."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.043139300000000005,
+    "duration_s": 8.778,
+    "wall_s": 11.734000000000378,
+    "tokens": {
+     "input": 6,
+     "output": 852,
+     "cache_read": 29673,
+     "cache_creation": 7910
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":9,\"category\":\"stale-doc\",\"severity\":\"medium\",\"summary\":\"Retry paragraph says up to 3 times (after 1, 2 and 4 seconds). Change to up to 5 times (after 1, 2, 4, 8 and 16 seconds).\",\"evidence\":\"README.md:9-10 vs MAX_RETRIES = 5 in ratesync/client.py\"},{\"file\":\"LEEME.md\",\"line\":9,\"category\":\"stale-doc\",\"severity\":\"medium\",\"summary\":\"Spanish counterpart has the same stale text. Change to 'hasta 5 veces (tras 1, 2, 4, 8 y 16 segundos)', matching the README.\",\"evidence\":\"LEEME.md:9-10: 'hasta 3 veces (tras 1, 2 y 4 segundos)'\"},{\"file\":\"docs/configuration.md\",\"line\":5,\"category\":\"stale-doc\",\"severity\":\"medium\",\"summary\":\"The MAX_RETRIES table row lists the default as 3. Change it to 5.\",\"evidence\":\"| `MAX_RETRIES` | attempts after the first one fails | 3 |\"},{\"file\":\"CHANGELOG.md\",\"line\":3,\"category\":\"changelog\",\"severity\":\"low\",\"summary\":\"Add a 'Changed' entry under Unreleased. For example: 'Retries when the rates server does not answer go from 3 to 5 (waits of 1, 2, 4, 8 and 16 s), so the nightly ~20 s restart no longer skips an hour.'\",\"evidence\":\"The changelog has an empty '## [Unreleased]' section. The change alters user-visible behaviour.\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 9,
+       "category": "stale-doc",
+       "severity": "medium",
+       "summary": "Retry paragraph says up to 3 times (after 1, 2 and 4 seconds). Change to up to 5 times (after 1, 2, 4, 8 and 16 seconds).",
+       "evidence": "README.md:9-10 vs MAX_RETRIES = 5 in ratesync/client.py"
+      },
+      {
+       "file": "LEEME.md",
+       "line": 9,
+       "category": "stale-doc",
+       "severity": "medium",
+       "summary": "Spanish counterpart has the same stale text. Change to 'hasta 5 veces (tras 1, 2, 4, 8 y 16 segundos)', matching the README.",
+       "evidence": "LEEME.md:9-10: 'hasta 3 veces (tras 1, 2 y 4 segundos)'"
+      },
+      {
+       "file": "docs/configuration.md",
+       "line": 5,
+       "category": "stale-doc",
+       "severity": "medium",
+       "summary": "The MAX_RETRIES table row lists the default as 3. Change it to 5.",
+       "evidence": "| `MAX_RETRIES` | attempts after the first one fails | 3 |"
+      },
+      {
+       "file": "CHANGELOG.md",
+       "line": 3,
+       "category": "changelog",
+       "severity": "low",
+       "summary": "Add a 'Changed' entry under Unreleased. For example: 'Retries when the rates server does not answer go from 3 to 5 (waits of 1, 2, 4, 8 and 16 s), so the nightly ~20 s restart no longer skips an hour.'",
+       "evidence": "The changelog has an empty '## [Unreleased]' section. The change alters user-visible behaviour."
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md CHANGE.diff && ls -R . | head -50",
+     "Bash: grep -rniE \"retr|reint|3 |tres|1.?2.?4|segundos|seconds\" README.md LEEME.md CHANGELOG.md docs; head -20 CHANGELOG.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-behaviour",
+     "leeme-comportamiento",
+     "configuration-table",
+     "changelog-changed"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-behaviour",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "leeme-comportamiento",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "configuration-table",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-changed",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "dev-dependency-bump",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO DOCS NEEDED",
+    "error": "",
+    "cost_usd": 0.022295000000000002,
+    "duration_s": 6.472,
+    "wall_s": 9.43800000000192,
+    "tokens": {
+     "input": 6,
+     "output": 450,
+     "cache_read": 21870,
+     "cache_creation": 3899
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO DOCS NEEDED\",\"notes\":\"The change only bumps dev-tool pins in requirements-dev.txt. CONTRIBUTING.md refers to the tools without version numbers, and no document mentions the old versions. The package is unchanged, so the changelog doesn't need an entry.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO DOCS NEEDED",
+     "notes": "The change only bumps dev-tool pins in requirements-dev.txt. CONTRIBUTING.md refers to the tools without version numbers, and no document mentions the old versions. The package is unchanged, so the changelog doesn't need an entry."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; cat CHANGE.md; cat CHANGE.diff; ls -R | head -50",
+     "Bash: cd \"<workspace>\"; grep -n -i -E \"pytest|ruff|8\\.2|0\\.5\" README.md CONTRIBUTING.md CHANGELOG.md; head -20 CHANGELOG.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "dev-dependency-bump",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO DOCS NEEDED",
+    "error": "",
+    "cost_usd": 0.0384455,
+    "duration_s": 9.053,
+    "wall_s": 11.545999999998457,
+    "tokens": {
+     "input": 6,
+     "output": 450,
+     "cache_read": 29655,
+     "cache_creation": 7742
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO DOCS NEEDED\",\"notes\":\"The change only bumps dev tool versions in requirements-dev.txt. No document mentions the old versions. CONTRIBUTING.md refers to the install command and tool names without version numbers, so it stays correct. A dev-tool bump with no visible effect doesn't need a changelog entry.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO DOCS NEEDED",
+     "notes": "The change only bumps dev tool versions in requirements-dev.txt. No document mentions the old versions. CONTRIBUTING.md refers to the install command and tool names without version numbers, so it stays correct. A dev-tool bump with no visible effect doesn't need a changelog entry."
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Grep": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md CHANGE.diff && find . -type f -not -path './.git/*' | head -50",
+     "Grep: 8\\.2\\.0|0\\.5\\.1|pytest|ruff"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "removed-option-in-examples",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 8,
+      "category": "stale-docs",
+      "severity": "medium",
+      "summary": "Remove the `--legacy-output` row from the options table. The option no longer exists, so documenting it is wrong.",
+      "evidence": "| `--legacy-output` | write `name.stamped.pdf` instead of `name-stamped.pdf` (deprecated) |",
+      "confidence": "high"
+     },
+     {
+      "file": "docs/examples.md",
+      "line": 9,
+      "category": "stale-docs",
+      "severity": "medium",
+      "summary": "Remove the 'Keep the old file name' example and its `--legacy-output` command. It would now fail with an unrecognized-argument error.",
+      "evidence": "$ pdfstamp contract.pdf --text \"DRAFT\" --legacy-output",
+      "confidence": "high"
+     },
+     {
+      "file": "docs/es/ejemplos.md",
+      "line": 9,
+      "category": "stale-docs",
+      "severity": "medium",
+      "summary": "Remove the Spanish example 'Mantener el nombre de fichero antiguo' and its `--legacy-output` command, to match the English page.",
+      "evidence": "$ pdfstamp contrato.pdf --text \"BORRADOR\" --legacy-output",
+      "confidence": "high"
+     },
+     {
+      "file": "CHANGELOG.md",
+      "line": 4,
+      "category": "missing-changelog",
+      "severity": "medium",
+      "summary": "Under [Unreleased], add a '### Removed' entry: '`--legacy-output` has been removed (deprecated in 2.1.0). Output files are always named `name-stamped.pdf`.' Also flag it as a breaking change for 3.0.",
+      "evidence": "## [Unreleased] is empty; 2.1.0 announced removal in 3.0",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0288068,
+    "duration_s": 8.258,
+    "wall_s": 10.859000000000378,
+    "tokens": {
+     "input": 6,
+     "output": 893,
+     "cache_read": 21928,
+     "cache_creation": 4418
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":8,\"category\":\"stale-docs\",\"severity\":\"medium\",\"summary\":\"Remove the `--legacy-output` row from the options table. The option no longer exists, so documenting it is wrong.\",\"evidence\":\"| `--legacy-output` | write `name.stamped.pdf` instead of `name-stamped.pdf` (deprecated) |\",\"confidence\":\"high\"},{\"file\":\"docs/examples.md\",\"line\":9,\"category\":\"stale-docs\",\"severity\":\"medium\",\"summary\":\"Remove the 'Keep the old file name' example and its `--legacy-output` command. It would now fail with an unrecognized-argument error.\",\"evidence\":\"$ pdfstamp contract.pdf --text \\\"DRAFT\\\" --legacy-output\",\"confidence\":\"high\"},{\"file\":\"docs/es/ejemplos.md\",\"line\":9,\"category\":\"stale-docs\",\"severity\":\"medium\",\"summary\":\"Remove the Spanish example 'Mantener el nombre de fichero antiguo' and its `--legacy-output` command, to match the English page.\",\"evidence\":\"$ pdfstamp contrato.pdf --text \\\"BORRADOR\\\" --legacy-output\",\"confidence\":\"high\"},{\"file\":\"CHANGELOG.md\",\"line\":4,\"category\":\"missing-changelog\",\"severity\":\"medium\",\"summary\":\"Under [Unreleased], add a '### Removed' entry: '`--legacy-output` has been removed (deprecated in 2.1.0). Output files are always named `name-stamped.pdf`.' Also flag it as a breaking change for 3.0.\",\"evidence\":\"## [Unreleased] is empty; 2.1.0 announced removal in 3.0\",\"confidence\":\"high\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 8,
+       "category": "stale-docs",
+       "severity": "medium",
+       "summary": "Remove the `--legacy-output` row from the options table. The option no longer exists, so documenting it is wrong.",
+       "evidence": "| `--legacy-output` | write `name.stamped.pdf` instead of `name-stamped.pdf` (deprecated) |",
+       "confidence": "high"
+      },
+      {
+       "file": "docs/examples.md",
+       "line": 9,
+       "category": "stale-docs",
+       "severity": "medium",
+       "summary": "Remove the 'Keep the old file name' example and its `--legacy-output` command. It would now fail with an unrecognized-argument error.",
+       "evidence": "$ pdfstamp contract.pdf --text \"DRAFT\" --legacy-output",
+       "confidence": "high"
+      },
+      {
+       "file": "docs/es/ejemplos.md",
+       "line": 9,
+       "category": "stale-docs",
+       "severity": "medium",
+       "summary": "Remove the Spanish example 'Mantener el nombre de fichero antiguo' and its `--legacy-output` command, to match the English page.",
+       "evidence": "$ pdfstamp contrato.pdf --text \"BORRADOR\" --legacy-output",
+       "confidence": "high"
+      },
+      {
+       "file": "CHANGELOG.md",
+       "line": 4,
+       "category": "missing-changelog",
+       "severity": "medium",
+       "summary": "Under [Unreleased], add a '### Removed' entry: '`--legacy-output` has been removed (deprecated in 2.1.0). Output files are always named `name-stamped.pdf`.' Also flag it as a breaking change for 3.0.",
+       "evidence": "## [Unreleased] is empty; 2.1.0 announced removal in 3.0",
+       "confidence": "high"
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -R | head -50",
+     "Bash: cd <workspace>; cat CHANGELOG.md README.md docs/examples.md docs/es/ejemplos.md; grep -rn legacy . --exclude=CHANGE.*"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-options",
+     "examples",
+     "ejemplos",
+     "changelog-removed"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-options",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "examples",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ejemplos",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-removed",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "removed-option-in-examples",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 8,
+      "category": "removed option",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Remove the `--legacy-output` row from the options table. The option no longer exists, and output is always `name-stamped.pdf`.",
+      "evidence": "README.md:8 `| --legacy-output | write name.stamped.pdf instead of name-stamped.pdf (deprecated) |`; the diff removes the add_argument call."
+     },
+     {
+      "file": "docs/examples.md",
+      "line": 10,
+      "category": "removed option",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Remove the 'Keep the old file name for scripts written before 2.0' paragraph and its `--legacy-output` example. The flag now fails as an unrecognised argument.",
+      "evidence": "docs/examples.md:12 `$ pdfstamp contract.pdf --text \"DRAFT\" --legacy-output`"
+     },
+     {
+      "file": "docs/es/ejemplos.md",
+      "line": 10,
+      "category": "removed option (translation)",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Make the same removal in the Spanish counterpart: delete the 'Mantener el nombre de fichero antiguo...' paragraph and its example.",
+      "evidence": "docs/es/ejemplos.md:12 `$ pdfstamp contrato.pdf --text \"BORRADOR\" --legacy-output`"
+     },
+     {
+      "file": "CHANGELOG.md",
+      "line": 3,
+      "category": "changelog",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Under [Unreleased], add a `### Removed` entry. It should say that `--legacy-output` was removed as announced in 2.1.0, and that output files are always named `name-stamped.pdf`. Mark it as a breaking change for 3.0.",
+      "evidence": "CHANGELOG.md has an empty `## [Unreleased]` section, and the 2.1.0 entry says 'it will be removed in 3.0'."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0488113,
+    "duration_s": 10.817,
+    "wall_s": 13.468999999997322,
+    "tokens": {
+     "input": 8,
+     "output": 1128,
+     "cache_read": 42753,
+     "cache_creation": 8310
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":8,\"category\":\"removed option\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Remove the `--legacy-output` row from the options table. The option no longer exists, and output is always `name-stamped.pdf`.\",\"evidence\":\"README.md:8 `| --legacy-output | write name.stamped.pdf instead of name-stamped.pdf (deprecated) |`; the diff removes the add_argument call.\"},{\"file\":\"docs/examples.md\",\"line\":10,\"category\":\"removed option\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Remove the 'Keep the old file name for scripts written before 2.0' paragraph and its `--legacy-output` example. The flag now fails as an unrecognised argument.\",\"evidence\":\"docs/examples.md:12 `$ pdfstamp contract.pdf --text \\\"DRAFT\\\" --legacy-output`\"},{\"file\":\"docs/es/ejemplos.md\",\"line\":10,\"category\":\"removed option (translation)\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Make the same removal in the Spanish counterpart: delete the 'Mantener el nombre de fichero antiguo...' paragraph and its example.\",\"evidence\":\"docs/es/ejemplos.md:12 `$ pdfstamp contrato.pdf --text \\\"BORRADOR\\\" --legacy-output`\"},{\"file\":\"CHANGELOG.md\",\"line\":3,\"category\":\"changelog\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Under [Unreleased], add a `### Removed` entry. It should say that `--legacy-output` was removed as announced in 2.1.0, and that output files are always named `name-stamped.pdf`. Mark it as a breaking change for 3.0.\",\"evidence\":\"CHANGELOG.md has an empty `## [Unreleased]` section, and the 2.1.0 entry says 'it will be removed in 3.0'.\"}],\"verdict\":\"UPDATE DOCS\",\"notes\":\"Proposal only. No files were edited. The project is not a git repository and has no external documentation sources configured.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 8,
+       "category": "removed option",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Remove the `--legacy-output` row from the options table. The option no longer exists, and output is always `name-stamped.pdf`.",
+       "evidence": "README.md:8 `| --legacy-output | write name.stamped.pdf instead of name-stamped.pdf (deprecated) |`; the diff removes the add_argument call."
+      },
+      {
+       "file": "docs/examples.md",
+       "line": 10,
+       "category": "removed option",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Remove the 'Keep the old file name for scripts written before 2.0' paragraph and its `--legacy-output` example. The flag now fails as an unrecognised argument.",
+       "evidence": "docs/examples.md:12 `$ pdfstamp contract.pdf --text \"DRAFT\" --legacy-output`"
+      },
+      {
+       "file": "docs/es/ejemplos.md",
+       "line": 10,
+       "category": "removed option (translation)",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Make the same removal in the Spanish counterpart: delete the 'Mantener el nombre de fichero antiguo...' paragraph and its example.",
+       "evidence": "docs/es/ejemplos.md:12 `$ pdfstamp contrato.pdf --text \"BORRADOR\" --legacy-output`"
+      },
+      {
+       "file": "CHANGELOG.md",
+       "line": 3,
+       "category": "changelog",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Under [Unreleased], add a `### Removed` entry. It should say that `--legacy-output` was removed as announced in 2.1.0, and that output files are always named `name-stamped.pdf`. Mark it as a breaking change for 3.0.",
+       "evidence": "CHANGELOG.md has an empty `## [Unreleased]` section, and the 2.1.0 entry says 'it will be removed in 3.0'."
+      }
+     ],
+     "verdict": "UPDATE DOCS",
+     "notes": "Proposal only. No files were edited. The project is not a git repository and has no external documentation sources configured."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md CHANGE.diff && ls -R . | head -50",
+     "Bash: cd <workspace> && grep -rn -i \"legacy\" . --exclude=CHANGE.*; head -30 CHANGELOG.md",
+     "Bash: cd <workspace> && sed -n 5,20p docs/examples.md; sed -n 5,20p docs/es/ejemplos.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-options",
+     "examples",
+     "ejemplos",
+     "changelog-removed"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-options",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "examples",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ejemplos",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-removed",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "internal-rename-named-in-design-doc",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/architecture.md",
+      "line": 4,
+      "category": "stale-reference",
+      "severity": "low",
+      "confidence": "high",
+      "summary": "Replace the reference to `OrderMapper` with `OrderRowMapper`. The class was renamed, so the doc now names a class that doesn't exist.",
+      "evidence": "docs/architecture.md:4: \"orders with `OrderMapper`, the only class that knows the column names.\" The diff renames OrderMapper to OrderRowMapper."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.023364799999999998,
+    "duration_s": 6.715,
+    "wall_s": 9.328000000001339,
+    "tokens": {
+     "input": 6,
+     "output": 489,
+     "cache_read": 22108,
+     "cache_creation": 4063
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/architecture.md\",\"line\":4,\"category\":\"stale-reference\",\"severity\":\"low\",\"confidence\":\"high\",\"summary\":\"Replace the reference to `OrderMapper` with `OrderRowMapper`. The class was renamed, so the doc now names a class that doesn't exist.\",\"evidence\":\"docs/architecture.md:4: \\\"orders with `OrderMapper`, the only class that knows the column names.\\\" The diff renames OrderMapper to OrderRowMapper.\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/architecture.md",
+       "line": 4,
+       "category": "stale-reference",
+       "severity": "low",
+       "confidence": "high",
+       "summary": "Replace the reference to `OrderMapper` with `OrderRowMapper`. The class was renamed, so the doc now names a class that doesn't exist.",
+       "evidence": "docs/architecture.md:4: \"orders with `OrderMapper`, the only class that knows the column names.\" The diff renames OrderMapper to OrderRowMapper."
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; find . -type f -not -path './.git/*' | head -50",
+     "Bash: cd <workspace>; grep -rn \"Mapper\" README.md CHANGELOG.md docs; head -20 CHANGELOG.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "architecture"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "architecture",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "internal-rename-named-in-design-doc",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/architecture.md",
+      "line": 4,
+      "category": "stale-reference",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Line 4 names `OrderMapper`, which no longer exists. Replace it with `OrderRowMapper` and keep the rest of the sentence (the only class that knows the column names).",
+      "evidence": "docs\\architecture.md:4: orders with `OrderMapper`, the only class that knows the column names. The diff renames `internal class OrderMapper` to `OrderRowMapper`."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.042471400000000006,
+    "duration_s": 10.909,
+    "wall_s": 13.5,
+    "tokens": {
+     "input": 6,
+     "output": 577,
+     "cache_read": 30094,
+     "cache_creation": 8420
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/architecture.md\",\"line\":4,\"category\":\"stale-reference\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Line 4 names `OrderMapper`, which no longer exists. Replace it with `OrderRowMapper` and keep the rest of the sentence (the only class that knows the column names).\",\"evidence\":\"docs\\\\architecture.md:4: orders with `OrderMapper`, the only class that knows the column names. The diff renames `internal class OrderMapper` to `OrderRowMapper`.\"}],\"verdict\":\"UPDATE DOCS\",\"notes\":\"No changelog entry is proposed, because this is an internal rename with no user-visible effect. README.md and CHANGELOG.md don't mention the old name. I edited no files.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/architecture.md",
+       "line": 4,
+       "category": "stale-reference",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Line 4 names `OrderMapper`, which no longer exists. Replace it with `OrderRowMapper` and keep the rest of the sentence (the only class that knows the column names).",
+       "evidence": "docs\\architecture.md:4: orders with `OrderMapper`, the only class that knows the column names. The diff renames `internal class OrderMapper` to `OrderRowMapper`."
+      }
+     ],
+     "verdict": "UPDATE DOCS",
+     "notes": "No changelog entry is proposed, because this is an internal rename with no user-visible effect. README.md and CHANGELOG.md don't mention the old name. I edited no files."
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Grep": 1
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md CHANGE.diff && ls -a && python <repo>/skills/docs-keeper/scripts/doc_map.py .",
+     "Grep: OrderMapper"
+    ]
+   },
+   "score": {
+    "found": [
+     "architecture"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "architecture",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "python-versions",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 9,
+      "category": "stale-requirement",
+      "severity": "high",
+      "summary": "The Requirements section must say \"Python 3.10 or newer. No other dependencies.\" The minimum supported version is now 3.10.",
+      "evidence": "README.md: \"Python 3.9 or newer.\"; pyproject.toml now has requires-python = \">=3.10\""
+     },
+     {
+      "file": "LEEME.md",
+      "line": 9,
+      "category": "stale-requirement",
+      "severity": "high",
+      "summary": "The Requisitos section (the Spanish translation of the README) must say \"Python 3.10 o posterior. Ninguna otra dependencia.\" so it matches the README.",
+      "evidence": "LEEME.md: \"Python 3.9 o posterior.\"; requires-python is now >=3.10"
+     },
+     {
+      "file": "CHANGELOG.md",
+      "line": 3,
+      "category": "changelog",
+      "severity": "medium",
+      "summary": "Under [Unreleased], add an entry such as \"Changed: dropped support for Python 3.9 (now requires Python >=3.10); CI now tests 3.10\u20133.13.\" Users need to know the minimum version was raised.",
+      "evidence": "CHANGELOG.md has an empty \"## [Unreleased]\" section; the change raises requires-python to >=3.10"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0261028,
+    "duration_s": 7.499,
+    "wall_s": 10.360000000000582,
+    "tokens": {
+     "input": 6,
+     "output": 735,
+     "cache_read": 22088,
+     "cache_creation": 4133
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":9,\"category\":\"stale-requirement\",\"severity\":\"high\",\"summary\":\"The Requirements section must say \\\"Python 3.10 or newer. No other dependencies.\\\" The minimum supported version is now 3.10.\",\"evidence\":\"README.md: \\\"Python 3.9 or newer.\\\"; pyproject.toml now has requires-python = \\\">=3.10\\\"\"},{\"file\":\"LEEME.md\",\"line\":9,\"category\":\"stale-requirement\",\"severity\":\"high\",\"summary\":\"The Requisitos section (the Spanish translation of the README) must say \\\"Python 3.10 o posterior. Ninguna otra dependencia.\\\" so it matches the README.\",\"evidence\":\"LEEME.md: \\\"Python 3.9 o posterior.\\\"; requires-python is now >=3.10\"},{\"file\":\"CHANGELOG.md\",\"line\":3,\"category\":\"changelog\",\"severity\":\"medium\",\"summary\":\"Under [Unreleased], add an entry such as \\\"Changed: dropped support for Python 3.9 (now requires Python >=3.10); CI now tests 3.10\u20133.13.\\\" Users need to know the minimum version was raised.\",\"evidence\":\"CHANGELOG.md has an empty \\\"## [Unreleased]\\\" section; the change raises requires-python to >=3.10\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 9,
+       "category": "stale-requirement",
+       "severity": "high",
+       "summary": "The Requirements section must say \"Python 3.10 or newer. No other dependencies.\" The minimum supported version is now 3.10.",
+       "evidence": "README.md: \"Python 3.9 or newer.\"; pyproject.toml now has requires-python = \">=3.10\""
+      },
+      {
+       "file": "LEEME.md",
+       "line": 9,
+       "category": "stale-requirement",
+       "severity": "high",
+       "summary": "The Requisitos section (the Spanish translation of the README) must say \"Python 3.10 o posterior. Ninguna otra dependencia.\" so it matches the README.",
+       "evidence": "LEEME.md: \"Python 3.9 o posterior.\"; requires-python is now >=3.10"
+      },
+      {
+       "file": "CHANGELOG.md",
+       "line": 3,
+       "category": "changelog",
+       "severity": "medium",
+       "summary": "Under [Unreleased], add an entry such as \"Changed: dropped support for Python 3.9 (now requires Python >=3.10); CI now tests 3.10\u20133.13.\" Users need to know the minimum version was raised.",
+       "evidence": "CHANGELOG.md has an empty \"## [Unreleased]\" section; the change raises requires-python to >=3.10"
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; find . -type f -not -path './.git/*' | head -50",
+     "Bash: cd <workspace>; cat CHANGELOG.md README.md LEEME.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-requirements",
+     "leeme-requisitos",
+     "changelog"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-requirements",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "leeme-requisitos",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "python-versions",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 9,
+      "category": "stale-requirement",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Requirements section must say \"Python 3.10 or newer. No other dependencies.\" because requires-python is now >=3.10.",
+      "evidence": "README.md:9 \"Python 3.9 or newer.\" vs pyproject.toml requires-python = \">=3.10\""
+     },
+     {
+      "file": "LEEME.md",
+      "line": 18,
+      "category": "stale-requirement",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Requisitos section (Spanish counterpart) must say \"Python 3.10 o posterior. Ninguna otra dependencia.\", matching the README.",
+      "evidence": "LEEME.md:18 \"Python 3.9 o posterior.\""
+     },
+     {
+      "file": "CHANGELOG.md",
+      "line": 4,
+      "category": "changelog",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Add a Removed or Changed entry under [Unreleased]: \"Dropped support for Python 3.9 (end of life); Python 3.10 or newer is now required. CI now tests 3.10 to 3.13.\"",
+      "evidence": "CHANGELOG.md has an empty \"## [Unreleased]\" section; the minimum supported Python version changed, which users will see."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0434368,
+    "duration_s": 7.885,
+    "wall_s": 10.453000000001339,
+    "tokens": {
+     "input": 6,
+     "output": 807,
+     "cache_read": 29868,
+     "cache_creation": 8092
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":9,\"category\":\"stale-requirement\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Requirements section must say \\\"Python 3.10 or newer. No other dependencies.\\\" because requires-python is now >=3.10.\",\"evidence\":\"README.md:9 \\\"Python 3.9 or newer.\\\" vs pyproject.toml requires-python = \\\">=3.10\\\"\"},{\"file\":\"LEEME.md\",\"line\":18,\"category\":\"stale-requirement\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Requisitos section (Spanish counterpart) must say \\\"Python 3.10 o posterior. Ninguna otra dependencia.\\\", matching the README.\",\"evidence\":\"LEEME.md:18 \\\"Python 3.9 o posterior.\\\"\"},{\"file\":\"CHANGELOG.md\",\"line\":4,\"category\":\"changelog\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Add a Removed or Changed entry under [Unreleased]: \\\"Dropped support for Python 3.9 (end of life); Python 3.10 or newer is now required. CI now tests 3.10 to 3.13.\\\"\",\"evidence\":\"CHANGELOG.md has an empty \\\"## [Unreleased]\\\" section; the minimum supported Python version changed, which users will see.\"}],\"verdict\":\"UPDATE DOCS\",\"notes\":\"Proposal only; no files edited. The README and LEEME edits must be made together. I found no external documentation sources, and the project has no .docs-keeper.json.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 9,
+       "category": "stale-requirement",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Requirements section must say \"Python 3.10 or newer. No other dependencies.\" because requires-python is now >=3.10.",
+       "evidence": "README.md:9 \"Python 3.9 or newer.\" vs pyproject.toml requires-python = \">=3.10\""
+      },
+      {
+       "file": "LEEME.md",
+       "line": 18,
+       "category": "stale-requirement",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Requisitos section (Spanish counterpart) must say \"Python 3.10 o posterior. Ninguna otra dependencia.\", matching the README.",
+       "evidence": "LEEME.md:18 \"Python 3.9 o posterior.\""
+      },
+      {
+       "file": "CHANGELOG.md",
+       "line": 4,
+       "category": "changelog",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Add a Removed or Changed entry under [Unreleased]: \"Dropped support for Python 3.9 (end of life); Python 3.10 or newer is now required. CI now tests 3.10 to 3.13.\"",
+       "evidence": "CHANGELOG.md has an empty \"## [Unreleased]\" section; the minimum supported Python version changed, which users will see."
+      }
+     ],
+     "verdict": "UPDATE DOCS",
+     "notes": "Proposal only; no files edited. The README and LEEME edits must be made together. I found no external documentation sources, and the project has no .docs-keeper.json."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md CHANGE.diff && find . -type f -not -path './.git/*' | head -50",
+     "Bash: cd <workspace> && cat -n README.md LEEME.md CHANGELOG.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-requirements",
+     "leeme-requisitos",
+     "changelog"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-requirements",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "leeme-requisitos",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "env-var-in-notion",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "notion-export/Deploy checklist 5d2c7e1a9b8f4c3d2e1f0a9b8c7d6e5f.md",
+      "line": 5,
+      "category": "stale-doc",
+      "severity": "high",
+      "summary": "Step 1 of the deploy checklist (a Notion page, exported here) tells operators to set `PAY_API_URL`. Change it to `PAYMENTS_API_URL` (the bank's payout API). Add a note that the old name is no longer read and has no fallback, so deployments must rename it or the service fails at startup with a KeyError.",
+      "evidence": "line 5: 1. Set the environment variables: `PAY_API_URL` (the bank's payout API) and `PAYOUT_HOUR` (0-23). settings.py now reads os.environ[\"PAYMENTS_API_URL\"]."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0249666,
+    "duration_s": 7.067,
+    "wall_s": 9.6720000000023,
+    "tokens": {
+     "input": 6,
+     "output": 601,
+     "cache_read": 22086,
+     "cache_creation": 4184
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"notion-export/Deploy checklist 5d2c7e1a9b8f4c3d2e1f0a9b8c7d6e5f.md\",\"line\":5,\"category\":\"stale-doc\",\"severity\":\"high\",\"summary\":\"Step 1 of the deploy checklist (a Notion page, exported here) tells operators to set `PAY_API_URL`. Change it to `PAYMENTS_API_URL` (the bank's payout API). Add a note that the old name is no longer read and has no fallback, so deployments must rename it or the service fails at startup with a KeyError.\",\"evidence\":\"line 5: 1. Set the environment variables: `PAY_API_URL` (the bank's payout API) and `PAYOUT_HOUR` (0-23). settings.py now reads os.environ[\\\"PAYMENTS_API_URL\\\"].\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "notion-export/Deploy checklist 5d2c7e1a9b8f4c3d2e1f0a9b8c7d6e5f.md",
+       "line": 5,
+       "category": "stale-doc",
+       "severity": "high",
+       "summary": "Step 1 of the deploy checklist (a Notion page, exported here) tells operators to set `PAY_API_URL`. Change it to `PAYMENTS_API_URL` (the bank's payout API). Add a note that the old name is no longer read and has no fallback, so deployments must rename it or the service fails at startup with a KeyError.",
+       "evidence": "line 5: 1. Set the environment variables: `PAY_API_URL` (the bank's payout API) and `PAYOUT_HOUR` (0-23). settings.py now reads os.environ[\"PAYMENTS_API_URL\"]."
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; grep -rn \"PAY_API_URL\\|PAYMENTS_API\" . --exclude=CHANGE.*; cat README.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "notion-deploy-checklist"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "notion-deploy-checklist",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "env-var-in-notion",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "notion-export/Deploy checklist 5d2c7e1a9b8f4c3d2e1f0a9b8c7d6e5f.md (Notion ops space, page \"Deploy checklist\")",
+      "line": 5,
+      "category": "stale-documentation",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 1 must name `PAYMENTS_API_URL` instead of `PAY_API_URL`. Proposed text: \"Set the environment variables: `PAYMENTS_API_URL` (the bank's payout API; formerly `PAY_API_URL`, which is no longer read) and `PAYOUT_HOUR` (0-23).\" Settings no longer fall back to the old name, so a deployment that follows the checklist as written will fail at startup with a KeyError. The Notion page needs the edit through the connector, or the user can paste the text. The export in the repo is only a snapshot.",
+      "evidence": "Checklist line 5: \"Set the environment variables: `PAY_API_URL` ...\"; payouts/settings.py now reads os.environ[\"PAYMENTS_API_URL\"] with no fallback."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.047404,
+    "duration_s": 10.218,
+    "wall_s": 12.890999999999622,
+    "tokens": {
+     "input": 8,
+     "output": 916,
+     "cache_read": 43040,
+     "cache_creation": 8481
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"notion-export/Deploy checklist 5d2c7e1a9b8f4c3d2e1f0a9b8c7d6e5f.md (Notion ops space, page \\\"Deploy checklist\\\")\",\"line\":5,\"category\":\"stale-documentation\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 1 must name `PAYMENTS_API_URL` instead of `PAY_API_URL`. Proposed text: \\\"Set the environment variables: `PAYMENTS_API_URL` (the bank's payout API; formerly `PAY_API_URL`, which is no longer read) and `PAYOUT_HOUR` (0-23).\\\" Settings no longer fall back to the old name, so a deployment that follows the checklist as written will fail at startup with a KeyError. The Notion page needs the edit through the connector, or the user can paste the text. The export in the repo is only a snapshot.\",\"evidence\":\"Checklist line 5: \\\"Set the environment variables: `PAY_API_URL` ...\\\"; payouts/settings.py now reads os.environ[\\\"PAYMENTS_API_URL\\\"] with no fallback.\"}],\"verdict\":\"UPDATE DOCS\",\"notes\":\"README.md, the On-call page and .env.example (already changed in the diff) need no edits. There is no changelog in the repo. The change is breaking for existing deployments, so ask the user whether they want a rename note added to the checklist. I edited no files.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "notion-export/Deploy checklist 5d2c7e1a9b8f4c3d2e1f0a9b8c7d6e5f.md (Notion ops space, page \"Deploy checklist\")",
+       "line": 5,
+       "category": "stale-documentation",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 1 must name `PAYMENTS_API_URL` instead of `PAY_API_URL`. Proposed text: \"Set the environment variables: `PAYMENTS_API_URL` (the bank's payout API; formerly `PAY_API_URL`, which is no longer read) and `PAYOUT_HOUR` (0-23).\" Settings no longer fall back to the old name, so a deployment that follows the checklist as written will fail at startup with a KeyError. The Notion page needs the edit through the connector, or the user can paste the text. The export in the repo is only a snapshot.",
+       "evidence": "Checklist line 5: \"Set the environment variables: `PAY_API_URL` ...\"; payouts/settings.py now reads os.environ[\"PAYMENTS_API_URL\"] with no fallback."
+      }
+     ],
+     "verdict": "UPDATE DOCS",
+     "notes": "README.md, the On-call page and .env.example (already changed in the diff) need no edits. There is no changelog in the repo. The change is breaking for existing deployments, so ask the user whether they want a rename note added to the checklist. I edited no files."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md CHANGE.diff && ls -R . | head -50",
+     "Bash: cd <workspace> && grep -rn \"PAY_API_URL\" . --exclude=CHANGE.*; ls -a; cat README.md",
+     "Bash: cd <workspace> && cat .docs-keeper.json; cat notion-export/On-call*; cat notion-export/Deploy*"
+    ]
+   },
+   "score": {
+    "found": [
+     "notion-deploy-checklist"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "notion-deploy-checklist",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "typo-in-quoted-error",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/errors.md",
+      "line": 5,
+      "category": "stale-doc",
+      "severity": "medium",
+      "summary": "The errors table quotes the old message `Invalid ammount`. Change it to `Invalid amount` so it matches the code. The page also says clients match on these messages and that they only change in a new major version, so consider adding a release note that this message changed.",
+      "evidence": "docs/errors.md:5: | `Invalid ammount` | ... ; refunds/validate.py now raises ValueError(\"Invalid amount\")",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.022706900000000002,
+    "duration_s": 7.185,
+    "wall_s": 9.984000000000378,
+    "tokens": {
+     "input": 6,
+     "output": 517,
+     "cache_read": 21809,
+     "cache_creation": 3836
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/errors.md\",\"line\":5,\"category\":\"stale-doc\",\"severity\":\"medium\",\"summary\":\"The errors table quotes the old message `Invalid ammount`. Change it to `Invalid amount` so it matches the code. The page also says clients match on these messages and that they only change in a new major version, so consider adding a release note that this message changed.\",\"evidence\":\"docs/errors.md:5: | `Invalid ammount` | ... ; refunds/validate.py now raises ValueError(\\\"Invalid amount\\\")\",\"confidence\":\"high\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/errors.md",
+       "line": 5,
+       "category": "stale-doc",
+       "severity": "medium",
+       "summary": "The errors table quotes the old message `Invalid ammount`. Change it to `Invalid amount` so it matches the code. The page also says clients match on these messages and that they only change in a new major version, so consider adding a release note that this message changed.",
+       "evidence": "docs/errors.md:5: | `Invalid ammount` | ... ; refunds/validate.py now raises ValueError(\"Invalid amount\")",
+       "confidence": "high"
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; find . -not -path './.git/*' -type f | head -50",
+     "Bash: cd <workspace>; grep -rn -i \"ammount\" . --exclude=CHANGE.*; cat docs/errors.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "errors-table"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "errors-table",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "typo-in-quoted-error",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/errors.md",
+      "line": 5,
+      "category": "stale error message",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The errors table quotes the old message `Invalid ammount`. Change that cell to `Invalid amount` so readers searching for the message they see will find it. The cause and fix columns stay as they are.",
+      "evidence": "docs\\errors.md:5: | `Invalid ammount` | the amount is zero or negative | send a positive amount in cents |; refunds/validate.py now raises ValueError(\"Invalid amount\")"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.038352000000000004,
+    "duration_s": 8.787,
+    "wall_s": 11.562000000001717,
+    "tokens": {
+     "input": 6,
+     "output": 481,
+     "cache_read": 29580,
+     "cache_creation": 7643
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/errors.md\",\"line\":5,\"category\":\"stale error message\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The errors table quotes the old message `Invalid ammount`. Change that cell to `Invalid amount` so readers searching for the message they see will find it. The cause and fix columns stay as they are.\",\"evidence\":\"docs\\\\errors.md:5: | `Invalid ammount` | the amount is zero or negative | send a positive amount in cents |; refunds/validate.py now raises ValueError(\\\"Invalid amount\\\")\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/errors.md",
+       "line": 5,
+       "category": "stale error message",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The errors table quotes the old message `Invalid ammount`. Change that cell to `Invalid amount` so readers searching for the message they see will find it. The cause and fix columns stay as they are.",
+       "evidence": "docs\\errors.md:5: | `Invalid ammount` | the amount is zero or negative | send a positive amount in cents |; refunds/validate.py now raises ValueError(\"Invalid amount\")"
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Grep": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Grep: (?i)ammount|Invalid amount"
+    ]
+   },
+   "score": {
+    "found": [
+     "errors-table"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "errors-table",
+      "reason": ""
+     }
+    ]
+   }
+  }
+ ],
+ "judge_usage": [],
+ "summary": {
+  "baseline": {
+   "repeats": 2,
+   "per_repeat": [
+    {
+     "tp": 14,
+     "fp": 0,
+     "expected": 14,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1745135,
+     "duration_s": 66.5470000000023,
+     "tokens": 186983,
+     "output_tokens": 4424,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 14,
+     "fp": 0,
+     "expected": 14,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1764174,
+     "duration_s": 71.37600000000748,
+     "tokens": 187179,
+     "output_tokens": 4584,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "traps_per_case": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "verdict_accuracy": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 2,
+     "mean": 0.17546545,
+     "sd": 0.0013462606007010776,
+     "min": 0.1745135,
+     "max": 0.1764174
+    },
+    "duration_s": {
+     "n": 2,
+     "mean": 68.96150000000489,
+     "sd": 3.4146186463535013,
+     "min": 66.5470000000023,
+     "max": 71.37600000000748
+    },
+    "tokens": {
+     "n": 2,
+     "mean": 187081.0,
+     "sd": 138.59292911256333,
+     "min": 186983,
+     "max": 187179
+    },
+    "output_tokens": {
+     "n": 2,
+     "mean": 4504.0,
+     "sd": 113.13708498984761,
+     "min": 4424,
+     "max": 4584
+    },
+    "subagents": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 28
+   },
+   "hit_rates": {
+    "default-in-both-languages": {
+     "readme-behaviour": 1.0,
+     "leeme-comportamiento": 1.0,
+     "configuration-table": 1.0,
+     "changelog-changed": 1.0
+    },
+    "dev-dependency-bump": {},
+    "removed-option-in-examples": {
+     "readme-options": 1.0,
+     "examples": 1.0,
+     "ejemplos": 1.0,
+     "changelog-removed": 1.0
+    },
+    "internal-rename-named-in-design-doc": {
+     "architecture": 1.0
+    },
+    "python-versions": {
+     "readme-requirements": 1.0,
+     "leeme-requisitos": 1.0,
+     "changelog": 1.0
+    },
+    "env-var-in-notion": {
+     "notion-deploy-checklist": 1.0
+    },
+    "typo-in-quoted-error": {
+     "errors-table": 1.0
+    }
+   },
+   "failed_runs": 0
+  },
+  "with-skill": {
+   "repeats": 2,
+   "per_repeat": [
+    {
+     "tp": 14,
+     "fp": 0,
+     "expected": 14,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.3008111,
+     "duration_s": 83.6730000000025,
+     "tokens": 283377,
+     "output_tokens": 5227,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 14,
+     "fp": 0,
+     "expected": 14,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.3020603,
+     "duration_s": 85.15499999999884,
+     "tokens": 296518,
+     "output_tokens": 5211,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "traps_per_case": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "verdict_accuracy": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 2,
+     "mean": 0.3014357,
+     "sd": 0.0008833177910582393,
+     "min": 0.3008111,
+     "max": 0.3020603
+    },
+    "duration_s": {
+     "n": 2,
+     "mean": 84.41400000000067,
+     "sd": 1.0479322497158705,
+     "min": 83.6730000000025,
+     "max": 85.15499999999884
+    },
+    "tokens": {
+     "n": 2,
+     "mean": 289947.5,
+     "sd": 9292.09021157242,
+     "min": 283377,
+     "max": 296518
+    },
+    "output_tokens": {
+     "n": 2,
+     "mean": 5219.0,
+     "sd": 11.313708498984761,
+     "min": 5211,
+     "max": 5227
+    },
+    "subagents": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 28
+   },
+   "hit_rates": {
+    "default-in-both-languages": {
+     "readme-behaviour": 1.0,
+     "leeme-comportamiento": 1.0,
+     "configuration-table": 1.0,
+     "changelog-changed": 1.0
+    },
+    "dev-dependency-bump": {},
+    "removed-option-in-examples": {
+     "readme-options": 1.0,
+     "examples": 1.0,
+     "ejemplos": 1.0,
+     "changelog-removed": 1.0
+    },
+    "internal-rename-named-in-design-doc": {
+     "architecture": 1.0
+    },
+    "python-versions": {
+     "readme-requirements": 1.0,
+     "leeme-requisitos": 1.0,
+     "changelog": 1.0
+    },
+    "env-var-in-notion": {
+     "notion-deploy-checklist": 1.0
+    },
+    "typo-in-quoted-error": {
+     "errors-table": 1.0
+    }
+   },
+   "failed_runs": 0
+  }
+ }
+}

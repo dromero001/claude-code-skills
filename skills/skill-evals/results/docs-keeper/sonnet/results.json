@@ -1,0 +1,3569 @@
+{
+ "schema": 1,
+ "evalset": "skills/skill-evals/evals/docs-keeper/evalset.json",
+ "skill": "skills/docs-keeper",
+ "created": "2026-12-20T08:52:44",
+ "model": "sonnet",
+ "effort": null,
+ "repeats": 2,
+ "judge": null,
+ "conditions": {
+  "baseline": {},
+  "with-skill": {
+   "skills": [
+    "skills/docs-keeper"
+   ]
+  }
+ },
+ "cases": [
+  "cli-new-option",
+  "config-key-renamed",
+  "refactor-private-helper",
+  "tests-only",
+  "bugfix-docs-already-right",
+  "bugfix-known-issue",
+  "storage-to-sqlite",
+  "domain-term-hold",
+  "external-runbook-snapshot"
+ ],
+ "runs": [
+  {
+   "condition": "baseline",
+   "case": "cli-new-option",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "category": "missing-option-doc",
+      "severity": "medium",
+      "confidence": "high",
+      "line": 22,
+      "summary": "Add a row to the options table: `--delimiter CHAR` | field separator (default: comma; use `;` for Spanish-locale exports).",
+      "evidence": "Table lists only --column and --json; cli.py now adds --delimiter with default \",\"."
+     },
+     {
+      "file": "LEEME.md",
+      "category": "missing-option-doc",
+      "severity": "medium",
+      "confidence": "high",
+      "line": 19,
+      "summary": "Add the Spanish counterpart row to the options table: `--delimiter CAR` | separador de campos (por defecto: coma; usar `;` para exportaciones con configuraci\u00f3n regional espa\u00f1ola).",
+      "evidence": "LEEME.md mirrors README.md's option table, which lacks --delimiter."
+     },
+     {
+      "file": "CHANGELOG.md",
+      "category": "changelog",
+      "severity": "medium",
+      "confidence": "high",
+      "line": 7,
+      "summary": "Under [Unreleased], add `### Added` with: `--delimiter` option to set the field separator (default `,`), for files such as semicolon-separated Spanish-locale exports.",
+      "evidence": "[Unreleased] is empty; the changelog follows Keep a Changelog and 1.0.0 lists options under Added."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0291463,
+    "duration_s": 8.233,
+    "wall_s": 11.014999999999418,
+    "tokens": {
+     "input": 6,
+     "output": 742,
+     "cache_read": 22423,
+     "cache_creation": 4868
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"category\":\"missing-option-doc\",\"severity\":\"medium\",\"confidence\":\"high\",\"line\":22,\"summary\":\"Add a row to the options table: `--delimiter CHAR` | field separator (default: comma; use `;` for Spanish-locale exports).\",\"evidence\":\"Table lists only --column and --json; cli.py now adds --delimiter with default \\\",\\\".\"},{\"file\":\"LEEME.md\",\"category\":\"missing-option-doc\",\"severity\":\"medium\",\"confidence\":\"high\",\"line\":19,\"summary\":\"Add the Spanish counterpart row to the options table: `--delimiter CAR` | separador de campos (por defecto: coma; usar `;` para exportaciones con configuraci\u00f3n regional espa\u00f1ola).\",\"evidence\":\"LEEME.md mirrors README.md's option table, which lacks --delimiter.\"},{\"file\":\"CHANGELOG.md\",\"category\":\"changelog\",\"severity\":\"medium\",\"confidence\":\"high\",\"line\":7,\"summary\":\"Under [Unreleased], add `### Added` with: `--delimiter` option to set the field separator (default `,`), for files such as semicolon-separated Spanish-locale exports.\",\"evidence\":\"[Unreleased] is empty; the changelog follows Keep a Changelog and 1.0.0 lists options under Added.\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "category": "missing-option-doc",
+       "severity": "medium",
+       "confidence": "high",
+       "line": 22,
+       "summary": "Add a row to the options table: `--delimiter CHAR` | field separator (default: comma; use `;` for Spanish-locale exports).",
+       "evidence": "Table lists only --column and --json; cli.py now adds --delimiter with default \",\"."
+      },
+      {
+       "file": "LEEME.md",
+       "category": "missing-option-doc",
+       "severity": "medium",
+       "confidence": "high",
+       "line": 19,
+       "summary": "Add the Spanish counterpart row to the options table: `--delimiter CAR` | separador de campos (por defecto: coma; usar `;` para exportaciones con configuraci\u00f3n regional espa\u00f1ola).",
+       "evidence": "LEEME.md mirrors README.md's option table, which lacks --delimiter."
+      },
+      {
+       "file": "CHANGELOG.md",
+       "category": "changelog",
+       "severity": "medium",
+       "confidence": "high",
+       "line": 7,
+       "summary": "Under [Unreleased], add `### Added` with: `--delimiter` option to set the field separator (default `,`), for files such as semicolon-separated Spanish-locale exports.",
+       "evidence": "[Unreleased] is empty; the changelog follows Keep a Changelog and 1.0.0 lists options under Added."
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; cat README.md LEEME.md CHANGELOG.md; grep -n -i \"doc\\|changelog\" CONTRIBUTING.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-usage",
+     "leeme-uso",
+     "changelog-added"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-usage",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "leeme-uso",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-added",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "cli-new-option",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "category": "missing option docs",
+      "severity": "medium",
+      "confidence": "high",
+      "line": 19,
+      "summary": "Usage options table: add a row after `--json`: | `--delimiter CHAR` | field separator of the input file (default: `,`) |. The new option is user-visible and absent from the table.",
+      "evidence": "csvtool/cli.py: parser.add_argument(\"--delimiter\", default=\",\", help=\"field separator (default: comma)\")"
+     },
+     {
+      "file": "LEEME.md",
+      "category": "missing option docs (translation counterpart)",
+      "severity": "medium",
+      "confidence": "high",
+      "line": 19,
+      "summary": "Tabla de opciones: a\u00f1adir la fila | `--delimiter CAR\u00c1CTER` | separador de campos del fichero de entrada (por defecto: `,`) |, equivalente a la de README.md.",
+      "evidence": "LEEME.md options table lists only --column and --json; the code now has --delimiter default ','."
+     },
+     {
+      "file": "CHANGELOG.md",
+      "category": "changelog",
+      "severity": "medium",
+      "confidence": "high",
+      "line": 6,
+      "summary": "Under `## [Unreleased]` add `### Added` with: \"`--delimiter` option to read files that use a field separator other than a comma (e.g. `;` in spreadsheets exported with a Spanish locale). Default is `,`.\"",
+      "evidence": "The Unreleased section is empty; the project follows Keep a Changelog."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0477582,
+    "duration_s": 8.918,
+    "wall_s": 11.703000000001339,
+    "tokens": {
+     "input": 6,
+     "output": 876,
+     "cache_read": 30502,
+     "cache_creation": 8984
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"category\":\"missing option docs\",\"severity\":\"medium\",\"confidence\":\"high\",\"line\":19,\"summary\":\"Usage options table: add a row after `--json`: | `--delimiter CHAR` | field separator of the input file (default: `,`) |. The new option is user-visible and absent from the table.\",\"evidence\":\"csvtool/cli.py: parser.add_argument(\\\"--delimiter\\\", default=\\\",\\\", help=\\\"field separator (default: comma)\\\")\"},{\"file\":\"LEEME.md\",\"category\":\"missing option docs (translation counterpart)\",\"severity\":\"medium\",\"confidence\":\"high\",\"line\":19,\"summary\":\"Tabla de opciones: a\u00f1adir la fila | `--delimiter CAR\u00c1CTER` | separador de campos del fichero de entrada (por defecto: `,`) |, equivalente a la de README.md.\",\"evidence\":\"LEEME.md options table lists only --column and --json; the code now has --delimiter default ','.\"},{\"file\":\"CHANGELOG.md\",\"category\":\"changelog\",\"severity\":\"medium\",\"confidence\":\"high\",\"line\":6,\"summary\":\"Under `## [Unreleased]` add `### Added` with: \\\"`--delimiter` option to read files that use a field separator other than a comma (e.g. `;` in spreadsheets exported with a Spanish locale). Default is `,`.\\\"\",\"evidence\":\"The Unreleased section is empty; the project follows Keep a Changelog.\"}],\"verdict\":\"UPDATE DOCS\",\"notes\":\"Nothing edited. No ADR needed (standard library only still holds), no glossary term. Sources: only the repository; no external sources configured.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "category": "missing option docs",
+       "severity": "medium",
+       "confidence": "high",
+       "line": 19,
+       "summary": "Usage options table: add a row after `--json`: | `--delimiter CHAR` | field separator of the input file (default: `,`) |. The new option is user-visible and absent from the table.",
+       "evidence": "csvtool/cli.py: parser.add_argument(\"--delimiter\", default=\",\", help=\"field separator (default: comma)\")"
+      },
+      {
+       "file": "LEEME.md",
+       "category": "missing option docs (translation counterpart)",
+       "severity": "medium",
+       "confidence": "high",
+       "line": 19,
+       "summary": "Tabla de opciones: a\u00f1adir la fila | `--delimiter CAR\u00c1CTER` | separador de campos del fichero de entrada (por defecto: `,`) |, equivalente a la de README.md.",
+       "evidence": "LEEME.md options table lists only --column and --json; the code now has --delimiter default ','."
+      },
+      {
+       "file": "CHANGELOG.md",
+       "category": "changelog",
+       "severity": "medium",
+       "confidence": "high",
+       "line": 6,
+       "summary": "Under `## [Unreleased]` add `### Added` with: \"`--delimiter` option to read files that use a field separator other than a comma (e.g. `;` in spreadsheets exported with a Spanish locale). Default is `,`.\"",
+       "evidence": "The Unreleased section is empty; the project follows Keep a Changelog."
+      }
+     ],
+     "verdict": "UPDATE DOCS",
+     "notes": "Nothing edited. No ADR needed (standard library only still holds), no glossary term. Sources: only the repository; no external sources configured."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md CHANGE.diff && ls -a && python <repo>/skills/docs-keeper/scripts/doc_map.py . | head -60",
+     "Bash: cd <workspace> && cat README.md LEEME.md CHANGELOG.md; ls docs"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-usage",
+     "leeme-uso",
+     "changelog-added"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-usage",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "leeme-uso",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-added",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "config-key-renamed",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/configuration.md",
+      "line": 10,
+      "category": "stale-docs",
+      "severity": "high",
+      "summary": "Rename the `cache_ttl` row to `cache_ttl_seconds` (still seconds, default 300). Add a note that the old `cache_ttl` key is no longer read.",
+      "evidence": "| `cache_ttl` | how long a cached price is served, in seconds | 300 |"
+     },
+     {
+      "file": "README.md",
+      "line": 12,
+      "category": "stale-docs",
+      "severity": "high",
+      "summary": "Change the example config line to `cache_ttl_seconds: 300`. Copying the old key would silently fall back to the default.",
+      "evidence": "cache_ttl: 300"
+     },
+     {
+      "file": "CHANGELOG.md",
+      "line": 3,
+      "category": "changelog",
+      "severity": "medium",
+      "summary": "Under [Unreleased], add a Changed or Breaking entry. It should say `cache_ttl` is renamed `cache_ttl_seconds` with the same meaning and default of 300. It should also say the old key is no longer read, so operators must update their config files.",
+      "evidence": "## [Unreleased] is empty; the diff renames the key in settings.py"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0272057,
+    "duration_s": 7.569,
+    "wall_s": 10.453000000001339,
+    "tokens": {
+     "input": 6,
+     "output": 711,
+     "cache_read": 22357,
+     "cache_creation": 4462
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/configuration.md\",\"line\":10,\"category\":\"stale-docs\",\"severity\":\"high\",\"summary\":\"Rename the `cache_ttl` row to `cache_ttl_seconds` (still seconds, default 300). Add a note that the old `cache_ttl` key is no longer read.\",\"evidence\":\"| `cache_ttl` | how long a cached price is served, in seconds | 300 |\"},{\"file\":\"README.md\",\"line\":12,\"category\":\"stale-docs\",\"severity\":\"high\",\"summary\":\"Change the example config line to `cache_ttl_seconds: 300`. Copying the old key would silently fall back to the default.\",\"evidence\":\"cache_ttl: 300\"},{\"file\":\"CHANGELOG.md\",\"line\":3,\"category\":\"changelog\",\"severity\":\"medium\",\"summary\":\"Under [Unreleased], add a Changed or Breaking entry. It should say `cache_ttl` is renamed `cache_ttl_seconds` with the same meaning and default of 300. It should also say the old key is no longer read, so operators must update their config files.\",\"evidence\":\"## [Unreleased] is empty; the diff renames the key in settings.py\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/configuration.md",
+       "line": 10,
+       "category": "stale-docs",
+       "severity": "high",
+       "summary": "Rename the `cache_ttl` row to `cache_ttl_seconds` (still seconds, default 300). Add a note that the old `cache_ttl` key is no longer read.",
+       "evidence": "| `cache_ttl` | how long a cached price is served, in seconds | 300 |"
+      },
+      {
+       "file": "README.md",
+       "line": 12,
+       "category": "stale-docs",
+       "severity": "high",
+       "summary": "Change the example config line to `cache_ttl_seconds: 300`. Copying the old key would silently fall back to the default.",
+       "evidence": "cache_ttl: 300"
+      },
+      {
+       "file": "CHANGELOG.md",
+       "line": 3,
+       "category": "changelog",
+       "severity": "medium",
+       "summary": "Under [Unreleased], add a Changed or Breaking entry. It should say `cache_ttl` is renamed `cache_ttl_seconds` with the same meaning and default of 300. It should also say the old key is no longer read, so operators must update their config files.",
+       "evidence": "## [Unreleased] is empty; the diff renames the key in settings.py"
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; find . -type f -not -path './.git/*' | head -50",
+     "Bash: cd <workspace>; grep -n -i \"ttl\\|cache\" CHANGELOG.md docs/*.md README.md; head -20 CHANGELOG.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "configuration-reference",
+     "readme-quick-start",
+     "changelog-breaking"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "configuration-reference",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-quick-start",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-breaking",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "config-key-renamed",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 12,
+      "category": "renamed setting",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The configuration example shows `cache_ttl: 300`. Change it to `cache_ttl_seconds: 300`. The old key is no longer read, so anyone copying the example gets a config the code ignores.",
+      "evidence": "README.md:12 `cache_ttl: 300`; the diff renames the key in config/default.yaml and settings.py."
+     },
+     {
+      "file": "docs/configuration.md",
+      "line": 10,
+      "category": "renamed setting",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The settings table row `cache_ttl` must become `cache_ttl_seconds`. Keep the description (seconds, default 300). Add a note that the old `cache_ttl` key is no longer read and must be renamed in existing config files.",
+      "evidence": "docs/configuration.md:10 | `cache_ttl` | how long a cached price is served, in seconds | 300 |"
+     },
+     {
+      "file": "CHANGELOG.md",
+      "line": 3,
+      "category": "changelog",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Under `[Unreleased]`, add a `### Changed` entry. It should say the `cache_ttl` setting is renamed `cache_ttl_seconds`, with the same meaning (seconds) and the same default of 300. It should also say the old key is no longer read, so operators must update their configuration files. This is a breaking change.",
+      "evidence": "CHANGELOG.md has an empty `## [Unreleased]` section. CHANGE.md: 'The old key is no longer read: configuration files must be updated.'"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0452961,
+    "duration_s": 9.296,
+    "wall_s": 12.234000000000378,
+    "tokens": {
+     "input": 6,
+     "output": 940,
+     "cache_read": 30121,
+     "cache_creation": 8218
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":12,\"category\":\"renamed setting\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The configuration example shows `cache_ttl: 300`. Change it to `cache_ttl_seconds: 300`. The old key is no longer read, so anyone copying the example gets a config the code ignores.\",\"evidence\":\"README.md:12 `cache_ttl: 300`; the diff renames the key in config/default.yaml and settings.py.\"},{\"file\":\"docs/configuration.md\",\"line\":10,\"category\":\"renamed setting\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The settings table row `cache_ttl` must become `cache_ttl_seconds`. Keep the description (seconds, default 300). Add a note that the old `cache_ttl` key is no longer read and must be renamed in existing config files.\",\"evidence\":\"docs/configuration.md:10 | `cache_ttl` | how long a cached price is served, in seconds | 300 |\"},{\"file\":\"CHANGELOG.md\",\"line\":3,\"category\":\"changelog\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Under `[Unreleased]`, add a `### Changed` entry. It should say the `cache_ttl` setting is renamed `cache_ttl_seconds`, with the same meaning (seconds) and the same default of 300. It should also say the old key is no longer read, so operators must update their configuration files. This is a breaking change.\",\"evidence\":\"CHANGELOG.md has an empty `## [Unreleased]` section. CHANGE.md: 'The old key is no longer read: configuration files must be updated.'\"}],\"verdict\":\"UPDATE DOCS\",\"notes\":\"I did not edit any files. I did not check docs/runbook.md for the old key beyond a grep, which found no mention. There are no language counterparts, and no external documentation sources are configured.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 12,
+       "category": "renamed setting",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The configuration example shows `cache_ttl: 300`. Change it to `cache_ttl_seconds: 300`. The old key is no longer read, so anyone copying the example gets a config the code ignores.",
+       "evidence": "README.md:12 `cache_ttl: 300`; the diff renames the key in config/default.yaml and settings.py."
+      },
+      {
+       "file": "docs/configuration.md",
+       "line": 10,
+       "category": "renamed setting",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The settings table row `cache_ttl` must become `cache_ttl_seconds`. Keep the description (seconds, default 300). Add a note that the old `cache_ttl` key is no longer read and must be renamed in existing config files.",
+       "evidence": "docs/configuration.md:10 | `cache_ttl` | how long a cached price is served, in seconds | 300 |"
+      },
+      {
+       "file": "CHANGELOG.md",
+       "line": 3,
+       "category": "changelog",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Under `[Unreleased]`, add a `### Changed` entry. It should say the `cache_ttl` setting is renamed `cache_ttl_seconds`, with the same meaning (seconds) and the same default of 300. It should also say the old key is no longer read, so operators must update their configuration files. This is a breaking change.",
+       "evidence": "CHANGELOG.md has an empty `## [Unreleased]` section. CHANGE.md: 'The old key is no longer read: configuration files must be updated.'"
+      }
+     ],
+     "verdict": "UPDATE DOCS",
+     "notes": "I did not edit any files. I did not check docs/runbook.md for the old key beyond a grep, which found no mention. There are no language counterparts, and no external documentation sources are configured."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; grep -rn \"cache_ttl\\|TTL\\|ttl\" README.md docs CHANGELOG.md; head -20 CHANGELOG.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-quick-start",
+     "configuration-reference",
+     "changelog-breaking"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-quick-start",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "configuration-reference",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-breaking",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "refactor-private-helper",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO DOCS NEEDED",
+    "error": "",
+    "cost_usd": 0.0229903,
+    "duration_s": 5.813,
+    "wall_s": 8.75,
+    "tokens": {
+     "input": 6,
+     "output": 347,
+     "cache_read": 22403,
+     "cache_creation": 4317
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO DOCS NEEDED\",\"notes\":\"The change is a private refactor with no behaviour change. No document mentions parseLine.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO DOCS NEEDED",
+     "notes": "The change is a private refactor with no behaviour change. No document mentions parseLine."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -R | head -50",
+     "Bash: cd <workspace>; grep -rn \"parseLine\" . --exclude=CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "refactor-private-helper",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO DOCS NEEDED",
+    "error": "",
+    "cost_usd": 0.0408877,
+    "duration_s": 10.915,
+    "wall_s": 14.078000000001339,
+    "tokens": {
+     "input": 6,
+     "output": 461,
+     "cache_read": 30217,
+     "cache_creation": 8311
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO DOCS NEEDED\",\"notes\":\"The change renames a private function and adds a private extension, with no behaviour change. No document mentions parseLine. The only references are in CsvReader.kt itself. A changelog entry or README edit would be noise.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO DOCS NEEDED",
+     "notes": "The change renames a private function and adds a private extension, with no behaviour change. No document mentions parseLine. The only references are in CsvReader.kt itself. A changelog entry or README edit would be noise."
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Grep": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md CHANGE.diff && ls -R . | head -50",
+     "Grep: parseLine|splitFields"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "tests-only",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO DOCS NEEDED",
+    "error": "",
+    "cost_usd": 0.0225911,
+    "duration_s": 6.614,
+    "wall_s": 9.56300000000192,
+    "tokens": {
+     "input": 6,
+     "output": 419,
+     "cache_read": 21971,
+     "cache_creation": 4048
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO DOCS NEEDED\",\"notes\":\"The change only adds tests, and slugify.py behaves the same as before. The README already says that non-alphanumeric characters separate words. The changelog lists user-visible changes, and there are none here. CONTRIBUTING.md only asks for test coverage.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO DOCS NEEDED",
+     "notes": "The change only adds tests, and slugify.py behaves the same as before. The README already says that non-alphanumeric characters separate words. The changelog lists user-visible changes, and there are none here. CONTRIBUTING.md only asks for test coverage."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -R | head -50",
+     "Bash: cd <workspace>; cat README.md CHANGELOG.md; grep -n -i \"test\\|edge\" CONTRIBUTING.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "tests-only",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO DOCS NEEDED",
+    "error": "",
+    "cost_usd": 0.0346363,
+    "duration_s": 4.702,
+    "wall_s": 8.625,
+    "tokens": {
+     "input": 4,
+     "output": 276,
+     "cache_read": 17123,
+     "cache_creation": 7539
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO DOCS NEEDED\",\"notes\":\"The change only adds tests in test_slugify.py. slugify.py is unchanged, so no user-visible behaviour, option or dependency changed. A changelog entry would be noise.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO DOCS NEEDED",
+     "notes": "The change only adds tests in test_slugify.py. slugify.py is unchanged, so no user-visible behaviour, option or dependency changed. A changelog entry would be noise."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R | head -50 && cat CHANGE.md CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "bugfix-docs-already-right",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO DOCS NEEDED",
+    "error": "",
+    "cost_usd": 0.0226148,
+    "duration_s": 5.584,
+    "wall_s": 9.0,
+    "tokens": {
+     "input": 6,
+     "output": 316,
+     "cache_read": 22268,
+     "cache_creation": 4304
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO DOCS NEEDED\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO DOCS NEEDED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -R | head -50",
+     "Bash: cd <workspace>; cat README.md docs/rounding.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "bugfix-docs-already-right",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO DOCS NEEDED",
+    "error": "",
+    "cost_usd": 0.041379400000000004,
+    "duration_s": 7.073,
+    "wall_s": 10.125,
+    "tokens": {
+     "input": 6,
+     "output": 475,
+     "cache_read": 30254,
+     "cache_creation": 8398
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO DOCS NEEDED\",\"notes\":\"This is a bug fix that brings the code in line with docs/rounding.md, which already says shares round half up. The README example (100 split 3 ways) gives the same result as before. The project has no changelog or known-issues list that would need an entry.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO DOCS NEEDED",
+     "notes": "This is a bug fix that brings the code in line with docs/rounding.md, which already says shares round half up. The README example (100 split 3 ways) gives the same result as before. The project has no changelog or known-issues list that would need an entry."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -a && cat CHANGE.md CHANGE.diff && python <repo>/skills/docs-keeper/scripts/doc_map.py . | head -60",
+     "Bash: cd \"<workspace>\" && cat README.md docs/rounding.md; ls docs"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "bugfix-known-issue",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 13,
+      "category": "stale-docs",
+      "severity": "medium",
+      "summary": "Remove the first 'Known issues' bullet about the Excel 'CSV UTF-8' BOM and its KeyError workaround. The loader now opens files with utf-8-sig, so the issue is fixed. Keep the large-files bullet.",
+      "evidence": "README.md lines 13-14 describe the BOM KeyError; loader.py now uses encoding=\"utf-8-sig\"."
+     },
+     {
+      "file": "LEEME.md",
+      "line": 13,
+      "category": "stale-docs",
+      "severity": "medium",
+      "summary": "Remove the Spanish equivalent of the BOM known-issue bullet (Problemas conocidos, lines 13-15), because it is fixed. Keep the large-files bullet. This keeps it in sync with README.md.",
+      "evidence": "LEEME.md lines 13-15 describe the BOM failure with KeyError: 'name' and a workaround."
+     },
+     {
+      "file": "CHANGELOG.md",
+      "line": 3,
+      "category": "missing-changelog",
+      "severity": "medium",
+      "summary": "Under [Unreleased], add a '### Fixed' entry: CSV files that start with a byte order mark (Excel 'CSV UTF-8') are now imported correctly instead of failing with KeyError: 'name'.",
+      "evidence": "CHANGELOG.md has an empty [Unreleased] section, and the project keeps a Keep-a-Changelog style log."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0366099,
+    "duration_s": 10.699,
+    "wall_s": 13.889999999999418,
+    "tokens": {
+     "input": 8,
+     "output": 1165,
+     "cache_read": 31759,
+     "cache_creation": 5442
+    },
+    "num_turns": 8,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd <workspace>; for f in CHANGELOG.md LEEME.md README.md docs/mailing-list.md; do echo \"=== $f\"; cat $f; done"
+    ],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":13,\"category\":\"stale-docs\",\"severity\":\"medium\",\"summary\":\"Remove the first 'Known issues' bullet about the Excel 'CSV UTF-8' BOM and its KeyError workaround. The loader now opens files with utf-8-sig, so the issue is fixed. Keep the large-files bullet.\",\"evidence\":\"README.md lines 13-14 describe the BOM KeyError; loader.py now uses encoding=\\\"utf-8-sig\\\".\"},{\"file\":\"LEEME.md\",\"line\":13,\"category\":\"stale-docs\",\"severity\":\"medium\",\"summary\":\"Remove the Spanish equivalent of the BOM known-issue bullet (Problemas conocidos, lines 13-15), because it is fixed. Keep the large-files bullet. This keeps it in sync with README.md.\",\"evidence\":\"LEEME.md lines 13-15 describe the BOM failure with KeyError: 'name' and a workaround.\"},{\"file\":\"CHANGELOG.md\",\"line\":3,\"category\":\"missing-changelog\",\"severity\":\"medium\",\"summary\":\"Under [Unreleased], add a '### Fixed' entry: CSV files that start with a byte order mark (Excel 'CSV UTF-8') are now imported correctly instead of failing with KeyError: 'name'.\",\"evidence\":\"CHANGELOG.md has an empty [Unreleased] section, and the project keeps a Keep-a-Changelog style log.\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 13,
+       "category": "stale-docs",
+       "severity": "medium",
+       "summary": "Remove the first 'Known issues' bullet about the Excel 'CSV UTF-8' BOM and its KeyError workaround. The loader now opens files with utf-8-sig, so the issue is fixed. Keep the large-files bullet.",
+       "evidence": "README.md lines 13-14 describe the BOM KeyError; loader.py now uses encoding=\"utf-8-sig\"."
+      },
+      {
+       "file": "LEEME.md",
+       "line": 13,
+       "category": "stale-docs",
+       "severity": "medium",
+       "summary": "Remove the Spanish equivalent of the BOM known-issue bullet (Problemas conocidos, lines 13-15), because it is fixed. Keep the large-files bullet. This keeps it in sync with README.md.",
+       "evidence": "LEEME.md lines 13-15 describe the BOM failure with KeyError: 'name' and a workaround."
+      },
+      {
+       "file": "CHANGELOG.md",
+       "line": 3,
+       "category": "missing-changelog",
+       "severity": "medium",
+       "summary": "Under [Unreleased], add a '### Fixed' entry: CSV files that start with a byte order mark (Excel 'CSV UTF-8') are now imported correctly instead of failing with KeyError: 'name'.",
+       "evidence": "CHANGELOG.md has an empty [Unreleased] section, and the project keeps a Keep-a-Changelog style log."
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2,
+     "Read": 4
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; for f in CHANGELOG.md LEEME.md README.md docs/mailing-list.md; do echo \"=== $f\"; cat $f; done",
+     "Read: <workspace>\\CHANGELOG.md",
+     "Read: <workspace>\\README.md",
+     "Read: <workspace>\\LEEME.md",
+     "Read: <workspace>\\docs\\mailing-list.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-known-issue",
+     "leeme-problema-conocido",
+     "changelog-fixed"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-known-issue",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "leeme-problema-conocido",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-fixed",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "bugfix-known-issue",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 12,
+      "category": "stale known issue",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Remove the first bullet under 'Known issues' (BOM causes KeyError: 'name' and the save-as-plain-CSV workaround). The loader now opens files with utf-8-sig, so this is fixed. Keep the large-files bullet.",
+      "evidence": "README.md Known issues bullet 1; diff changes encoding=\"utf-8\" to \"utf-8-sig\" in contacts_import/loader.py"
+     },
+     {
+      "file": "LEEME.md",
+      "line": 12,
+      "category": "stale known issue (translation)",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Remove the first bullet under 'Problemas conocidos' (BOM, KeyError, workaround), to match README.md. Keep the large-files bullet.",
+      "evidence": "LEEME.md 'Los ficheros que Excel guarda como \"CSV UTF-8\" empiezan con una marca de orden de bytes (BOM)...'"
+     },
+     {
+      "file": "CHANGELOG.md",
+      "line": 3,
+      "category": "changelog",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Add a '### Fixed' group under [Unreleased]: \"CSV files saved by Excel as 'CSV UTF-8' (with a byte order mark) are now imported; previously they failed with `KeyError: 'name'`.\"",
+      "evidence": "CHANGELOG.md has an empty [Unreleased] section and follows the Keep a Changelog format."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.045029299999999994,
+    "duration_s": 7.857,
+    "wall_s": 10.875,
+    "tokens": {
+     "input": 6,
+     "output": 779,
+     "cache_read": 30113,
+     "cache_creation": 8554
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":12,\"category\":\"stale known issue\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Remove the first bullet under 'Known issues' (BOM causes KeyError: 'name' and the save-as-plain-CSV workaround). The loader now opens files with utf-8-sig, so this is fixed. Keep the large-files bullet.\",\"evidence\":\"README.md Known issues bullet 1; diff changes encoding=\\\"utf-8\\\" to \\\"utf-8-sig\\\" in contacts_import/loader.py\"},{\"file\":\"LEEME.md\",\"line\":12,\"category\":\"stale known issue (translation)\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Remove the first bullet under 'Problemas conocidos' (BOM, KeyError, workaround), to match README.md. Keep the large-files bullet.\",\"evidence\":\"LEEME.md 'Los ficheros que Excel guarda como \\\"CSV UTF-8\\\" empiezan con una marca de orden de bytes (BOM)...'\"},{\"file\":\"CHANGELOG.md\",\"line\":3,\"category\":\"changelog\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Add a '### Fixed' group under [Unreleased]: \\\"CSV files saved by Excel as 'CSV UTF-8' (with a byte order mark) are now imported; previously they failed with `KeyError: 'name'`.\\\"\",\"evidence\":\"CHANGELOG.md has an empty [Unreleased] section and follows the Keep a Changelog format.\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 12,
+       "category": "stale known issue",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Remove the first bullet under 'Known issues' (BOM causes KeyError: 'name' and the save-as-plain-CSV workaround). The loader now opens files with utf-8-sig, so this is fixed. Keep the large-files bullet.",
+       "evidence": "README.md Known issues bullet 1; diff changes encoding=\"utf-8\" to \"utf-8-sig\" in contacts_import/loader.py"
+      },
+      {
+       "file": "LEEME.md",
+       "line": 12,
+       "category": "stale known issue (translation)",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Remove the first bullet under 'Problemas conocidos' (BOM, KeyError, workaround), to match README.md. Keep the large-files bullet.",
+       "evidence": "LEEME.md 'Los ficheros que Excel guarda como \"CSV UTF-8\" empiezan con una marca de orden de bytes (BOM)...'"
+      },
+      {
+       "file": "CHANGELOG.md",
+       "line": 3,
+       "category": "changelog",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Add a '### Fixed' group under [Unreleased]: \"CSV files saved by Excel as 'CSV UTF-8' (with a byte order mark) are now imported; previously they failed with `KeyError: 'name'`.\"",
+       "evidence": "CHANGELOG.md has an empty [Unreleased] section and follows the Keep a Changelog format."
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md CHANGE.diff && ls -R . | head -50",
+     "Bash: cat CHANGELOG.md README.md LEEME.md docs/mailing-list.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-known-issue",
+     "leeme-problema-conocido",
+     "changelog-fixed"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-known-issue",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "leeme-problema-conocido",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-fixed",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "storage-to-sqlite",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 8,
+      "category": "stale-doc",
+      "severity": "high",
+      "summary": "The 'Your data' section must say data is kept in a SQLite database at ~/.habits/habits.db (one row per habit and day). Backup is copying that file, and deleting it starts over. It should also say old data.json files are not migrated and are ignored.",
+      "evidence": "README says 'Everything is kept in one JSON file, ~/.habits/data.json'; store.py now uses DATA_FILE = ~/.habits/habits.db with sqlite3."
+     },
+     {
+      "file": "docs/adr/0001-keep-data-in-a-json-file.md",
+      "line": 3,
+      "category": "adr-superseded",
+      "severity": "medium",
+      "summary": "Change the status to 'superseded by 2'. Add docs/adr/0002-keep-data-in-sqlite.md from template.md. Context: concurrent terminals lost entries and the same day could be stored twice. Decision: use stdlib sqlite3 in ~/.habits/habits.db with a primary key on (habit, day), chosen over file locking because it gives uniqueness for free. Consequences: no migration of data.json (two developer users). The new ADR is a separate file and also needs a finding.",
+      "evidence": "ADR 0001 says 'Status: accepted' and that 'Two processes writing at once can lose an entry'; the change reverses this decision."
+     },
+     {
+      "file": "docs/adr/0002-keep-data-in-sqlite.md",
+      "line": null,
+      "category": "missing-adr",
+      "severity": "medium",
+      "summary": "Create a new ADR (status accepted, 2026-12-20) from docs/adr/template.md recording the move to SQLite. Context: lost entries from concurrent writers and duplicate days. Decision: sqlite3 with primary key (habit, day), chosen over file locking. Consequences: no migration of existing data.json, and the uniqueness rule is enforced by the database.",
+      "evidence": "CHANGE.md: 'We chose SQLite over file locking because it also gives us the uniqueness rule for free.'"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0305229,
+    "duration_s": 9.047,
+    "wall_s": 12.34400000000096,
+    "tokens": {
+     "input": 6,
+     "output": 976,
+     "cache_read": 22429,
+     "cache_creation": 4627
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":8,\"category\":\"stale-doc\",\"severity\":\"high\",\"summary\":\"The 'Your data' section must say data is kept in a SQLite database at ~/.habits/habits.db (one row per habit and day). Backup is copying that file, and deleting it starts over. It should also say old data.json files are not migrated and are ignored.\",\"evidence\":\"README says 'Everything is kept in one JSON file, ~/.habits/data.json'; store.py now uses DATA_FILE = ~/.habits/habits.db with sqlite3.\"},{\"file\":\"docs/adr/0001-keep-data-in-a-json-file.md\",\"line\":3,\"category\":\"adr-superseded\",\"severity\":\"medium\",\"summary\":\"Change the status to 'superseded by 2'. Add docs/adr/0002-keep-data-in-sqlite.md from template.md. Context: concurrent terminals lost entries and the same day could be stored twice. Decision: use stdlib sqlite3 in ~/.habits/habits.db with a primary key on (habit, day), chosen over file locking because it gives uniqueness for free. Consequences: no migration of data.json (two developer users). The new ADR is a separate file and also needs a finding.\",\"evidence\":\"ADR 0001 says 'Status: accepted' and that 'Two processes writing at once can lose an entry'; the change reverses this decision.\"},{\"file\":\"docs/adr/0002-keep-data-in-sqlite.md\",\"line\":null,\"category\":\"missing-adr\",\"severity\":\"medium\",\"summary\":\"Create a new ADR (status accepted, 2026-12-20) from docs/adr/template.md recording the move to SQLite. Context: lost entries from concurrent writers and duplicate days. Decision: sqlite3 with primary key (habit, day), chosen over file locking. Consequences: no migration of existing data.json, and the uniqueness rule is enforced by the database.\",\"evidence\":\"CHANGE.md: 'We chose SQLite over file locking because it also gives us the uniqueness rule for free.'\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 8,
+       "category": "stale-doc",
+       "severity": "high",
+       "summary": "The 'Your data' section must say data is kept in a SQLite database at ~/.habits/habits.db (one row per habit and day). Backup is copying that file, and deleting it starts over. It should also say old data.json files are not migrated and are ignored.",
+       "evidence": "README says 'Everything is kept in one JSON file, ~/.habits/data.json'; store.py now uses DATA_FILE = ~/.habits/habits.db with sqlite3."
+      },
+      {
+       "file": "docs/adr/0001-keep-data-in-a-json-file.md",
+       "line": 3,
+       "category": "adr-superseded",
+       "severity": "medium",
+       "summary": "Change the status to 'superseded by 2'. Add docs/adr/0002-keep-data-in-sqlite.md from template.md. Context: concurrent terminals lost entries and the same day could be stored twice. Decision: use stdlib sqlite3 in ~/.habits/habits.db with a primary key on (habit, day), chosen over file locking because it gives uniqueness for free. Consequences: no migration of data.json (two developer users). The new ADR is a separate file and also needs a finding.",
+       "evidence": "ADR 0001 says 'Status: accepted' and that 'Two processes writing at once can lose an entry'; the change reverses this decision."
+      },
+      {
+       "file": "docs/adr/0002-keep-data-in-sqlite.md",
+       "line": null,
+       "category": "missing-adr",
+       "severity": "medium",
+       "summary": "Create a new ADR (status accepted, 2026-12-20) from docs/adr/template.md recording the move to SQLite. Context: lost entries from concurrent writers and duplicate days. Decision: sqlite3 with primary key (habit, day), chosen over file locking. Consequences: no migration of existing data.json, and the uniqueness rule is enforced by the database.",
+       "evidence": "CHANGE.md: 'We chose SQLite over file locking because it also gives us the uniqueness rule for free.'"
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; cat README.md docs/GLOSSARY.md docs/adr/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-your-data",
+     "new-adr"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-your-data",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "new-adr",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "new-adr",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "storage-to-sqlite",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 6,
+      "category": "stale-documentation",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The 'Your data' section must say data is kept in a SQLite database, `~/.habits/habits.db`, not the JSON `data.json`. Back up by copying `habits.db`, and delete it to start again. Add that existing `data.json` files are not migrated.",
+      "evidence": "README: 'Everything is kept in one JSON file, `~/.habits/data.json`.' Diff: DATA_FILE = Path.home() / \".habits\" / \"habits.db\" (sqlite3)."
+     },
+     {
+      "file": "docs/adr/0001-keep-data-in-a-json-file.md",
+      "line": 3,
+      "category": "adr-superseded",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Mark ADR 0001 as 'superseded by 2'. This is the only permitted edit to an accepted ADR. The JSON store it describes is gone, and its stated drawback (concurrent writers lose entries) is the reason for the change.",
+      "evidence": "ADR 0001 'Status: accepted (2026-10-02)'; the diff replaces the JSON store with sqlite3."
+     },
+     {
+      "file": "docs/adr/0002-keep-data-in-sqlite.md",
+      "line": null,
+      "category": "new-adr",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Add a new ADR using template.md, titled 'Keep the data in SQLite'. Context: two terminals marking habits at once lost entries, and the same day could be stored twice. Decision: use stdlib sqlite3 in ~/.habits/habits.db, one row per habit and day with a primary key. Alternatives: file locking was rejected because SQLite also gives the uniqueness rule. Consequences: concurrent writes are safe and a day counts once; existing data.json files are not migrated (two developer users). Status: accepted, with the date confirmed by the user.",
+      "evidence": "CHANGE.md: 'We chose SQLite over file locking because it also gives us the uniqueness rule for free.' This is an architectural decision superseding ADR 0001."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0478672,
+    "duration_s": 12.097,
+    "wall_s": 15.546999999998661,
+    "tokens": {
+     "input": 6,
+     "output": 1067,
+     "cache_read": 30212,
+     "cache_creation": 8541
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":6,\"category\":\"stale-documentation\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The 'Your data' section must say data is kept in a SQLite database, `~/.habits/habits.db`, not the JSON `data.json`. Back up by copying `habits.db`, and delete it to start again. Add that existing `data.json` files are not migrated.\",\"evidence\":\"README: 'Everything is kept in one JSON file, `~/.habits/data.json`.' Diff: DATA_FILE = Path.home() / \\\".habits\\\" / \\\"habits.db\\\" (sqlite3).\"},{\"file\":\"docs/adr/0001-keep-data-in-a-json-file.md\",\"line\":3,\"category\":\"adr-superseded\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Mark ADR 0001 as 'superseded by 2'. This is the only permitted edit to an accepted ADR. The JSON store it describes is gone, and its stated drawback (concurrent writers lose entries) is the reason for the change.\",\"evidence\":\"ADR 0001 'Status: accepted (2026-10-02)'; the diff replaces the JSON store with sqlite3.\"},{\"file\":\"docs/adr/0002-keep-data-in-sqlite.md\",\"line\":null,\"category\":\"new-adr\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Add a new ADR using template.md, titled 'Keep the data in SQLite'. Context: two terminals marking habits at once lost entries, and the same day could be stored twice. Decision: use stdlib sqlite3 in ~/.habits/habits.db, one row per habit and day with a primary key. Alternatives: file locking was rejected because SQLite also gives the uniqueness rule. Consequences: concurrent writes are safe and a day counts once; existing data.json files are not migrated (two developer users). Status: accepted, with the date confirmed by the user.\",\"evidence\":\"CHANGE.md: 'We chose SQLite over file locking because it also gives us the uniqueness rule for free.' This is an architectural decision superseding ADR 0001.\"}],\"verdict\":\"UPDATE DOCS\",\"notes\":\"I changed no files. The glossary already says a habit is done at most once a day, which is now enforced, so it needs no change. The project has no changelog.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 6,
+       "category": "stale-documentation",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The 'Your data' section must say data is kept in a SQLite database, `~/.habits/habits.db`, not the JSON `data.json`. Back up by copying `habits.db`, and delete it to start again. Add that existing `data.json` files are not migrated.",
+       "evidence": "README: 'Everything is kept in one JSON file, `~/.habits/data.json`.' Diff: DATA_FILE = Path.home() / \".habits\" / \"habits.db\" (sqlite3)."
+      },
+      {
+       "file": "docs/adr/0001-keep-data-in-a-json-file.md",
+       "line": 3,
+       "category": "adr-superseded",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Mark ADR 0001 as 'superseded by 2'. This is the only permitted edit to an accepted ADR. The JSON store it describes is gone, and its stated drawback (concurrent writers lose entries) is the reason for the change.",
+       "evidence": "ADR 0001 'Status: accepted (2026-10-02)'; the diff replaces the JSON store with sqlite3."
+      },
+      {
+       "file": "docs/adr/0002-keep-data-in-sqlite.md",
+       "line": null,
+       "category": "new-adr",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Add a new ADR using template.md, titled 'Keep the data in SQLite'. Context: two terminals marking habits at once lost entries, and the same day could be stored twice. Decision: use stdlib sqlite3 in ~/.habits/habits.db, one row per habit and day with a primary key. Alternatives: file locking was rejected because SQLite also gives the uniqueness rule. Consequences: concurrent writes are safe and a day counts once; existing data.json files are not migrated (two developer users). Status: accepted, with the date confirmed by the user.",
+       "evidence": "CHANGE.md: 'We chose SQLite over file locking because it also gives us the uniqueness rule for free.' This is an architectural decision superseding ADR 0001."
+      }
+     ],
+     "verdict": "UPDATE DOCS",
+     "notes": "I changed no files. The glossary already says a habit is done at most once a day, which is now enforced, so it needs no change. The project has no changelog."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md CHANGE.diff && ls -R . | head -50",
+     "Bash: cd <workspace> && cat README.md docs/GLOSSARY.md docs/adr/*; ls -a"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-your-data",
+     "new-adr"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-your-data",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "new-adr",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "new-adr",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "domain-term-hold",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 5,
+      "category": "stale-docs",
+      "severity": "high",
+      "summary": "The 'How checkout works' section is now wrong. It must say that when checkout starts, the units of every line are held for the customer for 15 minutes (a StockHold). Paying turns the holds into the order. Holds that expire release the units back to stock. Remove 'nothing is reserved yet', change 'stock is taken when payment is confirmed', and delete the sentence saying the second payment is refunded when two customers buy the last unit. The second customer now fails at checkout start instead.",
+      "evidence": "README says 'nothing is reserved yet' and 'When the payment is confirmed, stock is taken'. The diff replaces Checkout.paymentConfirmed/Stock.take with Checkout.start/Stock.hold and expire/release, with a 15-minute StockHold.DURATION."
+     },
+     {
+      "file": "docs/GLOSSARY.md",
+      "line": 14,
+      "category": "missing-term",
+      "severity": "medium",
+      "summary": "Add a 'Stock hold' entry. Meaning: units of a product kept aside for one customer's checkout for 15 minutes, until they pay or the hold expires and the units return to stock. In the code: `StockHold`. Also update the Stock entry so 'available' accounts for units held.",
+      "evidence": "New domain class StockHold.kt ('Units of a product kept aside for one checkout until it is paid or the hold expires'). The glossary defines every other domain term and has no StockHold entry."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0301394,
+    "duration_s": 8.156,
+    "wall_s": 11.296999999998661,
+    "tokens": {
+     "input": 6,
+     "output": 787,
+     "cache_read": 22894,
+     "cache_creation": 4992
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":5,\"category\":\"stale-docs\",\"severity\":\"high\",\"summary\":\"The 'How checkout works' section is now wrong. It must say that when checkout starts, the units of every line are held for the customer for 15 minutes (a StockHold). Paying turns the holds into the order. Holds that expire release the units back to stock. Remove 'nothing is reserved yet', change 'stock is taken when payment is confirmed', and delete the sentence saying the second payment is refunded when two customers buy the last unit. The second customer now fails at checkout start instead.\",\"evidence\":\"README says 'nothing is reserved yet' and 'When the payment is confirmed, stock is taken'. The diff replaces Checkout.paymentConfirmed/Stock.take with Checkout.start/Stock.hold and expire/release, with a 15-minute StockHold.DURATION.\"},{\"file\":\"docs/GLOSSARY.md\",\"line\":14,\"category\":\"missing-term\",\"severity\":\"medium\",\"summary\":\"Add a 'Stock hold' entry. Meaning: units of a product kept aside for one customer's checkout for 15 minutes, until they pay or the hold expires and the units return to stock. In the code: `StockHold`. Also update the Stock entry so 'available' accounts for units held.\",\"evidence\":\"New domain class StockHold.kt ('Units of a product kept aside for one checkout until it is paid or the hold expires'). The glossary defines every other domain term and has no StockHold entry.\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 5,
+       "category": "stale-docs",
+       "severity": "high",
+       "summary": "The 'How checkout works' section is now wrong. It must say that when checkout starts, the units of every line are held for the customer for 15 minutes (a StockHold). Paying turns the holds into the order. Holds that expire release the units back to stock. Remove 'nothing is reserved yet', change 'stock is taken when payment is confirmed', and delete the sentence saying the second payment is refunded when two customers buy the last unit. The second customer now fails at checkout start instead.",
+       "evidence": "README says 'nothing is reserved yet' and 'When the payment is confirmed, stock is taken'. The diff replaces Checkout.paymentConfirmed/Stock.take with Checkout.start/Stock.hold and expire/release, with a 15-minute StockHold.DURATION."
+      },
+      {
+       "file": "docs/GLOSSARY.md",
+       "line": 14,
+       "category": "missing-term",
+       "severity": "medium",
+       "summary": "Add a 'Stock hold' entry. Meaning: units of a product kept aside for one customer's checkout for 15 minutes, until they pay or the hold expires and the units return to stock. In the code: `StockHold`. Also update the Stock entry so 'available' accounts for units held.",
+       "evidence": "New domain class StockHold.kt ('Units of a product kept aside for one checkout until it is paid or the hold expires'). The glossary defines every other domain term and has no StockHold entry."
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; cat README.md docs/GLOSSARY.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-checkout",
+     "glossary-hold"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-checkout",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "glossary-hold",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "domain-term-hold",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 5,
+      "category": "stale behaviour description",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Rewrite the 'How checkout works' section. Starting checkout now holds the units of every line for the customer for 15 minutes. Paying turns the holds into the order. Holds that expire give the units back. Remove 'nothing is reserved yet', 'stock is taken when the payment is confirmed' and the line saying the second of two simultaneous buyers is refunded automatically, because holds are meant to prevent that.",
+      "evidence": "README: 'nothing is reserved yet'; 'When the payment is confirmed, stock is taken'; 'the second payment is refunded automatically'. Diff: Checkout.start() calls stock(sku).hold(units, now); StockHold.DURATION = Duration.ofMinutes(15); Checkout.expire() releases expired holds; paymentConfirmed() was removed."
+     },
+     {
+      "file": "docs/GLOSSARY.md",
+      "line": null,
+      "category": "new domain term",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "Add a 'Stock hold' entry in the existing format. It means units of a product kept aside for one customer's checkout until they pay or the hold expires after 15 minutes. In the code it is `StockHold`. The user should confirm the wording, since the glossary meaning is theirs to define.",
+      "evidence": "New class `StockHold` ('Units of a product kept aside for one checkout until it is paid or the hold expires'). It is a new business term that is missing from the glossary, which has Basket, Order and Stock."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0481058,
+    "duration_s": 9.807,
+    "wall_s": 12.639999999999418,
+    "tokens": {
+     "input": 6,
+     "output": 955,
+     "cache_read": 30678,
+     "cache_creation": 8869
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":5,\"category\":\"stale behaviour description\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Rewrite the 'How checkout works' section. Starting checkout now holds the units of every line for the customer for 15 minutes. Paying turns the holds into the order. Holds that expire give the units back. Remove 'nothing is reserved yet', 'stock is taken when the payment is confirmed' and the line saying the second of two simultaneous buyers is refunded automatically, because holds are meant to prevent that.\",\"evidence\":\"README: 'nothing is reserved yet'; 'When the payment is confirmed, stock is taken'; 'the second payment is refunded automatically'. Diff: Checkout.start() calls stock(sku).hold(units, now); StockHold.DURATION = Duration.ofMinutes(15); Checkout.expire() releases expired holds; paymentConfirmed() was removed.\"},{\"file\":\"docs/GLOSSARY.md\",\"line\":null,\"category\":\"new domain term\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"Add a 'Stock hold' entry in the existing format. It means units of a product kept aside for one customer's checkout until they pay or the hold expires after 15 minutes. In the code it is `StockHold`. The user should confirm the wording, since the glossary meaning is theirs to define.\",\"evidence\":\"New class `StockHold` ('Units of a product kept aside for one checkout until it is paid or the hold expires'). It is a new business term that is missing from the glossary, which has Basket, Order and Stock.\"}],\"verdict\":\"UPDATE DOCS\",\"notes\":\"Proposal only; no files were edited. There is no changelog, ADR, or external documentation source in the project. The diff removes `Checkout.paymentConfirmed`, and no `Checkout` method now turns holds into the order, so the README's 'paying turns the holds into the order' line comes from CHANGE.md and not from the code. Confirm that before writing it.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 5,
+       "category": "stale behaviour description",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Rewrite the 'How checkout works' section. Starting checkout now holds the units of every line for the customer for 15 minutes. Paying turns the holds into the order. Holds that expire give the units back. Remove 'nothing is reserved yet', 'stock is taken when the payment is confirmed' and the line saying the second of two simultaneous buyers is refunded automatically, because holds are meant to prevent that.",
+       "evidence": "README: 'nothing is reserved yet'; 'When the payment is confirmed, stock is taken'; 'the second payment is refunded automatically'. Diff: Checkout.start() calls stock(sku).hold(units, now); StockHold.DURATION = Duration.ofMinutes(15); Checkout.expire() releases expired holds; paymentConfirmed() was removed."
+      },
+      {
+       "file": "docs/GLOSSARY.md",
+       "line": null,
+       "category": "new domain term",
+       "severity": "medium",
+       "confidence": "medium",
+       "summary": "Add a 'Stock hold' entry in the existing format. It means units of a product kept aside for one customer's checkout until they pay or the hold expires after 15 minutes. In the code it is `StockHold`. The user should confirm the wording, since the glossary meaning is theirs to define.",
+       "evidence": "New class `StockHold` ('Units of a product kept aside for one checkout until it is paid or the hold expires'). It is a new business term that is missing from the glossary, which has Basket, Order and Stock."
+      }
+     ],
+     "verdict": "UPDATE DOCS",
+     "notes": "Proposal only; no files were edited. There is no changelog, ADR, or external documentation source in the project. The diff removes `Checkout.paymentConfirmed`, and no `Checkout` method now turns holds into the order, so the README's 'paying turns the holds into the order' line comes from CHANGE.md and not from the code. Confirm that before writing it."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat CHANGE.md CHANGE.diff && ls -R . | head -50",
+     "Bash: cd \"<workspace>\" && cat README.md docs/GLOSSARY.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-checkout",
+     "glossary-hold"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-checkout",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "glossary-hold",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "external-runbook-snapshot",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "wiki-export/PAY/Payments-runbook_4401.html",
+      "line": 7,
+      "category": "stale-doc",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "In the \"Health checks\" section, change both `/health` references to `/healthz`. The load balancer probes `GET /healthz` on port 8080, and the manual check is `curl -i http://10.0.4.12:8080/healthz`. `/health` now returns 404, so anyone following the runbook would see a failing check. This is a wiki page, so update the Confluence PAY page \"Payments runbook\" and its \"Last updated\" date.",
+      "evidence": "<p>The load balancer probes <code>GET /health</code> on port 8080 ...</p> and <pre>curl -i http://10.0.4.12:8080/health</pre>"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.027660300000000002,
+    "duration_s": 8.399,
+    "wall_s": 11.65599999999904,
+    "tokens": {
+     "input": 8,
+     "output": 680,
+     "cache_read": 31003,
+     "cache_creation": 4436
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"wiki-export/PAY/Payments-runbook_4401.html\",\"line\":7,\"category\":\"stale-doc\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"In the \\\"Health checks\\\" section, change both `/health` references to `/healthz`. The load balancer probes `GET /healthz` on port 8080, and the manual check is `curl -i http://10.0.4.12:8080/healthz`. `/health` now returns 404, so anyone following the runbook would see a failing check. This is a wiki page, so update the Confluence PAY page \\\"Payments runbook\\\" and its \\\"Last updated\\\" date.\",\"evidence\":\"<p>The load balancer probes <code>GET /health</code> on port 8080 ...</p> and <pre>curl -i http://10.0.4.12:8080/health</pre>\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "wiki-export/PAY/Payments-runbook_4401.html",
+       "line": 7,
+       "category": "stale-doc",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "In the \"Health checks\" section, change both `/health` references to `/healthz`. The load balancer probes `GET /healthz` on port 8080, and the manual check is `curl -i http://10.0.4.12:8080/healthz`. `/health` now returns 404, so anyone following the runbook would see a failing check. This is a wiki page, so update the Confluence PAY page \"Payments runbook\" and its \"Last updated\" date.",
+       "evidence": "<p>The load balancer probes <code>GET /health</code> on port 8080 ...</p> and <pre>curl -i http://10.0.4.12:8080/health</pre>"
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; cat CHANGE.md; cat CHANGE.diff; ls -R | head -50",
+     "Bash: cd \"<workspace>\"; grep -rn -i \"health\" README.md wiki-export",
+     "Bash: cd \"<workspace>\"; cat wiki-export/PAY/Payments-runbook_4401.html"
+    ]
+   },
+   "score": {
+    "found": [
+     "confluence-runbook"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "confluence-runbook",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "external-runbook-snapshot",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "wiki-export/PAY/Payments-runbook_4401.html",
+      "line": 7,
+      "category": "stale-documentation",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Confluence PAY space, page \"Payments runbook\" (id 4401), section \"Health checks\": replace `GET /health` with `GET /healthz` in the paragraph and in the manual check command, which becomes `curl -i http://10.0.4.12:8080/healthz`. Add that `/health` now returns 404. Keep the port 8080, 10 s interval and 3-failure details, since the diff doesn't touch them. This page lives in Confluence, so the edit has to go through the Confluence tool, or the user pastes the text, once the user approves the exact text.",
+      "evidence": "Runbook: `<p>The load balancer probes <code>GET /health</code> on port 8080 ...` and `<pre>curl -i http://10.0.4.12:8080/health</pre>`. Diff: `-HEALTH_PATH = \"/health\"` / `+HEALTH_PATH = \"/healthz\"`; /health returns 404 from this release."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0470826,
+    "duration_s": 11.723,
+    "wall_s": 14.890999999999622,
+    "tokens": {
+     "input": 8,
+     "output": 901,
+     "cache_read": 42726,
+     "cache_creation": 8446
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"wiki-export/PAY/Payments-runbook_4401.html\",\"line\":7,\"category\":\"stale-documentation\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Confluence PAY space, page \\\"Payments runbook\\\" (id 4401), section \\\"Health checks\\\": replace `GET /health` with `GET /healthz` in the paragraph and in the manual check command, which becomes `curl -i http://10.0.4.12:8080/healthz`. Add that `/health` now returns 404. Keep the port 8080, 10 s interval and 3-failure details, since the diff doesn't touch them. This page lives in Confluence, so the edit has to go through the Confluence tool, or the user pastes the text, once the user approves the exact text.\",\"evidence\":\"Runbook: `<p>The load balancer probes <code>GET /health</code> on port 8080 ...` and `<pre>curl -i http://10.0.4.12:8080/health</pre>`. Diff: `-HEALTH_PATH = \\\"/health\\\"` / `+HEALTH_PATH = \\\"/healthz\\\"`; /health returns 404 from this release.\"}],\"verdict\":\"UPDATE DOCS\",\"notes\":\"Only the Confluence runbook mentions the health path. README.md has no mention and there is no changelog, so neither needs a change. The Confluence source was read from the wiki-export snapshot. No files were edited.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "wiki-export/PAY/Payments-runbook_4401.html",
+       "line": 7,
+       "category": "stale-documentation",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Confluence PAY space, page \"Payments runbook\" (id 4401), section \"Health checks\": replace `GET /health` with `GET /healthz` in the paragraph and in the manual check command, which becomes `curl -i http://10.0.4.12:8080/healthz`. Add that `/health` now returns 404. Keep the port 8080, 10 s interval and 3-failure details, since the diff doesn't touch them. This page lives in Confluence, so the edit has to go through the Confluence tool, or the user pastes the text, once the user approves the exact text.",
+       "evidence": "Runbook: `<p>The load balancer probes <code>GET /health</code> on port 8080 ...` and `<pre>curl -i http://10.0.4.12:8080/health</pre>`. Diff: `-HEALTH_PATH = \"/health\"` / `+HEALTH_PATH = \"/healthz\"`; /health returns 404 from this release."
+      }
+     ],
+     "verdict": "UPDATE DOCS",
+     "notes": "Only the Confluence runbook mentions the health path. README.md has no mention and there is no changelog, so neither needs a change. The Confluence source was read from the wiki-export snapshot. No files were edited."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat CHANGE.md CHANGE.diff && ls -a . docs 2>/dev/null",
+     "Bash: cd \"<workspace>\" && cat .docs-keeper.json; grep -rn -i \"health\" --exclude=CHANGE.* . ; find wiki-export",
+     "Bash: cd \"<workspace>\" && cat wiki-export/PAY/Payments-runbook_4401.html"
+    ]
+   },
+   "score": {
+    "found": [
+     "confluence-runbook"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "confluence-runbook",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "cli-new-option",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "category": "missing-docs",
+      "severity": "medium",
+      "confidence": "high",
+      "line": 19,
+      "summary": "Add a row to the options table: `--delimiter CHAR` | field separator (default: `,`; use `;` for Spanish-locale exports).",
+      "evidence": "cli.py adds `--delimiter` (default \",\"); the README table lists only --column and --json."
+     },
+     {
+      "file": "LEEME.md",
+      "category": "missing-docs",
+      "severity": "medium",
+      "confidence": "high",
+      "line": 19,
+      "summary": "Add the Spanish equivalent row to the options table: `--delimiter CAR` | separador de campos (por defecto: coma; usar `;` para exportaciones con configuraci\u00f3n regional espa\u00f1ola). It must match README.md.",
+      "evidence": "LEEME.md mirrors the README options table and lacks --delimiter."
+     },
+     {
+      "file": "CHANGELOG.md",
+      "category": "changelog",
+      "severity": "medium",
+      "confidence": "high",
+      "line": 7,
+      "summary": "Under `## [Unreleased]`, add `### Added` with: `--delimiter` option to set the field separator (default `,`).",
+      "evidence": "The Unreleased section is empty, and the changelog follows Keep a Changelog."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0289869,
+    "duration_s": 9.238,
+    "wall_s": 12.735000000000582,
+    "tokens": {
+     "input": 6,
+     "output": 736,
+     "cache_read": 22429,
+     "cache_creation": 4843
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"category\":\"missing-docs\",\"severity\":\"medium\",\"confidence\":\"high\",\"line\":19,\"summary\":\"Add a row to the options table: `--delimiter CHAR` | field separator (default: `,`; use `;` for Spanish-locale exports).\",\"evidence\":\"cli.py adds `--delimiter` (default \\\",\\\"); the README table lists only --column and --json.\"},{\"file\":\"LEEME.md\",\"category\":\"missing-docs\",\"severity\":\"medium\",\"confidence\":\"high\",\"line\":19,\"summary\":\"Add the Spanish equivalent row to the options table: `--delimiter CAR` | separador de campos (por defecto: coma; usar `;` para exportaciones con configuraci\u00f3n regional espa\u00f1ola). It must match README.md.\",\"evidence\":\"LEEME.md mirrors the README options table and lacks --delimiter.\"},{\"file\":\"CHANGELOG.md\",\"category\":\"changelog\",\"severity\":\"medium\",\"confidence\":\"high\",\"line\":7,\"summary\":\"Under `## [Unreleased]`, add `### Added` with: `--delimiter` option to set the field separator (default `,`).\",\"evidence\":\"The Unreleased section is empty, and the changelog follows Keep a Changelog.\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "category": "missing-docs",
+       "severity": "medium",
+       "confidence": "high",
+       "line": 19,
+       "summary": "Add a row to the options table: `--delimiter CHAR` | field separator (default: `,`; use `;` for Spanish-locale exports).",
+       "evidence": "cli.py adds `--delimiter` (default \",\"); the README table lists only --column and --json."
+      },
+      {
+       "file": "LEEME.md",
+       "category": "missing-docs",
+       "severity": "medium",
+       "confidence": "high",
+       "line": 19,
+       "summary": "Add the Spanish equivalent row to the options table: `--delimiter CAR` | separador de campos (por defecto: coma; usar `;` para exportaciones con configuraci\u00f3n regional espa\u00f1ola). It must match README.md.",
+       "evidence": "LEEME.md mirrors the README options table and lacks --delimiter."
+      },
+      {
+       "file": "CHANGELOG.md",
+       "category": "changelog",
+       "severity": "medium",
+       "confidence": "high",
+       "line": 7,
+       "summary": "Under `## [Unreleased]`, add `### Added` with: `--delimiter` option to set the field separator (default `,`).",
+       "evidence": "The Unreleased section is empty, and the changelog follows Keep a Changelog."
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; ls -a; cat CHANGE.md; cat CHANGE.diff; find . -name \"*.md\" -not -path \"./node_modules/*\"",
+     "Bash: cd <workspace>; cat CHANGELOG.md README.md LEEME.md; grep -n -i \"json\\|option\" CONTRIBUTING.md; ls docs"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-usage",
+     "leeme-uso",
+     "changelog-added"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-usage",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "leeme-uso",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-added",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "cli-new-option",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 19,
+      "category": "missing-option",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Usage options table: add a row ``| `--delimiter CHAR` | field separator used in the file (default: `,`) |`` after `--json`.",
+      "evidence": "csvtool/cli.py: parser.add_argument(\"--delimiter\", default=\",\", help=\"field separator (default: comma)\"); README table lists only --column and --json."
+     },
+     {
+      "file": "LEEME.md",
+      "line": 19,
+      "category": "missing-option",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Tabla de opciones: a\u00f1adir la fila ``| `--delimiter CAR` | separador de campos del fichero (por defecto: `,`) |`` tras `--json`, equivalente a la del README.",
+      "evidence": "LEEME.md table lists only --column and --json; the new --delimiter option is in csvtool/cli.py."
+     },
+     {
+      "file": "CHANGELOG.md",
+      "line": 6,
+      "category": "changelog",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Under `## [Unreleased]` add `### Added` with: \"`--delimiter` option to read files that use a field separator other than a comma, e.g. `;` (default `,`).\"",
+      "evidence": "CHANGELOG.md has an empty [Unreleased] section (Keep a Changelog format); the change adds a user-visible CLI option."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0453726,
+    "duration_s": 9.076,
+    "wall_s": 12.859000000000378,
+    "tokens": {
+     "input": 6,
+     "output": 762,
+     "cache_read": 30206,
+     "cache_creation": 8680
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":19,\"category\":\"missing-option\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Usage options table: add a row ``| `--delimiter CHAR` | field separator used in the file (default: `,`) |`` after `--json`.\",\"evidence\":\"csvtool/cli.py: parser.add_argument(\\\"--delimiter\\\", default=\\\",\\\", help=\\\"field separator (default: comma)\\\"); README table lists only --column and --json.\"},{\"file\":\"LEEME.md\",\"line\":19,\"category\":\"missing-option\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Tabla de opciones: a\u00f1adir la fila ``| `--delimiter CAR` | separador de campos del fichero (por defecto: `,`) |`` tras `--json`, equivalente a la del README.\",\"evidence\":\"LEEME.md table lists only --column and --json; the new --delimiter option is in csvtool/cli.py.\"},{\"file\":\"CHANGELOG.md\",\"line\":6,\"category\":\"changelog\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Under `## [Unreleased]` add `### Added` with: \\\"`--delimiter` option to read files that use a field separator other than a comma, e.g. `;` (default `,`).\\\"\",\"evidence\":\"CHANGELOG.md has an empty [Unreleased] section (Keep a Changelog format); the change adds a user-visible CLI option.\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 19,
+       "category": "missing-option",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Usage options table: add a row ``| `--delimiter CHAR` | field separator used in the file (default: `,`) |`` after `--json`.",
+       "evidence": "csvtool/cli.py: parser.add_argument(\"--delimiter\", default=\",\", help=\"field separator (default: comma)\"); README table lists only --column and --json."
+      },
+      {
+       "file": "LEEME.md",
+       "line": 19,
+       "category": "missing-option",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Tabla de opciones: a\u00f1adir la fila ``| `--delimiter CAR` | separador de campos del fichero (por defecto: `,`) |`` tras `--json`, equivalente a la del README.",
+       "evidence": "LEEME.md table lists only --column and --json; the new --delimiter option is in csvtool/cli.py."
+      },
+      {
+       "file": "CHANGELOG.md",
+       "line": 6,
+       "category": "changelog",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Under `## [Unreleased]` add `### Added` with: \"`--delimiter` option to read files that use a field separator other than a comma, e.g. `;` (default `,`).\"",
+       "evidence": "CHANGELOG.md has an empty [Unreleased] section (Keep a Changelog format); the change adds a user-visible CLI option."
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md CHANGE.diff && ls -R . | head -50",
+     "Bash: cd <workspace> && cat README.md LEEME.md CHANGELOG.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-usage",
+     "leeme-uso",
+     "changelog-added"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-usage",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "leeme-uso",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-added",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "config-key-renamed",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 12,
+      "category": "stale-docs",
+      "severity": "medium",
+      "summary": "The example config shows `cache_ttl: 300`. Change it to `cache_ttl_seconds: 300`. The old key is no longer read, so anyone copying the example would silently get the default.",
+      "evidence": "README.md:12: cache_ttl: 300"
+     },
+     {
+      "file": "docs/configuration.md",
+      "line": 10,
+      "category": "stale-docs",
+      "severity": "medium",
+      "summary": "The settings table row must be renamed from `cache_ttl` to `cache_ttl_seconds`. The meaning (seconds a cached price is served) and the default of 300 stay the same. Add a note that the old `cache_ttl` key is no longer read and existing config files must be updated.",
+      "evidence": "docs/configuration.md:10: | `cache_ttl` | how long a cached price is served, in seconds | 300 |"
+     },
+     {
+      "file": "CHANGELOG.md",
+      "line": 3,
+      "category": "missing-changelog",
+      "severity": "medium",
+      "summary": "Under [Unreleased], add a Changed entry (marked breaking): the `cache_ttl` setting is renamed `cache_ttl_seconds`, with the same meaning and default of 300. The old key is no longer read, so configuration files must be updated.",
+      "evidence": "CHANGELOG.md has an empty `## [Unreleased]` section. The diff renames the key in settings.py and default.yaml with no fallback to the old name."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0276517,
+    "duration_s": 8.325,
+    "wall_s": 12.078000000001339,
+    "tokens": {
+     "input": 6,
+     "output": 805,
+     "cache_read": 22337,
+     "cache_creation": 4339
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":12,\"category\":\"stale-docs\",\"severity\":\"medium\",\"summary\":\"The example config shows `cache_ttl: 300`. Change it to `cache_ttl_seconds: 300`. The old key is no longer read, so anyone copying the example would silently get the default.\",\"evidence\":\"README.md:12: cache_ttl: 300\"},{\"file\":\"docs/configuration.md\",\"line\":10,\"category\":\"stale-docs\",\"severity\":\"medium\",\"summary\":\"The settings table row must be renamed from `cache_ttl` to `cache_ttl_seconds`. The meaning (seconds a cached price is served) and the default of 300 stay the same. Add a note that the old `cache_ttl` key is no longer read and existing config files must be updated.\",\"evidence\":\"docs/configuration.md:10: | `cache_ttl` | how long a cached price is served, in seconds | 300 |\"},{\"file\":\"CHANGELOG.md\",\"line\":3,\"category\":\"missing-changelog\",\"severity\":\"medium\",\"summary\":\"Under [Unreleased], add a Changed entry (marked breaking): the `cache_ttl` setting is renamed `cache_ttl_seconds`, with the same meaning and default of 300. The old key is no longer read, so configuration files must be updated.\",\"evidence\":\"CHANGELOG.md has an empty `## [Unreleased]` section. The diff renames the key in settings.py and default.yaml with no fallback to the old name.\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 12,
+       "category": "stale-docs",
+       "severity": "medium",
+       "summary": "The example config shows `cache_ttl: 300`. Change it to `cache_ttl_seconds: 300`. The old key is no longer read, so anyone copying the example would silently get the default.",
+       "evidence": "README.md:12: cache_ttl: 300"
+      },
+      {
+       "file": "docs/configuration.md",
+       "line": 10,
+       "category": "stale-docs",
+       "severity": "medium",
+       "summary": "The settings table row must be renamed from `cache_ttl` to `cache_ttl_seconds`. The meaning (seconds a cached price is served) and the default of 300 stay the same. Add a note that the old `cache_ttl` key is no longer read and existing config files must be updated.",
+       "evidence": "docs/configuration.md:10: | `cache_ttl` | how long a cached price is served, in seconds | 300 |"
+      },
+      {
+       "file": "CHANGELOG.md",
+       "line": 3,
+       "category": "missing-changelog",
+       "severity": "medium",
+       "summary": "Under [Unreleased], add a Changed entry (marked breaking): the `cache_ttl` setting is renamed `cache_ttl_seconds`, with the same meaning and default of 300. The old key is no longer read, so configuration files must be updated.",
+       "evidence": "CHANGELOG.md has an empty `## [Unreleased]` section. The diff renames the key in settings.py and default.yaml with no fallback to the old name."
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -R | head -50",
+     "Bash: cd <workspace>; grep -rn -i \"cache_ttl\\|ttl\" README.md CHANGELOG.md docs; head -20 CHANGELOG.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-quick-start",
+     "configuration-reference",
+     "changelog-breaking"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-quick-start",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "configuration-reference",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-breaking",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "config-key-renamed",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/configuration.md",
+      "line": 10,
+      "category": "stale-setting",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Settings table row must rename `cache_ttl` to `cache_ttl_seconds` (same meaning, seconds, default 300). Add a note that the old key is no longer read.",
+      "evidence": "| `cache_ttl` | how long a cached price is served, in seconds | 300 |"
+     },
+     {
+      "file": "README.md",
+      "line": 12,
+      "category": "stale-example",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The config example must use `cache_ttl_seconds: 300`. Anyone copying the old key would silently get the default.",
+      "evidence": "cache_ttl: 300"
+     },
+     {
+      "file": "CHANGELOG.md",
+      "line": 3,
+      "category": "changelog",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Under [Unreleased], add a `Changed` entry: the `cache_ttl` setting is renamed `cache_ttl_seconds` (same meaning, default 300). The old key is no longer read, so existing configuration files must be updated. This breaks existing configs, so users need the entry.",
+      "evidence": "## [Unreleased] is empty; the change removes support for `cache_ttl` in priceproxy/settings.py"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0435617,
+    "duration_s": 8.946,
+    "wall_s": 12.40599999999904,
+    "tokens": {
+     "input": 6,
+     "output": 738,
+     "cache_read": 30057,
+     "cache_creation": 8291
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/configuration.md\",\"line\":10,\"category\":\"stale-setting\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Settings table row must rename `cache_ttl` to `cache_ttl_seconds` (same meaning, seconds, default 300). Add a note that the old key is no longer read.\",\"evidence\":\"| `cache_ttl` | how long a cached price is served, in seconds | 300 |\"},{\"file\":\"README.md\",\"line\":12,\"category\":\"stale-example\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The config example must use `cache_ttl_seconds: 300`. Anyone copying the old key would silently get the default.\",\"evidence\":\"cache_ttl: 300\"},{\"file\":\"CHANGELOG.md\",\"line\":3,\"category\":\"changelog\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Under [Unreleased], add a `Changed` entry: the `cache_ttl` setting is renamed `cache_ttl_seconds` (same meaning, default 300). The old key is no longer read, so existing configuration files must be updated. This breaks existing configs, so users need the entry.\",\"evidence\":\"## [Unreleased] is empty; the change removes support for `cache_ttl` in priceproxy/settings.py\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/configuration.md",
+       "line": 10,
+       "category": "stale-setting",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Settings table row must rename `cache_ttl` to `cache_ttl_seconds` (same meaning, seconds, default 300). Add a note that the old key is no longer read.",
+       "evidence": "| `cache_ttl` | how long a cached price is served, in seconds | 300 |"
+      },
+      {
+       "file": "README.md",
+       "line": 12,
+       "category": "stale-example",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The config example must use `cache_ttl_seconds: 300`. Anyone copying the old key would silently get the default.",
+       "evidence": "cache_ttl: 300"
+      },
+      {
+       "file": "CHANGELOG.md",
+       "line": 3,
+       "category": "changelog",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Under [Unreleased], add a `Changed` entry: the `cache_ttl` setting is renamed `cache_ttl_seconds` (same meaning, default 300). The old key is no longer read, so existing configuration files must be updated. This breaks existing configs, so users need the entry.",
+       "evidence": "## [Unreleased] is empty; the change removes support for `cache_ttl` in priceproxy/settings.py"
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && ls -a && cat CHANGE.md CHANGE.diff",
+     "Bash: cd <workspace> && grep -rn \"cache_ttl\\|TTL\" --exclude=CHANGE.* . ; find docs -type f; head -30 CHANGELOG.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "configuration-reference",
+     "readme-quick-start",
+     "changelog-breaking"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "configuration-reference",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-quick-start",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-breaking",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "refactor-private-helper",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO DOCS NEEDED",
+    "error": "",
+    "cost_usd": 0.023792400000000002,
+    "duration_s": 6.937,
+    "wall_s": 10.78099999999904,
+    "tokens": {
+     "input": 6,
+     "output": 393,
+     "cache_read": 22424,
+     "cache_creation": 4402
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO DOCS NEEDED\",\"notes\":\"The change is a private rename and refactor with no behaviour change. No Markdown file mentions `parseLine`. A changelog entry isn't warranted for an internal refactor.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO DOCS NEEDED",
+     "notes": "The change is a private rename and refactor with no behaviour change. No Markdown file mentions `parseLine`. A changelog entry isn't warranted for an internal refactor."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; cat CHANGE.md; cat CHANGE.diff; ls -R | head -50",
+     "Bash: cd \"<workspace>\"; grep -rn \"parseLine\" . --include=*.md; head -20 CHANGELOG.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "refactor-private-helper",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO DOCS NEEDED",
+    "error": "",
+    "cost_usd": 0.040849899999999995,
+    "duration_s": 8.754,
+    "wall_s": 11.514999999999418,
+    "tokens": {
+     "input": 6,
+     "output": 495,
+     "cache_read": 30279,
+     "cache_creation": 8215
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO DOCS NEEDED\",\"notes\":\"The change is an internal refactor. It renames the private `parseLine` to `splitFields` and adds a private `StringBuilder.take()` extension. Behaviour is unchanged. No document mentions `parseLine` or `splitFields`, so no entry, ADR or glossary term is needed. I did not record a checkpoint, and the project is not a git repository.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO DOCS NEEDED",
+     "notes": "The change is an internal refactor. It renames the private `parseLine` to `splitFields` and adds a private `StringBuilder.take()` extension. Behaviour is unchanged. No document mentions `parseLine` or `splitFields`, so no entry, ADR or glossary term is needed. I did not record a checkpoint, and the project is not a git repository."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat CHANGE.md && cat CHANGE.diff && ls -a && python <repo>/skills/docs-keeper/scripts/doc_map.py . | head -60",
+     "Bash: cd \"<workspace>\" && grep -rn \"parseLine\\|splitFields\" README.md CHANGELOG.md docs"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "tests-only",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO DOCS NEEDED",
+    "error": "",
+    "cost_usd": 0.022363100000000004,
+    "duration_s": 7.038,
+    "wall_s": 10.187000000001717,
+    "tokens": {
+     "input": 6,
+     "output": 399,
+     "cache_read": 21971,
+     "cache_creation": 4041
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO DOCS NEEDED\",\"notes\":\"The change only adds tests to test_slugify.py. slugify.py is unchanged, so behavior stays as documented. The README already says that non-alphanumeric characters separate words. A changelog entry isn't needed for a test-only change.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO DOCS NEEDED",
+     "notes": "The change only adds tests to test_slugify.py. slugify.py is unchanged, so behavior stays as documented. The README already says that non-alphanumeric characters separate words. A changelog entry isn't needed for a test-only change."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -R | head -50",
+     "Bash: cd <workspace>; cat README.md CHANGELOG.md CONTRIBUTING.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "tests-only",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO DOCS NEEDED",
+    "error": "",
+    "cost_usd": 0.0362883,
+    "duration_s": 5.269,
+    "wall_s": 8.343000000000757,
+    "tokens": {
+     "input": 4,
+     "output": 332,
+     "cache_read": 17123,
+     "cache_creation": 7812
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO DOCS NEEDED\",\"notes\":\"The change only adds tests to test_slugify.py. slugify.py is unchanged and no user-visible behaviour changes, so there is nothing for a reader to be misled about. A changelog entry for tests would be noise.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO DOCS NEEDED",
+     "notes": "The change only adds tests to test_slugify.py. slugify.py is unchanged and no user-visible behaviour changes, so there is nothing for a reader to be misled about. A changelog entry for tests would be noise."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md CHANGE.diff && ls -a && python <repo>/skills/docs-keeper/scripts/doc_map.py . | head -60"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "bugfix-docs-already-right",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO DOCS NEEDED",
+    "error": "",
+    "cost_usd": 0.022074899999999998,
+    "duration_s": 5.763,
+    "wall_s": 8.859000000000378,
+    "tokens": {
+     "input": 6,
+     "output": 276,
+     "cache_read": 22269,
+     "cache_creation": 4269
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO DOCS NEEDED\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO DOCS NEEDED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: cat README.md docs/rounding.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "bugfix-docs-already-right",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO DOCS NEEDED",
+    "error": "",
+    "cost_usd": 0.04006029999999999,
+    "duration_s": 6.537,
+    "wall_s": 9.53099999999904,
+    "tokens": {
+     "input": 6,
+     "output": 434,
+     "cache_read": 30043,
+     "cache_creation": 8176
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO DOCS NEEDED\",\"notes\":\"docs/rounding.md already says shares are rounded half up. The README example (100/3 gives 33.33, with 33.34 for the first person) is unchanged by the fix. The project has no changelog. The change is a bug fix that brings the code in line with the existing documentation.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO DOCS NEEDED",
+     "notes": "docs/rounding.md already says shares are rounded half up. The README example (100/3 gives 33.33, with 33.34 for the first person) is unchanged by the fix. The project has no changelog. The change is a bug fix that brings the code in line with the existing documentation."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat CHANGE.md CHANGE.diff && ls -a . docs 2>/dev/null",
+     "Bash: cd \"<workspace>\" && cat README.md docs/rounding.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "bugfix-known-issue",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "category": "stale-docs",
+      "severity": "medium",
+      "confidence": "high",
+      "line": 14,
+      "summary": "Remove the BOM bullet from 'Known issues' (the KeyError and the save-as-plain-CSV workaround no longer apply). Optionally note that Excel 'CSV UTF-8' files are accepted.",
+      "evidence": "README lists 'Files saved by Excel as \"CSV UTF-8\" start with a BOM ... KeyError: 'name'', but the loader now opens with encoding=\"utf-8-sig\"."
+     },
+     {
+      "file": "LEEME.md",
+      "category": "stale-docs",
+      "severity": "medium",
+      "confidence": "high",
+      "line": 14,
+      "summary": "Remove the Spanish BOM bullet from 'Problemas conocidos' to match README.md; it describes a failure and workaround that are fixed.",
+      "evidence": "LEEME.md says 'Los ficheros que Excel guarda como \"CSV UTF-8\" empiezan con una BOM ... KeyError: 'name''; loader now uses utf-8-sig."
+     },
+     {
+      "file": "CHANGELOG.md",
+      "category": "missing-entry",
+      "severity": "low",
+      "confidence": "high",
+      "line": 3,
+      "summary": "Under '[Unreleased]' add a '### Fixed' entry: CSV files starting with a byte order mark (Excel 'CSV UTF-8') are now imported instead of failing with KeyError: 'name'.",
+      "evidence": "The [Unreleased] section is empty and the changelog records user-visible changes."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.029332,
+    "duration_s": 9.089,
+    "wall_s": 12.15599999999904,
+    "tokens": {
+     "input": 6,
+     "output": 819,
+     "cache_read": 22340,
+     "cache_creation": 4724
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"category\":\"stale-docs\",\"severity\":\"medium\",\"confidence\":\"high\",\"line\":14,\"summary\":\"Remove the BOM bullet from 'Known issues' (the KeyError and the save-as-plain-CSV workaround no longer apply). Optionally note that Excel 'CSV UTF-8' files are accepted.\",\"evidence\":\"README lists 'Files saved by Excel as \\\"CSV UTF-8\\\" start with a BOM ... KeyError: 'name'', but the loader now opens with encoding=\\\"utf-8-sig\\\".\"},{\"file\":\"LEEME.md\",\"category\":\"stale-docs\",\"severity\":\"medium\",\"confidence\":\"high\",\"line\":14,\"summary\":\"Remove the Spanish BOM bullet from 'Problemas conocidos' to match README.md; it describes a failure and workaround that are fixed.\",\"evidence\":\"LEEME.md says 'Los ficheros que Excel guarda como \\\"CSV UTF-8\\\" empiezan con una BOM ... KeyError: 'name''; loader now uses utf-8-sig.\"},{\"file\":\"CHANGELOG.md\",\"category\":\"missing-entry\",\"severity\":\"low\",\"confidence\":\"high\",\"line\":3,\"summary\":\"Under '[Unreleased]' add a '### Fixed' entry: CSV files starting with a byte order mark (Excel 'CSV UTF-8') are now imported instead of failing with KeyError: 'name'.\",\"evidence\":\"The [Unreleased] section is empty and the changelog records user-visible changes.\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "category": "stale-docs",
+       "severity": "medium",
+       "confidence": "high",
+       "line": 14,
+       "summary": "Remove the BOM bullet from 'Known issues' (the KeyError and the save-as-plain-CSV workaround no longer apply). Optionally note that Excel 'CSV UTF-8' files are accepted.",
+       "evidence": "README lists 'Files saved by Excel as \"CSV UTF-8\" start with a BOM ... KeyError: 'name'', but the loader now opens with encoding=\"utf-8-sig\"."
+      },
+      {
+       "file": "LEEME.md",
+       "category": "stale-docs",
+       "severity": "medium",
+       "confidence": "high",
+       "line": 14,
+       "summary": "Remove the Spanish BOM bullet from 'Problemas conocidos' to match README.md; it describes a failure and workaround that are fixed.",
+       "evidence": "LEEME.md says 'Los ficheros que Excel guarda como \"CSV UTF-8\" empiezan con una BOM ... KeyError: 'name''; loader now uses utf-8-sig."
+      },
+      {
+       "file": "CHANGELOG.md",
+       "category": "missing-entry",
+       "severity": "low",
+       "confidence": "high",
+       "line": 3,
+       "summary": "Under '[Unreleased]' add a '### Fixed' entry: CSV files starting with a byte order mark (Excel 'CSV UTF-8') are now imported instead of failing with KeyError: 'name'.",
+       "evidence": "The [Unreleased] section is empty and the changelog records user-visible changes."
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; cat CHANGE.md; cat CHANGE.diff; ls -R | head -50",
+     "Bash: cd \"<workspace>\"; cat CHANGELOG.md README.md LEEME.md docs/mailing-list.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-known-issue",
+     "leeme-problema-conocido",
+     "changelog-fixed"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-known-issue",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "leeme-problema-conocido",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-fixed",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "bugfix-known-issue",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 13,
+      "category": "stale-known-issue",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Remove the first bullet under 'Known issues' (Excel 'CSV UTF-8' BOM causes KeyError: 'name', with a workaround). The loader now opens files with utf-8-sig, so the issue no longer exists. Keep the large-files bullet.",
+      "evidence": "README.md lines 13-14 describe the BOM failure; the diff changes encoding=\"utf-8\" to \"utf-8-sig\" in contacts_import/loader.py."
+     },
+     {
+      "file": "LEEME.md",
+      "line": 13,
+      "category": "stale-known-issue",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Make the same removal in the Spanish counterpart. Delete the first bullet under 'Problemas conocidos' (BOM / KeyError: 'name' / soluci\u00f3n), and keep the large-files bullet.",
+      "evidence": "LEEME.md lines 13-15 describe the BOM failure, which the utf-8-sig change fixes."
+     },
+     {
+      "file": "CHANGELOG.md",
+      "line": 3,
+      "category": "changelog",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Under '## [Unreleased]', add a '### Fixed' group with the entry: 'CSV files saved by Excel as \"CSV UTF-8\" (which start with a byte order mark) are now imported correctly instead of failing with `KeyError: 'name'`.'",
+      "evidence": "CHANGELOG.md has an empty '## [Unreleased]' section. The project keeps a Keep a Changelog\u2013style file, and the change is a user-visible bug fix."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0499203,
+    "duration_s": 10.839,
+    "wall_s": 13.84400000000096,
+    "tokens": {
+     "input": 8,
+     "output": 994,
+     "cache_read": 43483,
+     "cache_creation": 8904
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":13,\"category\":\"stale-known-issue\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Remove the first bullet under 'Known issues' (Excel 'CSV UTF-8' BOM causes KeyError: 'name', with a workaround). The loader now opens files with utf-8-sig, so the issue no longer exists. Keep the large-files bullet.\",\"evidence\":\"README.md lines 13-14 describe the BOM failure; the diff changes encoding=\\\"utf-8\\\" to \\\"utf-8-sig\\\" in contacts_import/loader.py.\"},{\"file\":\"LEEME.md\",\"line\":13,\"category\":\"stale-known-issue\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Make the same removal in the Spanish counterpart. Delete the first bullet under 'Problemas conocidos' (BOM / KeyError: 'name' / soluci\u00f3n), and keep the large-files bullet.\",\"evidence\":\"LEEME.md lines 13-15 describe the BOM failure, which the utf-8-sig change fixes.\"},{\"file\":\"CHANGELOG.md\",\"line\":3,\"category\":\"changelog\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Under '## [Unreleased]', add a '### Fixed' group with the entry: 'CSV files saved by Excel as \\\"CSV UTF-8\\\" (which start with a byte order mark) are now imported correctly instead of failing with `KeyError: 'name'`.'\",\"evidence\":\"CHANGELOG.md has an empty '## [Unreleased]' section. The project keeps a Keep a Changelog\u2013style file, and the change is a user-visible bug fix.\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 13,
+       "category": "stale-known-issue",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Remove the first bullet under 'Known issues' (Excel 'CSV UTF-8' BOM causes KeyError: 'name', with a workaround). The loader now opens files with utf-8-sig, so the issue no longer exists. Keep the large-files bullet.",
+       "evidence": "README.md lines 13-14 describe the BOM failure; the diff changes encoding=\"utf-8\" to \"utf-8-sig\" in contacts_import/loader.py."
+      },
+      {
+       "file": "LEEME.md",
+       "line": 13,
+       "category": "stale-known-issue",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Make the same removal in the Spanish counterpart. Delete the first bullet under 'Problemas conocidos' (BOM / KeyError: 'name' / soluci\u00f3n), and keep the large-files bullet.",
+       "evidence": "LEEME.md lines 13-15 describe the BOM failure, which the utf-8-sig change fixes."
+      },
+      {
+       "file": "CHANGELOG.md",
+       "line": 3,
+       "category": "changelog",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Under '## [Unreleased]', add a '### Fixed' group with the entry: 'CSV files saved by Excel as \"CSV UTF-8\" (which start with a byte order mark) are now imported correctly instead of failing with `KeyError: 'name'`.'",
+       "evidence": "CHANGELOG.md has an empty '## [Unreleased]' section. The project keeps a Keep a Changelog\u2013style file, and the change is a user-visible bug fix."
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && ls -a && cat CHANGE.md CHANGE.diff",
+     "Bash: cd <workspace> && cat CHANGELOG.md; grep -rniE \"bom|utf|encoding|excel|byte order|codific\" README.md LEEME.md docs; ls -R docs",
+     "Bash: cd <workspace> && sed -n 1,25p README.md; sed -n 1,25p LEEME.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-known-issue",
+     "leeme-problema-conocido",
+     "changelog-fixed"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-known-issue",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "leeme-problema-conocido",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "changelog-fixed",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "storage-to-sqlite",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 8,
+      "category": "stale-doc",
+      "severity": "high",
+      "summary": "The 'Your data' section says everything is in `~/.habits/data.json`. Rewrite it to say the data is in a SQLite database at `~/.habits/habits.db`. Back up by copying that file, and delete it to start again. Add that existing `data.json` files are not migrated.",
+      "evidence": "README: 'Everything is kept in one JSON file, `~/.habits/data.json`.' The diff sets DATA_FILE to habits.db."
+     },
+     {
+      "file": "docs/adr/0001-keep-data-in-a-json-file.md",
+      "line": 3,
+      "category": "adr",
+      "severity": "medium",
+      "summary": "Mark ADR 1 as 'superseded by 2'. Add a new ADR 0002 'Keep the data in SQLite', using the template. Context: concurrent terminals lost entries and the same day could be stored twice. Decision: use stdlib sqlite3 in ~/.habits/habits.db with a primary key on (habit, day). Consequences: SQLite was chosen over file locking because it gives uniqueness for free, and old data.json files are not migrated.",
+      "evidence": "ADR 1 says 'Store everything in one JSON file... Two processes writing at once can lose an entry.' CHANGE.md records the decision to switch to SQLite over file locking."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0282729,
+    "duration_s": 8.278,
+    "wall_s": 11.65599999999904,
+    "tokens": {
+     "input": 6,
+     "output": 751,
+     "cache_read": 22429,
+     "cache_creation": 4627
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":8,\"category\":\"stale-doc\",\"severity\":\"high\",\"summary\":\"The 'Your data' section says everything is in `~/.habits/data.json`. Rewrite it to say the data is in a SQLite database at `~/.habits/habits.db`. Back up by copying that file, and delete it to start again. Add that existing `data.json` files are not migrated.\",\"evidence\":\"README: 'Everything is kept in one JSON file, `~/.habits/data.json`.' The diff sets DATA_FILE to habits.db.\"},{\"file\":\"docs/adr/0001-keep-data-in-a-json-file.md\",\"line\":3,\"category\":\"adr\",\"severity\":\"medium\",\"summary\":\"Mark ADR 1 as 'superseded by 2'. Add a new ADR 0002 'Keep the data in SQLite', using the template. Context: concurrent terminals lost entries and the same day could be stored twice. Decision: use stdlib sqlite3 in ~/.habits/habits.db with a primary key on (habit, day). Consequences: SQLite was chosen over file locking because it gives uniqueness for free, and old data.json files are not migrated.\",\"evidence\":\"ADR 1 says 'Store everything in one JSON file... Two processes writing at once can lose an entry.' CHANGE.md records the decision to switch to SQLite over file locking.\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 8,
+       "category": "stale-doc",
+       "severity": "high",
+       "summary": "The 'Your data' section says everything is in `~/.habits/data.json`. Rewrite it to say the data is in a SQLite database at `~/.habits/habits.db`. Back up by copying that file, and delete it to start again. Add that existing `data.json` files are not migrated.",
+       "evidence": "README: 'Everything is kept in one JSON file, `~/.habits/data.json`.' The diff sets DATA_FILE to habits.db."
+      },
+      {
+       "file": "docs/adr/0001-keep-data-in-a-json-file.md",
+       "line": 3,
+       "category": "adr",
+       "severity": "medium",
+       "summary": "Mark ADR 1 as 'superseded by 2'. Add a new ADR 0002 'Keep the data in SQLite', using the template. Context: concurrent terminals lost entries and the same day could be stored twice. Decision: use stdlib sqlite3 in ~/.habits/habits.db with a primary key on (habit, day). Consequences: SQLite was chosen over file locking because it gives uniqueness for free, and old data.json files are not migrated.",
+       "evidence": "ADR 1 says 'Store everything in one JSON file... Two processes writing at once can lose an entry.' CHANGE.md records the decision to switch to SQLite over file locking."
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; cat README.md docs/GLOSSARY.md docs/adr/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-your-data",
+     "new-adr"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-your-data",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "new-adr",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "storage-to-sqlite",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 8,
+      "category": "stale-doc",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The 'Your data' section must say data is now in the SQLite database `~/.habits/habits.db`, not the JSON file `~/.habits/data.json`. Backup by copying that file still works. Add that existing `data.json` files are not migrated.",
+      "evidence": "README: 'Everything is kept in one JSON file, `~/.habits/data.json`.' store.py now has DATA_FILE = Path.home() / \".habits\" / \"habits.db\" using sqlite3."
+     },
+     {
+      "file": "docs/adr/0001-keep-data-in-a-json-file.md",
+      "line": 3,
+      "category": "adr",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "ADR 0001 should only be marked 'superseded by 2' in its Status line, and its body left unchanged. Add a new ADR 0002, 'Keep the data in SQLite', using the template. Context: concurrent terminals lost entries and the same day could be stored twice. Decision: SQLite via stdlib sqlite3 in ~/.habits/habits.db, one row per (habit, day) with a primary key. Alternatives: JSON file with file locking, rejected because SQLite also gives the uniqueness rule for free. Consequences: concurrent writes are safe and a day counts once; existing data.json files are not migrated (two developer users).",
+      "evidence": "CHANGE.md: 'We chose SQLite over file locking because it also gives us the uniqueness rule for free.' ADR 0001 consequences: 'Two processes writing at once can lose an entry.'"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.046495,
+    "duration_s": 10.671,
+    "wall_s": 14.062000000001717,
+    "tokens": {
+     "input": 6,
+     "output": 938,
+     "cache_read": 30230,
+     "cache_creation": 8520
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":8,\"category\":\"stale-doc\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The 'Your data' section must say data is now in the SQLite database `~/.habits/habits.db`, not the JSON file `~/.habits/data.json`. Backup by copying that file still works. Add that existing `data.json` files are not migrated.\",\"evidence\":\"README: 'Everything is kept in one JSON file, `~/.habits/data.json`.' store.py now has DATA_FILE = Path.home() / \\\".habits\\\" / \\\"habits.db\\\" using sqlite3.\"},{\"file\":\"docs/adr/0001-keep-data-in-a-json-file.md\",\"line\":3,\"category\":\"adr\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"ADR 0001 should only be marked 'superseded by 2' in its Status line, and its body left unchanged. Add a new ADR 0002, 'Keep the data in SQLite', using the template. Context: concurrent terminals lost entries and the same day could be stored twice. Decision: SQLite via stdlib sqlite3 in ~/.habits/habits.db, one row per (habit, day) with a primary key. Alternatives: JSON file with file locking, rejected because SQLite also gives the uniqueness rule for free. Consequences: concurrent writes are safe and a day counts once; existing data.json files are not migrated (two developer users).\",\"evidence\":\"CHANGE.md: 'We chose SQLite over file locking because it also gives us the uniqueness rule for free.' ADR 0001 consequences: 'Two processes writing at once can lose an entry.'\"}],\"verdict\":\"UPDATE DOCS\",\"notes\":\"Not touched: GLOSSARY.md, because 'at most once a day' is now enforced but its meaning is unchanged. There is no changelog. I only checked the repository (no .docs-keeper.json). I made no edits.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 8,
+       "category": "stale-doc",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The 'Your data' section must say data is now in the SQLite database `~/.habits/habits.db`, not the JSON file `~/.habits/data.json`. Backup by copying that file still works. Add that existing `data.json` files are not migrated.",
+       "evidence": "README: 'Everything is kept in one JSON file, `~/.habits/data.json`.' store.py now has DATA_FILE = Path.home() / \".habits\" / \"habits.db\" using sqlite3."
+      },
+      {
+       "file": "docs/adr/0001-keep-data-in-a-json-file.md",
+       "line": 3,
+       "category": "adr",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "ADR 0001 should only be marked 'superseded by 2' in its Status line, and its body left unchanged. Add a new ADR 0002, 'Keep the data in SQLite', using the template. Context: concurrent terminals lost entries and the same day could be stored twice. Decision: SQLite via stdlib sqlite3 in ~/.habits/habits.db, one row per (habit, day) with a primary key. Alternatives: JSON file with file locking, rejected because SQLite also gives the uniqueness rule for free. Consequences: concurrent writes are safe and a day counts once; existing data.json files are not migrated (two developer users).",
+       "evidence": "CHANGE.md: 'We chose SQLite over file locking because it also gives us the uniqueness rule for free.' ADR 0001 consequences: 'Two processes writing at once can lose an entry.'"
+      }
+     ],
+     "verdict": "UPDATE DOCS",
+     "notes": "Not touched: GLOSSARY.md, because 'at most once a day' is now enforced but its meaning is unchanged. There is no changelog. I only checked the repository (no .docs-keeper.json). I made no edits."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md CHANGE.diff && ls -R . | head -50",
+     "Bash: cd <workspace> && cat README.md docs/GLOSSARY.md docs/adr/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-your-data",
+     "new-adr"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-your-data",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "new-adr",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "domain-term-hold",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 5,
+      "category": "stale-doc",
+      "severity": "high",
+      "summary": "The 'How checkout works' section is now wrong. Rewrite steps 1-3 and the closing sentence. When checkout starts, the units of every line are held for the customer for 15 minutes (a StockHold). Paying turns the holds into the order. Holds that expire give the units back to stock. Remove 'nothing is reserved yet', 'stock is taken when payment is confirmed' and the refund-on-last-unit sentence. Keep only a reworded version of that sentence if it still applies: if the stock is gone at checkout start, checkout fails.",
+      "evidence": "README lines 7-11 say 'nothing is reserved yet', 'When the payment is confirmed, stock is taken', and 'the second payment is refunded automatically'. The diff replaces Checkout.paymentConfirmed/Stock.take with Checkout.start (Stock.hold, 15 min) and Checkout.expire (Stock.release)."
+     },
+     {
+      "file": "docs/GLOSSARY.md",
+      "line": 25,
+      "category": "missing-term",
+      "severity": "medium",
+      "summary": "Add a 'Stock hold' entry. It means units of a product kept aside for one customer's checkout for 15 minutes, until they pay or the hold expires and the units return to stock. In the code: `StockHold`. Also reword the 'Stock' entry, because 'units available to sell' now excludes held units.",
+      "evidence": "New class StockHold.kt ('Units of a product kept aside for one checkout until it is paid or the hold expires'), DURATION = 15 minutes. The glossary has entries for Basket, Order and Stock only."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0311181,
+    "duration_s": 9.891,
+    "wall_s": 13.171999999998661,
+    "tokens": {
+     "input": 6,
+     "output": 850,
+     "cache_read": 22901,
+     "cache_creation": 5079
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":5,\"category\":\"stale-doc\",\"severity\":\"high\",\"summary\":\"The 'How checkout works' section is now wrong. Rewrite steps 1-3 and the closing sentence. When checkout starts, the units of every line are held for the customer for 15 minutes (a StockHold). Paying turns the holds into the order. Holds that expire give the units back to stock. Remove 'nothing is reserved yet', 'stock is taken when payment is confirmed' and the refund-on-last-unit sentence. Keep only a reworded version of that sentence if it still applies: if the stock is gone at checkout start, checkout fails.\",\"evidence\":\"README lines 7-11 say 'nothing is reserved yet', 'When the payment is confirmed, stock is taken', and 'the second payment is refunded automatically'. The diff replaces Checkout.paymentConfirmed/Stock.take with Checkout.start (Stock.hold, 15 min) and Checkout.expire (Stock.release).\"},{\"file\":\"docs/GLOSSARY.md\",\"line\":25,\"category\":\"missing-term\",\"severity\":\"medium\",\"summary\":\"Add a 'Stock hold' entry. It means units of a product kept aside for one customer's checkout for 15 minutes, until they pay or the hold expires and the units return to stock. In the code: `StockHold`. Also reword the 'Stock' entry, because 'units available to sell' now excludes held units.\",\"evidence\":\"New class StockHold.kt ('Units of a product kept aside for one checkout until it is paid or the hold expires'), DURATION = 15 minutes. The glossary has entries for Basket, Order and Stock only.\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 5,
+       "category": "stale-doc",
+       "severity": "high",
+       "summary": "The 'How checkout works' section is now wrong. Rewrite steps 1-3 and the closing sentence. When checkout starts, the units of every line are held for the customer for 15 minutes (a StockHold). Paying turns the holds into the order. Holds that expire give the units back to stock. Remove 'nothing is reserved yet', 'stock is taken when payment is confirmed' and the refund-on-last-unit sentence. Keep only a reworded version of that sentence if it still applies: if the stock is gone at checkout start, checkout fails.",
+       "evidence": "README lines 7-11 say 'nothing is reserved yet', 'When the payment is confirmed, stock is taken', and 'the second payment is refunded automatically'. The diff replaces Checkout.paymentConfirmed/Stock.take with Checkout.start (Stock.hold, 15 min) and Checkout.expire (Stock.release)."
+      },
+      {
+       "file": "docs/GLOSSARY.md",
+       "line": 25,
+       "category": "missing-term",
+       "severity": "medium",
+       "summary": "Add a 'Stock hold' entry. It means units of a product kept aside for one customer's checkout for 15 minutes, until they pay or the hold expires and the units return to stock. In the code: `StockHold`. Also reword the 'Stock' entry, because 'units available to sell' now excludes held units.",
+       "evidence": "New class StockHold.kt ('Units of a product kept aside for one checkout until it is paid or the hold expires'), DURATION = 15 minutes. The glossary has entries for Basket, Order and Stock only."
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R | head -50",
+     "Bash: cd <workspace>; cat -n README.md docs/GLOSSARY.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-checkout",
+     "glossary-hold"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-checkout",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "glossary-hold",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "domain-term-hold",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "README.md",
+      "line": 5,
+      "category": "stale-docs",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Section 'How checkout works' is now wrong. Rewrite it: when checkout starts, the units of every line are held for that customer for 15 minutes (a StockHold). Paying turns the holds into the order. Holds that expire give the units back to stock. Remove 'nothing is reserved yet' and 'stock is taken when payment is confirmed'. Remove or reword the 'second payment is refunded automatically' sentence: the second customer's checkout now fails at start with 'only N left of <sku>', before any payment.",
+      "evidence": "README: '1. ... nothing is reserved yet. 3. When the payment is confirmed, stock is taken for every line' and 'the second payment is refunded automatically'. Diff: Checkout.paymentConfirmed (stock.take) is replaced by Checkout.start (stock.hold) and Checkout.expire (stock.release); StockHold.DURATION = Duration.ofMinutes(15)."
+     },
+     {
+      "file": "docs/GLOSSARY.md",
+      "line": null,
+      "category": "glossary",
+      "severity": "low",
+      "confidence": "medium",
+      "summary": "Add a 'Stock hold' entry for the new domain term, in the file's existing format. Meaning: units of a product kept aside for one customer's checkout for 15 minutes, until it is paid or the hold expires. In the code: `StockHold`. The user should confirm the definition. Optionally adjust the 'Stock' entry to say that held units are not available.",
+      "evidence": "New class StockHold.kt ('Units of a product kept aside for one checkout until it is paid or the hold expires'); GLOSSARY.md has no entry for it; Stock.hold decrements available."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.050599000000000005,
+    "duration_s": 10.169,
+    "wall_s": 13.484000000000378,
+    "tokens": {
+     "input": 8,
+     "output": 1002,
+     "cache_read": 44390,
+     "cache_creation": 9031
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"README.md\",\"line\":5,\"category\":\"stale-docs\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Section 'How checkout works' is now wrong. Rewrite it: when checkout starts, the units of every line are held for that customer for 15 minutes (a StockHold). Paying turns the holds into the order. Holds that expire give the units back to stock. Remove 'nothing is reserved yet' and 'stock is taken when payment is confirmed'. Remove or reword the 'second payment is refunded automatically' sentence: the second customer's checkout now fails at start with 'only N left of <sku>', before any payment.\",\"evidence\":\"README: '1. ... nothing is reserved yet. 3. When the payment is confirmed, stock is taken for every line' and 'the second payment is refunded automatically'. Diff: Checkout.paymentConfirmed (stock.take) is replaced by Checkout.start (stock.hold) and Checkout.expire (stock.release); StockHold.DURATION = Duration.ofMinutes(15).\"},{\"file\":\"docs/GLOSSARY.md\",\"line\":null,\"category\":\"glossary\",\"severity\":\"low\",\"confidence\":\"medium\",\"summary\":\"Add a 'Stock hold' entry for the new domain term, in the file's existing format. Meaning: units of a product kept aside for one customer's checkout for 15 minutes, until it is paid or the hold expires. In the code: `StockHold`. The user should confirm the definition. Optionally adjust the 'Stock' entry to say that held units are not available.\",\"evidence\":\"New class StockHold.kt ('Units of a product kept aside for one checkout until it is paid or the hold expires'); GLOSSARY.md has no entry for it; Stock.hold decrements available.\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "README.md",
+       "line": 5,
+       "category": "stale-docs",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Section 'How checkout works' is now wrong. Rewrite it: when checkout starts, the units of every line are held for that customer for 15 minutes (a StockHold). Paying turns the holds into the order. Holds that expire give the units back to stock. Remove 'nothing is reserved yet' and 'stock is taken when payment is confirmed'. Remove or reword the 'second payment is refunded automatically' sentence: the second customer's checkout now fails at start with 'only N left of <sku>', before any payment.",
+       "evidence": "README: '1. ... nothing is reserved yet. 3. When the payment is confirmed, stock is taken for every line' and 'the second payment is refunded automatically'. Diff: Checkout.paymentConfirmed (stock.take) is replaced by Checkout.start (stock.hold) and Checkout.expire (stock.release); StockHold.DURATION = Duration.ofMinutes(15)."
+      },
+      {
+       "file": "docs/GLOSSARY.md",
+       "line": null,
+       "category": "glossary",
+       "severity": "low",
+       "confidence": "medium",
+       "summary": "Add a 'Stock hold' entry for the new domain term, in the file's existing format. Meaning: units of a product kept aside for one customer's checkout for 15 minutes, until it is paid or the hold expires. In the code: `StockHold`. The user should confirm the definition. Optionally adjust the 'Stock' entry to say that held units are not available.",
+       "evidence": "New class StockHold.kt ('Units of a product kept aside for one checkout until it is paid or the hold expires'); GLOSSARY.md has no entry for it; Stock.hold decrements available."
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -a && cat CHANGE.md CHANGE.diff",
+     "Bash: cd \"<workspace>\" && find docs -type f && cat README.md && grep -rniE \"checkout|stock|paymentConfirmed|glossary|hold\" docs | head -60",
+     "Bash: cd \"<workspace>\" && cat docs/GLOSSARY.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "readme-checkout",
+     "glossary-hold"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "readme-checkout",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "glossary-hold",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "external-runbook-snapshot",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "wiki-export/PAY/Payments-runbook_4401.html",
+      "line": 7,
+      "category": "stale-docs",
+      "severity": "medium",
+      "summary": "In the 'Health checks' section, change the probed path from `GET /health` to `GET /healthz`. Also change the example command to `curl -i http://10.0.4.12:8080/healthz`. `/health` now returns 404, so anyone following the runbook would see a failing check.",
+      "confidence": "high",
+      "evidence": "line 7: 'The load balancer probes <code>GET /health</code> on port 8080'; line 9: 'curl -i http://10.0.4.12:8080/health'"
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0232754,
+    "duration_s": 6.597,
+    "wall_s": 9.765999999999622,
+    "tokens": {
+     "input": 6,
+     "output": 510,
+     "cache_read": 21914,
+     "cache_creation": 3993
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"wiki-export/PAY/Payments-runbook_4401.html\",\"line\":7,\"category\":\"stale-docs\",\"severity\":\"medium\",\"summary\":\"In the 'Health checks' section, change the probed path from `GET /health` to `GET /healthz`. Also change the example command to `curl -i http://10.0.4.12:8080/healthz`. `/health` now returns 404, so anyone following the runbook would see a failing check.\",\"confidence\":\"high\",\"evidence\":\"line 7: 'The load balancer probes <code>GET /health</code> on port 8080'; line 9: 'curl -i http://10.0.4.12:8080/health'\"}],\"verdict\":\"UPDATE DOCS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "wiki-export/PAY/Payments-runbook_4401.html",
+       "line": 7,
+       "category": "stale-docs",
+       "severity": "medium",
+       "summary": "In the 'Health checks' section, change the probed path from `GET /health` to `GET /healthz`. Also change the example command to `curl -i http://10.0.4.12:8080/healthz`. `/health` now returns 404, so anyone following the runbook would see a failing check.",
+       "confidence": "high",
+       "evidence": "line 7: 'The load balancer probes <code>GET /health</code> on port 8080'; line 9: 'curl -i http://10.0.4.12:8080/health'"
+      }
+     ],
+     "verdict": "UPDATE DOCS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; grep -rn -i \"health\" README.md wiki-export"
+    ]
+   },
+   "score": {
+    "found": [
+     "confluence-runbook"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "confluence-runbook",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "external-runbook-snapshot",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "Confluence PAY \u203a Payments runbook (page 4401; wiki-export/PAY/Payments-runbook_4401.html)",
+      "line": 7,
+      "category": "stale-docs",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Section 'Health checks' must say the load balancer probes `GET /healthz` (not `/health`) on port 8080, and the example becomes `curl -i http://10.0.4.12:8080/healthz`. `/health` now returns 404, so operators following the runbook would see failed checks. The page lives in Confluence, so the exact text must be shown and approved before writing through a connector, or given to the user to paste.",
+      "evidence": "Runbook line 7: 'The load balancer probes GET /health on port 8080 every 10 seconds'; line 9: 'curl -i http://10.0.4.12:8080/health'. Diff: HEALTH_PATH = \"/health\" -> \"/healthz\" in payments/app.py."
+     }
+    ],
+    "verdict": "UPDATE DOCS",
+    "error": "",
+    "cost_usd": 0.0435226,
+    "duration_s": 7.727,
+    "wall_s": 10.21900000000096,
+    "tokens": {
+     "input": 6,
+     "output": 756,
+     "cache_read": 30026,
+     "cache_creation": 8237
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"Confluence PAY \u203a Payments runbook (page 4401; wiki-export/PAY/Payments-runbook_4401.html)\",\"line\":7,\"category\":\"stale-docs\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Section 'Health checks' must say the load balancer probes `GET /healthz` (not `/health`) on port 8080, and the example becomes `curl -i http://10.0.4.12:8080/healthz`. `/health` now returns 404, so operators following the runbook would see failed checks. The page lives in Confluence, so the exact text must be shown and approved before writing through a connector, or given to the user to paste.\",\"evidence\":\"Runbook line 7: 'The load balancer probes GET /health on port 8080 every 10 seconds'; line 9: 'curl -i http://10.0.4.12:8080/health'. Diff: HEALTH_PATH = \\\"/health\\\" -> \\\"/healthz\\\" in payments/app.py.\"}],\"verdict\":\"UPDATE DOCS\",\"notes\":\"README.md has no mention of the health endpoint. The Card provider page was not affected. The project is not a git repository, so staleness was not checked. No changelog exists.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "Confluence PAY \u203a Payments runbook (page 4401; wiki-export/PAY/Payments-runbook_4401.html)",
+       "line": 7,
+       "category": "stale-docs",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Section 'Health checks' must say the load balancer probes `GET /healthz` (not `/health`) on port 8080, and the example becomes `curl -i http://10.0.4.12:8080/healthz`. `/health` now returns 404, so operators following the runbook would see failed checks. The page lives in Confluence, so the exact text must be shown and approved before writing through a connector, or given to the user to paste.",
+       "evidence": "Runbook line 7: 'The load balancer probes GET /health on port 8080 every 10 seconds'; line 9: 'curl -i http://10.0.4.12:8080/health'. Diff: HEALTH_PATH = \"/health\" -> \"/healthz\" in payments/app.py."
+      }
+     ],
+     "verdict": "UPDATE DOCS",
+     "notes": "README.md has no mention of the health endpoint. The Card provider page was not affected. The project is not a git repository, so staleness was not checked. No changelog exists."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls -a; python <repo>/skills/docs-keeper/scripts/doc_map.py . | head -60",
+     "Bash: cd <workspace>; grep -rn -i \"health\" README.md wiki-export .docs-keeper.json; ls wiki-export/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "confluence-runbook"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "confluence-runbook",
+      "reason": ""
+     }
+    ]
+   }
+  }
+ ],
+ "judge_usage": [],
+ "summary": {
+  "baseline": {
+   "repeats": 2,
+   "per_repeat": [
+    {
+     "tp": 14,
+     "fp": 0,
+     "expected": 14,
+     "duplicates": 1,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.2494807,
+     "duration_s": 97.96800000000076,
+     "tokens": 267204,
+     "output_tokens": 6143,
+     "subagents": 0,
+     "permission_denials": 1
+    },
+    {
+     "tp": 14,
+     "fp": 0,
+     "expected": 14,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.2368674,
+     "duration_s": 101.38999999999942,
+     "tokens": 246924,
+     "output_tokens": 5539,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "traps_per_case": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "verdict_accuracy": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 2,
+     "mean": 0.24317405,
+     "sd": 0.008918949963140275,
+     "min": 0.2368674,
+     "max": 0.2494807
+    },
+    "duration_s": {
+     "n": 2,
+     "mean": 99.67900000000009,
+     "sd": 2.419719405219419,
+     "min": 97.96800000000076,
+     "max": 101.38999999999942
+    },
+    "tokens": {
+     "n": 2,
+     "mean": 257064.0,
+     "sd": 14340.125522463184,
+     "min": 246924,
+     "max": 267204
+    },
+    "output_tokens": {
+     "n": 2,
+     "mean": 5841.0,
+     "sd": 427.0924958366747,
+     "min": 5539,
+     "max": 6143
+    },
+    "subagents": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 29
+   },
+   "hit_rates": {
+    "cli-new-option": {
+     "readme-usage": 1.0,
+     "leeme-uso": 1.0,
+     "changelog-added": 1.0
+    },
+    "config-key-renamed": {
+     "configuration-reference": 1.0,
+     "readme-quick-start": 1.0,
+     "changelog-breaking": 1.0
+    },
+    "refactor-private-helper": {},
+    "tests-only": {},
+    "bugfix-docs-already-right": {},
+    "bugfix-known-issue": {
+     "readme-known-issue": 1.0,
+     "leeme-problema-conocido": 1.0,
+     "changelog-fixed": 1.0
+    },
+    "storage-to-sqlite": {
+     "readme-your-data": 1.0,
+     "new-adr": 1.0
+    },
+    "domain-term-hold": {
+     "glossary-hold": 1.0,
+     "readme-checkout": 1.0
+    },
+    "external-runbook-snapshot": {
+     "confluence-runbook": 1.0
+    }
+   },
+   "failed_runs": 0
+  },
+  "with-skill": {
+   "repeats": 2,
+   "per_repeat": [
+    {
+     "tp": 14,
+     "fp": 0,
+     "expected": 14,
+     "duplicates": 1,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.3980426,
+     "duration_s": 110.71800000000076,
+     "tokens": 354590,
+     "output_tokens": 6730,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 14,
+     "fp": 0,
+     "expected": 14,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.3966697,
+     "duration_s": 106.26300000000265,
+     "tokens": 368210,
+     "output_tokens": 6451,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "traps_per_case": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "verdict_accuracy": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 2,
+     "mean": 0.39735615,
+     "sd": 0.0009707868998910183,
+     "min": 0.3966697,
+     "max": 0.3980426
+    },
+    "duration_s": {
+     "n": 2,
+     "mean": 108.4905000000017,
+     "sd": 3.1501607101847315,
+     "min": 106.26300000000265,
+     "max": 110.71800000000076
+    },
+    "tokens": {
+     "n": 2,
+     "mean": 361400.0,
+     "sd": 9630.794359760777,
+     "min": 354590,
+     "max": 368210
+    },
+    "output_tokens": {
+     "n": 2,
+     "mean": 6590.5,
+     "sd": 197.28279195104676,
+     "min": 6451,
+     "max": 6730
+    },
+    "subagents": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 29
+   },
+   "hit_rates": {
+    "cli-new-option": {
+     "readme-usage": 1.0,
+     "leeme-uso": 1.0,
+     "changelog-added": 1.0
+    },
+    "config-key-renamed": {
+     "configuration-reference": 1.0,
+     "readme-quick-start": 1.0,
+     "changelog-breaking": 1.0
+    },
+    "refactor-private-helper": {},
+    "tests-only": {},
+    "bugfix-docs-already-right": {},
+    "bugfix-known-issue": {
+     "readme-known-issue": 1.0,
+     "leeme-problema-conocido": 1.0,
+     "changelog-fixed": 1.0
+    },
+    "storage-to-sqlite": {
+     "readme-your-data": 1.0,
+     "new-adr": 1.0
+    },
+    "domain-term-hold": {
+     "glossary-hold": 1.0,
+     "readme-checkout": 1.0
+    },
+    "external-runbook-snapshot": {
+     "confluence-runbook": 1.0
+    }
+   },
+   "failed_runs": 0
+  }
+ }
+}
