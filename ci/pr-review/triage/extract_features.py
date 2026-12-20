@@ -450,10 +450,27 @@ def record_for(model, checklist, cand, f, usage, batch_size, window_chars):
             "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
 
 
-def _failure(model, checklist, cand, reason, batch_size):
-    """A batch that failed is asked again one candidate at a time; a single that failed is given up."""
+RETRYABLE = ("HTTP 413", "json_validate_failed", "cut off at max-output-tokens")
+
+
+def fit_request(checklist, ctx, g, window, max_tokens, limit):
+    """Render the request and shrink the code window until Groq's own pre-check should pass: it refuses (HTTP
+    413) when about a quarter of the characters plus max_tokens exceeds the per-minute limit."""
+    while True:
+        window = max(200, window)
+        fd = render_window(ctx, g[0]["path"], [c["line"] for c in g], window)
+        messages = build_messages(checklist, fd, g, ctx["title"], secrets.token_hex(8))
+        over = sum(len(m["content"]) for m in messages) / 4 + max_tokens - limit
+        if over <= 0 or window <= 200:
+            return fd, messages, window
+        window -= int(over * 4) + 50
+
+
+def _failure(model, checklist, cand, reason, batch_size, final=False):
+    """A batch that failed is asked again one candidate at a time; a single that failed is given up (a later run
+    tries once more if the cause was the size or a cut-off answer, unless `final`)."""
     rec = {"key": cache_key(model, checklist["version"], cand), "candidate": cand["id"], "model": model,
-           "checklist_version": checklist["version"], "prompt_version": PROMPT_VERSION,
+           "checklist_version": checklist["version"], "prompt_version": PROMPT_VERSION, "final": final,
            "error": redact_ids(reason)[:200], "batch_size": batch_size, "at": time.strftime("%Y-%m-%dT%H:%M:%S")}
     rec["failed_batch" if batch_size > 1 else "gave_up"] = True
     return rec
@@ -506,7 +523,11 @@ def run(args, out=print, opener=None, sleep=time.sleep, key=None):
     def state(c):
         return cache.get(cache_key(args.model, checklist["version"], c), {})
 
-    todo = [c for c in chosen if "checklist" not in state(c) and not state(c).get("gave_up")]
+    def retryable(rec):  # given up before the request was sized to fit, or before the longer answer retry
+        return not rec.get("final") and any(k in rec.get("error", "") for k in RETRYABLE)
+
+    todo = [c for c in chosen if "checklist" not in state(c)
+            and (not state(c).get("gave_up") or retryable(state(c)))]
     groups, skipped = plan_requests(todo, contexts, args.max_batch, args.window_chars)
     regrouped = []
     for g in groups:  # candidates whose batch went wrong once are asked alone
@@ -528,13 +549,17 @@ def run(args, out=print, opener=None, sleep=time.sleep, key=None):
         max_tokens = args.base_output_tokens + args.output_tokens_per_finding * len(g)
         window = args.window_chars - sum(min(len(c["claim"]), CANDIDATE_TEXT_LIMIT) +
                                          min(len(c["trigger"]), CANDIDATE_TEXT_LIMIT) for c in g[1:])
-        for attempt in range(3):  # HTTP 413 (prompt + max_tokens over the per-minute limit): a smaller window
+        content, attempts, longer = None, 0, False
+        while True:
             if sent >= args.max_requests:
                 out("request budget of this run used (%d); run again to continue" % args.max_requests)
                 return 3
-            window = max(300, window)
-            fd = render_window(ctx, g[0]["path"], [c["line"] for c in g], window)
-            messages = build_messages(checklist, fd, g, ctx["title"], secrets.token_hex(8))
+            if attempts >= 4:
+                append_cache(args.cache, [_failure(args.model, checklist, c, "too large after 4 tries", len(g), True)
+                                          for c in g])
+                break
+            attempts += 1
+            fd, messages, window = fit_request(checklist, ctx, g, window, max_tokens, args.request_limit)
             body = pr_review.request_body(args.model, messages, checklist, "json_schema", max_tokens, "low")
             estimate = estimate_tokens(messages, len(g))
             throttle.wait_for(min(estimate, args.tpm))
@@ -545,7 +570,6 @@ def run(args, out=print, opener=None, sleep=time.sleep, key=None):
                 break
             except pr_review.AiError as e:
                 text = redact_ids(str(e))
-                throttle.record(estimate, opener.headers)
                 if e.kind == "quota":
                     out("stopping for today: %s (requests left today: %s)"
                         % (text, opener.headers.get("x-ratelimit-remaining-requests", "?")))
@@ -553,14 +577,20 @@ def run(args, out=print, opener=None, sleep=time.sleep, key=None):
                 if e.kind == "auth":
                     out("the provider rejected the key: " + text)
                     return 1
-                if "HTTP 413" in text and attempt < 2:
-                    out("too large at %d characters of code; trying %d" % (window, int(window * 0.6)))
-                    window = int(window * 0.6)
+                if "HTTP 413" in text:  # refused before the model ran: no tokens, no daily request used
+                    sent -= 1
+                    out("too large at %d characters of code; trying %d" % (window, int(window * 0.7)))
+                    window = int(window * 0.7)
+                    continue
+                throttle.record(estimate, opener.headers)
+                if e.kind == "bad-response" and not longer and any(k in text for k in RETRYABLE[1:]):
+                    longer = True  # the answer ran out of tokens: once more with room for a longer one
+                    max_tokens += 200
+                    out("answer cut off; once more with %d output tokens" % max_tokens)
                     continue
                 if e.kind == "bad-response":
                     out("request for %s failed (%s)" % ([c["id"] for c in g], text[:300]))
-                    append_cache(args.cache, [_failure(args.model, checklist, c, text, len(g)) for c in g])
-                    content = None
+                    append_cache(args.cache, [_failure(args.model, checklist, c, text, len(g), longer) for c in g])
                     break
                 out("provider unavailable (%s); stopping this run" % text[:160])
                 return 3
@@ -665,6 +695,8 @@ def parse_args(argv=None):
     p.add_argument("--base-output-tokens", type=int, default=350)
     p.add_argument("--output-tokens-per-finding", type=int, default=250)
     p.add_argument("--tpm", type=int, default=1900, help="tokens per minute to stay under")
+    p.add_argument("--request-limit", type=int, default=1990,
+                   help="characters/4 + max_tokens of one request must stay under this (Groq's 413 pre-check)")
     p.add_argument("--max-requests", type=int, default=75, help="requests in this run")
     p.add_argument("--reserve-requests", type=int, default=20,
                    help="stop when the day's remaining requests fall to this (left for the CI)")

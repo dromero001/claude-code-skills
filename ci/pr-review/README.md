@@ -195,7 +195,9 @@ findings, 520 are labelled (432 real, 88 false alarms) and 249 neutral. The 432 
 line goes in as a diff (lines the case's `CHANGE.diff` adds are `+`, at most 1,000 characters, as in a CI request),
 plus a block that lists the candidate and asks the checklist about it instead of a fresh review. One candidate per
 request: the model's 2K tokens per minute leave no room for two (a request of about 1,900 tokens; Groq refuses
-one whose prompt plus `max_tokens` passes 2,000, and the script then shrinks the code window). The model allows
+one whose prompt plus `max_tokens` passes 2,000 before running it, so the script shrinks the code window until
+a quarter of the characters plus `max_tokens` fits, and again on a 413; an answer cut off at the token cap is asked
+once more with 200 more tokens). The model allows
 about 100 requests a day, shared with every CI run of the same Groq organization, so the script is resumable
 (every answer goes to a JSONL cache keyed by a hash), throttles to the per-minute window, waits on short 429s,
 stops on the daily quota, and leaves 20 requests a day for the CI. It never calls the models other automations

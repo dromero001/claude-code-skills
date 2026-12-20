@@ -236,6 +236,15 @@ class Rendering(unittest.TestCase):
         self.assertEqual(fd.status, "added")
         self.assertIn(1, fd.added_lines)
 
+    def test_request_is_shrunk_to_pass_the_size_pre_check(self):
+        ctx = {"files": {"a.py": "\n".join("value_%d = compute(%d)  # padding" % (i, i) for i in range(1, 200))},
+               "added": None, "title": ""}
+        g = [dict(cand(1, 1), path="a.py", line=100, claim="c" * 240, trigger="t" * 240)]
+        fd, messages, window = ef.fit_request(CHECKLIST, ctx, g, 3000, 600, 1990)
+        self.assertLessEqual(sum(len(m["content"]) for m in messages) / 4 + 600, 1990)
+        self.assertLess(window, 3000)
+        self.assertIn(100, {int(l.split("|")[0].strip(" +")) for l in fd.lines[1:]})
+
     def test_plain_unified_diff_gets_git_headers(self):
         text = "--- /dev/null\n+++ b/x/new.py\n@@ -0,0 +1,2 @@\n+a\n+b\n--- a/x/old.py\n+++ b/x/old.py\n" \
                "@@ -1,2 +1,3 @@\n k\n+n\n k2\n"
