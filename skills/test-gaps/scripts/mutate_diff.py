@@ -377,9 +377,11 @@ def detect_test_command(root: str) -> list[str] | str | None:
 
     win = os.name == "nt"
     if has("gradlew") or has("gradlew.bat"):
-        return "gradlew.bat test" if win else "./gradlew test"
+        return r".\gradlew.bat test" if win else "./gradlew test"
     if has("build.gradle") or has("build.gradle.kts"):
         return "gradle test"
+    if has("mvnw") or has("mvnw.cmd"):
+        return r".\mvnw.cmd -q test" if win else "./mvnw -q test"
     if has("pom.xml"):
         return "mvn -q test"
     if any(f.endswith((".sln", ".csproj")) for f in os.listdir(root)):

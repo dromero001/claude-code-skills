@@ -321,7 +321,8 @@ def _python_functions(lines: list[str], masked: list[str]) -> list[Function]:
 
 
 _DECL_PATTERNS = {
-    "kotlin": [re.compile(r"\bfun\s+(?:<[^>]*>\s*)?(?:[\w.<>?]+\.)?(`[^`]+`|\w+)\s*\(")],
+    "kotlin": [re.compile(r"\bfun\s+(?:<[^>]*>\s*)?(?:[\w.<>?]+\.)?(`[^`]+`|\w+)\s*\("),
+               re.compile(r"^\s*(init)\s*\{")],   # initializer blocks run whenever the class is built
     "java": [re.compile(r"^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:[\w$<>\[\],.?]+\s+)+([A-Za-z_$][\w$]*)\s*\(")],
     "csharp": [re.compile(r"^\s*(?:\[[^\]]*\]\s*)*(?:[\w<>\[\],.?]+\s+)+([A-Za-z_]\w*)\s*(?:<[^>]*>)?\s*\(")],
     "js": [re.compile(r"\bfunction\s*\*?\s*([A-Za-z_$][\w$]*)\s*\("),

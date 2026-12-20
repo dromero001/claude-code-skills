@@ -179,6 +179,8 @@ def build(root: str, changes: dict[str, ds.FileChange], source: str) -> Report:
         by_func: dict[tuple, list[int]] = {}
         loose: list[int] = []
         for ln in sorted(ch.touched):
+            if ln in ch.added and not ch.added[ln].strip():
+                continue   # an added blank line changes nothing
             f = ds.enclosing(funcs, ln)
             if f is None:
                 loose.append(ln)

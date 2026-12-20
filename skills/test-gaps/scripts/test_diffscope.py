@@ -120,6 +120,9 @@ class Functions(unittest.TestCase):
     def test_kotlin_block_expression_and_backtick_names(self):
         src = '''\
             class Fees(val rate: Double) {
+                init {
+                    require(rate >= 0)
+                }
                 fun fee(amount: Long): Long {
                     val s = "}"
                     return amount * 2
@@ -130,7 +133,8 @@ class Functions(unittest.TestCase):
             }
             '''
         self.assertEqual(self.names(src, "kotlin"),
-                         [("Fees.fee", 2, 5), ("Fees.twice", 6, 6), ("Fees.charges the fee", 7, 8)])
+                         [("Fees.init", 2, 4), ("Fees.fee", 5, 8), ("Fees.twice", 9, 9),
+                          ("Fees.charges the fee", 10, 11)])
 
     def test_java_constructors_methods_and_abstract_methods_not_calls_or_fields(self):
         src = '''\

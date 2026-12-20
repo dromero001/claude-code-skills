@@ -361,8 +361,10 @@ class Detection(unittest.TestCase):
 
     def test_build_tools_and_python_runners(self):
         win = os.name == "nt"
-        self.assertEqual(self.detect({"gradlew": "", "src/A.kt": ""}), "gradlew.bat test" if win else "./gradlew test")
+        self.assertEqual(self.detect({"gradlew": "", "src/A.kt": ""}), r".\gradlew.bat test" if win else "./gradlew test")
         self.assertEqual(self.detect({"pom.xml": "<project/>"}), "mvn -q test")
+        self.assertEqual(self.detect({"pom.xml": "<project/>", "mvnw": "", "mvnw.cmd": ""}),
+                         r".\mvnw.cmd -q test" if win else "./mvnw -q test")
         self.assertEqual(self.detect({"Bank.sln": ""}), "dotnet test")
         self.assertEqual(self.detect({"package.json": '{"scripts": {"test": "vitest run"}}'}), "npm test --silent")
         self.assertIsNone(self.detect({"package.json": '{"scripts": {"test": "echo \\"Error: no test specified\\""}}'}))
