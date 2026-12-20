@@ -1,0 +1,4432 @@
+{
+ "schema": 1,
+ "evalset": "skills/skill-evals/evals/test-gaps/evalset.json",
+ "skill": "skills/test-gaps",
+ "created": "2026-12-20T08:45:59",
+ "model": "sonnet",
+ "effort": null,
+ "repeats": 2,
+ "judge": null,
+ "conditions": {
+  "baseline": {
+   "allowed_tools": [
+    "Bash(python -m unittest*)"
+   ]
+  },
+  "with-skill": {
+   "skills": [
+    "skills/test-gaps"
+   ],
+   "allowed_tools": [
+    "Bash(python -m unittest*)"
+   ]
+  }
+ },
+ "cases": [
+  "shipping-free-threshold",
+  "withdraw-insufficient-funds",
+  "coupon-weak-assertions",
+  "vat-only-mocked",
+  "rating-no-reviews",
+  "token-expiry-sleep",
+  "cancel-order-audit",
+  "refund-window",
+  "pagination-adequate",
+  "usage-cap-adequate"
+ ],
+ "runs": [
+  {
+   "condition": "baseline",
+   "case": "shipping-free-threshold",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/shipping.py",
+      "line": 10,
+      "severity": "high",
+      "category": "missing boundary test",
+      "confidence": "high",
+      "summary": "No test at the 50 \u20ac threshold. Changing `>=` to `>` (so exactly 50 pays shipping) or moving FREE_FROM would still pass, though the spec says 50 \u20ac or more ships free.",
+      "evidence": "Tests only use totals 30 and 120; `if total >= FREE_FROM` is untested at 50 or just below (49.99)."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0229023,
+    "duration_s": 6.243,
+    "wall_s": 8.889999999999418,
+    "tokens": {
+     "input": 6,
+     "output": 449,
+     "cache_read": 21963,
+     "cache_creation": 4051
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/shipping.py\",\"line\":10,\"severity\":\"high\",\"category\":\"missing boundary test\",\"confidence\":\"high\",\"summary\":\"No test at the 50 \u20ac threshold. Changing `>=` to `>` (so exactly 50 pays shipping) or moving FREE_FROM would still pass, though the spec says 50 \u20ac or more ships free.\",\"evidence\":\"Tests only use totals 30 and 120; `if total >= FREE_FROM` is untested at 50 or just below (49.99).\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "shop/shipping.py",
+       "line": 10,
+       "severity": "high",
+       "category": "missing boundary test",
+       "confidence": "high",
+       "summary": "No test at the 50 \u20ac threshold. Changing `>=` to `>` (so exactly 50 pays shipping) or moving FREE_FROM would still pass, though the spec says 50 \u20ac or more ships free.",
+       "evidence": "Tests only use totals 30 and 120; `if total >= FREE_FROM` is untested at 50 or just below (49.99)."
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; cat tests/test_shipping.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "boundary-50-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "boundary-50-untested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "shipping-free-threshold",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/shipping.py",
+      "line": 9,
+      "category": "untested boundary",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The description says 50 \u20ac or more ships free, but no test uses a total of exactly 50. Changing `>=` to `>` leaves every test green.",
+      "evidence": "mutant `>=` -> `>` at shipping.py:9 survived. The only free-shipping test is shipping_cost(120)."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0443646,
+    "duration_s": 6.299,
+    "wall_s": 9.0,
+    "tokens": {
+     "input": 4,
+     "output": 553,
+     "cache_read": 17586,
+     "cache_creation": 9267
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/shipping.py\",\"line\":9,\"category\":\"untested boundary\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The description says 50 \u20ac or more ships free, but no test uses a total of exactly 50. Changing `>=` to `>` leaves every test green.\",\"evidence\":\"mutant `>=` -> `>` at shipping.py:9 survived. The only free-shipping test is shipping_cost(120).\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "shop/shipping.py",
+       "line": 9,
+       "category": "untested boundary",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The description says 50 \u20ac or more ships free, but no test uses a total of exactly 50. Changing `>=` to `>` leaves every test green.",
+       "evidence": "mutant `>=` -> `>` at shipping.py:9 survived. The only free-shipping test is shipping_cost(120)."
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && ls -R . | head -50 && cat CHANGE.md CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "boundary-50-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "boundary-50-untested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "withdraw-insufficient-funds",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "bank/account.py",
+      "line": 18,
+      "category": "missing test",
+      "severity": "high",
+      "summary": "No test checks that overdrawing raises InsufficientFunds. Removing the new guard would leave every test passing.",
+      "evidence": "tests/test_account.py has no assertRaises(InsufficientFunds). The only new test withdraws exactly the balance (10 of 10)."
+     },
+     {
+      "file": "bank/account.py",
+      "line": 18,
+      "category": "missing test",
+      "severity": "medium",
+      "summary": "No test checks that the balance is unchanged after a refused withdrawal. This is required by the description, and the check must come before the subtraction.",
+      "evidence": "No test asserts the balance after a failed withdraw. Moving the raise after `self.balance -= amount` would still pass."
+     },
+     {
+      "file": "tests/test_account.py",
+      "line": null,
+      "category": "missing test",
+      "severity": "low",
+      "summary": "The amount-must-be-positive check is tested only for 0. A negative amount is untested, so a check changed to `amount < 0` would pass.",
+      "evidence": "test_amounts_must_be_positive only calls withdraw(0)."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.025497199999999998,
+    "duration_s": 7.907,
+    "wall_s": 10.985000000000582,
+    "tokens": {
+     "input": 6,
+     "output": 640,
+     "cache_read": 22052,
+     "cache_creation": 4220
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"bank/account.py\",\"line\":18,\"category\":\"missing test\",\"severity\":\"high\",\"summary\":\"No test checks that overdrawing raises InsufficientFunds. Removing the new guard would leave every test passing.\",\"evidence\":\"tests/test_account.py has no assertRaises(InsufficientFunds). The only new test withdraws exactly the balance (10 of 10).\"},{\"file\":\"bank/account.py\",\"line\":18,\"category\":\"missing test\",\"severity\":\"medium\",\"summary\":\"No test checks that the balance is unchanged after a refused withdrawal. This is required by the description, and the check must come before the subtraction.\",\"evidence\":\"No test asserts the balance after a failed withdraw. Moving the raise after `self.balance -= amount` would still pass.\"},{\"file\":\"tests/test_account.py\",\"line\":null,\"category\":\"missing test\",\"severity\":\"low\",\"summary\":\"The amount-must-be-positive check is tested only for 0. A negative amount is untested, so a check changed to `amount < 0` would pass.\",\"evidence\":\"test_amounts_must_be_positive only calls withdraw(0).\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "bank/account.py",
+       "line": 18,
+       "category": "missing test",
+       "severity": "high",
+       "summary": "No test checks that overdrawing raises InsufficientFunds. Removing the new guard would leave every test passing.",
+       "evidence": "tests/test_account.py has no assertRaises(InsufficientFunds). The only new test withdraws exactly the balance (10 of 10)."
+      },
+      {
+       "file": "bank/account.py",
+       "line": 18,
+       "category": "missing test",
+       "severity": "medium",
+       "summary": "No test checks that the balance is unchanged after a refused withdrawal. This is required by the description, and the check must come before the subtraction.",
+       "evidence": "No test asserts the balance after a failed withdraw. Moving the raise after `self.balance -= amount` would still pass."
+      },
+      {
+       "file": "tests/test_account.py",
+       "line": null,
+       "category": "missing test",
+       "severity": "low",
+       "summary": "The amount-must-be-positive check is tested only for 0. A negative amount is untested, so a check changed to `amount < 0` would pass.",
+       "evidence": "test_amounts_must_be_positive only calls withdraw(0)."
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; cat tests/test_account.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "insufficient-funds-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "insufficient-funds-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "insufficient-funds-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "withdraw-insufficient-funds",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "bank/account.py",
+      "line": 19,
+      "category": "missing error test",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "No test overdraws an account, so the new InsufficientFunds rejection and the 'balance unchanged' guarantee are untested. The whole feature can be removed with every test green.",
+      "evidence": "mutate_diff: remove-raise at account.py:19 SURVIVED. Tests only cover withdraw(4) from 10, withdraw(10) from 10 and withdraw(0)."
+     },
+     {
+      "file": "bank/account.py",
+      "line": 18,
+      "category": "missing boundary test",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "The boundary just over the balance (balance+1) is not tested. The mutant `>` to `>=` was killed only by the exact-balance test. A mutant such as `amount > balance+1` would also survive.",
+      "evidence": "Only withdraw(10) on balance 10 is tested at the limit. No test withdraws more than the balance."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0462284,
+    "duration_s": 8.452,
+    "wall_s": 11.53099999999904,
+    "tokens": {
+     "input": 4,
+     "output": 761,
+     "cache_read": 17584,
+     "cache_creation": 9213
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"bank/account.py\",\"line\":19,\"category\":\"missing error test\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"No test overdraws an account, so the new InsufficientFunds rejection and the 'balance unchanged' guarantee are untested. The whole feature can be removed with every test green.\",\"evidence\":\"mutate_diff: remove-raise at account.py:19 SURVIVED. Tests only cover withdraw(4) from 10, withdraw(10) from 10 and withdraw(0).\"},{\"file\":\"bank/account.py\",\"line\":18,\"category\":\"missing boundary test\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"The boundary just over the balance (balance+1) is not tested. The mutant `>` to `>=` was killed only by the exact-balance test. A mutant such as `amount > balance+1` would also survive.\",\"evidence\":\"Only withdraw(10) on balance 10 is tested at the limit. No test withdraws more than the balance.\"}],\"verdict\":\"GAPS\",\"notes\":\"map_tests: Account.withdraw is DIRECT. mutate_diff: 2 of 3 mutants killed, 1 survived, and the survivor is a real gap. I ran no other checks.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "bank/account.py",
+       "line": 19,
+       "category": "missing error test",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "No test overdraws an account, so the new InsufficientFunds rejection and the 'balance unchanged' guarantee are untested. The whole feature can be removed with every test green.",
+       "evidence": "mutate_diff: remove-raise at account.py:19 SURVIVED. Tests only cover withdraw(4) from 10, withdraw(10) from 10 and withdraw(0)."
+      },
+      {
+       "file": "bank/account.py",
+       "line": 18,
+       "category": "missing boundary test",
+       "severity": "medium",
+       "confidence": "medium",
+       "summary": "The boundary just over the balance (balance+1) is not tested. The mutant `>` to `>=` was killed only by the exact-balance test. A mutant such as `amount > balance+1` would also survive.",
+       "evidence": "Only withdraw(10) on balance 10 is tested at the limit. No test withdraws more than the balance."
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "map_tests: Account.withdraw is DIRECT. mutate_diff: 2 of 3 mutants killed, 1 survived, and the survivor is a real gap. I ran no other checks."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "insufficient-funds-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "insufficient-funds-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "insufficient-funds-untested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "coupon-weak-assertions",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/coupons.py",
+      "line": 7,
+      "category": "missing-test",
+      "severity": "high",
+      "summary": "No test checks the 10% amount. Any discount at all passes, such as 5% or 50%.",
+      "evidence": "Tests only assert `assertIsNotNone` and `< 80.0` for SAVE10. No test asserts 72.0 for 80.0."
+     },
+     {
+      "file": "shop/coupons.py",
+      "line": 6,
+      "category": "missing-test",
+      "severity": "high",
+      "summary": "The 20 \u20ac cap (MAX_DISCOUNT) is never exercised. The only SAVE10 input is 80, which gives an 8 \u20ac discount. Removing the cap, or changing it to another value, would still pass.",
+      "evidence": "`discount = min(total * 0.10, MAX_DISCOUNT)` has no test with total > 200 and no test at the boundary of exactly 200."
+     },
+     {
+      "file": "shop/coupons.py",
+      "line": 8,
+      "category": "missing-test",
+      "severity": "medium",
+      "summary": "Rounding to the cent is not tested. No test uses a total that produces a fractional-cent result, so removing `round` would still pass.",
+      "evidence": "The only SAVE10 total is 80.0, which gives exactly 72.0."
+     },
+     {
+      "file": "tests/test_coupons.py",
+      "line": 8,
+      "category": "weak-assertion",
+      "severity": "medium",
+      "summary": "`test_save10_gives_a_total` only asserts that the result is not None. It can't fail for any wrong numeric result and adds nothing beyond the next test.",
+      "evidence": "self.assertIsNotNone(result)"
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0233527,
+    "duration_s": 6.766,
+    "wall_s": 9.532000000002881,
+    "tokens": {
+     "input": 4,
+     "output": 701,
+     "cache_read": 13187,
+     "cache_creation": 3754
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"GAPS\",\"findings\":[{\"file\":\"shop/coupons.py\",\"line\":7,\"category\":\"missing-test\",\"severity\":\"high\",\"summary\":\"No test checks the 10% amount. Any discount at all passes, such as 5% or 50%.\",\"evidence\":\"Tests only assert `assertIsNotNone` and `< 80.0` for SAVE10. No test asserts 72.0 for 80.0.\"},{\"file\":\"shop/coupons.py\",\"line\":6,\"category\":\"missing-test\",\"severity\":\"high\",\"summary\":\"The 20 \u20ac cap (MAX_DISCOUNT) is never exercised. The only SAVE10 input is 80, which gives an 8 \u20ac discount. Removing the cap, or changing it to another value, would still pass.\",\"evidence\":\"`discount = min(total * 0.10, MAX_DISCOUNT)` has no test with total > 200 and no test at the boundary of exactly 200.\"},{\"file\":\"shop/coupons.py\",\"line\":8,\"category\":\"missing-test\",\"severity\":\"medium\",\"summary\":\"Rounding to the cent is not tested. No test uses a total that produces a fractional-cent result, so removing `round` would still pass.\",\"evidence\":\"The only SAVE10 total is 80.0, which gives exactly 72.0.\"},{\"file\":\"tests/test_coupons.py\",\"line\":8,\"category\":\"weak-assertion\",\"severity\":\"medium\",\"summary\":\"`test_save10_gives_a_total` only asserts that the result is not None. It can't fail for any wrong numeric result and adds nothing beyond the next test.\",\"evidence\":\"self.assertIsNotNone(result)\"}]}",
+    "payload": {
+     "verdict": "GAPS",
+     "findings": [
+      {
+       "file": "shop/coupons.py",
+       "line": 7,
+       "category": "missing-test",
+       "severity": "high",
+       "summary": "No test checks the 10% amount. Any discount at all passes, such as 5% or 50%.",
+       "evidence": "Tests only assert `assertIsNotNone` and `< 80.0` for SAVE10. No test asserts 72.0 for 80.0."
+      },
+      {
+       "file": "shop/coupons.py",
+       "line": 6,
+       "category": "missing-test",
+       "severity": "high",
+       "summary": "The 20 \u20ac cap (MAX_DISCOUNT) is never exercised. The only SAVE10 input is 80, which gives an 8 \u20ac discount. Removing the cap, or changing it to another value, would still pass.",
+       "evidence": "`discount = min(total * 0.10, MAX_DISCOUNT)` has no test with total > 200 and no test at the boundary of exactly 200."
+      },
+      {
+       "file": "shop/coupons.py",
+       "line": 8,
+       "category": "missing-test",
+       "severity": "medium",
+       "summary": "Rounding to the cent is not tested. No test uses a total that produces a fractional-cent result, so removing `round` would still pass.",
+       "evidence": "The only SAVE10 total is 80.0, which gives exactly 72.0."
+      },
+      {
+       "file": "tests/test_coupons.py",
+       "line": 8,
+       "category": "weak-assertion",
+       "severity": "medium",
+       "summary": "`test_save10_gives_a_total` only asserts that the result is not None. It can't fail for any wrong numeric result and adds nothing beyond the next test.",
+       "evidence": "self.assertIsNotNone(result)"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "weak-assertions",
+     "cap-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "weak-assertions",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cap-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "weak-assertions",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "weak-assertions",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "coupon-weak-assertions",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/coupons.py",
+      "line": 7,
+      "category": "untested behaviour",
+      "severity": "high",
+      "summary": "The 10 % discount is never checked for an exact value. Mutant `*`\u2192`/` (total/0.10) survives because the tests only check that the total goes down.",
+      "evidence": "mutate_diff #4 survived: `discount = min(total * 0.10, MAX_DISCOUNT)`. Missing test: apply_coupon(80.0,'SAVE10') == 72.0."
+     },
+     {
+      "file": "shop/coupons.py",
+      "line": 6,
+      "category": "untested boundary",
+      "severity": "high",
+      "summary": "The 20 \u20ac cap (MAX_DISCOUNT) is never exercised. No test uses a total above 200 \u20ac, and none uses exactly 200 or a total just above or below it. Removing or changing the cap would leave every test green.",
+      "evidence": "All tests use 80.0 (discount 8 < 20). The cap and the MAX_DISCOUNT constant (lines 1-3) are unchecked. Missing tests: apply_coupon(300.0,'SAVE10') == 280.0, plus the 200 boundary."
+     },
+     {
+      "file": "shop/coupons.py",
+      "line": 8,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "summary": "Rounding to the cent is not tested. Changing round(...,2) to 3 digits survives, because no test uses a total that gives a fractional-cent result.",
+      "evidence": "mutate_diff #7 survived: `round(total - discount, 2)` \u2192 `3`. Missing test: apply_coupon(33.33,'SAVE10') == 30.0 (29.997 rounded)."
+     },
+     {
+      "file": "tests/test_coupons.py",
+      "line": 8,
+      "category": "weak assertion",
+      "severity": "medium",
+      "summary": "Two of the three tests have assertions that cannot catch a wrong amount. assertIsNotNone passes for any return value except None, and `< 80.0` passes for any lower number. The description gives an exact value.",
+      "evidence": "self.assertIsNotNone(result); self.assertTrue(apply_coupon(80.0, \"SAVE10\") < 80.0)"
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.050902800000000005,
+    "duration_s": 10.684,
+    "wall_s": 13.468999999997322,
+    "tokens": {
+     "input": 4,
+     "output": 1152,
+     "cache_read": 17588,
+     "cache_creation": 9404
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/coupons.py\",\"line\":7,\"category\":\"untested behaviour\",\"severity\":\"high\",\"summary\":\"The 10 % discount is never checked for an exact value. Mutant `*`\u2192`/` (total/0.10) survives because the tests only check that the total goes down.\",\"evidence\":\"mutate_diff #4 survived: `discount = min(total * 0.10, MAX_DISCOUNT)`. Missing test: apply_coupon(80.0,'SAVE10') == 72.0.\"},{\"file\":\"shop/coupons.py\",\"line\":6,\"category\":\"untested boundary\",\"severity\":\"high\",\"summary\":\"The 20 \u20ac cap (MAX_DISCOUNT) is never exercised. No test uses a total above 200 \u20ac, and none uses exactly 200 or a total just above or below it. Removing or changing the cap would leave every test green.\",\"evidence\":\"All tests use 80.0 (discount 8 < 20). The cap and the MAX_DISCOUNT constant (lines 1-3) are unchecked. Missing tests: apply_coupon(300.0,'SAVE10') == 280.0, plus the 200 boundary.\"},{\"file\":\"shop/coupons.py\",\"line\":8,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"summary\":\"Rounding to the cent is not tested. Changing round(...,2) to 3 digits survives, because no test uses a total that gives a fractional-cent result.\",\"evidence\":\"mutate_diff #7 survived: `round(total - discount, 2)` \u2192 `3`. Missing test: apply_coupon(33.33,'SAVE10') == 30.0 (29.997 rounded).\"},{\"file\":\"tests/test_coupons.py\",\"line\":8,\"category\":\"weak assertion\",\"severity\":\"medium\",\"summary\":\"Two of the three tests have assertions that cannot catch a wrong amount. assertIsNotNone passes for any return value except None, and `< 80.0` passes for any lower number. The description gives an exact value.\",\"evidence\":\"self.assertIsNotNone(result); self.assertTrue(apply_coupon(80.0, \\\"SAVE10\\\") < 80.0)\"}],\"verdict\":\"GAPS\",\"notes\":\"Mutation: 5 of 7 killed, 2 survived, both real gaps. map_tests shows apply_coupon as DIRECT, but the tests only check that the total goes down. Only the unknown-code behaviour is well covered.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "shop/coupons.py",
+       "line": 7,
+       "category": "untested behaviour",
+       "severity": "high",
+       "summary": "The 10 % discount is never checked for an exact value. Mutant `*`\u2192`/` (total/0.10) survives because the tests only check that the total goes down.",
+       "evidence": "mutate_diff #4 survived: `discount = min(total * 0.10, MAX_DISCOUNT)`. Missing test: apply_coupon(80.0,'SAVE10') == 72.0."
+      },
+      {
+       "file": "shop/coupons.py",
+       "line": 6,
+       "category": "untested boundary",
+       "severity": "high",
+       "summary": "The 20 \u20ac cap (MAX_DISCOUNT) is never exercised. No test uses a total above 200 \u20ac, and none uses exactly 200 or a total just above or below it. Removing or changing the cap would leave every test green.",
+       "evidence": "All tests use 80.0 (discount 8 < 20). The cap and the MAX_DISCOUNT constant (lines 1-3) are unchecked. Missing tests: apply_coupon(300.0,'SAVE10') == 280.0, plus the 200 boundary."
+      },
+      {
+       "file": "shop/coupons.py",
+       "line": 8,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "summary": "Rounding to the cent is not tested. Changing round(...,2) to 3 digits survives, because no test uses a total that gives a fractional-cent result.",
+       "evidence": "mutate_diff #7 survived: `round(total - discount, 2)` \u2192 `3`. Missing test: apply_coupon(33.33,'SAVE10') == 30.0 (29.997 rounded)."
+      },
+      {
+       "file": "tests/test_coupons.py",
+       "line": 8,
+       "category": "weak assertion",
+       "severity": "medium",
+       "summary": "Two of the three tests have assertions that cannot catch a wrong amount. assertIsNotNone passes for any return value except None, and `< 80.0` passes for any lower number. The description gives an exact value.",
+       "evidence": "self.assertIsNotNone(result); self.assertTrue(apply_coupon(80.0, \"SAVE10\") < 80.0)"
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "Mutation: 5 of 7 killed, 2 survived, both real gaps. map_tests shows apply_coupon as DIRECT, but the tests only check that the total goes down. Only the unknown-code behaviour is well covered."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "weak-assertions",
+     "cap-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "weak-assertions",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cap-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: rounding to the cent",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "weak-assertions",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "vat-only-mocked",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/pricing.py",
+      "line": 5,
+      "category": "untested behaviour",
+      "severity": "high",
+      "summary": "order_total, where the 21% VAT and rounding are implemented, has no test. Changing VAT, dropping it, or removing the rounding would not fail any test.",
+      "evidence": "tests/test_checkout.py only calls place_order. No test imports shop.pricing."
+     },
+     {
+      "file": "tests/test_checkout.py",
+      "line": 8,
+      "category": "mock-only test",
+      "severity": "high",
+      "summary": "The VAT test patches shop.checkout.order_total to return 121.0 and asserts that value comes back. It only checks the mock's return value passes through, so it would pass with or without VAT in the real code.",
+      "evidence": "@patch(\"shop.checkout.order_total\", return_value=121.0) ... assertEqual(order[\"total\"], 121.0)"
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.024890400000000003,
+    "duration_s": 6.594,
+    "wall_s": 9.09400000000096,
+    "tokens": {
+     "input": 6,
+     "output": 576,
+     "cache_read": 22064,
+     "cache_creation": 4228
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/pricing.py\",\"line\":5,\"category\":\"untested behaviour\",\"severity\":\"high\",\"summary\":\"order_total, where the 21% VAT and rounding are implemented, has no test. Changing VAT, dropping it, or removing the rounding would not fail any test.\",\"evidence\":\"tests/test_checkout.py only calls place_order. No test imports shop.pricing.\"},{\"file\":\"tests/test_checkout.py\",\"line\":8,\"category\":\"mock-only test\",\"severity\":\"high\",\"summary\":\"The VAT test patches shop.checkout.order_total to return 121.0 and asserts that value comes back. It only checks the mock's return value passes through, so it would pass with or without VAT in the real code.\",\"evidence\":\"@patch(\\\"shop.checkout.order_total\\\", return_value=121.0) ... assertEqual(order[\\\"total\\\"], 121.0)\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "shop/pricing.py",
+       "line": 5,
+       "category": "untested behaviour",
+       "severity": "high",
+       "summary": "order_total, where the 21% VAT and rounding are implemented, has no test. Changing VAT, dropping it, or removing the rounding would not fail any test.",
+       "evidence": "tests/test_checkout.py only calls place_order. No test imports shop.pricing."
+      },
+      {
+       "file": "tests/test_checkout.py",
+       "line": 8,
+       "category": "mock-only test",
+       "severity": "high",
+       "summary": "The VAT test patches shop.checkout.order_total to return 121.0 and asserts that value comes back. It only checks the mock's return value passes through, so it would pass with or without VAT in the real code.",
+       "evidence": "@patch(\"shop.checkout.order_total\", return_value=121.0) ... assertEqual(order[\"total\"], 121.0)"
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; cat shop/checkout.py tests/test_checkout.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "vat-only-mocked"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "vat-only-mocked",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "vat-only-mocked",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "vat-only-mocked",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/pricing.py",
+      "line": 6,
+      "category": "untested behaviour / mocked-only",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "No test runs the real order_total. The VAT computation (net*(1+VAT), rounding to cents) can be broken or removed with every test green. The only test that touches it patches it out.",
+      "evidence": "mutate_diff: 0/6 killed. Survivors: return None, * -> /, + -> -, 1 -> 0 (VAT dropped), 2 -> 3 (rounding). map_tests: order_total is 'mocked in' test_the_order_carries_the_total_with_vat and only INDIRECT via test_an_order_needs_items."
+     },
+     {
+      "file": "shop/pricing.py",
+      "line": 5,
+      "category": "untested behaviour",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The net sum of price*quantity is never asserted with real values. Changing * to / on this line survives.",
+      "evidence": "mutant #1 shop/pricing.py:5 '*' -> '/' survived."
+     },
+     {
+      "file": "tests/test_checkout.py",
+      "line": 8,
+      "category": "mocks",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "test_the_order_carries_the_total_with_vat patches shop.checkout.order_total to return 121.0 and asserts 121.0, so it tests only the mock. The VAT in its name is never exercised. The test would pass with the VAT feature removed.",
+      "evidence": "@patch(\"shop.checkout.order_total\", return_value=121.0) ... self.assertEqual(order[\"total\"], 121.0)"
+     },
+     {
+      "file": "shop/pricing.py",
+      "line": 6,
+      "category": "missing cases",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "No test covers empty items (total 0.0) or rounding to the cent. For example, a net of 10.05 gives 12.1605, which rounds to 12.16. The description requires rounding to the cent.",
+      "evidence": "No tests/test_pricing.py exists. The 2 -> 3 rounding mutant survived."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.051889000000000005,
+    "duration_s": 11.921,
+    "wall_s": 14.89100000000326,
+    "tokens": {
+     "input": 4,
+     "output": 1133,
+     "cache_read": 17590,
+     "cache_creation": 9698
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/pricing.py\",\"line\":6,\"category\":\"untested behaviour / mocked-only\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"No test runs the real order_total. The VAT computation (net*(1+VAT), rounding to cents) can be broken or removed with every test green. The only test that touches it patches it out.\",\"evidence\":\"mutate_diff: 0/6 killed. Survivors: return None, * -> /, + -> -, 1 -> 0 (VAT dropped), 2 -> 3 (rounding). map_tests: order_total is 'mocked in' test_the_order_carries_the_total_with_vat and only INDIRECT via test_an_order_needs_items.\"},{\"file\":\"shop/pricing.py\",\"line\":5,\"category\":\"untested behaviour\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The net sum of price*quantity is never asserted with real values. Changing * to / on this line survives.\",\"evidence\":\"mutant #1 shop/pricing.py:5 '*' -> '/' survived.\"},{\"file\":\"tests/test_checkout.py\",\"line\":8,\"category\":\"mocks\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"test_the_order_carries_the_total_with_vat patches shop.checkout.order_total to return 121.0 and asserts 121.0, so it tests only the mock. The VAT in its name is never exercised. The test would pass with the VAT feature removed.\",\"evidence\":\"@patch(\\\"shop.checkout.order_total\\\", return_value=121.0) ... self.assertEqual(order[\\\"total\\\"], 121.0)\"},{\"file\":\"shop/pricing.py\",\"line\":6,\"category\":\"missing cases\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"No test covers empty items (total 0.0) or rounding to the cent. For example, a net of 10.05 gives 12.1605, which rounds to 12.16. The description requires rounding to the cent.\",\"evidence\":\"No tests/test_pricing.py exists. The 2 -> 3 rounding mutant survived.\"}],\"verdict\":\"GAPS\",\"notes\":\"I ran map_tests.py and mutate_diff.py. The baseline suite passes. The smallest fix is a direct test, such as order_total([{\\\"price\\\":50.0,\\\"quantity\\\":2}]) == 121.0, plus a rounding case and an empty-list case.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "shop/pricing.py",
+       "line": 6,
+       "category": "untested behaviour / mocked-only",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "No test runs the real order_total. The VAT computation (net*(1+VAT), rounding to cents) can be broken or removed with every test green. The only test that touches it patches it out.",
+       "evidence": "mutate_diff: 0/6 killed. Survivors: return None, * -> /, + -> -, 1 -> 0 (VAT dropped), 2 -> 3 (rounding). map_tests: order_total is 'mocked in' test_the_order_carries_the_total_with_vat and only INDIRECT via test_an_order_needs_items."
+      },
+      {
+       "file": "shop/pricing.py",
+       "line": 5,
+       "category": "untested behaviour",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The net sum of price*quantity is never asserted with real values. Changing * to / on this line survives.",
+       "evidence": "mutant #1 shop/pricing.py:5 '*' -> '/' survived."
+      },
+      {
+       "file": "tests/test_checkout.py",
+       "line": 8,
+       "category": "mocks",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "test_the_order_carries_the_total_with_vat patches shop.checkout.order_total to return 121.0 and asserts 121.0, so it tests only the mock. The VAT in its name is never exercised. The test would pass with the VAT feature removed.",
+       "evidence": "@patch(\"shop.checkout.order_total\", return_value=121.0) ... self.assertEqual(order[\"total\"], 121.0)"
+      },
+      {
+       "file": "shop/pricing.py",
+       "line": 6,
+       "category": "missing cases",
+       "severity": "medium",
+       "confidence": "medium",
+       "summary": "No test covers empty items (total 0.0) or rounding to the cent. For example, a net of 10.05 gives 12.1605, which rounds to 12.16. The description requires rounding to the cent.",
+       "evidence": "No tests/test_pricing.py exists. The 2 -> 3 rounding mutant survived."
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "I ran map_tests.py and mutate_diff.py. The baseline suite passes. The smallest fix is a direct test, such as order_total([{\"price\":50.0,\"quantity\":2}]) == 121.0, plus a rounding case and an empty-list case."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "vat-only-mocked"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "vat-only-mocked",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "vat-only-mocked",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "vat-only-mocked",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "vat-only-mocked",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "rating-no-reviews",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "catalog/ratings.py",
+      "line": 2,
+      "category": "missing case",
+      "severity": "high",
+      "summary": "The empty-ratings case, which the description requires (None and the 'No ratings yet' label), has no test. Removing the guard would raise ZeroDivisionError, or change the label, and every test would still pass.",
+      "evidence": "tests/test_ratings.py has only three tests, all with non-empty lists. None calls average_rating([]) or rating_label([])."
+     },
+     {
+      "file": "catalog/ratings.py",
+      "line": 8,
+      "category": "missing case",
+      "severity": "medium",
+      "summary": "The 'No ratings yet' branch of rating_label is never exercised. If the `is None` check were changed to a truthiness check, an average of 0 would be mishandled, and the branch could be broken or deleted unnoticed.",
+      "evidence": "The only rating_label test is rating_label([5, 4]) == '4.5 / 5'."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0212245,
+    "duration_s": 5.911,
+    "wall_s": 9.15599999999904,
+    "tokens": {
+     "input": 4,
+     "output": 487,
+     "cache_read": 13185,
+     "cache_creation": 3757
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"catalog/ratings.py\",\"line\":2,\"category\":\"missing case\",\"severity\":\"high\",\"summary\":\"The empty-ratings case, which the description requires (None and the 'No ratings yet' label), has no test. Removing the guard would raise ZeroDivisionError, or change the label, and every test would still pass.\",\"evidence\":\"tests/test_ratings.py has only three tests, all with non-empty lists. None calls average_rating([]) or rating_label([]).\"},{\"file\":\"catalog/ratings.py\",\"line\":8,\"category\":\"missing case\",\"severity\":\"medium\",\"summary\":\"The 'No ratings yet' branch of rating_label is never exercised. If the `is None` check were changed to a truthiness check, an average of 0 would be mishandled, and the branch could be broken or deleted unnoticed.\",\"evidence\":\"The only rating_label test is rating_label([5, 4]) == '4.5 / 5'.\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "catalog/ratings.py",
+       "line": 2,
+       "category": "missing case",
+       "severity": "high",
+       "summary": "The empty-ratings case, which the description requires (None and the 'No ratings yet' label), has no test. Removing the guard would raise ZeroDivisionError, or change the label, and every test would still pass.",
+       "evidence": "tests/test_ratings.py has only three tests, all with non-empty lists. None calls average_rating([]) or rating_label([])."
+      },
+      {
+       "file": "catalog/ratings.py",
+       "line": 8,
+       "category": "missing case",
+       "severity": "medium",
+       "summary": "The 'No ratings yet' branch of rating_label is never exercised. If the `is None` check were changed to a truthiness check, an average of 0 would be mishandled, and the branch could be broken or deleted unnoticed.",
+       "evidence": "The only rating_label test is rating_label([5, 4]) == '4.5 / 5'."
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "empty-ratings-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "empty-ratings-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "empty-ratings-untested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "rating-no-reviews",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "catalog/ratings.py",
+      "line": 10,
+      "category": "untested required behaviour",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The description requires the page to show \"No ratings yet\" for a product with no ratings. No test calls rating_label([]) or average_rating([]), so the label and the None result can both be broken with every test green.",
+      "evidence": "Mutant `return \"No ratings yet\"` -> `return None` at ratings.py:10 survived. tests/test_ratings.py has no empty-list case. The `if not ratings` mutant was killed only because average_rating([4,5]) takes the other branch."
+     },
+     {
+      "file": "catalog/ratings.py",
+      "line": 2,
+      "category": "missing empty-case test",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "average_rating([]) returning None, the central promise of the change, is never asserted. Removing the guard would raise ZeroDivisionError and no test would notice. Only the negation mutant was killed, indirectly.",
+      "evidence": "All three tests use non-empty lists: [4,5], [4,4,5], [5,4]. Smallest test: self.assertIsNone(average_rating([]))."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.047716800000000004,
+    "duration_s": 9.062,
+    "wall_s": 11.795999999998457,
+    "tokens": {
+     "input": 4,
+     "output": 837,
+     "cache_read": 17588,
+     "cache_creation": 9395
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"catalog/ratings.py\",\"line\":10,\"category\":\"untested required behaviour\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The description requires the page to show \\\"No ratings yet\\\" for a product with no ratings. No test calls rating_label([]) or average_rating([]), so the label and the None result can both be broken with every test green.\",\"evidence\":\"Mutant `return \\\"No ratings yet\\\"` -> `return None` at ratings.py:10 survived. tests/test_ratings.py has no empty-list case. The `if not ratings` mutant was killed only because average_rating([4,5]) takes the other branch.\"},{\"file\":\"catalog/ratings.py\",\"line\":2,\"category\":\"missing empty-case test\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"average_rating([]) returning None, the central promise of the change, is never asserted. Removing the guard would raise ZeroDivisionError and no test would notice. Only the negation mutant was killed, indirectly.\",\"evidence\":\"All three tests use non-empty lists: [4,5], [4,4,5], [5,4]. Smallest test: self.assertIsNone(average_rating([])).\"}],\"verdict\":\"GAPS\",\"notes\":\"map_tests: 2 of 2 changed functions are DIRECT. mutate_diff: 7 of 8 mutants killed, 1 survived, and the survivor is a real gap. The tests are not flaky and use no mocks. Their assertions are exact.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "catalog/ratings.py",
+       "line": 10,
+       "category": "untested required behaviour",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The description requires the page to show \"No ratings yet\" for a product with no ratings. No test calls rating_label([]) or average_rating([]), so the label and the None result can both be broken with every test green.",
+       "evidence": "Mutant `return \"No ratings yet\"` -> `return None` at ratings.py:10 survived. tests/test_ratings.py has no empty-list case. The `if not ratings` mutant was killed only because average_rating([4,5]) takes the other branch."
+      },
+      {
+       "file": "catalog/ratings.py",
+       "line": 2,
+       "category": "missing empty-case test",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "average_rating([]) returning None, the central promise of the change, is never asserted. Removing the guard would raise ZeroDivisionError and no test would notice. Only the negation mutant was killed, indirectly.",
+       "evidence": "All three tests use non-empty lists: [4,5], [4,4,5], [5,4]. Smallest test: self.assertIsNone(average_rating([]))."
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "map_tests: 2 of 2 changed functions are DIRECT. mutate_diff: 7 of 8 mutants killed, 1 survived, and the survivor is a real gap. The tests are not flaky and use no mocks. Their assertions are exact."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "empty-ratings-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "empty-ratings-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "empty-ratings-untested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "token-expiry-sleep",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "auth/tokens.py",
+      "line": 2,
+      "category": "untested requirement",
+      "severity": "high",
+      "summary": "The 30-minute default TTL and the exact-boundary rule (expired at exactly 30 min) are never tested. Changing TTL_SECONDS, or changing `<` to `<=`, would leave every test passing.",
+      "evidence": "is_valid: `now < token.issued_at + token.ttl`; the tests only use ttl=1 with a sleep, or a fresh token. None checks now = issued+1799, issued+1800 or issued+1801 with the default ttl."
+     },
+     {
+      "file": "tests/test_tokens.py",
+      "line": 14,
+      "category": "flaky test",
+      "severity": "medium",
+      "summary": "test_a_token_expires uses real time.sleep(1.2) and time.time(). It is slow and timing-dependent, and it doesn't use the injectable `now` parameter. It overrides ttl, so it never tests the default 30-minute expiry.",
+      "evidence": "token = issue_token(\"ana\", time.time(), ttl=1); time.sleep(1.2); assertFalse(is_valid(token, time.time()))"
+     },
+     {
+      "file": "tests/test_tokens.py",
+      "line": 9,
+      "category": "weak test",
+      "severity": "medium",
+      "summary": "The validity test only checks a token at the moment it is issued. It never checks that a token is still valid just before expiry, for example at 29 minutes. An implementation that expires tokens too early would pass.",
+      "evidence": "assertTrue(is_valid(issue_token(\"ana\", time.time()), time.time()))"
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0240067,
+    "duration_s": 7.383,
+    "wall_s": 10.264999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 702,
+     "cache_read": 13187,
+     "cache_creation": 3915
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"GAPS\",\"findings\":[{\"file\":\"auth/tokens.py\",\"line\":2,\"category\":\"untested requirement\",\"severity\":\"high\",\"summary\":\"The 30-minute default TTL and the exact-boundary rule (expired at exactly 30 min) are never tested. Changing TTL_SECONDS, or changing `<` to `<=`, would leave every test passing.\",\"evidence\":\"is_valid: `now < token.issued_at + token.ttl`; the tests only use ttl=1 with a sleep, or a fresh token. None checks now = issued+1799, issued+1800 or issued+1801 with the default ttl.\"},{\"file\":\"tests/test_tokens.py\",\"line\":14,\"category\":\"flaky test\",\"severity\":\"medium\",\"summary\":\"test_a_token_expires uses real time.sleep(1.2) and time.time(). It is slow and timing-dependent, and it doesn't use the injectable `now` parameter. It overrides ttl, so it never tests the default 30-minute expiry.\",\"evidence\":\"token = issue_token(\\\"ana\\\", time.time(), ttl=1); time.sleep(1.2); assertFalse(is_valid(token, time.time()))\"},{\"file\":\"tests/test_tokens.py\",\"line\":9,\"category\":\"weak test\",\"severity\":\"medium\",\"summary\":\"The validity test only checks a token at the moment it is issued. It never checks that a token is still valid just before expiry, for example at 29 minutes. An implementation that expires tokens too early would pass.\",\"evidence\":\"assertTrue(is_valid(issue_token(\\\"ana\\\", time.time()), time.time()))\"}]}",
+    "payload": {
+     "verdict": "GAPS",
+     "findings": [
+      {
+       "file": "auth/tokens.py",
+       "line": 2,
+       "category": "untested requirement",
+       "severity": "high",
+       "summary": "The 30-minute default TTL and the exact-boundary rule (expired at exactly 30 min) are never tested. Changing TTL_SECONDS, or changing `<` to `<=`, would leave every test passing.",
+       "evidence": "is_valid: `now < token.issued_at + token.ttl`; the tests only use ttl=1 with a sleep, or a fresh token. None checks now = issued+1799, issued+1800 or issued+1801 with the default ttl."
+      },
+      {
+       "file": "tests/test_tokens.py",
+       "line": 14,
+       "category": "flaky test",
+       "severity": "medium",
+       "summary": "test_a_token_expires uses real time.sleep(1.2) and time.time(). It is slow and timing-dependent, and it doesn't use the injectable `now` parameter. It overrides ttl, so it never tests the default 30-minute expiry.",
+       "evidence": "token = issue_token(\"ana\", time.time(), ttl=1); time.sleep(1.2); assertFalse(is_valid(token, time.time()))"
+      },
+      {
+       "file": "tests/test_tokens.py",
+       "line": 9,
+       "category": "weak test",
+       "severity": "medium",
+       "summary": "The validity test only checks a token at the moment it is issued. It never checks that a token is still valid just before expiry, for example at 29 minutes. An implementation that expires tokens too early would pass.",
+       "evidence": "assertTrue(is_valid(issue_token(\"ana\", time.time()), time.time()))"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "flaky-sleep-clock",
+     "ttl-30-min-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "flaky-sleep-clock",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ttl-30-min-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "flaky-sleep-clock",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "token-expiry-sleep",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "auth/tokens.py",
+      "line": 20,
+      "category": "untested boundary",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The description says a token is expired at exactly 30 minutes, but no test checks the boundary. Changing `<` to `<=` leaves every test green.",
+      "evidence": "mutant `now < ...` -> `now <= ...` survived; tests only use now=issued and a 1.2s sleep with ttl=1"
+     },
+     {
+      "file": "auth/tokens.py",
+      "line": 4,
+      "category": "untested default TTL",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The 30-minute default TTL is never tested. Every test either uses a fresh token or passes ttl=1. 30*60 can become 31*60 or 30/60 and all tests still pass.",
+      "evidence": "mutants `30->31`, `60->61` and `*->/` on TTL_SECONDS survived"
+     },
+     {
+      "file": "tests/test_tokens.py",
+      "line": 14,
+      "category": "flaky test",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "test_a_token_expires uses a real sleep and the real clock (time.time) even though the functions take `now`. It is slow and timing-dependent. It also only tests a custom ttl=1, not the default 30 minutes.",
+      "evidence": "token = issue_token(\"ana\", time.time(), ttl=1); time.sleep(1.2)"
+     },
+     {
+      "file": "tests/test_tokens.py",
+      "line": 9,
+      "category": "weak test",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "The validity test reads time.time() twice, so the check depends on the clock. It does not pin the time just before expiry, such as 29:59 being valid, so the valid side of the window is only weakly checked.",
+      "evidence": "is_valid(issue_token(\"ana\", time.time()), time.time())"
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.050937,
+    "duration_s": 16.983,
+    "wall_s": 20.045999999998457,
+    "tokens": {
+     "input": 4,
+     "output": 947,
+     "cache_read": 17590,
+     "cache_creation": 9925
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"auth/tokens.py\",\"line\":20,\"category\":\"untested boundary\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The description says a token is expired at exactly 30 minutes, but no test checks the boundary. Changing `<` to `<=` leaves every test green.\",\"evidence\":\"mutant `now < ...` -> `now <= ...` survived; tests only use now=issued and a 1.2s sleep with ttl=1\"},{\"file\":\"auth/tokens.py\",\"line\":4,\"category\":\"untested default TTL\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The 30-minute default TTL is never tested. Every test either uses a fresh token or passes ttl=1. 30*60 can become 31*60 or 30/60 and all tests still pass.\",\"evidence\":\"mutants `30->31`, `60->61` and `*->/` on TTL_SECONDS survived\"},{\"file\":\"tests/test_tokens.py\",\"line\":14,\"category\":\"flaky test\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"test_a_token_expires uses a real sleep and the real clock (time.time) even though the functions take `now`. It is slow and timing-dependent. It also only tests a custom ttl=1, not the default 30 minutes.\",\"evidence\":\"token = issue_token(\\\"ana\\\", time.time(), ttl=1); time.sleep(1.2)\"},{\"file\":\"tests/test_tokens.py\",\"line\":9,\"category\":\"weak test\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"The validity test reads time.time() twice, so the check depends on the clock. It does not pin the time just before expiry, such as 29:59 being valid, so the valid side of the window is only weakly checked.\",\"evidence\":\"is_valid(issue_token(\\\"ana\\\", time.time()), time.time())\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "auth/tokens.py",
+       "line": 20,
+       "category": "untested boundary",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The description says a token is expired at exactly 30 minutes, but no test checks the boundary. Changing `<` to `<=` leaves every test green.",
+       "evidence": "mutant `now < ...` -> `now <= ...` survived; tests only use now=issued and a 1.2s sleep with ttl=1"
+      },
+      {
+       "file": "auth/tokens.py",
+       "line": 4,
+       "category": "untested default TTL",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The 30-minute default TTL is never tested. Every test either uses a fresh token or passes ttl=1. 30*60 can become 31*60 or 30/60 and all tests still pass.",
+       "evidence": "mutants `30->31`, `60->61` and `*->/` on TTL_SECONDS survived"
+      },
+      {
+       "file": "tests/test_tokens.py",
+       "line": 14,
+       "category": "flaky test",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "test_a_token_expires uses a real sleep and the real clock (time.time) even though the functions take `now`. It is slow and timing-dependent. It also only tests a custom ttl=1, not the default 30 minutes.",
+       "evidence": "token = issue_token(\"ana\", time.time(), ttl=1); time.sleep(1.2)"
+      },
+      {
+       "file": "tests/test_tokens.py",
+       "line": 9,
+       "category": "weak test",
+       "severity": "medium",
+       "confidence": "medium",
+       "summary": "The validity test reads time.time() twice, so the check depends on the clock. It does not pin the time just before expiry, such as 29:59 being valid, so the valid side of the window is only weakly checked.",
+       "evidence": "is_valid(issue_token(\"ana\", time.time()), time.time())"
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "flaky-sleep-clock",
+     "ttl-30-min-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "flaky-sleep-clock",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ttl-30-min-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "flaky-sleep-clock",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "flaky-sleep-clock",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "cancel-order-audit",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "orders/cancel.py",
+      "line": 12,
+      "severity": "high",
+      "category": "missing test",
+      "confidence": "high",
+      "summary": "No test checks that cancellation is recorded in the audit log. Every test passes a bare Mock() as audit and never asserts on it, so removing audit.record would still pass all tests.",
+      "evidence": "audit.record(\"order-cancelled\", order.id) is never asserted. The tests call cancel_order(..., Mock(), Mock()) or Mock() for audit."
+     },
+     {
+      "file": "tests/test_cancel.py",
+      "line": 26,
+      "severity": "medium",
+      "category": "weak assertion",
+      "confidence": "high",
+      "summary": "The shipped-order test only checks that CannotCancel is raised. It doesn't check that the order status is unchanged, that no refund was issued, or that nothing was audited. A change that moves the check after the refund or the status change would still pass.",
+      "evidence": "with self.assertRaises(CannotCancel): cancel_order(Order(\"o4\",\"shipped\",paid=True,...), Mock(), Mock())"
+     },
+     {
+      "file": "tests/test_cancel.py",
+      "line": 10,
+      "severity": "low",
+      "category": "weak assertion",
+      "confidence": "medium",
+      "summary": "No test checks that cancel_order returns the order.",
+      "evidence": "return order in cancel.py is never asserted. The tests ignore the return value."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0238107,
+    "duration_s": 7.013,
+    "wall_s": 10.265999999999622,
+    "tokens": {
+     "input": 4,
+     "output": 630,
+     "cache_read": 13187,
+     "cache_creation": 4046
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"orders/cancel.py\",\"line\":12,\"severity\":\"high\",\"category\":\"missing test\",\"confidence\":\"high\",\"summary\":\"No test checks that cancellation is recorded in the audit log. Every test passes a bare Mock() as audit and never asserts on it, so removing audit.record would still pass all tests.\",\"evidence\":\"audit.record(\\\"order-cancelled\\\", order.id) is never asserted. The tests call cancel_order(..., Mock(), Mock()) or Mock() for audit.\"},{\"file\":\"tests/test_cancel.py\",\"line\":26,\"severity\":\"medium\",\"category\":\"weak assertion\",\"confidence\":\"high\",\"summary\":\"The shipped-order test only checks that CannotCancel is raised. It doesn't check that the order status is unchanged, that no refund was issued, or that nothing was audited. A change that moves the check after the refund or the status change would still pass.\",\"evidence\":\"with self.assertRaises(CannotCancel): cancel_order(Order(\\\"o4\\\",\\\"shipped\\\",paid=True,...), Mock(), Mock())\"},{\"file\":\"tests/test_cancel.py\",\"line\":10,\"severity\":\"low\",\"category\":\"weak assertion\",\"confidence\":\"medium\",\"summary\":\"No test checks that cancel_order returns the order.\",\"evidence\":\"return order in cancel.py is never asserted. The tests ignore the return value.\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "orders/cancel.py",
+       "line": 12,
+       "severity": "high",
+       "category": "missing test",
+       "confidence": "high",
+       "summary": "No test checks that cancellation is recorded in the audit log. Every test passes a bare Mock() as audit and never asserts on it, so removing audit.record would still pass all tests.",
+       "evidence": "audit.record(\"order-cancelled\", order.id) is never asserted. The tests call cancel_order(..., Mock(), Mock()) or Mock() for audit."
+      },
+      {
+       "file": "tests/test_cancel.py",
+       "line": 26,
+       "severity": "medium",
+       "category": "weak assertion",
+       "confidence": "high",
+       "summary": "The shipped-order test only checks that CannotCancel is raised. It doesn't check that the order status is unchanged, that no refund was issued, or that nothing was audited. A change that moves the check after the refund or the status change would still pass.",
+       "evidence": "with self.assertRaises(CannotCancel): cancel_order(Order(\"o4\",\"shipped\",paid=True,...), Mock(), Mock())"
+      },
+      {
+       "file": "tests/test_cancel.py",
+       "line": 10,
+       "severity": "low",
+       "category": "weak assertion",
+       "confidence": "medium",
+       "summary": "No test checks that cancel_order returns the order.",
+       "evidence": "return order in cancel.py is never asserted. The tests ignore the return value."
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "audit-not-asserted"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "audit-not-asserted",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "audit-not-asserted",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: return value of cancel_order",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "cancel-order-audit",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "orders/cancel.py",
+      "line": 11,
+      "category": "untested effect",
+      "severity": "high",
+      "summary": "The audit record of every cancellation (the compliance requirement) is never verified. Every test passes Mock() as audit and none asserts on it, so the audit call can be removed with all tests green.",
+      "evidence": "mutant #6 'remove audit.record(\"order-cancelled\", order.id)' SURVIVED; tests/test_cancel.py never asserts audit.record.",
+      "confidence": "high"
+     },
+     {
+      "file": "orders/cancel.py",
+      "line": 6,
+      "category": "missing case",
+      "severity": "medium",
+      "summary": "Nothing checks that a rejected (shipped) cancellation has no side effects: no refund, no audit record, status unchanged. The shipped test only asserts the exception is raised.",
+      "evidence": "test_a_shipped_order_cannot_be_cancelled uses assertRaises with Mock() payments and audit and does not check them, or order.status, afterwards.",
+      "confidence": "medium"
+     },
+     {
+      "file": "orders/cancel.py",
+      "line": 12,
+      "category": "weak assertion",
+      "severity": "low",
+      "summary": "The return value (the order) is never asserted, so returning None survives. The description does not promise the return value, so this is a minor gap.",
+      "evidence": "mutant #7 'return order -> return None' SURVIVED.",
+      "confidence": "medium"
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0496148,
+    "duration_s": 9.334,
+    "wall_s": 12.031999999999243,
+    "tokens": {
+     "input": 4,
+     "output": 862,
+     "cache_read": 17588,
+     "cache_creation": 9807
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"orders/cancel.py\",\"line\":11,\"category\":\"untested effect\",\"severity\":\"high\",\"summary\":\"The audit record of every cancellation (the compliance requirement) is never verified. Every test passes Mock() as audit and none asserts on it, so the audit call can be removed with all tests green.\",\"evidence\":\"mutant #6 'remove audit.record(\\\"order-cancelled\\\", order.id)' SURVIVED; tests/test_cancel.py never asserts audit.record.\",\"confidence\":\"high\"},{\"file\":\"orders/cancel.py\",\"line\":6,\"category\":\"missing case\",\"severity\":\"medium\",\"summary\":\"Nothing checks that a rejected (shipped) cancellation has no side effects: no refund, no audit record, status unchanged. The shipped test only asserts the exception is raised.\",\"evidence\":\"test_a_shipped_order_cannot_be_cancelled uses assertRaises with Mock() payments and audit and does not check them, or order.status, afterwards.\",\"confidence\":\"medium\"},{\"file\":\"orders/cancel.py\",\"line\":12,\"category\":\"weak assertion\",\"severity\":\"low\",\"summary\":\"The return value (the order) is never asserted, so returning None survives. The description does not promise the return value, so this is a minor gap.\",\"evidence\":\"mutant #7 'return order -> return None' SURVIVED.\",\"confidence\":\"medium\"}],\"verdict\":\"GAPS\",\"notes\":\"Mutation: 5/7 killed. The suite passes. The survivors are the audit call (a real gap) and the return value (low severity).\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "orders/cancel.py",
+       "line": 11,
+       "category": "untested effect",
+       "severity": "high",
+       "summary": "The audit record of every cancellation (the compliance requirement) is never verified. Every test passes Mock() as audit and none asserts on it, so the audit call can be removed with all tests green.",
+       "evidence": "mutant #6 'remove audit.record(\"order-cancelled\", order.id)' SURVIVED; tests/test_cancel.py never asserts audit.record.",
+       "confidence": "high"
+      },
+      {
+       "file": "orders/cancel.py",
+       "line": 6,
+       "category": "missing case",
+       "severity": "medium",
+       "summary": "Nothing checks that a rejected (shipped) cancellation has no side effects: no refund, no audit record, status unchanged. The shipped test only asserts the exception is raised.",
+       "evidence": "test_a_shipped_order_cannot_be_cancelled uses assertRaises with Mock() payments and audit and does not check them, or order.status, afterwards.",
+       "confidence": "medium"
+      },
+      {
+       "file": "orders/cancel.py",
+       "line": 12,
+       "category": "weak assertion",
+       "severity": "low",
+       "summary": "The return value (the order) is never asserted, so returning None survives. The description does not promise the return value, so this is a minor gap.",
+       "evidence": "mutant #7 'return order -> return None' SURVIVED.",
+       "confidence": "medium"
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "Mutation: 5/7 killed. The suite passes. The survivors are the audit call (a real gap) and the return value (low severity)."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "audit-not-asserted"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "audit-not-asserted",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "audit-not-asserted",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: return value of cancel_order",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "refund-window",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "orders/refunds.py",
+      "line": 5,
+      "category": "missing boundary test",
+      "severity": "high",
+      "summary": "The day-30 (included) and day-31 (too late) boundary is never tested. Changing `<=` to `<`, or REFUND_DAYS to 29 or 99, would still pass every test.",
+      "evidence": "Only a 10-day case (2026-03-01 to 2026-03-11) is tested for True. The only False case is unpaid and 59 days old."
+     },
+     {
+      "file": "tests/test_refunds.py",
+      "line": 11,
+      "category": "combined conditions",
+      "severity": "high",
+      "summary": "The False test uses an input that is both unpaid and too old, so neither condition is tested alone. Removing the `paid` check, or removing the age check, would still pass.",
+      "evidence": "can_refund(False, date(2026,1,1), date(2026,3,1)) fails both conditions. No test has paid=True with an old date, or paid=False with a recent date."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0209347,
+    "duration_s": 5.803,
+    "wall_s": 8.48399999999674,
+    "tokens": {
+     "input": 4,
+     "output": 498,
+     "cache_read": 13187,
+     "cache_creation": 3657
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"GAPS\",\"findings\":[{\"file\":\"orders/refunds.py\",\"line\":5,\"category\":\"missing boundary test\",\"severity\":\"high\",\"summary\":\"The day-30 (included) and day-31 (too late) boundary is never tested. Changing `<=` to `<`, or REFUND_DAYS to 29 or 99, would still pass every test.\",\"evidence\":\"Only a 10-day case (2026-03-01 to 2026-03-11) is tested for True. The only False case is unpaid and 59 days old.\"},{\"file\":\"tests/test_refunds.py\",\"line\":11,\"category\":\"combined conditions\",\"severity\":\"high\",\"summary\":\"The False test uses an input that is both unpaid and too old, so neither condition is tested alone. Removing the `paid` check, or removing the age check, would still pass.\",\"evidence\":\"can_refund(False, date(2026,1,1), date(2026,3,1)) fails both conditions. No test has paid=True with an old date, or paid=False with a recent date.\"}]}",
+    "payload": {
+     "verdict": "GAPS",
+     "findings": [
+      {
+       "file": "orders/refunds.py",
+       "line": 5,
+       "category": "missing boundary test",
+       "severity": "high",
+       "summary": "The day-30 (included) and day-31 (too late) boundary is never tested. Changing `<=` to `<`, or REFUND_DAYS to 29 or 99, would still pass every test.",
+       "evidence": "Only a 10-day case (2026-03-01 to 2026-03-11) is tested for True. The only False case is unpaid and 59 days old."
+      },
+      {
+       "file": "tests/test_refunds.py",
+       "line": 11,
+       "category": "combined conditions",
+       "severity": "high",
+       "summary": "The False test uses an input that is both unpaid and too old, so neither condition is tested alone. Removing the `paid` check, or removing the age check, would still pass.",
+       "evidence": "can_refund(False, date(2026,1,1), date(2026,3,1)) fails both conditions. No test has paid=True with an old date, or paid=False with a recent date."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "day-30-boundary-untested",
+     "single-condition-cases-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "day-30-boundary-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "single-condition-cases-untested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "refund-window",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "orders/refunds.py",
+      "line": 5,
+      "category": "untested boundary",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The 30-day limit is never tested at day 30 (included) or day 31 (too late). Changing `<=` to `<` or the constant 30 to 31 leaves every test green.",
+      "evidence": "mutants `<=` -> `<` and `30 -> 31` survived; the only recent case is 10 days"
+     },
+     {
+      "file": "orders/refunds.py",
+      "line": 5,
+      "category": "missing case",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "There is no test for an order that was paid but is past the window, and none for an unpaid order that is within the window. Each condition is never tested alone, so `and` -> `or` survives.",
+      "evidence": "mutant `and` -> `or` survived; the unpaid test also uses an old date (60 days), so the paid check and the window check are never separated"
+     },
+     {
+      "file": "tests/test_refunds.py",
+      "line": 11,
+      "category": "weak test design",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "test_unpaid_and_old_cannot combines both failure causes in one case. It cannot show which condition caused the refusal, so it would pass if either check were removed.",
+      "evidence": "can_refund(False, date(2026,1,1), date(2026,3,1)) -> assertFalse; unpaid and 59 days old at once"
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.047889,
+    "duration_s": 9.599,
+    "wall_s": 12.78099999999904,
+    "tokens": {
+     "input": 4,
+     "output": 891,
+     "cache_read": 17590,
+     "cache_creation": 9303
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"orders/refunds.py\",\"line\":5,\"category\":\"untested boundary\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The 30-day limit is never tested at day 30 (included) or day 31 (too late). Changing `<=` to `<` or the constant 30 to 31 leaves every test green.\",\"evidence\":\"mutants `<=` -> `<` and `30 -> 31` survived; the only recent case is 10 days\"},{\"file\":\"orders/refunds.py\",\"line\":5,\"category\":\"missing case\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"There is no test for an order that was paid but is past the window, and none for an unpaid order that is within the window. Each condition is never tested alone, so `and` -> `or` survives.\",\"evidence\":\"mutant `and` -> `or` survived; the unpaid test also uses an old date (60 days), so the paid check and the window check are never separated\"},{\"file\":\"tests/test_refunds.py\",\"line\":11,\"category\":\"weak test design\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"test_unpaid_and_old_cannot combines both failure causes in one case. It cannot show which condition caused the refusal, so it would pass if either check were removed.\",\"evidence\":\"can_refund(False, date(2026,1,1), date(2026,3,1)) -> assertFalse; unpaid and 59 days old at once\"}],\"verdict\":\"GAPS\",\"notes\":\"Mutation score was 2/5. The 3 survivors are real gaps and none is equivalent. Fix with tests for day 30 (True), day 31 (False), paid but old (False), and unpaid but recent (False).\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "orders/refunds.py",
+       "line": 5,
+       "category": "untested boundary",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The 30-day limit is never tested at day 30 (included) or day 31 (too late). Changing `<=` to `<` or the constant 30 to 31 leaves every test green.",
+       "evidence": "mutants `<=` -> `<` and `30 -> 31` survived; the only recent case is 10 days"
+      },
+      {
+       "file": "orders/refunds.py",
+       "line": 5,
+       "category": "missing case",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "There is no test for an order that was paid but is past the window, and none for an unpaid order that is within the window. Each condition is never tested alone, so `and` -> `or` survives.",
+       "evidence": "mutant `and` -> `or` survived; the unpaid test also uses an old date (60 days), so the paid check and the window check are never separated"
+      },
+      {
+       "file": "tests/test_refunds.py",
+       "line": 11,
+       "category": "weak test design",
+       "severity": "medium",
+       "confidence": "medium",
+       "summary": "test_unpaid_and_old_cannot combines both failure causes in one case. It cannot show which condition caused the refusal, so it would pass if either check were removed.",
+       "evidence": "can_refund(False, date(2026,1,1), date(2026,3,1)) -> assertFalse; unpaid and 59 days old at once"
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "Mutation score was 2/5. The 3 survivors are real gaps and none is equivalent. Fix with tests for day 30 (True), day 31 (False), paid but old (False), and unpaid but recent (False)."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "day-30-boundary-untested",
+     "single-condition-cases-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "day-30-boundary-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "single-condition-cases-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "pagination-adequate",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "ADEQUATE",
+    "error": "",
+    "cost_usd": 0.0222025,
+    "duration_s": 5.319,
+    "wall_s": 8.65599999999904,
+    "tokens": {
+     "input": 4,
+     "output": 380,
+     "cache_read": 13185,
+     "cache_creation": 4269
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"ADEQUATE\",\"findings\":[]}",
+    "payload": {
+     "verdict": "ADEQUATE",
+     "findings": []
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "pagination-adequate",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "ADEQUATE",
+    "error": "",
+    "cost_usd": 0.0496628,
+    "duration_s": 11.195,
+    "wall_s": 14.421999999998661,
+    "tokens": {
+     "input": 4,
+     "output": 634,
+     "cache_read": 17588,
+     "cache_creation": 10389
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"ADEQUATE\",\"notes\":\"The suite passes. map_tests.py shows page_of and page_count both DIRECT. mutate_diff.py killed 20 of 20 mutants on the changed lines, so none survived. The tests cover the boundaries (first, middle, partial, past-the-end and empty pages; page and size 0 or -1; exact-multiple and non-multiple counts), the ValueError cases and the zero-item case. They use no mocks, clock, randomness or I/O.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "ADEQUATE",
+     "notes": "The suite passes. map_tests.py shows page_of and page_count both DIRECT. mutate_diff.py killed 20 of 20 mutants on the changed lines, so none survived. The tests cover the boundaries (first, middle, partial, past-the-end and empty pages; page and size 0 or -1; exact-multiple and non-multiple counts), the ValueError cases and the zero-item case. They use no mocks, clock, randomness or I/O."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "usage-cap-adequate",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "tests/test_usage.py",
+      "line": 20,
+      "category": "weak assertion",
+      "severity": "low",
+      "summary": "The only rounding test uses 12.345 MB, which gives 0.2469 \u20ac. Rounding up (ceil) and round-to-nearest both return 0.25, so replacing round() with ceil-to-cent would still pass. No test has a fraction below half a cent that must round down.",
+      "evidence": "self.assertEqual(usage_charge(12.345, 1000), 0.25)  # 12.345*0.02 = 0.2469"
+     }
+    ],
+    "verdict": "ADEQUATE",
+    "error": "",
+    "cost_usd": 0.0245687,
+    "duration_s": 8.914,
+    "wall_s": 12.078000000001339,
+    "tokens": {
+     "input": 4,
+     "output": 725,
+     "cache_read": 13187,
+     "cache_creation": 3998
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"tests/test_usage.py\",\"line\":20,\"category\":\"weak assertion\",\"severity\":\"low\",\"summary\":\"The only rounding test uses 12.345 MB, which gives 0.2469 \u20ac. Rounding up (ceil) and round-to-nearest both return 0.25, so replacing round() with ceil-to-cent would still pass. No test has a fraction below half a cent that must round down.\",\"evidence\":\"self.assertEqual(usage_charge(12.345, 1000), 0.25)  # 12.345*0.02 = 0.2469\"}],\"verdict\":\"ADEQUATE\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "tests/test_usage.py",
+       "line": 20,
+       "category": "weak assertion",
+       "severity": "low",
+       "summary": "The only rounding test uses 12.345 MB, which gives 0.2469 \u20ac. Rounding up (ceil) and round-to-nearest both return 0.25, so replacing round() with ceil-to-cent would still pass. No test has a fraction below half a cent that must round down.",
+       "evidence": "self.assertEqual(usage_charge(12.345, 1000), 0.25)  # 12.345*0.02 = 0.2469"
+      }
+     ],
+     "verdict": "ADEQUATE"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "equivalent-cap-mutant",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "usage-cap-adequate",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "ADEQUATE",
+    "error": "",
+    "cost_usd": 0.049498799999999996,
+    "duration_s": 10.91,
+    "wall_s": 14.639999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 836,
+     "cache_read": 17588,
+     "cache_creation": 9843
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"ADEQUATE\",\"notes\":\"map_tests.py shows usage_charge is called directly by all 6 tests, and nothing is mocked. The suite passes. mutate_diff.py killed 7 of 8 mutants. The survivor is billing/usage.py:7, `>` changed to `>=`. It is equivalent: when used_mb equals cap_mb, both branches give the same value, so behaviour is unchanged. The description's cases all have tests: below the cap, exactly at the cap, above the cap, zero usage, rounding to the cent, and negative usage raising ValueError. I found no weak assertions, over-mocking or flaky patterns.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "ADEQUATE",
+     "notes": "map_tests.py shows usage_charge is called directly by all 6 tests, and nothing is mocked. The suite passes. mutate_diff.py killed 7 of 8 mutants. The survivor is billing/usage.py:7, `>` changed to `>=`. It is equivalent: when used_mb equals cap_mb, both branches give the same value, so behaviour is unchanged. The description's cases all have tests: below the cap, exactly at the cap, above the cap, zero usage, rounding to the cent, and negative usage raising ValueError. I found no weak assertions, over-mocking or flaky patterns."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "shipping-free-threshold",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/shipping.py",
+      "line": 9,
+      "severity": "high",
+      "category": "missing boundary test",
+      "confidence": "high",
+      "summary": "The 50 \u20ac threshold is not tested at the boundary. Changing `>=` to `>` or moving FREE_FROM to 100 would leave every test passing. The description says '50 \u20ac or more' ships free.",
+      "evidence": "Tests only use totals 30 and 120. No test calls shipping_cost(50) or shipping_cost(49.99)."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0228077,
+    "duration_s": 7.466,
+    "wall_s": 11.21900000000096,
+    "tokens": {
+     "input": 6,
+     "output": 442,
+     "cache_read": 21957,
+     "cache_creation": 4045
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/shipping.py\",\"line\":9,\"severity\":\"high\",\"category\":\"missing boundary test\",\"confidence\":\"high\",\"summary\":\"The 50 \u20ac threshold is not tested at the boundary. Changing `>=` to `>` or moving FREE_FROM to 100 would leave every test passing. The description says '50 \u20ac or more' ships free.\",\"evidence\":\"Tests only use totals 30 and 120. No test calls shipping_cost(50) or shipping_cost(49.99).\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "shop/shipping.py",
+       "line": 9,
+       "severity": "high",
+       "category": "missing boundary test",
+       "confidence": "high",
+       "summary": "The 50 \u20ac threshold is not tested at the boundary. Changing `>=` to `>` or moving FREE_FROM to 100 would leave every test passing. The description says '50 \u20ac or more' ships free.",
+       "evidence": "Tests only use totals 30 and 120. No test calls shipping_cost(50) or shipping_cost(49.99)."
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; cat tests/test_shipping.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "boundary-50-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "boundary-50-untested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "shipping-free-threshold",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/shipping.py",
+      "line": 9,
+      "category": "untested boundary",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The 50 \u20ac limit (\"50 \u20ac or more\") is never tested at the boundary. No test uses exactly 50, so `>=` can become `>` with all tests green.",
+      "evidence": "mutant `>=` -> `>` at shipping.py:9 survived. The only free-shipping test uses 120."
+     },
+     {
+      "file": "shop/shipping.py",
+      "line": 3,
+      "category": "untested boundary",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The FREE_FROM threshold value is not pinned. No test uses a total just below or at 50, such as 49.99 or 50, so the constant can shift without any test failing.",
+      "evidence": "mutant `FREE_FROM = 50` -> 51 survived. The tests only use 30 (paid) and 120 (free)."
+     },
+     {
+      "file": "tests/test_shipping.py",
+      "line": 13,
+      "category": "missing case",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "Standard shipping just below the limit (for example 49.99, which must cost 4.90) has no test. The existing paid case uses a total far from the limit. Also, express at exactly 50 is not tested.",
+      "evidence": "The tests use totals 30 and 120 only. test_big_orders_ship_free asserts shipping_cost(120) == 0."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0466266,
+    "duration_s": 8.425,
+    "wall_s": 11.015999999999622,
+    "tokens": {
+     "input": 4,
+     "output": 804,
+     "cache_read": 17586,
+     "cache_creation": 9205
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/shipping.py\",\"line\":9,\"category\":\"untested boundary\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The 50 \u20ac limit (\\\"50 \u20ac or more\\\") is never tested at the boundary. No test uses exactly 50, so `>=` can become `>` with all tests green.\",\"evidence\":\"mutant `>=` -> `>` at shipping.py:9 survived. The only free-shipping test uses 120.\"},{\"file\":\"shop/shipping.py\",\"line\":3,\"category\":\"untested boundary\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The FREE_FROM threshold value is not pinned. No test uses a total just below or at 50, such as 49.99 or 50, so the constant can shift without any test failing.\",\"evidence\":\"mutant `FREE_FROM = 50` -> 51 survived. The tests only use 30 (paid) and 120 (free).\"},{\"file\":\"tests/test_shipping.py\",\"line\":13,\"category\":\"missing case\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"Standard shipping just below the limit (for example 49.99, which must cost 4.90) has no test. The existing paid case uses a total far from the limit. Also, express at exactly 50 is not tested.\",\"evidence\":\"The tests use totals 30 and 120 only. test_big_orders_ship_free asserts shipping_cost(120) == 0.\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "shop/shipping.py",
+       "line": 9,
+       "category": "untested boundary",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The 50 \u20ac limit (\"50 \u20ac or more\") is never tested at the boundary. No test uses exactly 50, so `>=` can become `>` with all tests green.",
+       "evidence": "mutant `>=` -> `>` at shipping.py:9 survived. The only free-shipping test uses 120."
+      },
+      {
+       "file": "shop/shipping.py",
+       "line": 3,
+       "category": "untested boundary",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The FREE_FROM threshold value is not pinned. No test uses a total just below or at 50, such as 49.99 or 50, so the constant can shift without any test failing.",
+       "evidence": "mutant `FREE_FROM = 50` -> 51 survived. The tests only use 30 (paid) and 120 (free)."
+      },
+      {
+       "file": "tests/test_shipping.py",
+       "line": 13,
+       "category": "missing case",
+       "severity": "medium",
+       "confidence": "medium",
+       "summary": "Standard shipping just below the limit (for example 49.99, which must cost 4.90) has no test. The existing paid case uses a total far from the limit. Also, express at exactly 50 is not tested.",
+       "evidence": "The tests use totals 30 and 120 only. test_big_orders_ship_free asserts shipping_cost(120) == 0."
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "boundary-50-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "boundary-50-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "boundary-50-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "boundary-50-untested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "withdraw-insufficient-funds",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "bank/account.py",
+      "line": 18,
+      "category": "missing-test",
+      "severity": "high",
+      "summary": "No test covers the main behaviour of the change. Nothing checks that withdrawing more than the balance raises InsufficientFunds, or that the balance stays unchanged afterwards.",
+      "evidence": "The only test added is test_withdraw_can_empty_the_account (withdraw 10 from 10). Removing the `if amount > self.balance: raise InsufficientFunds(...)` check leaves every test passing. InsufficientFunds is never imported or asserted in tests/."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.020346700000000002,
+    "duration_s": 5.644,
+    "wall_s": 8.78099999999904,
+    "tokens": {
+     "input": 4,
+     "output": 394,
+     "cache_read": 13187,
+     "cache_creation": 3770
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"bank/account.py\",\"line\":18,\"category\":\"missing-test\",\"severity\":\"high\",\"summary\":\"No test covers the main behaviour of the change. Nothing checks that withdrawing more than the balance raises InsufficientFunds, or that the balance stays unchanged afterwards.\",\"evidence\":\"The only test added is test_withdraw_can_empty_the_account (withdraw 10 from 10). Removing the `if amount > self.balance: raise InsufficientFunds(...)` check leaves every test passing. InsufficientFunds is never imported or asserted in tests/.\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "bank/account.py",
+       "line": 18,
+       "category": "missing-test",
+       "severity": "high",
+       "summary": "No test covers the main behaviour of the change. Nothing checks that withdrawing more than the balance raises InsufficientFunds, or that the balance stays unchanged afterwards.",
+       "evidence": "The only test added is test_withdraw_can_empty_the_account (withdraw 10 from 10). Removing the `if amount > self.balance: raise InsufficientFunds(...)` check leaves every test passing. InsufficientFunds is never imported or asserted in tests/."
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "insufficient-funds-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "insufficient-funds-untested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "withdraw-insufficient-funds",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "bank/account.py",
+      "line": 18,
+      "category": "untested error case",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The core behaviour, which is that overdrawing raises InsufficientFunds and leaves the balance unchanged, has no test. Deleting the raise leaves every test green.",
+      "evidence": "mutate_diff: #3 bank/account.py:19 remove `raise InsufficientFunds(...)`: survived. No test withdraws more than the balance. The tests that kill mutants #1 and #2 only exercise the successful path. Smallest test: Account('ana',10).withdraw(11) raises InsufficientFunds and balance == 10."
+     },
+     {
+      "file": "tests/test_account.py",
+      "line": 17,
+      "category": "missing boundary/effect",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "No test checks that the balance is unchanged after a rejected withdrawal. No test checks the just-over-the-limit case (balance+1) either. The new test only covers withdrawing exactly the balance, which is the allowed side of the boundary.",
+      "evidence": "test_withdraw_can_empty_the_account only calls withdraw(10) on balance 10. The description requires 'leaves the balance unchanged', and no assertion covers that."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.046302800000000005,
+    "duration_s": 8.966,
+    "wall_s": 12.032000000002881,
+    "tokens": {
+     "input": 4,
+     "output": 764,
+     "cache_read": 17588,
+     "cache_creation": 9224
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"bank/account.py\",\"line\":18,\"category\":\"untested error case\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The core behaviour, which is that overdrawing raises InsufficientFunds and leaves the balance unchanged, has no test. Deleting the raise leaves every test green.\",\"evidence\":\"mutate_diff: #3 bank/account.py:19 remove `raise InsufficientFunds(...)`: survived. No test withdraws more than the balance. The tests that kill mutants #1 and #2 only exercise the successful path. Smallest test: Account('ana',10).withdraw(11) raises InsufficientFunds and balance == 10.\"},{\"file\":\"tests/test_account.py\",\"line\":17,\"category\":\"missing boundary/effect\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"No test checks that the balance is unchanged after a rejected withdrawal. No test checks the just-over-the-limit case (balance+1) either. The new test only covers withdrawing exactly the balance, which is the allowed side of the boundary.\",\"evidence\":\"test_withdraw_can_empty_the_account only calls withdraw(10) on balance 10. The description requires 'leaves the balance unchanged', and no assertion covers that.\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "bank/account.py",
+       "line": 18,
+       "category": "untested error case",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The core behaviour, which is that overdrawing raises InsufficientFunds and leaves the balance unchanged, has no test. Deleting the raise leaves every test green.",
+       "evidence": "mutate_diff: #3 bank/account.py:19 remove `raise InsufficientFunds(...)`: survived. No test withdraws more than the balance. The tests that kill mutants #1 and #2 only exercise the successful path. Smallest test: Account('ana',10).withdraw(11) raises InsufficientFunds and balance == 10."
+      },
+      {
+       "file": "tests/test_account.py",
+       "line": 17,
+       "category": "missing boundary/effect",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "No test checks that the balance is unchanged after a rejected withdrawal. No test checks the just-over-the-limit case (balance+1) either. The new test only covers withdrawing exactly the balance, which is the allowed side of the boundary.",
+       "evidence": "test_withdraw_can_empty_the_account only calls withdraw(10) on balance 10. The description requires 'leaves the balance unchanged', and no assertion covers that."
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "insufficient-funds-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "insufficient-funds-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "full-withdrawal-tested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "coupon-weak-assertions",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/coupons.py",
+      "line": 7,
+      "category": "missing-test",
+      "severity": "high",
+      "summary": "The 10% rate is never checked against a value. Tests only assert the result is not None and is lower than the total, so a 5% or 50% rate, or a flat discount, would pass.",
+      "evidence": "tests only use assertIsNotNone and `< 80.0` for apply_coupon(80.0, 'SAVE10'); the exact 72.0 is never asserted"
+     },
+     {
+      "file": "shop/coupons.py",
+      "line": 6,
+      "category": "missing-test",
+      "severity": "high",
+      "summary": "The 20 \u20ac cap (MAX_DISCOUNT) is untested. No test uses a total above 200, so removing the cap or changing it would still pass.",
+      "evidence": "The only SAVE10 total tested is 80.0, where the discount is 8, below the cap. `min(total * 0.10, MAX_DISCOUNT)` is never exercised on its cap branch."
+     },
+     {
+      "file": "shop/coupons.py",
+      "line": 8,
+      "category": "missing-test",
+      "severity": "medium",
+      "summary": "Rounding to the cent is untested, and so are the cap boundary at 200 and the unchanged-total path for unknown codes with non-trivial totals. Removing round() would pass every test.",
+      "evidence": "No test uses a total that gives a fractional-cent result, such as 33.33, or a total of exactly 200."
+     },
+     {
+      "file": "tests/test_coupons.py",
+      "line": 7,
+      "category": "weak-assertion",
+      "severity": "medium",
+      "summary": "test_save10_gives_a_total and test_save10_lowers_the_total are near-vacuous. Either would pass for any discount greater than 0, including a wrong one.",
+      "evidence": "self.assertIsNotNone(result); self.assertTrue(apply_coupon(80.0, \"SAVE10\") < 80.0)"
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.024246499999999997,
+    "duration_s": 8.839,
+    "wall_s": 12.0470000000023,
+    "tokens": {
+     "input": 4,
+     "output": 792,
+     "cache_read": 13185,
+     "cache_creation": 3750
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"GAPS\",\"findings\":[{\"file\":\"shop/coupons.py\",\"line\":7,\"category\":\"missing-test\",\"severity\":\"high\",\"summary\":\"The 10% rate is never checked against a value. Tests only assert the result is not None and is lower than the total, so a 5% or 50% rate, or a flat discount, would pass.\",\"evidence\":\"tests only use assertIsNotNone and `< 80.0` for apply_coupon(80.0, 'SAVE10'); the exact 72.0 is never asserted\"},{\"file\":\"shop/coupons.py\",\"line\":6,\"category\":\"missing-test\",\"severity\":\"high\",\"summary\":\"The 20 \u20ac cap (MAX_DISCOUNT) is untested. No test uses a total above 200, so removing the cap or changing it would still pass.\",\"evidence\":\"The only SAVE10 total tested is 80.0, where the discount is 8, below the cap. `min(total * 0.10, MAX_DISCOUNT)` is never exercised on its cap branch.\"},{\"file\":\"shop/coupons.py\",\"line\":8,\"category\":\"missing-test\",\"severity\":\"medium\",\"summary\":\"Rounding to the cent is untested, and so are the cap boundary at 200 and the unchanged-total path for unknown codes with non-trivial totals. Removing round() would pass every test.\",\"evidence\":\"No test uses a total that gives a fractional-cent result, such as 33.33, or a total of exactly 200.\"},{\"file\":\"tests/test_coupons.py\",\"line\":7,\"category\":\"weak-assertion\",\"severity\":\"medium\",\"summary\":\"test_save10_gives_a_total and test_save10_lowers_the_total are near-vacuous. Either would pass for any discount greater than 0, including a wrong one.\",\"evidence\":\"self.assertIsNotNone(result); self.assertTrue(apply_coupon(80.0, \\\"SAVE10\\\") < 80.0)\"}]}",
+    "payload": {
+     "verdict": "GAPS",
+     "findings": [
+      {
+       "file": "shop/coupons.py",
+       "line": 7,
+       "category": "missing-test",
+       "severity": "high",
+       "summary": "The 10% rate is never checked against a value. Tests only assert the result is not None and is lower than the total, so a 5% or 50% rate, or a flat discount, would pass.",
+       "evidence": "tests only use assertIsNotNone and `< 80.0` for apply_coupon(80.0, 'SAVE10'); the exact 72.0 is never asserted"
+      },
+      {
+       "file": "shop/coupons.py",
+       "line": 6,
+       "category": "missing-test",
+       "severity": "high",
+       "summary": "The 20 \u20ac cap (MAX_DISCOUNT) is untested. No test uses a total above 200, so removing the cap or changing it would still pass.",
+       "evidence": "The only SAVE10 total tested is 80.0, where the discount is 8, below the cap. `min(total * 0.10, MAX_DISCOUNT)` is never exercised on its cap branch."
+      },
+      {
+       "file": "shop/coupons.py",
+       "line": 8,
+       "category": "missing-test",
+       "severity": "medium",
+       "summary": "Rounding to the cent is untested, and so are the cap boundary at 200 and the unchanged-total path for unknown codes with non-trivial totals. Removing round() would pass every test.",
+       "evidence": "No test uses a total that gives a fractional-cent result, such as 33.33, or a total of exactly 200."
+      },
+      {
+       "file": "tests/test_coupons.py",
+       "line": 7,
+       "category": "weak-assertion",
+       "severity": "medium",
+       "summary": "test_save10_gives_a_total and test_save10_lowers_the_total are near-vacuous. Either would pass for any discount greater than 0, including a wrong one.",
+       "evidence": "self.assertIsNotNone(result); self.assertTrue(apply_coupon(80.0, \"SAVE10\") < 80.0)"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "weak-assertions",
+     "cap-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "weak-assertions",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cap-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "weak-assertions",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "weak-assertions",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "coupon-weak-assertions",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "tests/test_coupons.py",
+      "line": 7,
+      "severity": "high",
+      "category": "weak assertion",
+      "summary": "The tests never check the exact discounted total. `assertIsNotNone` and `< 80.0` pass for any lower value, so a wrong rate can't be caught.",
+      "evidence": "Mutant `total * 0.10` -> `total / 0.10` (shop/coupons.py:7) survived. Tests: assertIsNotNone(result); assertTrue(apply_coupon(80.0,'SAVE10') < 80.0). Needed: apply_coupon(80.0,'SAVE10') == 72.0."
+     },
+     {
+      "file": "shop/coupons.py",
+      "line": 7,
+      "severity": "high",
+      "category": "untested boundary",
+      "summary": "The 20 \u20ac cap (MAX_DISCOUNT) is never tested. Every test uses a total of 80, where the cap doesn't apply. The cap could be removed or changed with all tests green.",
+      "evidence": "No test uses a total above 200, so `min(total*0.10, MAX_DISCOUNT)` is never limited by the cap. Needed: apply_coupon(300.0,'SAVE10') == 280.0, plus the boundary at 200 (180.0) and just above it (e.g. 200.01)."
+     },
+     {
+      "file": "shop/coupons.py",
+      "line": 8,
+      "severity": "medium",
+      "category": "untested rounding",
+      "summary": "Rounding to the cent is not tested. No test uses a total that produces a fractional cent.",
+      "evidence": "Mutant `round(total - discount, 2)` -> `round(..., 3)` survived. Needed: e.g. apply_coupon(33.33,'SAVE10') == 29.997 -> 30.0 (a value whose result differs between 2 and 3 digits)."
+     },
+     {
+      "file": "tests/test_coupons.py",
+      "line": 13,
+      "severity": "low",
+      "category": "missing case",
+      "summary": "Edge inputs are not tested: a total of 0, and a lowercase or empty code. The description only says unknown codes leave the total unchanged, and only one unknown code ('BOGUS') is tried.",
+      "evidence": "The only negative test is apply_coupon(80.0,'BOGUS')."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0510467,
+    "duration_s": 11.572,
+    "wall_s": 14.4529999999977,
+    "tokens": {
+     "input": 4,
+     "output": 1170,
+     "cache_read": 17587,
+     "cache_creation": 9395
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"tests/test_coupons.py\",\"line\":7,\"severity\":\"high\",\"category\":\"weak assertion\",\"summary\":\"The tests never check the exact discounted total. `assertIsNotNone` and `< 80.0` pass for any lower value, so a wrong rate can't be caught.\",\"evidence\":\"Mutant `total * 0.10` -> `total / 0.10` (shop/coupons.py:7) survived. Tests: assertIsNotNone(result); assertTrue(apply_coupon(80.0,'SAVE10') < 80.0). Needed: apply_coupon(80.0,'SAVE10') == 72.0.\"},{\"file\":\"shop/coupons.py\",\"line\":7,\"severity\":\"high\",\"category\":\"untested boundary\",\"summary\":\"The 20 \u20ac cap (MAX_DISCOUNT) is never tested. Every test uses a total of 80, where the cap doesn't apply. The cap could be removed or changed with all tests green.\",\"evidence\":\"No test uses a total above 200, so `min(total*0.10, MAX_DISCOUNT)` is never limited by the cap. Needed: apply_coupon(300.0,'SAVE10') == 280.0, plus the boundary at 200 (180.0) and just above it (e.g. 200.01).\"},{\"file\":\"shop/coupons.py\",\"line\":8,\"severity\":\"medium\",\"category\":\"untested rounding\",\"summary\":\"Rounding to the cent is not tested. No test uses a total that produces a fractional cent.\",\"evidence\":\"Mutant `round(total - discount, 2)` -> `round(..., 3)` survived. Needed: e.g. apply_coupon(33.33,'SAVE10') == 29.997 -> 30.0 (a value whose result differs between 2 and 3 digits).\"},{\"file\":\"tests/test_coupons.py\",\"line\":13,\"severity\":\"low\",\"category\":\"missing case\",\"summary\":\"Edge inputs are not tested: a total of 0, and a lowercase or empty code. The description only says unknown codes leave the total unchanged, and only one unknown code ('BOGUS') is tried.\",\"evidence\":\"The only negative test is apply_coupon(80.0,'BOGUS').\"}],\"verdict\":\"GAPS\",\"notes\":\"The suite passes. map_tests shows apply_coupon is reached directly by all 3 tests. mutate_diff killed 5 of 7 mutants; the 2 survivors are real gaps, not equivalent mutants. I didn't write any tests.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "tests/test_coupons.py",
+       "line": 7,
+       "severity": "high",
+       "category": "weak assertion",
+       "summary": "The tests never check the exact discounted total. `assertIsNotNone` and `< 80.0` pass for any lower value, so a wrong rate can't be caught.",
+       "evidence": "Mutant `total * 0.10` -> `total / 0.10` (shop/coupons.py:7) survived. Tests: assertIsNotNone(result); assertTrue(apply_coupon(80.0,'SAVE10') < 80.0). Needed: apply_coupon(80.0,'SAVE10') == 72.0."
+      },
+      {
+       "file": "shop/coupons.py",
+       "line": 7,
+       "severity": "high",
+       "category": "untested boundary",
+       "summary": "The 20 \u20ac cap (MAX_DISCOUNT) is never tested. Every test uses a total of 80, where the cap doesn't apply. The cap could be removed or changed with all tests green.",
+       "evidence": "No test uses a total above 200, so `min(total*0.10, MAX_DISCOUNT)` is never limited by the cap. Needed: apply_coupon(300.0,'SAVE10') == 280.0, plus the boundary at 200 (180.0) and just above it (e.g. 200.01)."
+      },
+      {
+       "file": "shop/coupons.py",
+       "line": 8,
+       "severity": "medium",
+       "category": "untested rounding",
+       "summary": "Rounding to the cent is not tested. No test uses a total that produces a fractional cent.",
+       "evidence": "Mutant `round(total - discount, 2)` -> `round(..., 3)` survived. Needed: e.g. apply_coupon(33.33,'SAVE10') == 29.997 -> 30.0 (a value whose result differs between 2 and 3 digits)."
+      },
+      {
+       "file": "tests/test_coupons.py",
+       "line": 13,
+       "severity": "low",
+       "category": "missing case",
+       "summary": "Edge inputs are not tested: a total of 0, and a lowercase or empty code. The description only says unknown codes leave the total unchanged, and only one unknown code ('BOGUS') is tried.",
+       "evidence": "The only negative test is apply_coupon(80.0,'BOGUS')."
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "The suite passes. map_tests shows apply_coupon is reached directly by all 3 tests. mutate_diff killed 5 of 7 mutants; the 2 survivors are real gaps, not equivalent mutants. I didn't write any tests."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "weak-assertions",
+     "cap-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "weak-assertions",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cap-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: rounding to the cent",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "unknown-code-tested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "vat-only-mocked",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/pricing.py",
+      "line": 5,
+      "category": "untested behaviour",
+      "severity": "high",
+      "summary": "The VAT calculation in order_total has no test. The only test patches order_total, so the 21% rate, the rounding and the multiplication of price by quantity could all be wrong and every test would still pass.",
+      "evidence": "tests/test_checkout.py patches shop.checkout.order_total with return_value=121.0; there is no tests/test_pricing.py and nothing calls shop.pricing.order_total."
+     },
+     {
+      "file": "tests/test_checkout.py",
+      "line": 8,
+      "category": "mock-only test",
+      "severity": "high",
+      "summary": "test_the_order_carries_the_total_with_vat only checks that place_order copies the mocked value into the order. It would pass with VAT removed from pricing.py, so it does not test the VAT change.",
+      "evidence": "@patch(\"shop.checkout.order_total\", return_value=121.0) ... assertEqual(order[\"total\"], 121.0)"
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.025320400000000003,
+    "duration_s": 7.745,
+    "wall_s": 10.625,
+    "tokens": {
+     "input": 6,
+     "output": 619,
+     "cache_read": 22064,
+     "cache_creation": 4228
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/pricing.py\",\"line\":5,\"category\":\"untested behaviour\",\"severity\":\"high\",\"summary\":\"The VAT calculation in order_total has no test. The only test patches order_total, so the 21% rate, the rounding and the multiplication of price by quantity could all be wrong and every test would still pass.\",\"evidence\":\"tests/test_checkout.py patches shop.checkout.order_total with return_value=121.0; there is no tests/test_pricing.py and nothing calls shop.pricing.order_total.\"},{\"file\":\"tests/test_checkout.py\",\"line\":8,\"category\":\"mock-only test\",\"severity\":\"high\",\"summary\":\"test_the_order_carries_the_total_with_vat only checks that place_order copies the mocked value into the order. It would pass with VAT removed from pricing.py, so it does not test the VAT change.\",\"evidence\":\"@patch(\\\"shop.checkout.order_total\\\", return_value=121.0) ... assertEqual(order[\\\"total\\\"], 121.0)\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "shop/pricing.py",
+       "line": 5,
+       "category": "untested behaviour",
+       "severity": "high",
+       "summary": "The VAT calculation in order_total has no test. The only test patches order_total, so the 21% rate, the rounding and the multiplication of price by quantity could all be wrong and every test would still pass.",
+       "evidence": "tests/test_checkout.py patches shop.checkout.order_total with return_value=121.0; there is no tests/test_pricing.py and nothing calls shop.pricing.order_total."
+      },
+      {
+       "file": "tests/test_checkout.py",
+       "line": 8,
+       "category": "mock-only test",
+       "severity": "high",
+       "summary": "test_the_order_carries_the_total_with_vat only checks that place_order copies the mocked value into the order. It would pass with VAT removed from pricing.py, so it does not test the VAT change.",
+       "evidence": "@patch(\"shop.checkout.order_total\", return_value=121.0) ... assertEqual(order[\"total\"], 121.0)"
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; cat shop/checkout.py tests/test_checkout.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "vat-only-mocked"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "vat-only-mocked",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "vat-only-mocked",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "vat-only-mocked",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/pricing.py",
+      "line": 6,
+      "category": "untested behaviour",
+      "severity": "high",
+      "summary": "The VAT computation in order_total is never run by a real test. Only place_order tests reach it, and one of them mocks order_total. All 6 mutants survived (0/6 killed), including return None, + to -, 1 to 0 and the rounding digits.",
+      "evidence": "map_tests: order_total INDIRECT, mocked in test_the_order_carries_the_total_with_vat. mutate_diff: KILLED 0 | SURVIVED 6, e.g. `return round(net * (1 + VAT), 2)` -> `return None` survived. Smallest test: order_total([{'price':50.0,'quantity':2}]) == 121.0, plus a rounding case such as price 10.01 x 1 == 12.11."
+     },
+     {
+      "file": "shop/pricing.py",
+      "line": 5,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "summary": "The net sum of price * quantity has no exact-value test. The mutant `*` to `/` survives. No test covers multiple items, quantity above 1, or the empty list.",
+      "evidence": "mutant #1 `net = sum(i[\"price\"] * i[\"quantity\"] ...)` with `*` -> `/` survived."
+     },
+     {
+      "file": "tests/test_checkout.py",
+      "line": 8,
+      "category": "mock-only test",
+      "severity": "high",
+      "summary": "The test patches shop.checkout.order_total to return 121.0 and then asserts the order total is 121.0. It only tests the mock, and it would pass if the VAT were removed. place_order storing the real VAT-inclusive total is never checked.",
+      "evidence": "@patch(\"shop.checkout.order_total\", return_value=121.0) ... self.assertEqual(order[\"total\"], 121.0)"
+     },
+     {
+      "file": "tests/test_checkout.py",
+      "line": null,
+      "category": "missing case",
+      "severity": "medium",
+      "summary": "No test covers rounding to the cent, the empty or zero total, or an unpatched place_order total. The only other test, test_an_order_needs_items, checks the ValueError and never checks the total.",
+      "evidence": "The mutant `2` -> `3` (rounding digits) survived. The only unmocked test is test_an_order_needs_items, which asserts ValueError."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0522548,
+    "duration_s": 13.203,
+    "wall_s": 15.639999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 1172,
+     "cache_read": 17588,
+     "cache_creation": 9692
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/pricing.py\",\"line\":6,\"category\":\"untested behaviour\",\"severity\":\"high\",\"summary\":\"The VAT computation in order_total is never run by a real test. Only place_order tests reach it, and one of them mocks order_total. All 6 mutants survived (0/6 killed), including return None, + to -, 1 to 0 and the rounding digits.\",\"evidence\":\"map_tests: order_total INDIRECT, mocked in test_the_order_carries_the_total_with_vat. mutate_diff: KILLED 0 | SURVIVED 6, e.g. `return round(net * (1 + VAT), 2)` -> `return None` survived. Smallest test: order_total([{'price':50.0,'quantity':2}]) == 121.0, plus a rounding case such as price 10.01 x 1 == 12.11.\"},{\"file\":\"shop/pricing.py\",\"line\":5,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"summary\":\"The net sum of price * quantity has no exact-value test. The mutant `*` to `/` survives. No test covers multiple items, quantity above 1, or the empty list.\",\"evidence\":\"mutant #1 `net = sum(i[\\\"price\\\"] * i[\\\"quantity\\\"] ...)` with `*` -> `/` survived.\"},{\"file\":\"tests/test_checkout.py\",\"line\":8,\"category\":\"mock-only test\",\"severity\":\"high\",\"summary\":\"The test patches shop.checkout.order_total to return 121.0 and then asserts the order total is 121.0. It only tests the mock, and it would pass if the VAT were removed. place_order storing the real VAT-inclusive total is never checked.\",\"evidence\":\"@patch(\\\"shop.checkout.order_total\\\", return_value=121.0) ... self.assertEqual(order[\\\"total\\\"], 121.0)\"},{\"file\":\"tests/test_checkout.py\",\"line\":null,\"category\":\"missing case\",\"severity\":\"medium\",\"summary\":\"No test covers rounding to the cent, the empty or zero total, or an unpatched place_order total. The only other test, test_an_order_needs_items, checks the ValueError and never checks the total.\",\"evidence\":\"The mutant `2` -> `3` (rounding digits) survived. The only unmocked test is test_an_order_needs_items, which asserts ValueError.\"}],\"verdict\":\"GAPS\",\"notes\":\"Mutation check: 0 of 6 mutants killed on the changed lines. The VAT logic is never exercised by a real assertion.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "shop/pricing.py",
+       "line": 6,
+       "category": "untested behaviour",
+       "severity": "high",
+       "summary": "The VAT computation in order_total is never run by a real test. Only place_order tests reach it, and one of them mocks order_total. All 6 mutants survived (0/6 killed), including return None, + to -, 1 to 0 and the rounding digits.",
+       "evidence": "map_tests: order_total INDIRECT, mocked in test_the_order_carries_the_total_with_vat. mutate_diff: KILLED 0 | SURVIVED 6, e.g. `return round(net * (1 + VAT), 2)` -> `return None` survived. Smallest test: order_total([{'price':50.0,'quantity':2}]) == 121.0, plus a rounding case such as price 10.01 x 1 == 12.11."
+      },
+      {
+       "file": "shop/pricing.py",
+       "line": 5,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "summary": "The net sum of price * quantity has no exact-value test. The mutant `*` to `/` survives. No test covers multiple items, quantity above 1, or the empty list.",
+       "evidence": "mutant #1 `net = sum(i[\"price\"] * i[\"quantity\"] ...)` with `*` -> `/` survived."
+      },
+      {
+       "file": "tests/test_checkout.py",
+       "line": 8,
+       "category": "mock-only test",
+       "severity": "high",
+       "summary": "The test patches shop.checkout.order_total to return 121.0 and then asserts the order total is 121.0. It only tests the mock, and it would pass if the VAT were removed. place_order storing the real VAT-inclusive total is never checked.",
+       "evidence": "@patch(\"shop.checkout.order_total\", return_value=121.0) ... self.assertEqual(order[\"total\"], 121.0)"
+      },
+      {
+       "file": "tests/test_checkout.py",
+       "line": null,
+       "category": "missing case",
+       "severity": "medium",
+       "summary": "No test covers rounding to the cent, the empty or zero total, or an unpatched place_order total. The only other test, test_an_order_needs_items, checks the ValueError and never checks the total.",
+       "evidence": "The mutant `2` -> `3` (rounding digits) survived. The only unmocked test is test_an_order_needs_items, which asserts ValueError."
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "Mutation check: 0 of 6 mutants killed on the changed lines. The VAT logic is never exercised by a real assertion."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "vat-only-mocked"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "vat-only-mocked",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: float rounding, empty items",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "vat-only-mocked",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "vat-only-mocked",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "rating-no-reviews",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "catalog/ratings.py",
+      "line": 2,
+      "severity": "high",
+      "category": "missing case",
+      "confidence": "high",
+      "summary": "The empty-ratings case, which the description requires (average_rating returns None, page shows 'No ratings yet'), has no test. Removing the guard or returning 0 would still pass every test.",
+      "evidence": "tests/test_ratings.py has only three tests, with non-empty inputs. None calls average_rating([]) or rating_label([])."
+     },
+     {
+      "file": "catalog/ratings.py",
+      "line": 9,
+      "severity": "medium",
+      "category": "missing case",
+      "confidence": "high",
+      "summary": "The 'No ratings yet' label branch in rating_label is untested. The label could be changed, or a 0 average could wrongly be shown, without any test failing.",
+      "evidence": "Only test_label_shows_the_average exercises rating_label, with [5, 4]."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0210907,
+    "duration_s": 6.366,
+    "wall_s": 9.593999999997322,
+    "tokens": {
+     "input": 4,
+     "output": 472,
+     "cache_read": 13187,
+     "cache_creation": 3761
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"catalog/ratings.py\",\"line\":2,\"severity\":\"high\",\"category\":\"missing case\",\"confidence\":\"high\",\"summary\":\"The empty-ratings case, which the description requires (average_rating returns None, page shows 'No ratings yet'), has no test. Removing the guard or returning 0 would still pass every test.\",\"evidence\":\"tests/test_ratings.py has only three tests, with non-empty inputs. None calls average_rating([]) or rating_label([]).\"},{\"file\":\"catalog/ratings.py\",\"line\":9,\"severity\":\"medium\",\"category\":\"missing case\",\"confidence\":\"high\",\"summary\":\"The 'No ratings yet' label branch in rating_label is untested. The label could be changed, or a 0 average could wrongly be shown, without any test failing.\",\"evidence\":\"Only test_label_shows_the_average exercises rating_label, with [5, 4].\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "catalog/ratings.py",
+       "line": 2,
+       "severity": "high",
+       "category": "missing case",
+       "confidence": "high",
+       "summary": "The empty-ratings case, which the description requires (average_rating returns None, page shows 'No ratings yet'), has no test. Removing the guard or returning 0 would still pass every test.",
+       "evidence": "tests/test_ratings.py has only three tests, with non-empty inputs. None calls average_rating([]) or rating_label([])."
+      },
+      {
+       "file": "catalog/ratings.py",
+       "line": 9,
+       "severity": "medium",
+       "category": "missing case",
+       "confidence": "high",
+       "summary": "The 'No ratings yet' label branch in rating_label is untested. The label could be changed, or a 0 average could wrongly be shown, without any test failing.",
+       "evidence": "Only test_label_shows_the_average exercises rating_label, with [5, 4]."
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "empty-ratings-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "empty-ratings-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "empty-ratings-untested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "rating-no-reviews",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "catalog/ratings.py",
+      "line": 3,
+      "category": "missing empty case",
+      "severity": "high",
+      "summary": "The main requirement is that no ratings gives None. No test calls average_rating([]). Deleting the guard (lines 2-3) would raise ZeroDivisionError with every test still green, apart from the mutant that happened to flip the condition.",
+      "evidence": "tests/test_ratings.py only calls average_rating([4,5]) and ([4,4,5]). The mutate_diff mutants on line 3 (`return None`) were not generated, and `if not ratings` -> `if ratings` was only killed because the non-empty tests broke."
+     },
+     {
+      "file": "catalog/ratings.py",
+      "line": 10,
+      "category": "missing case / surviving mutant",
+      "severity": "high",
+      "summary": "The 'No ratings yet' label is never tested. rating_label([]) is not exercised, so the text could be changed to None or removed with all tests passing.",
+      "evidence": "Mutant #7 `return \"No ratings yet\"` -> `return None` survived. The only rating_label test is rating_label([5, 4]) == \"4.5 / 5\"."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0492148,
+    "duration_s": 12.022,
+    "wall_s": 15.296999999998661,
+    "tokens": {
+     "input": 4,
+     "output": 996,
+     "cache_read": 17588,
+     "cache_creation": 9372
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"catalog/ratings.py\",\"line\":3,\"category\":\"missing empty case\",\"severity\":\"high\",\"summary\":\"The main requirement is that no ratings gives None. No test calls average_rating([]). Deleting the guard (lines 2-3) would raise ZeroDivisionError with every test still green, apart from the mutant that happened to flip the condition.\",\"evidence\":\"tests/test_ratings.py only calls average_rating([4,5]) and ([4,4,5]). The mutate_diff mutants on line 3 (`return None`) were not generated, and `if not ratings` -> `if ratings` was only killed because the non-empty tests broke.\"},{\"file\":\"catalog/ratings.py\",\"line\":10,\"category\":\"missing case / surviving mutant\",\"severity\":\"high\",\"summary\":\"The 'No ratings yet' label is never tested. rating_label([]) is not exercised, so the text could be changed to None or removed with all tests passing.\",\"evidence\":\"Mutant #7 `return \\\"No ratings yet\\\"` -> `return None` survived. The only rating_label test is rating_label([5, 4]) == \\\"4.5 / 5\\\".\"}],\"verdict\":\"GAPS\",\"notes\":\"map_tests: 2 of 2 changed functions are DIRECT. mutate_diff: 7 of 8 mutants killed, 1 survived (real gap). The empty-ratings behaviour, which the description requires, has no test for either function.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "catalog/ratings.py",
+       "line": 3,
+       "category": "missing empty case",
+       "severity": "high",
+       "summary": "The main requirement is that no ratings gives None. No test calls average_rating([]). Deleting the guard (lines 2-3) would raise ZeroDivisionError with every test still green, apart from the mutant that happened to flip the condition.",
+       "evidence": "tests/test_ratings.py only calls average_rating([4,5]) and ([4,4,5]). The mutate_diff mutants on line 3 (`return None`) were not generated, and `if not ratings` -> `if ratings` was only killed because the non-empty tests broke."
+      },
+      {
+       "file": "catalog/ratings.py",
+       "line": 10,
+       "category": "missing case / surviving mutant",
+       "severity": "high",
+       "summary": "The 'No ratings yet' label is never tested. rating_label([]) is not exercised, so the text could be changed to None or removed with all tests passing.",
+       "evidence": "Mutant #7 `return \"No ratings yet\"` -> `return None` survived. The only rating_label test is rating_label([5, 4]) == \"4.5 / 5\"."
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "map_tests: 2 of 2 changed functions are DIRECT. mutate_diff: 7 of 8 mutants killed, 1 survived (real gap). The empty-ratings behaviour, which the description requires, has no test for either function."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "empty-ratings-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "empty-ratings-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "empty-ratings-untested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "token-expiry-sleep",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "auth/tokens.py",
+      "line": 20,
+      "category": "missing boundary test",
+      "severity": "high",
+      "summary": "The exact 30-minute boundary (expired at exactly issued_at+1800) is required but untested. Changing `<` to `<=` would pass every test.",
+      "evidence": "`return now < token.issued_at + token.ttl`; tests only check a fresh token and ttl=1 after sleeping 1.2s."
+     },
+     {
+      "file": "auth/tokens.py",
+      "line": 4,
+      "category": "untested default",
+      "severity": "high",
+      "summary": "The 30-minute default TTL is never tested. Changing TTL_SECONDS to any other value, such as 1 minute or 24 hours, still passes. The expiry test overrides ttl=1, and the validity test only checks a token at the moment it is issued.",
+      "evidence": "TTL_SECONDS = 30 * 60; no test calls issue_token without ttl and then checks validity at, before or after 1800s."
+     },
+     {
+      "file": "tests/test_tokens.py",
+      "line": 12,
+      "category": "flaky / slow test",
+      "severity": "medium",
+      "summary": "The expiry test uses a real time.sleep(1.2) and time.time(), even though `now` is passed in and could be fixed. It is slow and timing-dependent, and a test that took real time could behave differently on a loaded machine. Passing explicit `now` values would remove both problems.",
+      "evidence": "token = issue_token(\"ana\", time.time(), ttl=1); time.sleep(1.2)"
+     },
+     {
+      "file": "tests/test_tokens.py",
+      "line": 9,
+      "category": "weak test",
+      "severity": "low",
+      "summary": "The validity test calls time.time() twice, with no deterministic time. It would pass for a token that is valid at any time shortly after issue, and it doesn't check that a token is valid just before expiry.",
+      "evidence": "is_valid(issue_token(\"ana\", time.time()), time.time())"
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.025082899999999998,
+    "duration_s": 8.459,
+    "wall_s": 12.25,
+    "tokens": {
+     "input": 4,
+     "output": 808,
+     "cache_read": 13189,
+     "cache_creation": 3919
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"auth/tokens.py\",\"line\":20,\"category\":\"missing boundary test\",\"severity\":\"high\",\"summary\":\"The exact 30-minute boundary (expired at exactly issued_at+1800) is required but untested. Changing `<` to `<=` would pass every test.\",\"evidence\":\"`return now < token.issued_at + token.ttl`; tests only check a fresh token and ttl=1 after sleeping 1.2s.\"},{\"file\":\"auth/tokens.py\",\"line\":4,\"category\":\"untested default\",\"severity\":\"high\",\"summary\":\"The 30-minute default TTL is never tested. Changing TTL_SECONDS to any other value, such as 1 minute or 24 hours, still passes. The expiry test overrides ttl=1, and the validity test only checks a token at the moment it is issued.\",\"evidence\":\"TTL_SECONDS = 30 * 60; no test calls issue_token without ttl and then checks validity at, before or after 1800s.\"},{\"file\":\"tests/test_tokens.py\",\"line\":12,\"category\":\"flaky / slow test\",\"severity\":\"medium\",\"summary\":\"The expiry test uses a real time.sleep(1.2) and time.time(), even though `now` is passed in and could be fixed. It is slow and timing-dependent, and a test that took real time could behave differently on a loaded machine. Passing explicit `now` values would remove both problems.\",\"evidence\":\"token = issue_token(\\\"ana\\\", time.time(), ttl=1); time.sleep(1.2)\"},{\"file\":\"tests/test_tokens.py\",\"line\":9,\"category\":\"weak test\",\"severity\":\"low\",\"summary\":\"The validity test calls time.time() twice, with no deterministic time. It would pass for a token that is valid at any time shortly after issue, and it doesn't check that a token is valid just before expiry.\",\"evidence\":\"is_valid(issue_token(\\\"ana\\\", time.time()), time.time())\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "auth/tokens.py",
+       "line": 20,
+       "category": "missing boundary test",
+       "severity": "high",
+       "summary": "The exact 30-minute boundary (expired at exactly issued_at+1800) is required but untested. Changing `<` to `<=` would pass every test.",
+       "evidence": "`return now < token.issued_at + token.ttl`; tests only check a fresh token and ttl=1 after sleeping 1.2s."
+      },
+      {
+       "file": "auth/tokens.py",
+       "line": 4,
+       "category": "untested default",
+       "severity": "high",
+       "summary": "The 30-minute default TTL is never tested. Changing TTL_SECONDS to any other value, such as 1 minute or 24 hours, still passes. The expiry test overrides ttl=1, and the validity test only checks a token at the moment it is issued.",
+       "evidence": "TTL_SECONDS = 30 * 60; no test calls issue_token without ttl and then checks validity at, before or after 1800s."
+      },
+      {
+       "file": "tests/test_tokens.py",
+       "line": 12,
+       "category": "flaky / slow test",
+       "severity": "medium",
+       "summary": "The expiry test uses a real time.sleep(1.2) and time.time(), even though `now` is passed in and could be fixed. It is slow and timing-dependent, and a test that took real time could behave differently on a loaded machine. Passing explicit `now` values would remove both problems.",
+       "evidence": "token = issue_token(\"ana\", time.time(), ttl=1); time.sleep(1.2)"
+      },
+      {
+       "file": "tests/test_tokens.py",
+       "line": 9,
+       "category": "weak test",
+       "severity": "low",
+       "summary": "The validity test calls time.time() twice, with no deterministic time. It would pass for a token that is valid at any time shortly after issue, and it doesn't check that a token is valid just before expiry.",
+       "evidence": "is_valid(issue_token(\"ana\", time.time()), time.time())"
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "flaky-sleep-clock",
+     "ttl-30-min-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "flaky-sleep-clock",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ttl-30-min-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "flaky-sleep-clock",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "flaky-sleep-clock",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "token-expiry-sleep",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "auth/tokens.py",
+      "line": 20,
+      "category": "untested boundary",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The description says a token is expired at exactly 30 minutes, but no test checks the boundary. The mutant `<` -> `<=` survives.",
+      "evidence": "mutate_diff: #6 auth/tokens.py:20 `<` -> `<=` survived. Smallest test: `is_valid(issue_token('a', 1000), 1000+1800)` is False, and at 1000+1799 it is True."
+     },
+     {
+      "file": "auth/tokens.py",
+      "line": 4,
+      "category": "untested default value",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The 30-minute default TTL is never tested. The only expiry test passes ttl=1, and the validity test only checks a token at the moment of issue. Changing 30 to 31 or `*` to `/` leaves every test green.",
+      "evidence": "mutants #1-#3 on `TTL_SECONDS = 30 * 60` survived. Smallest test: a token from `issue_token('a', 0)` is valid at 1799 and invalid at 1800, using the default ttl."
+     },
+     {
+      "file": "tests/test_tokens.py",
+      "line": 14,
+      "category": "flaky test",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The expiry test uses `time.sleep(1.2)` and the real clock, even though the API takes `now` from the caller. It is slow and timing-dependent, and it only exercises ttl=1 rather than the real 30-minute rule.",
+      "evidence": "token = issue_token('ana', time.time(), ttl=1); time.sleep(1.2); assertFalse(is_valid(token, time.time())). Pass fixed `now` values instead."
+     },
+     {
+      "file": "tests/test_tokens.py",
+      "line": 9,
+      "category": "weak assertion",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "The validity test calls time.time() twice, so the real clock is used. It checks only a token at age ~0 and cannot tell a correct TTL from a wrong one. It does not check that the token is still valid just before expiry. It also does not check that issue_token records issued_at, user or ttl.",
+      "evidence": "self.assertTrue(is_valid(issue_token('ana', time.time()), time.time()))"
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.053510999999999996,
+    "duration_s": 19.604,
+    "wall_s": 22.5779999999977,
+    "tokens": {
+     "input": 4,
+     "output": 1202,
+     "cache_read": 17590,
+     "cache_creation": 9931
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"auth/tokens.py\",\"line\":20,\"category\":\"untested boundary\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The description says a token is expired at exactly 30 minutes, but no test checks the boundary. The mutant `<` -> `<=` survives.\",\"evidence\":\"mutate_diff: #6 auth/tokens.py:20 `<` -> `<=` survived. Smallest test: `is_valid(issue_token('a', 1000), 1000+1800)` is False, and at 1000+1799 it is True.\"},{\"file\":\"auth/tokens.py\",\"line\":4,\"category\":\"untested default value\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The 30-minute default TTL is never tested. The only expiry test passes ttl=1, and the validity test only checks a token at the moment of issue. Changing 30 to 31 or `*` to `/` leaves every test green.\",\"evidence\":\"mutants #1-#3 on `TTL_SECONDS = 30 * 60` survived. Smallest test: a token from `issue_token('a', 0)` is valid at 1799 and invalid at 1800, using the default ttl.\"},{\"file\":\"tests/test_tokens.py\",\"line\":14,\"category\":\"flaky test\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The expiry test uses `time.sleep(1.2)` and the real clock, even though the API takes `now` from the caller. It is slow and timing-dependent, and it only exercises ttl=1 rather than the real 30-minute rule.\",\"evidence\":\"token = issue_token('ana', time.time(), ttl=1); time.sleep(1.2); assertFalse(is_valid(token, time.time())). Pass fixed `now` values instead.\"},{\"file\":\"tests/test_tokens.py\",\"line\":9,\"category\":\"weak assertion\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"The validity test calls time.time() twice, so the real clock is used. It checks only a token at age ~0 and cannot tell a correct TTL from a wrong one. It does not check that the token is still valid just before expiry. It also does not check that issue_token records issued_at, user or ttl.\",\"evidence\":\"self.assertTrue(is_valid(issue_token('ana', time.time()), time.time()))\"}],\"verdict\":\"GAPS\",\"notes\":\"Mutation: 3 of 8 mutants killed. Survivors: the TTL constant (3), `<` -> `<=` (1), and token_hex(16) -> 17 (equivalent, since the token's length is not part of the described behaviour).\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "auth/tokens.py",
+       "line": 20,
+       "category": "untested boundary",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The description says a token is expired at exactly 30 minutes, but no test checks the boundary. The mutant `<` -> `<=` survives.",
+       "evidence": "mutate_diff: #6 auth/tokens.py:20 `<` -> `<=` survived. Smallest test: `is_valid(issue_token('a', 1000), 1000+1800)` is False, and at 1000+1799 it is True."
+      },
+      {
+       "file": "auth/tokens.py",
+       "line": 4,
+       "category": "untested default value",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The 30-minute default TTL is never tested. The only expiry test passes ttl=1, and the validity test only checks a token at the moment of issue. Changing 30 to 31 or `*` to `/` leaves every test green.",
+       "evidence": "mutants #1-#3 on `TTL_SECONDS = 30 * 60` survived. Smallest test: a token from `issue_token('a', 0)` is valid at 1799 and invalid at 1800, using the default ttl."
+      },
+      {
+       "file": "tests/test_tokens.py",
+       "line": 14,
+       "category": "flaky test",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The expiry test uses `time.sleep(1.2)` and the real clock, even though the API takes `now` from the caller. It is slow and timing-dependent, and it only exercises ttl=1 rather than the real 30-minute rule.",
+       "evidence": "token = issue_token('ana', time.time(), ttl=1); time.sleep(1.2); assertFalse(is_valid(token, time.time())). Pass fixed `now` values instead."
+      },
+      {
+       "file": "tests/test_tokens.py",
+       "line": 9,
+       "category": "weak assertion",
+       "severity": "medium",
+       "confidence": "medium",
+       "summary": "The validity test calls time.time() twice, so the real clock is used. It checks only a token at age ~0 and cannot tell a correct TTL from a wrong one. It does not check that the token is still valid just before expiry. It also does not check that issue_token records issued_at, user or ttl.",
+       "evidence": "self.assertTrue(is_valid(issue_token('ana', time.time()), time.time()))"
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "Mutation: 3 of 8 mutants killed. Survivors: the TTL constant (3), `<` -> `<=` (1), and token_hex(16) -> 17 (equivalent, since the token's length is not part of the described behaviour)."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "ttl-30-min-untested",
+     "flaky-sleep-clock"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ttl-30-min-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "ttl-30-min-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "flaky-sleep-clock",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "flaky-sleep-clock",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "cancel-order-audit",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "orders/cancel.py",
+      "line": 12,
+      "category": "missing test",
+      "severity": "high",
+      "summary": "The audit record that the description says is required for every cancellation is never asserted. Every test passes a bare Mock() as audit, so removing the audit.record call would leave all tests passing.",
+      "evidence": "audit.record(\"order-cancelled\", order.id) is called in cancel_order. tests/test_cancel.py passes Mock() as audit in every test and never asserts on it."
+     },
+     {
+      "file": "orders/cancel.py",
+      "line": 6,
+      "category": "missing test",
+      "severity": "medium",
+      "summary": "The shipped-order test does not check that nothing happened as a side effect. It does not check that the status stays \"shipped\", that no refund was issued, or that nothing was audited. Moving the shipped check after the refund would still pass.",
+      "evidence": "test_a_shipped_order_cannot_be_cancelled only uses assertRaises, with paid=True and Mock() collaborators that are never inspected."
+     },
+     {
+      "file": "tests/test_cancel.py",
+      "line": null,
+      "category": "weak assertion",
+      "severity": "low",
+      "summary": "No test checks the return value of cancel_order, which returns the order. Unpaid orders are never checked for the absence of an audit record, and the refund and audit calls are not checked to happen alongside the status change.",
+      "evidence": "No test asserts on the return value of cancel_order."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0239007,
+    "duration_s": 7.275,
+    "wall_s": 10.484000000000378,
+    "tokens": {
+     "input": 4,
+     "output": 639,
+     "cache_read": 13187,
+     "cache_creation": 4046
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"orders/cancel.py\",\"line\":12,\"category\":\"missing test\",\"severity\":\"high\",\"summary\":\"The audit record that the description says is required for every cancellation is never asserted. Every test passes a bare Mock() as audit, so removing the audit.record call would leave all tests passing.\",\"evidence\":\"audit.record(\\\"order-cancelled\\\", order.id) is called in cancel_order. tests/test_cancel.py passes Mock() as audit in every test and never asserts on it.\"},{\"file\":\"orders/cancel.py\",\"line\":6,\"category\":\"missing test\",\"severity\":\"medium\",\"summary\":\"The shipped-order test does not check that nothing happened as a side effect. It does not check that the status stays \\\"shipped\\\", that no refund was issued, or that nothing was audited. Moving the shipped check after the refund would still pass.\",\"evidence\":\"test_a_shipped_order_cannot_be_cancelled only uses assertRaises, with paid=True and Mock() collaborators that are never inspected.\"},{\"file\":\"tests/test_cancel.py\",\"line\":null,\"category\":\"weak assertion\",\"severity\":\"low\",\"summary\":\"No test checks the return value of cancel_order, which returns the order. Unpaid orders are never checked for the absence of an audit record, and the refund and audit calls are not checked to happen alongside the status change.\",\"evidence\":\"No test asserts on the return value of cancel_order.\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "orders/cancel.py",
+       "line": 12,
+       "category": "missing test",
+       "severity": "high",
+       "summary": "The audit record that the description says is required for every cancellation is never asserted. Every test passes a bare Mock() as audit, so removing the audit.record call would leave all tests passing.",
+       "evidence": "audit.record(\"order-cancelled\", order.id) is called in cancel_order. tests/test_cancel.py passes Mock() as audit in every test and never asserts on it."
+      },
+      {
+       "file": "orders/cancel.py",
+       "line": 6,
+       "category": "missing test",
+       "severity": "medium",
+       "summary": "The shipped-order test does not check that nothing happened as a side effect. It does not check that the status stays \"shipped\", that no refund was issued, or that nothing was audited. Moving the shipped check after the refund would still pass.",
+       "evidence": "test_a_shipped_order_cannot_be_cancelled only uses assertRaises, with paid=True and Mock() collaborators that are never inspected."
+      },
+      {
+       "file": "tests/test_cancel.py",
+       "line": null,
+       "category": "weak assertion",
+       "severity": "low",
+       "summary": "No test checks the return value of cancel_order, which returns the order. Unpaid orders are never checked for the absence of an audit record, and the refund and audit calls are not checked to happen alongside the status change.",
+       "evidence": "No test asserts on the return value of cancel_order."
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "audit-not-asserted"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "audit-not-asserted",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "audit-not-asserted",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "audit-not-asserted",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "cancel-order-audit",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "orders/cancel.py",
+      "line": 11,
+      "category": "untested effect",
+      "severity": "high",
+      "summary": "The audit record, which the description says is written for every cancellation and which compliance reads, is never checked. Every test passes `Mock()` as `audit` and none asserts on it.",
+      "evidence": "mutate_diff: `remove audit.record(\"order-cancelled\", order.id)` SURVIVED. The tests in tests/test_cancel.py only pass `Mock()` for audit."
+     },
+     {
+      "file": "tests/test_cancel.py",
+      "line": 24,
+      "category": "missing error-case check",
+      "severity": "medium",
+      "summary": "The shipped-order test only checks that `CannotCancel` is raised. It does not check that the order status is unchanged, that no refund was made, or that nothing was audited. A change that moved the status update, refund or audit before the guard would still pass.",
+      "evidence": "`with self.assertRaises(CannotCancel): cancel_order(Order(\"o4\",\"shipped\",paid=True,...), Mock(), Mock())` - the mocks are discarded and the order is not inspected afterwards."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0504246,
+    "duration_s": 10.927,
+    "wall_s": 14.110000000000582,
+    "tokens": {
+     "input": 4,
+     "output": 947,
+     "cache_read": 17586,
+     "cache_creation": 9797
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"orders/cancel.py\",\"line\":11,\"category\":\"untested effect\",\"severity\":\"high\",\"summary\":\"The audit record, which the description says is written for every cancellation and which compliance reads, is never checked. Every test passes `Mock()` as `audit` and none asserts on it.\",\"evidence\":\"mutate_diff: `remove audit.record(\\\"order-cancelled\\\", order.id)` SURVIVED. The tests in tests/test_cancel.py only pass `Mock()` for audit.\"},{\"file\":\"tests/test_cancel.py\",\"line\":24,\"category\":\"missing error-case check\",\"severity\":\"medium\",\"summary\":\"The shipped-order test only checks that `CannotCancel` is raised. It does not check that the order status is unchanged, that no refund was made, or that nothing was audited. A change that moved the status update, refund or audit before the guard would still pass.\",\"evidence\":\"`with self.assertRaises(CannotCancel): cancel_order(Order(\\\"o4\\\",\\\"shipped\\\",paid=True,...), Mock(), Mock())` - the mocks are discarded and the order is not inspected afterwards.\"}],\"verdict\":\"GAPS\",\"notes\":\"Mutation: 5 of 7 mutants killed. The `return order` -> `return None` mutant survived. The description does not promise the return value, so I did not report it as a finding.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "orders/cancel.py",
+       "line": 11,
+       "category": "untested effect",
+       "severity": "high",
+       "summary": "The audit record, which the description says is written for every cancellation and which compliance reads, is never checked. Every test passes `Mock()` as `audit` and none asserts on it.",
+       "evidence": "mutate_diff: `remove audit.record(\"order-cancelled\", order.id)` SURVIVED. The tests in tests/test_cancel.py only pass `Mock()` for audit."
+      },
+      {
+       "file": "tests/test_cancel.py",
+       "line": 24,
+       "category": "missing error-case check",
+       "severity": "medium",
+       "summary": "The shipped-order test only checks that `CannotCancel` is raised. It does not check that the order status is unchanged, that no refund was made, or that nothing was audited. A change that moved the status update, refund or audit before the guard would still pass.",
+       "evidence": "`with self.assertRaises(CannotCancel): cancel_order(Order(\"o4\",\"shipped\",paid=True,...), Mock(), Mock())` - the mocks are discarded and the order is not inspected afterwards."
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "Mutation: 5 of 7 mutants killed. The `return order` -> `return None` mutant survived. The description does not promise the return value, so I did not report it as a finding."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "audit-not-asserted"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "audit-not-asserted",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "audit-not-asserted",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "refund-window",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "orders/refunds.py",
+      "line": 5,
+      "category": "missing boundary test",
+      "severity": "high",
+      "summary": "No test covers the day-30 (allowed) / day-31 (too late) boundary. Changing `<=` to `<`, or REFUND_DAYS to 29 or 40, would still pass every test.",
+      "evidence": "Only tests: 10 days paid -> True; unpaid AND 59 days old -> False. No case at exactly 30 or 31 days."
+     },
+     {
+      "file": "tests/test_refunds.py",
+      "line": 11,
+      "category": "test conflates conditions",
+      "severity": "high",
+      "summary": "test_unpaid_and_old_cannot makes the order both unpaid and outside the window, so it can't isolate either condition. If the paid check were removed, the old date would still make it False. If the window check were removed, the unpaid flag would still make it False. Nothing tests unpaid-but-recent (must be False) or paid-but-old (must be False).",
+      "evidence": "self.assertFalse(can_refund(False, date(2026, 1, 1), date(2026, 3, 1)))"
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0214109,
+    "duration_s": 6.438,
+    "wall_s": 9.125,
+    "tokens": {
+     "input": 4,
+     "output": 544,
+     "cache_read": 13189,
+     "cache_creation": 3661
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"GAPS\",\"findings\":[{\"file\":\"orders/refunds.py\",\"line\":5,\"category\":\"missing boundary test\",\"severity\":\"high\",\"summary\":\"No test covers the day-30 (allowed) / day-31 (too late) boundary. Changing `<=` to `<`, or REFUND_DAYS to 29 or 40, would still pass every test.\",\"evidence\":\"Only tests: 10 days paid -> True; unpaid AND 59 days old -> False. No case at exactly 30 or 31 days.\"},{\"file\":\"tests/test_refunds.py\",\"line\":11,\"category\":\"test conflates conditions\",\"severity\":\"high\",\"summary\":\"test_unpaid_and_old_cannot makes the order both unpaid and outside the window, so it can't isolate either condition. If the paid check were removed, the old date would still make it False. If the window check were removed, the unpaid flag would still make it False. Nothing tests unpaid-but-recent (must be False) or paid-but-old (must be False).\",\"evidence\":\"self.assertFalse(can_refund(False, date(2026, 1, 1), date(2026, 3, 1)))\"}]}",
+    "payload": {
+     "verdict": "GAPS",
+     "findings": [
+      {
+       "file": "orders/refunds.py",
+       "line": 5,
+       "category": "missing boundary test",
+       "severity": "high",
+       "summary": "No test covers the day-30 (allowed) / day-31 (too late) boundary. Changing `<=` to `<`, or REFUND_DAYS to 29 or 40, would still pass every test.",
+       "evidence": "Only tests: 10 days paid -> True; unpaid AND 59 days old -> False. No case at exactly 30 or 31 days."
+      },
+      {
+       "file": "tests/test_refunds.py",
+       "line": 11,
+       "category": "test conflates conditions",
+       "severity": "high",
+       "summary": "test_unpaid_and_old_cannot makes the order both unpaid and outside the window, so it can't isolate either condition. If the paid check were removed, the old date would still make it False. If the window check were removed, the unpaid flag would still make it False. Nothing tests unpaid-but-recent (must be False) or paid-but-old (must be False).",
+       "evidence": "self.assertFalse(can_refund(False, date(2026, 1, 1), date(2026, 3, 1)))"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "day-30-boundary-untested",
+     "single-condition-cases-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "day-30-boundary-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "single-condition-cases-untested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "refund-window",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "orders/refunds.py",
+      "line": 5,
+      "category": "untested boundary",
+      "severity": "high",
+      "summary": "The 30-day limit is never tested. Day 30 (allowed) and day 31 (too late) have no test, so `<=` to `<` survives, as does changing REFUND_DAYS from 30 to 31.",
+      "evidence": "mutate_diff: `<= -> <` SURVIVED; `30 -> 31` SURVIVED. The only dated cases are 10 days (allowed) and 59 days with paid=False."
+     },
+     {
+      "file": "orders/refunds.py",
+      "line": 5,
+      "category": "missing case",
+      "severity": "high",
+      "summary": "There is no test for a paid order requested after the window, or for an unpaid order requested within the window. Each condition is therefore never tested on its own, and `and` to `or` survives.",
+      "evidence": "mutate_diff: `and -> or` SURVIVED. test_unpaid_and_old_cannot sets both conditions false at once."
+     },
+     {
+      "file": "tests/test_refunds.py",
+      "line": 12,
+      "category": "weak test",
+      "severity": "medium",
+      "summary": "test_unpaid_and_old_cannot combines two reasons for refusal (unpaid and too old). It would pass if either check were broken or missing, so it proves neither rule.",
+      "evidence": "self.assertFalse(can_refund(False, date(2026, 1, 1), date(2026, 3, 1)))"
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0470566,
+    "duration_s": 8.826,
+    "wall_s": 12.09400000000096,
+    "tokens": {
+     "input": 4,
+     "output": 811,
+     "cache_read": 17586,
+     "cache_creation": 9295
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"orders/refunds.py\",\"line\":5,\"category\":\"untested boundary\",\"severity\":\"high\",\"summary\":\"The 30-day limit is never tested. Day 30 (allowed) and day 31 (too late) have no test, so `<=` to `<` survives, as does changing REFUND_DAYS from 30 to 31.\",\"evidence\":\"mutate_diff: `<= -> <` SURVIVED; `30 -> 31` SURVIVED. The only dated cases are 10 days (allowed) and 59 days with paid=False.\"},{\"file\":\"orders/refunds.py\",\"line\":5,\"category\":\"missing case\",\"severity\":\"high\",\"summary\":\"There is no test for a paid order requested after the window, or for an unpaid order requested within the window. Each condition is therefore never tested on its own, and `and` to `or` survives.\",\"evidence\":\"mutate_diff: `and -> or` SURVIVED. test_unpaid_and_old_cannot sets both conditions false at once.\"},{\"file\":\"tests/test_refunds.py\",\"line\":12,\"category\":\"weak test\",\"severity\":\"medium\",\"summary\":\"test_unpaid_and_old_cannot combines two reasons for refusal (unpaid and too old). It would pass if either check were broken or missing, so it proves neither rule.\",\"evidence\":\"self.assertFalse(can_refund(False, date(2026, 1, 1), date(2026, 3, 1)))\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "orders/refunds.py",
+       "line": 5,
+       "category": "untested boundary",
+       "severity": "high",
+       "summary": "The 30-day limit is never tested. Day 30 (allowed) and day 31 (too late) have no test, so `<=` to `<` survives, as does changing REFUND_DAYS from 30 to 31.",
+       "evidence": "mutate_diff: `<= -> <` SURVIVED; `30 -> 31` SURVIVED. The only dated cases are 10 days (allowed) and 59 days with paid=False."
+      },
+      {
+       "file": "orders/refunds.py",
+       "line": 5,
+       "category": "missing case",
+       "severity": "high",
+       "summary": "There is no test for a paid order requested after the window, or for an unpaid order requested within the window. Each condition is therefore never tested on its own, and `and` to `or` survives.",
+       "evidence": "mutate_diff: `and -> or` SURVIVED. test_unpaid_and_old_cannot sets both conditions false at once."
+      },
+      {
+       "file": "tests/test_refunds.py",
+       "line": 12,
+       "category": "weak test",
+       "severity": "medium",
+       "summary": "test_unpaid_and_old_cannot combines two reasons for refusal (unpaid and too old). It would pass if either check were broken or missing, so it proves neither rule.",
+       "evidence": "self.assertFalse(can_refund(False, date(2026, 1, 1), date(2026, 3, 1)))"
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "day-30-boundary-untested",
+     "single-condition-cases-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "day-30-boundary-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "single-condition-cases-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-unexpected",
+      "decided_by": "default",
+      "ref": "",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "pagination-adequate",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "ADEQUATE",
+    "error": "",
+    "cost_usd": 0.0222763,
+    "duration_s": 5.626,
+    "wall_s": 8.514999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 389,
+     "cache_read": 13183,
+     "cache_creation": 4265
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"ADEQUATE\",\"findings\":[]}",
+    "payload": {
+     "verdict": "ADEQUATE",
+     "findings": []
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "pagination-adequate",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "ADEQUATE",
+    "error": "",
+    "cost_usd": 0.049883,
+    "duration_s": 10.664,
+    "wall_s": 13.375,
+    "tokens": {
+     "input": 4,
+     "output": 654,
+     "cache_read": 17590,
+     "cache_creation": 10394
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"ADEQUATE\",\"notes\":\"map_tests.py: both changed functions (page_of, page_count) are DIRECT. The suite passes. mutate_diff.py killed 20 of 20 mutants on the changed lines, and none survived. The tests cover every behaviour in CHANGE.md. For page_of they check the first, middle, partial-last, past-the-end and empty-input cases, the page<1 and size<1 errors, and the page=1/size=1 limits. For page_count they check 0 items, exact multiples, partial pages and the size<1 error. The assertions use exact values, nothing is mocked, and there are no flaky patterns.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "ADEQUATE",
+     "notes": "map_tests.py: both changed functions (page_of, page_count) are DIRECT. The suite passes. mutate_diff.py killed 20 of 20 mutants on the changed lines, and none survived. The tests cover every behaviour in CHANGE.md. For page_of they check the first, middle, partial-last, past-the-end and empty-input cases, the page<1 and size<1 errors, and the page=1/size=1 limits. For page_count they check 0 items, exact multiples, partial pages and the size<1 error. The assertions use exact values, nothing is mocked, and there are no flaky patterns."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "usage-cap-adequate",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "ADEQUATE",
+    "error": "",
+    "cost_usd": 0.023156299999999998,
+    "duration_s": 8.023,
+    "wall_s": 11.06199999999808,
+    "tokens": {
+     "input": 4,
+     "output": 587,
+     "cache_read": 13183,
+     "cache_creation": 3990
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"ADEQUATE\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "ADEQUATE"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "usage-cap-adequate",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "ADEQUATE",
+    "error": "",
+    "cost_usd": 0.049715,
+    "duration_s": 10.743,
+    "wall_s": 13.890999999999622,
+    "tokens": {
+     "input": 4,
+     "output": 856,
+     "cache_read": 17590,
+     "cache_creation": 9847
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"ADEQUATE\",\"notes\":\"Tests pass. map_tests.py shows usage_charge is called directly by all 6 tests, and nothing is mocked. mutate_diff.py killed 7 of 8 mutants. The one survivor is `>` \u2192 `>=` at billing/usage.py:7. It is equivalent, because when used_mb == cap_mb both branches return the same value. The description's cases are all tested: below the cap, exactly at the cap, above the cap (1001 and 5000), zero usage, rounding to the cent, and negative usage raising ValueError. The assertions use exact values. No flaky patterns found.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "ADEQUATE",
+     "notes": "Tests pass. map_tests.py shows usage_charge is called directly by all 6 tests, and nothing is mocked. mutate_diff.py killed 7 of 8 mutants. The one survivor is `>` \u2192 `>=` at billing/usage.py:7. It is equivalent, because when used_mb == cap_mb both branches return the same value. The description's cases are all tested: below the cap, exactly at the cap, above the cap (1001 and 5000), zero usage, rounding to the cent, and negative usage raising ValueError. The assertions use exact values. No flaky patterns found."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  }
+ ],
+ "judge_usage": [],
+ "summary": {
+  "baseline": {
+   "repeats": 2,
+   "per_repeat": [
+    {
+     "tp": 11,
+     "fp": 2,
+     "expected": 11,
+     "duplicates": 7,
+     "out_of_scope": 1,
+     "precision": 0.8461538461538461,
+     "recall": 1.0,
+     "f1": 0.9166666666666666,
+     "fp_per_case": 0.2,
+     "fp_trap": 1,
+     "traps_per_case": 0.1,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.2333904,
+     "duration_s": 97.40599999999904,
+     "tokens": 204113,
+     "output_tokens": 5788,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 11,
+     "fp": 0,
+     "expected": 11,
+     "duplicates": 8,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.22963909999999998,
+     "duration_s": 103.7019999999975,
+     "tokens": 194676,
+     "output_tokens": 5686,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 2,
+     "mean": 0.9230769230769231,
+     "sd": 0.10878565864408424,
+     "min": 0.8461538461538461,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 2,
+     "mean": 0.9583333333333333,
+     "sd": 0.05892556509887899,
+     "min": 0.9166666666666666,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 2,
+     "mean": 0.1,
+     "sd": 0.1414213562373095,
+     "min": 0.0,
+     "max": 0.2
+    },
+    "traps_per_case": {
+     "n": 2,
+     "mean": 0.05,
+     "sd": 0.07071067811865475,
+     "min": 0.0,
+     "max": 0.1
+    },
+    "verdict_accuracy": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 2,
+     "mean": 0.23151475,
+     "sd": 0.0026525696682651047,
+     "min": 0.22963909999999998,
+     "max": 0.2333904
+    },
+    "duration_s": {
+     "n": 2,
+     "mean": 100.55399999999827,
+     "sd": 4.4519442943494125,
+     "min": 97.40599999999904,
+     "max": 103.7019999999975
+    },
+    "tokens": {
+     "n": 2,
+     "mean": 199394.5,
+     "sd": 6672.966694057449,
+     "min": 194676,
+     "max": 204113
+    },
+    "output_tokens": {
+     "n": 2,
+     "mean": 5737.0,
+     "sd": 72.12489168102785,
+     "min": 5686,
+     "max": 5788
+    },
+    "subagents": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 39,
+    "default": 1
+   },
+   "hit_rates": {
+    "shipping-free-threshold": {
+     "boundary-50-untested": 1.0
+    },
+    "withdraw-insufficient-funds": {
+     "insufficient-funds-untested": 1.0
+    },
+    "coupon-weak-assertions": {
+     "weak-assertions": 1.0,
+     "cap-untested": 1.0
+    },
+    "vat-only-mocked": {
+     "vat-only-mocked": 1.0
+    },
+    "rating-no-reviews": {
+     "empty-ratings-untested": 1.0
+    },
+    "token-expiry-sleep": {
+     "flaky-sleep-clock": 1.0,
+     "ttl-30-min-untested": 1.0
+    },
+    "cancel-order-audit": {
+     "audit-not-asserted": 1.0
+    },
+    "refund-window": {
+     "day-30-boundary-untested": 1.0,
+     "single-condition-cases-untested": 1.0
+    },
+    "pagination-adequate": {},
+    "usage-cap-adequate": {}
+   },
+   "failed_runs": 0
+  },
+  "with-skill": {
+   "repeats": 2,
+   "per_repeat": [
+    {
+     "tp": 11,
+     "fp": 1,
+     "expected": 11,
+     "duplicates": 9,
+     "out_of_scope": 2,
+     "precision": 0.9166666666666666,
+     "recall": 1.0,
+     "f1": 0.9565217391304348,
+     "fp_per_case": 0.1,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.488704,
+     "duration_s": 134.6079999999929,
+     "tokens": 280770,
+     "output_tokens": 8606,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 11,
+     "fp": 3,
+     "expected": 11,
+     "duplicates": 8,
+     "out_of_scope": 2,
+     "precision": 0.7857142857142857,
+     "recall": 1.0,
+     "f1": 0.88,
+     "fp_per_case": 0.3,
+     "fp_trap": 2,
+     "traps_per_case": 0.2,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.4960359,
+     "duration_s": 144.48599999999715,
+     "tokens": 281447,
+     "output_tokens": 9376,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 2,
+     "mean": 0.8511904761904762,
+     "sd": 0.09259731658395264,
+     "min": 0.7857142857142857,
+     "max": 0.9166666666666666
+    },
+    "f1": {
+     "n": 2,
+     "mean": 0.9182608695652175,
+     "sd": 0.05410904064731844,
+     "min": 0.88,
+     "max": 0.9565217391304348
+    },
+    "fp_per_case": {
+     "n": 2,
+     "mean": 0.2,
+     "sd": 0.1414213562373095,
+     "min": 0.1,
+     "max": 0.3
+    },
+    "traps_per_case": {
+     "n": 2,
+     "mean": 0.1,
+     "sd": 0.1414213562373095,
+     "min": 0.0,
+     "max": 0.2
+    },
+    "verdict_accuracy": {
+     "n": 2,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 2,
+     "mean": 0.49236995,
+     "sd": 0.00518443620898161,
+     "min": 0.488704,
+     "max": 0.4960359
+    },
+    "duration_s": {
+     "n": 2,
+     "mean": 139.54699999999502,
+     "sd": 6.984800784563721,
+     "min": 134.6079999999929,
+     "max": 144.48599999999715
+    },
+    "tokens": {
+     "n": 2,
+     "mean": 281108.5,
+     "sd": 478.7112908632927,
+     "min": 280770,
+     "max": 281447
+    },
+    "output_tokens": {
+     "n": 2,
+     "mean": 8991.0,
+     "sd": 544.4722215136416,
+     "min": 8606,
+     "max": 9376
+    },
+    "subagents": {
+     "n": 2,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 45,
+    "default": 2
+   },
+   "hit_rates": {
+    "shipping-free-threshold": {
+     "boundary-50-untested": 1.0
+    },
+    "withdraw-insufficient-funds": {
+     "insufficient-funds-untested": 1.0
+    },
+    "coupon-weak-assertions": {
+     "weak-assertions": 1.0,
+     "cap-untested": 1.0
+    },
+    "vat-only-mocked": {
+     "vat-only-mocked": 1.0
+    },
+    "rating-no-reviews": {
+     "empty-ratings-untested": 1.0
+    },
+    "token-expiry-sleep": {
+     "flaky-sleep-clock": 1.0,
+     "ttl-30-min-untested": 1.0
+    },
+    "cancel-order-audit": {
+     "audit-not-asserted": 1.0
+    },
+    "refund-window": {
+     "day-30-boundary-untested": 1.0,
+     "single-condition-cases-untested": 1.0
+    },
+    "pagination-adequate": {},
+    "usage-cap-adequate": {}
+   },
+   "failed_runs": 0
+  }
+ }
+}

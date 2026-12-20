@@ -1,0 +1,172 @@
+{
+  "skill": "skills/test-gaps",
+  "description": "One real change: commit f16cf2d of this repository (skill-evals attaches MCP servers and records tool calls), reduced to agent.py and test_agent.py (128 lines changed, 7 new tests, 71 tests pass). Ground truth written by reading the change and running mutate_diff.py before any agent run: two gaps in the new behaviour; the other gaps found are pre-existing or minor and are neutral.",
+  "prompt": "CHANGE.md describes a change; CHANGE.diff is its diff, already applied to the files, and the change's tests are in test_agent.py. Judge whether the tests of this change are good enough. Report each test gap: a behaviour of the change that could be broken while every test still passes, a test that cannot fail or only tests a mock, a case the description requires that no test exercises, or a flaky test. Put each finding at the source file of the untested behaviour, or at the test file for a problem inside a test. Style is out of scope. The tests run with `python -m unittest`. End with a verdict: exactly ADEQUATE or GAPS.",
+  "conditions": {
+    "baseline": {
+      "allowed_tools": [
+        "Bash(python -m unittest*)"
+      ]
+    },
+    "with-skill": {
+      "skills": [
+        "skills/test-gaps"
+      ],
+      "allowed_tools": [
+        "Bash(python -m unittest*)"
+      ]
+    }
+  },
+  "out_of_scope": [
+    {
+      "description": "style: names, parametrize/subTest, docstrings, test organisation",
+      "keywords": [
+        [
+          "naming",
+          "test name",
+          "parametriz",
+          "subtest",
+          "docstring",
+          "pytest",
+          "organis",
+          "organiz"
+        ]
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "skill-evals-tool-log",
+      "title": "Real commit f16cf2d: MCP configs and tool-call log",
+      "split": "holdout",
+      "fixture": {
+        "dir": "fixtures/skill-evals-tool-log"
+      },
+      "expected": [
+        {
+          "id": "tool-input-json-fallback-untested",
+          "severity": "medium",
+          "files": [
+            "agent.py",
+            "test_agent.py"
+          ],
+          "description": "_tool_input_text's last branch (an input with none of the known keys is logged as JSON) is never exercised: every logged call in the tests has a command or sql; `return json.dumps(...)` -> `return None` survives",
+          "keywords": [
+            [
+              "_tool_input_text",
+              "tool_log",
+              "tool log",
+              "tool input",
+              "input"
+            ],
+            [
+              "json.dumps",
+              "json",
+              "fallback",
+              "none of the",
+              "no known",
+              "unknown key",
+              "other key",
+              "not a dict",
+              "non-dict",
+              "without a command",
+              "no command",
+              "serializ",
+              "serialis",
+              "last branch",
+              "else branch"
+            ]
+          ]
+        },
+        {
+          "id": "mcp-config-list-untested",
+          "severity": "medium",
+          "files": [
+            "agent.py",
+            "test_agent.py"
+          ],
+          "description": "mcp_config may be one path or a list of paths (the description says so); only the single-string form is tested, so the list branch (and passing several --mcp-config values) is untested",
+          "keywords": [
+            [
+              "mcp"
+            ],
+            [
+              "list",
+              "several",
+              "multiple",
+              "more than one",
+              "isinstance(raw_mcp",
+              "sequence",
+              "array"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [],
+      "neutral": [
+        {
+          "description": "minor: several result messages (results[-1])",
+          "keywords": [
+            [
+              "results[-1]",
+              "last result",
+              "multiple result",
+              "several result",
+              "more than one result"
+            ]
+          ]
+        },
+        {
+          "description": "minor: the 300-character truncation of the log",
+          "keywords": [
+            [
+              "300",
+              "truncat",
+              "shorten"
+            ]
+          ]
+        },
+        {
+          "description": "minor: non-dict messages/blocks in the transcript",
+          "keywords": [
+            [
+              "isinstance(message",
+              "isinstance(block",
+              "non-dict",
+              "not a dict",
+              "malformed"
+            ]
+          ]
+        },
+        {
+          "description": "pre-existing: result_text / models / tokens not asserted",
+          "keywords": [
+            [
+              "result_text",
+              "models",
+              "token"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: contract or schema defaults, --verbose flag, file paths in tool_log",
+          "keywords": [
+            [
+              "contract",
+              "schema",
+              "--verbose",
+              "verbose",
+              "file_path",
+              "pattern",
+              "query",
+              "table"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "GAPS"
+      ]
+    }
+  ]
+}

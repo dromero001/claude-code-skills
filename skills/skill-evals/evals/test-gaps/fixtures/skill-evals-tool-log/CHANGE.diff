@@ -1,0 +1,220 @@
+diff --git a/agent.py b/agent.py
+index e7dd045..7c93672 100644
+--- a/agent.py
++++ b/agent.py
+@@ -1,8 +1,8 @@
+ """Running Claude Code headless for one eval case, and parsing what comes back.
+ 
+ Every run is isolated: a fresh temporary workspace holding only the fixture, no user or local settings
+-(so no hooks, plugins or permission rules of the machine), no MCP servers, no installed skills, and no
+-session saved. The skill under test is injected for that one invocation only (its SKILL.md appended to the
++(so no hooks, plugins or permission rules of the machine), no MCP servers but the ones a condition attaches,
++no installed skills, and no session saved. The skill under test is injected for that one invocation only (its SKILL.md appended to the
+ system prompt, its folder added read-only); nothing is installed. Commands that change files are denied
+ without a prompt; the only commands pre-approved are the skill's own scripts and any the condition lists.
+ """
+@@ -87,6 +87,7 @@ class RunSpec:
+     allowed_tools: list[str] = field(default_factory=list)
+     prompt_suffix: str = ""
+     model: str | None = None
++    mcp_configs: list[Path] = field(default_factory=list)
+ 
+     @staticmethod
+     def from_condition(name: str, cond: dict, root: Path, skill_override: Path | None = None) -> "RunSpec":
+@@ -96,10 +97,16 @@ class RunSpec:
+         for s in skills:
+             if not (s / "SKILL.md").is_file():
+                 raise FileNotFoundError(f"condition {name!r}: no SKILL.md in {s}")
++        raw_mcp = cond.get("mcp_config") or []
++        mcp_configs = [root / m for m in ([raw_mcp] if isinstance(raw_mcp, str) else raw_mcp)]
++        for m in mcp_configs:
++            if not m.is_file():
++                raise FileNotFoundError(f"condition {name!r}: MCP configuration not found: {m}")
+         return RunSpec(name=name, skills=skills, agents=[root / a for a in cond.get("agents", [])],
+                        system_append=[root / f for f in cond.get("system_append", [])],
+                        tools=cond.get("tools", DEFAULT_TOOLS), allowed_tools=list(cond.get("allowed_tools", [])),
+-                       prompt_suffix=cond.get("prompt_suffix", ""), model=cond.get("model"))
++                       prompt_suffix=cond.get("prompt_suffix", ""), model=cond.get("model"),
++                       mcp_configs=mcp_configs)
+ 
+ 
+ def parse_frontmatter(text: str) -> tuple[dict, str]:
+@@ -140,10 +147,13 @@ def skill_preamble(skill_dir: Path) -> str:
+ 
+ 
+ def build_command(spec: RunSpec, prompt: str, scratch: Path, model: str, effort: str | None = None,
+-                  max_budget_usd: float | None = None, schema: dict = FINDINGS_SCHEMA) -> list[str]:
+-    """The `claude -p` command for one run; files it needs (system prompt, agents) go into `scratch`."""
+-    cmd = [claude_executable(), "-p", prompt + spec.prompt_suffix + OUTPUT_CONTRACT,
+-           "--output-format", "json", "--no-session-persistence",
++                  max_budget_usd: float | None = None, schema: dict = FINDINGS_SCHEMA,
++                  contract: str = OUTPUT_CONTRACT) -> list[str]:
++    """The `claude -p` command for one run; files it needs (system prompt, agents) go into `scratch`. A set
++    that asks for something other than findings passes its own `schema` and `contract` (the closing
++    instruction). `--verbose` makes the CLI print the whole transcript, so tool calls can be counted."""
++    cmd = [claude_executable(), "-p", prompt + spec.prompt_suffix + contract,
++           "--output-format", "json", "--verbose", "--no-session-persistence",
+            "--setting-sources", "project", "--strict-mcp-config", "--disable-slash-commands",
+            "--permission-mode", "default", "--permission-prompts", "none",
+            "--tools", spec.tools, "--json-schema", json.dumps(schema), "--model", spec.model or model]
+@@ -160,6 +170,9 @@ def build_command(spec: RunSpec, prompt: str, scratch: Path, model: str, effort:
+         sp = scratch / "append-system-prompt.md"
+         sp.write_text("\n\n".join(appended), encoding="utf-8")
+         cmd += ["--append-system-prompt-file", str(sp)]
++    if spec.mcp_configs:
++        # Only the condition's own servers: --strict-mcp-config above still ignores every other source.
++        cmd += ["--mcp-config", *(str(m.resolve()) for m in spec.mcp_configs)]
+     if spec.agents:
+         af = scratch / "agents.json"
+         af.write_text(json.dumps(agents_json(spec.agents), indent=1), encoding="utf-8")
+@@ -189,6 +202,9 @@ class RunOutput:
+     denied: list[str] = field(default_factory=list)
+     models: list[str] = field(default_factory=list)
+     result_text: str = ""
++    payload: dict | None = None       # the structured output as returned, whatever its schema
++    tool_calls: dict = field(default_factory=dict)   # tool name -> calls (from a verbose transcript)
++    tool_log: list[str] = field(default_factory=list)  # each call: tool name and its main input, shortened
+ 
+     def to_dict(self) -> dict:
+         return self.__dict__.copy()
+@@ -217,11 +233,46 @@ def _last_json_object(text: str) -> dict | None:
+     return None
+ 
+ 
++# The answer itself goes through this tool; it is not a call the agent made to do the work.
++_ANSWER_TOOL = "StructuredOutput"
++
++
++def _tool_input_text(inp) -> str:
++    if isinstance(inp, dict):
++        for key in ("command", "sql", "file_path", "pattern", "table", "query"):
++            if isinstance(inp.get(key), str):
++                return inp[key]
++    return json.dumps(inp, ensure_ascii=False)
++
++
++def _tool_calls(transcript: list) -> tuple[dict, list[str]]:
++    counts: dict[str, int] = {}
++    log: list[str] = []
++    for message in transcript:
++        if not isinstance(message, dict) or message.get("type") != "assistant":
++            continue
++        for block in (message.get("message") or {}).get("content") or []:
++            if not isinstance(block, dict) or block.get("type") != "tool_use" or block.get("name") == _ANSWER_TOOL:
++                continue
++            name = str(block.get("name"))
++            counts[name] = counts.get(name, 0) + 1
++            log.append(f"{name}: {_tool_input_text(block.get('input'))[:300]}")
++    return counts, log
++
++
+ def parse_result(stdout: str, wall_s: float | None = None) -> RunOutput:
+     try:
+         data = json.loads(stdout)
+     except json.JSONDecodeError:
+         return RunOutput(ok=False, findings=[], error="output is not JSON: " + stdout[:300], duration_s=wall_s)
++    tool_calls, tool_log = {}, []
++    if isinstance(data, list):  # --verbose: the whole transcript, the result last
++        tool_calls, tool_log = _tool_calls(data)
++        results = [m for m in data if isinstance(m, dict) and m.get("type") == "result"]
++        if not results:
++            return RunOutput(ok=False, findings=[], error="no result in the transcript", duration_s=wall_s,
++                             tool_calls=tool_calls, tool_log=tool_log)
++        data = results[-1]
+     # `modelUsage` (like `total_cost_usd`) covers the whole run, subagents included; the top-level `usage` covers
+     # only the main session's last turn, so it is a fallback.
+     model_usage = data.get("modelUsage") or {}
+@@ -242,7 +293,8 @@ def parse_result(stdout: str, wall_s: float | None = None) -> RunOutput:
+                   permission_denials=len(data.get("permission_denials") or []),
+                   denied=[f"{d.get('tool_name')}: {str((d.get('tool_input') or {}).get('command') or d.get('tool_input'))[:160]}"
+                           for d in data.get("permission_denials") or []],
+-                  models=sorted((data.get("modelUsage") or {}).keys()), result_text=data.get("result") or "")
++                  models=sorted((data.get("modelUsage") or {}).keys()), result_text=data.get("result") or "",
++                  tool_calls=tool_calls, tool_log=tool_log)
+     payload = data.get("structured_output")
+     if not isinstance(payload, dict):
+         payload = _last_json_object(data.get("result") or "")
+@@ -250,7 +302,8 @@ def parse_result(stdout: str, wall_s: float | None = None) -> RunOutput:
+         reason = data.get("subtype") or "no structured output"
+         return RunOutput(ok=False, findings=[], error=str(reason), **common)
+     findings = [f for f in payload.get("findings") or [] if isinstance(f, dict)]
+-    return RunOutput(ok=True, findings=findings, verdict=str(payload.get("verdict") or ""), **common)
++    return RunOutput(ok=True, findings=findings, verdict=str(payload.get("verdict") or ""), payload=payload,
++                     **common)
+ 
+ 
+ def run(cmd: list[str], cwd: Path, timeout_s: int) -> RunOutput:
+diff --git a/test_agent.py b/test_agent.py
+index ec6caaa..7c0829a 100644
+--- a/test_agent.py
++++ b/test_agent.py
+@@ -50,6 +50,36 @@ class ParseResultTest(unittest.TestCase):
+         self.assertEqual(["Bash: rm -rf x"], out.denied)
+         self.assertFalse(agent.parse_result("not json").ok)
+ 
++    def test_the_structured_output_is_kept_whatever_its_schema(self):
++        out = agent.parse_result(cli_output(structured_output={"answer": "42", "status": "answered"}))
++        self.assertTrue(out.ok)
++        self.assertEqual({"answer": "42", "status": "answered"}, out.payload)
++        self.assertEqual([], out.findings)
++
++    def test_a_verbose_transcript_gives_the_result_and_the_tool_calls(self):
++        def call(name, **inp):
++            return {"type": "tool_use", "name": name, "input": inp}
++        transcript = [
++            {"type": "system", "subtype": "init"},
++            {"type": "assistant", "message": {"content": [{"type": "text", "text": "looking"},
++                                                          call("Bash", command="python -c 'print(1)'")]}},
++            {"type": "user", "message": {"content": [{"type": "tool_result", "content": "1"}]}},
++            {"type": "assistant", "message": {"content": [call("mcp__db__run_query", sql="SELECT 1"),
++                                                          call("Bash", command="ls")]}},
++            {"type": "assistant", "message": {"content": [call("StructuredOutput", findings=[], verdict="OK")]}},
++            json.loads(cli_output()),
++        ]
++        out = agent.parse_result(json.dumps(transcript))
++        self.assertTrue(out.ok)
++        self.assertEqual(0.0712, out.cost_usd)
++        self.assertEqual({"Bash": 2, "mcp__db__run_query": 1}, out.tool_calls)  # the answer itself is not a call
++        self.assertEqual(["Bash: python -c 'print(1)'", "mcp__db__run_query: SELECT 1", "Bash: ls"], out.tool_log)
++
++    def test_a_transcript_without_a_result_is_a_failure(self):
++        out = agent.parse_result(json.dumps([{"type": "system", "subtype": "init"}]))
++        self.assertFalse(out.ok)
++        self.assertIn("no result", out.error)
++
+     def test_round_trip_through_a_dict(self):
+         out = agent.parse_result(cli_output())
+         self.assertEqual(out, agent.RunOutput.from_dict(json.loads(json.dumps(out.to_dict()))))
+@@ -103,6 +133,32 @@ class BuildCommandTest(unittest.TestCase):
+         self.assertEqual([other], spec.skills)
+         self.assertEqual([], agent.RunSpec.from_condition("baseline", {}, self.tmp, skill_override=other).skills)
+ 
++    def test_the_transcript_is_asked_for_so_tool_calls_can_be_counted(self):
++        self.assertIn("--verbose", agent.build_command(agent.RunSpec("baseline"), "Review.", self.tmp, "sonnet"))
++
++    def test_an_mcp_server_is_attached_to_a_condition_and_nothing_else(self):
++        config = self.tmp / "conf" / "db.mcp.json"
++        config.parent.mkdir()
++        config.write_text('{"mcpServers": {}}', encoding="utf-8")
++        spec = agent.RunSpec.from_condition("gateway", {"mcp_config": "conf/db.mcp.json", "tools": "",
++                                                        "allowed_tools": ["mcp__db"]}, self.tmp)
++        cmd = agent.build_command(spec, "Answer.", self.tmp, "sonnet")
++        self.assertEqual(str(config.resolve()), cmd[cmd.index("--mcp-config") + 1])
++        self.assertIn("--strict-mcp-config", cmd)  # still no MCP server of the machine
++        self.assertEqual(("", "mcp__db"), (cmd[cmd.index("--tools") + 1], cmd[cmd.index("--allowedTools") + 1]))
++        self.assertNotIn("--mcp-config", agent.build_command(agent.RunSpec("raw"), "Answer.", self.tmp, "sonnet"))
++
++    def test_a_missing_mcp_config_is_an_error(self):
++        with self.assertRaises(FileNotFoundError):
++            agent.RunSpec.from_condition("gateway", {"mcp_config": "conf/none.json"}, self.tmp)
++
++    def test_a_set_can_replace_the_output_contract_and_schema(self):
++        schema = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
++        cmd = agent.build_command(agent.RunSpec("raw"), "How many?", self.tmp, "sonnet", schema=schema,
++                                  contract="\n\nReturn the answer as structured output.")
++        self.assertEqual("How many?\n\nReturn the answer as structured output.", cmd[2])
++        self.assertEqual(schema, json.loads(cmd[cmd.index("--json-schema") + 1]))
++
+     def test_missing_skill_is_an_error(self):
+         with self.assertRaises(FileNotFoundError):
+             agent.RunSpec.from_condition("x", {"skills": ["skills/none"]}, self.tmp)

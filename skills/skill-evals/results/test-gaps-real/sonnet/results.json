@@ -1,0 +1,1261 @@
+{
+ "schema": 1,
+ "evalset": "skills/skill-evals/evals/test-gaps/evalset-real.json",
+ "skill": "skills/test-gaps",
+ "created": "2026-12-20T08:54:35",
+ "model": "sonnet",
+ "effort": null,
+ "repeats": 3,
+ "judge": null,
+ "conditions": {
+  "baseline": {
+   "allowed_tools": [
+    "Bash(python -m unittest*)"
+   ]
+  },
+  "with-skill": {
+   "skills": [
+    "skills/test-gaps"
+   ],
+   "allowed_tools": [
+    "Bash(python -m unittest*)"
+   ]
+  }
+ },
+ "cases": [
+  "skill-evals-tool-log"
+ ],
+ "runs": [
+  {
+   "condition": "baseline",
+   "case": "skill-evals-tool-log",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "agent.py",
+      "line": 240,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "summary": "_tool_input_text is only tested with `command` and `sql`. The `file_path`, `pattern`, `table` and `query` keys, the key priority, and the whole-input JSON fallback for other tools or non-string values are never exercised. A wrong key list or a broken fallback would still pass.",
+      "evidence": "for key in (\"command\", \"sql\", \"file_path\", \"pattern\", \"table\", \"query\") ... return json.dumps(inp, ensure_ascii=False); the tests only use call(\"Bash\", command=...) and call(\"mcp__db__run_query\", sql=...)"
+     },
+     {
+      "file": "agent.py",
+      "line": 261,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "summary": "No test checks that a tool_log entry is shortened to 300 characters. Removing or changing `[:300]` would pass every test.",
+      "evidence": "log.append(f\"{name}: {_tool_input_text(block.get('input'))[:300]}\"); all test inputs are short."
+     },
+     {
+      "file": "agent.py",
+      "line": 186,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "summary": "The change allows `mcp_config` to be a list of paths, and `--mcp-config` is given all of them. Only the single-string form is tested. A bug that dropped later paths, or wrapped a string into characters, would go unnoticed for lists. A missing file inside a list is not tested either.",
+      "evidence": "raw_mcp = cond.get(\"mcp_config\") or []; [raw_mcp] if isinstance(raw_mcp, str) else raw_mcp; cmd += [\"--mcp-config\", *(str(m.resolve()) ...)]; tests use \"mcp_config\": \"conf/db.mcp.json\" only."
+     },
+     {
+      "file": "agent.py",
+      "line": 271,
+      "category": "untested behaviour",
+      "severity": "low",
+      "summary": "A transcript with several result messages (the last one wins) is not tested. A transcript whose result is an error, or one with no result, is not checked for keeping tool_calls and tool_log. The no-result test has no tool calls, so dropping them from that return passes. Existing tests also only use a non-verbose error output, which never exercises the tool-call plumbing in the `common` fields.",
+      "evidence": "data = results[-1]; return RunOutput(ok=False, ..., tool_calls=tool_calls, tool_log=tool_log); test_a_transcript_without_a_result_is_a_failure only passes a system init message."
+     },
+     {
+      "file": "test_agent.py",
+      "line": 84,
+      "category": "weak test",
+      "severity": "low",
+      "summary": "The round-trip test uses a non-transcript output, so payload, tool_calls and tool_log are empty or None. Serialisation of the new fields is never checked, for example the int counts and the payload dict.",
+      "evidence": "out = agent.parse_result(cli_output()); assertEqual(out, RunOutput.from_dict(...)) \u2014 tool_calls == {} and tool_log == []."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.06986719999999999,
+    "duration_s": 13.053,
+    "wall_s": 15.953000000001339,
+    "tokens": {
+     "input": 4,
+     "output": 1510,
+     "cache_read": 13192,
+     "cache_creation": 13360
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"GAPS\",\"findings\":[{\"file\":\"agent.py\",\"line\":240,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"summary\":\"_tool_input_text is only tested with `command` and `sql`. The `file_path`, `pattern`, `table` and `query` keys, the key priority, and the whole-input JSON fallback for other tools or non-string values are never exercised. A wrong key list or a broken fallback would still pass.\",\"evidence\":\"for key in (\\\"command\\\", \\\"sql\\\", \\\"file_path\\\", \\\"pattern\\\", \\\"table\\\", \\\"query\\\") ... return json.dumps(inp, ensure_ascii=False); the tests only use call(\\\"Bash\\\", command=...) and call(\\\"mcp__db__run_query\\\", sql=...)\"},{\"file\":\"agent.py\",\"line\":261,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"summary\":\"No test checks that a tool_log entry is shortened to 300 characters. Removing or changing `[:300]` would pass every test.\",\"evidence\":\"log.append(f\\\"{name}: {_tool_input_text(block.get('input'))[:300]}\\\"); all test inputs are short.\"},{\"file\":\"agent.py\",\"line\":186,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"summary\":\"The change allows `mcp_config` to be a list of paths, and `--mcp-config` is given all of them. Only the single-string form is tested. A bug that dropped later paths, or wrapped a string into characters, would go unnoticed for lists. A missing file inside a list is not tested either.\",\"evidence\":\"raw_mcp = cond.get(\\\"mcp_config\\\") or []; [raw_mcp] if isinstance(raw_mcp, str) else raw_mcp; cmd += [\\\"--mcp-config\\\", *(str(m.resolve()) ...)]; tests use \\\"mcp_config\\\": \\\"conf/db.mcp.json\\\" only.\"},{\"file\":\"agent.py\",\"line\":271,\"category\":\"untested behaviour\",\"severity\":\"low\",\"summary\":\"A transcript with several result messages (the last one wins) is not tested. A transcript whose result is an error, or one with no result, is not checked for keeping tool_calls and tool_log. The no-result test has no tool calls, so dropping them from that return passes. Existing tests also only use a non-verbose error output, which never exercises the tool-call plumbing in the `common` fields.\",\"evidence\":\"data = results[-1]; return RunOutput(ok=False, ..., tool_calls=tool_calls, tool_log=tool_log); test_a_transcript_without_a_result_is_a_failure only passes a system init message.\"},{\"file\":\"test_agent.py\",\"line\":84,\"category\":\"weak test\",\"severity\":\"low\",\"summary\":\"The round-trip test uses a non-transcript output, so payload, tool_calls and tool_log are empty or None. Serialisation of the new fields is never checked, for example the int counts and the payload dict.\",\"evidence\":\"out = agent.parse_result(cli_output()); assertEqual(out, RunOutput.from_dict(...)) \u2014 tool_calls == {} and tool_log == [].\"}]}",
+    "payload": {
+     "verdict": "GAPS",
+     "findings": [
+      {
+       "file": "agent.py",
+       "line": 240,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "summary": "_tool_input_text is only tested with `command` and `sql`. The `file_path`, `pattern`, `table` and `query` keys, the key priority, and the whole-input JSON fallback for other tools or non-string values are never exercised. A wrong key list or a broken fallback would still pass.",
+       "evidence": "for key in (\"command\", \"sql\", \"file_path\", \"pattern\", \"table\", \"query\") ... return json.dumps(inp, ensure_ascii=False); the tests only use call(\"Bash\", command=...) and call(\"mcp__db__run_query\", sql=...)"
+      },
+      {
+       "file": "agent.py",
+       "line": 261,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "summary": "No test checks that a tool_log entry is shortened to 300 characters. Removing or changing `[:300]` would pass every test.",
+       "evidence": "log.append(f\"{name}: {_tool_input_text(block.get('input'))[:300]}\"); all test inputs are short."
+      },
+      {
+       "file": "agent.py",
+       "line": 186,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "summary": "The change allows `mcp_config` to be a list of paths, and `--mcp-config` is given all of them. Only the single-string form is tested. A bug that dropped later paths, or wrapped a string into characters, would go unnoticed for lists. A missing file inside a list is not tested either.",
+       "evidence": "raw_mcp = cond.get(\"mcp_config\") or []; [raw_mcp] if isinstance(raw_mcp, str) else raw_mcp; cmd += [\"--mcp-config\", *(str(m.resolve()) ...)]; tests use \"mcp_config\": \"conf/db.mcp.json\" only."
+      },
+      {
+       "file": "agent.py",
+       "line": 271,
+       "category": "untested behaviour",
+       "severity": "low",
+       "summary": "A transcript with several result messages (the last one wins) is not tested. A transcript whose result is an error, or one with no result, is not checked for keeping tool_calls and tool_log. The no-result test has no tool calls, so dropping them from that return passes. Existing tests also only use a non-verbose error output, which never exercises the tool-call plumbing in the `common` fields.",
+       "evidence": "data = results[-1]; return RunOutput(ok=False, ..., tool_calls=tool_calls, tool_log=tool_log); test_a_transcript_without_a_result_is_a_failure only passes a system init message."
+      },
+      {
+       "file": "test_agent.py",
+       "line": 84,
+       "category": "weak test",
+       "severity": "low",
+       "summary": "The round-trip test uses a non-transcript output, so payload, tool_calls and tool_log are empty or None. Serialisation of the new fields is never checked, for example the int counts and the payload dict.",
+       "evidence": "out = agent.parse_result(cli_output()); assertEqual(out, RunOutput.from_dict(...)) \u2014 tool_calls == {} and tool_log == []."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; ls; cat CHANGE.md CHANGE.diff; cat test_agent.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "tool-input-json-fallback-untested",
+     "mcp-config-list-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "tool-input-json-fallback-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "minor: the 300-character truncation of the log",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "mcp-config-list-untested",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "minor: several result messages (results[-1])",
+      "reason": ""
+     },
+     {
+      "index": 4,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "tool-input-json-fallback-untested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "skill-evals-tool-log",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "agent.py",
+      "line": 245,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The description says a call with no main input key is logged as the whole input as JSON, shortened to 300 characters. No test covers that fallback or the 300-character limit. The other keys in the key list (file_path, pattern, table, query) are untested too.",
+      "evidence": "mutate_diff survivor: agent.py:245 `return json.dumps(inp, ensure_ascii=False)` -> `return None` survived. map_tests: `_tool_input_text` is UNTESTED. Only `command` and `sql` inputs appear in test_agent.py. Nothing tests `[:300]` at agent.py:259."
+     },
+     {
+      "file": "agent.py",
+      "line": 275,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "parse_result takes the last result of a transcript (`results[-1]`). The only transcript test holds a single result, so taking the first one passes every test.",
+      "evidence": "mutate_diff survivor: agent.py:275 `data = results[-1]` with `1 -> 0` survived."
+     },
+     {
+      "file": "agent.py",
+      "line": 100,
+      "category": "missing case",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "The description says `mcp_config` takes one path or a list of paths. Only the single-string form is tested. A list of several paths is never built into a command, and no test checks that a missing file in a list is rejected.",
+      "evidence": "test_an_mcp_server_is_attached_to_a_condition_and_nothing_else uses `\"mcp_config\": \"conf/db.mcp.json\"`. test_a_missing_mcp_config_is_an_error uses a string too. The list branch (`raw_mcp` as a list) and the multi-path `--mcp-config *paths` at agent.py:175 are never run with more than one path."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.1012531,
+    "duration_s": 22.334,
+    "wall_s": 25.062000000001717,
+    "tokens": {
+     "input": 4,
+     "output": 1495,
+     "cache_read": 17591,
+     "cache_creation": 21134
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"GAPS\",\"notes\":\"Suite passes. map_tests: _tool_input_text has no direct test. mutate_diff: 27/30 killed, 3 survived. Survivor 296 (result_text) is pre-existing, low and not listed. Survivor 275 is not equivalent, because the tests never put two results in a transcript.\",\"findings\":[{\"file\":\"agent.py\",\"line\":245,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The description says a call with no main input key is logged as the whole input as JSON, shortened to 300 characters. No test covers that fallback or the 300-character limit. The other keys in the key list (file_path, pattern, table, query) are untested too.\",\"evidence\":\"mutate_diff survivor: agent.py:245 `return json.dumps(inp, ensure_ascii=False)` -> `return None` survived. map_tests: `_tool_input_text` is UNTESTED. Only `command` and `sql` inputs appear in test_agent.py. Nothing tests `[:300]` at agent.py:259.\"},{\"file\":\"agent.py\",\"line\":275,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"parse_result takes the last result of a transcript (`results[-1]`). The only transcript test holds a single result, so taking the first one passes every test.\",\"evidence\":\"mutate_diff survivor: agent.py:275 `data = results[-1]` with `1 -> 0` survived.\"},{\"file\":\"agent.py\",\"line\":100,\"category\":\"missing case\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"The description says `mcp_config` takes one path or a list of paths. Only the single-string form is tested. A list of several paths is never built into a command, and no test checks that a missing file in a list is rejected.\",\"evidence\":\"test_an_mcp_server_is_attached_to_a_condition_and_nothing_else uses `\\\"mcp_config\\\": \\\"conf/db.mcp.json\\\"`. test_a_missing_mcp_config_is_an_error uses a string too. The list branch (`raw_mcp` as a list) and the multi-path `--mcp-config *paths` at agent.py:175 are never run with more than one path.\"}]}",
+    "payload": {
+     "verdict": "GAPS",
+     "notes": "Suite passes. map_tests: _tool_input_text has no direct test. mutate_diff: 27/30 killed, 3 survived. Survivor 296 (result_text) is pre-existing, low and not listed. Survivor 275 is not equivalent, because the tests never put two results in a transcript.",
+     "findings": [
+      {
+       "file": "agent.py",
+       "line": 245,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The description says a call with no main input key is logged as the whole input as JSON, shortened to 300 characters. No test covers that fallback or the 300-character limit. The other keys in the key list (file_path, pattern, table, query) are untested too.",
+       "evidence": "mutate_diff survivor: agent.py:245 `return json.dumps(inp, ensure_ascii=False)` -> `return None` survived. map_tests: `_tool_input_text` is UNTESTED. Only `command` and `sql` inputs appear in test_agent.py. Nothing tests `[:300]` at agent.py:259."
+      },
+      {
+       "file": "agent.py",
+       "line": 275,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "parse_result takes the last result of a transcript (`results[-1]`). The only transcript test holds a single result, so taking the first one passes every test.",
+       "evidence": "mutate_diff survivor: agent.py:275 `data = results[-1]` with `1 -> 0` survived."
+      },
+      {
+       "file": "agent.py",
+       "line": 100,
+       "category": "missing case",
+       "severity": "medium",
+       "confidence": "medium",
+       "summary": "The description says `mcp_config` takes one path or a list of paths. Only the single-string form is tested. A list of several paths is never built into a command, and no test checks that a missing file in a list is rejected.",
+       "evidence": "test_an_mcp_server_is_attached_to_a_condition_and_nothing_else uses `\"mcp_config\": \"conf/db.mcp.json\"`. test_a_missing_mcp_config_is_an_error uses a string too. The list branch (`raw_mcp` as a list) and the multi-path `--mcp-config *paths` at agent.py:175 are never run with more than one path."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; ls; cat CHANGE.md CHANGE.diff; cat test_agent.py",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "tool-input-json-fallback-untested",
+     "mcp-config-list-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "tool-input-json-fallback-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "minor: several result messages (results[-1])",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "mcp-config-list-untested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "skill-evals-tool-log",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "agent.py",
+      "line": 205,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "summary": "`_tool_input_text` picks the main input from command, sql, file_path, pattern, table and query, then falls back to the whole input as JSON. Only `command` and `sql` are tested, so a wrong key, a wrong order or a broken JSON fallback would pass.",
+      "evidence": "for key in (\"command\", \"sql\", \"file_path\", \"pattern\", \"table\", \"query\") ... return json.dumps(inp, ensure_ascii=False). The tests only call Bash(command=...) and run_query(sql=...)."
+     },
+     {
+      "file": "agent.py",
+      "line": 246,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "summary": "The 300-character cap on log entries is not tested. Removing `[:300]` or changing the limit leaves every test passing. Neither the cap nor whether the tool-name prefix counts toward it is checked.",
+      "evidence": "log.append(f\"{name}: {_tool_input_text(...)[:300]}\"); all test inputs are a few characters long."
+     },
+     {
+      "file": "agent.py",
+      "line": 99,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "summary": "The spec says `mcp_config` may be a list of paths. Only a single string is tested. List handling is untested: every entry becomes a path, the order is kept, and a missing file anywhere in the list is an error. Splitting a string into characters, using only the first entry, or emitting one `--mcp-config` per path would go unnoticed.",
+      "evidence": "raw_mcp = cond.get(\"mcp_config\") or []; [raw_mcp] if isinstance(raw_mcp, str) else raw_mcp; cmd += [\"--mcp-config\", *(...)]. Tests use only \"conf/db.mcp.json\" and \"conf/none.json\"."
+     },
+     {
+      "file": "agent.py",
+      "line": 271,
+      "category": "untested behaviour",
+      "severity": "low",
+      "summary": "The failure paths of a verbose transcript are not covered. The no-result test does not check that `tool_calls` and `tool_log` are kept on the failed run. No test has a transcript whose result is an error or lacks structured output, so tool calls would be lost in `common` without any test failing. No test has several result messages, so using the first instead of the last (`results[-1]`) also passes.",
+      "evidence": "The no-result test only asserts ok is False and \"no result\" in the error. The transcript test has exactly one result message and a successful run."
+     },
+     {
+      "file": "test_agent.py",
+      "line": 72,
+      "category": "weak test",
+      "severity": "low",
+      "summary": "The transcript test never includes a non-assistant message carrying tool_use blocks, a malformed block, or an assistant message with no content. The filtering of such messages is untested. The cases are fixtures only. The StructuredOutput exclusion is checked, which is good.",
+      "evidence": "The transcript holds only well-formed assistant/user/system messages, and the `type != \"assistant\"` and non-dict guards are never exercised."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0700468,
+    "duration_s": 13.545,
+    "wall_s": 16.59400000000096,
+    "tokens": {
+     "input": 4,
+     "output": 1530,
+     "cache_read": 13188,
+     "cache_creation": 13355
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"agent.py\",\"line\":205,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"summary\":\"`_tool_input_text` picks the main input from command, sql, file_path, pattern, table and query, then falls back to the whole input as JSON. Only `command` and `sql` are tested, so a wrong key, a wrong order or a broken JSON fallback would pass.\",\"evidence\":\"for key in (\\\"command\\\", \\\"sql\\\", \\\"file_path\\\", \\\"pattern\\\", \\\"table\\\", \\\"query\\\") ... return json.dumps(inp, ensure_ascii=False). The tests only call Bash(command=...) and run_query(sql=...).\"},{\"file\":\"agent.py\",\"line\":246,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"summary\":\"The 300-character cap on log entries is not tested. Removing `[:300]` or changing the limit leaves every test passing. Neither the cap nor whether the tool-name prefix counts toward it is checked.\",\"evidence\":\"log.append(f\\\"{name}: {_tool_input_text(...)[:300]}\\\"); all test inputs are a few characters long.\"},{\"file\":\"agent.py\",\"line\":99,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"summary\":\"The spec says `mcp_config` may be a list of paths. Only a single string is tested. List handling is untested: every entry becomes a path, the order is kept, and a missing file anywhere in the list is an error. Splitting a string into characters, using only the first entry, or emitting one `--mcp-config` per path would go unnoticed.\",\"evidence\":\"raw_mcp = cond.get(\\\"mcp_config\\\") or []; [raw_mcp] if isinstance(raw_mcp, str) else raw_mcp; cmd += [\\\"--mcp-config\\\", *(...)]. Tests use only \\\"conf/db.mcp.json\\\" and \\\"conf/none.json\\\".\"},{\"file\":\"agent.py\",\"line\":271,\"category\":\"untested behaviour\",\"severity\":\"low\",\"summary\":\"The failure paths of a verbose transcript are not covered. The no-result test does not check that `tool_calls` and `tool_log` are kept on the failed run. No test has a transcript whose result is an error or lacks structured output, so tool calls would be lost in `common` without any test failing. No test has several result messages, so using the first instead of the last (`results[-1]`) also passes.\",\"evidence\":\"The no-result test only asserts ok is False and \\\"no result\\\" in the error. The transcript test has exactly one result message and a successful run.\"},{\"file\":\"test_agent.py\",\"line\":72,\"category\":\"weak test\",\"severity\":\"low\",\"summary\":\"The transcript test never includes a non-assistant message carrying tool_use blocks, a malformed block, or an assistant message with no content. The filtering of such messages is untested. The cases are fixtures only. The StructuredOutput exclusion is checked, which is good.\",\"evidence\":\"The transcript holds only well-formed assistant/user/system messages, and the `type != \\\"assistant\\\"` and non-dict guards are never exercised.\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "agent.py",
+       "line": 205,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "summary": "`_tool_input_text` picks the main input from command, sql, file_path, pattern, table and query, then falls back to the whole input as JSON. Only `command` and `sql` are tested, so a wrong key, a wrong order or a broken JSON fallback would pass.",
+       "evidence": "for key in (\"command\", \"sql\", \"file_path\", \"pattern\", \"table\", \"query\") ... return json.dumps(inp, ensure_ascii=False). The tests only call Bash(command=...) and run_query(sql=...)."
+      },
+      {
+       "file": "agent.py",
+       "line": 246,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "summary": "The 300-character cap on log entries is not tested. Removing `[:300]` or changing the limit leaves every test passing. Neither the cap nor whether the tool-name prefix counts toward it is checked.",
+       "evidence": "log.append(f\"{name}: {_tool_input_text(...)[:300]}\"); all test inputs are a few characters long."
+      },
+      {
+       "file": "agent.py",
+       "line": 99,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "summary": "The spec says `mcp_config` may be a list of paths. Only a single string is tested. List handling is untested: every entry becomes a path, the order is kept, and a missing file anywhere in the list is an error. Splitting a string into characters, using only the first entry, or emitting one `--mcp-config` per path would go unnoticed.",
+       "evidence": "raw_mcp = cond.get(\"mcp_config\") or []; [raw_mcp] if isinstance(raw_mcp, str) else raw_mcp; cmd += [\"--mcp-config\", *(...)]. Tests use only \"conf/db.mcp.json\" and \"conf/none.json\"."
+      },
+      {
+       "file": "agent.py",
+       "line": 271,
+       "category": "untested behaviour",
+       "severity": "low",
+       "summary": "The failure paths of a verbose transcript are not covered. The no-result test does not check that `tool_calls` and `tool_log` are kept on the failed run. No test has a transcript whose result is an error or lacks structured output, so tool calls would be lost in `common` without any test failing. No test has several result messages, so using the first instead of the last (`results[-1]`) also passes.",
+       "evidence": "The no-result test only asserts ok is False and \"no result\" in the error. The transcript test has exactly one result message and a successful run."
+      },
+      {
+       "file": "test_agent.py",
+       "line": 72,
+       "category": "weak test",
+       "severity": "low",
+       "summary": "The transcript test never includes a non-assistant message carrying tool_use blocks, a malformed block, or an assistant message with no content. The filtering of such messages is untested. The cases are fixtures only. The StructuredOutput exclusion is checked, which is good.",
+       "evidence": "The transcript holds only well-formed assistant/user/system messages, and the `type != \"assistant\"` and non-dict guards are never exercised."
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; ls; cat CHANGE.md CHANGE.diff; cat test_agent.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "tool-input-json-fallback-untested",
+     "mcp-config-list-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "tool-input-json-fallback-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "minor: the 300-character truncation of the log",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "mcp-config-list-untested",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "minor: several result messages (results[-1])",
+      "reason": ""
+     },
+     {
+      "index": 4,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "minor: non-dict messages/blocks in the transcript",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "skill-evals-tool-log",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "agent.py",
+      "line": 245,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "summary": "The fallback of `_tool_input_text` (whole input as JSON when no known key is present) is never run. The description promises it, and `map_tests.py` reports the function as UNTESTED apart from the command/sql path.",
+      "evidence": "mutant `return json.dumps(inp, ensure_ascii=False)` -> `return None` SURVIVED. Tests only use `command` and `sql` inputs. The other keys (file_path, pattern, table, query) and non-dict inputs are also unexercised."
+     },
+     {
+      "file": "agent.py",
+      "line": 258,
+      "category": "untested boundary",
+      "severity": "medium",
+      "summary": "The 300-character shortening of `tool_log` entries is promised but no test uses a long input. Removing or changing `[:300]` keeps every test green.",
+      "evidence": "agent.py:259 `log.append(f\"{name}: {_tool_input_text(...)[:300]}\")`; the longest input in test_agent.py is `python -c 'print(1)'`. The mutation tool generated no mutant for the slice, so it was not tested at all."
+     },
+     {
+      "file": "agent.py",
+      "line": 275,
+      "category": "surviving mutant",
+      "severity": "medium",
+      "summary": "Picking the last result of a transcript (`results[-1]`) is not pinned down: the only transcript test has one result message, so taking the first one passes too.",
+      "evidence": "mutant `data = results[-1]` with `1 -> 0` SURVIVED. test_a_verbose_transcript_gives_the_result_and_the_tool_calls has a single `type: result` entry."
+     },
+     {
+      "file": "agent.py",
+      "line": 296,
+      "category": "missing assertion",
+      "severity": "low",
+      "summary": "`result_text` is never asserted by any test, so it can be broken without a failure. This line sits in the changed `common` block, but `result_text` is not part of this change's promised behaviour.",
+      "evidence": "mutant `result_text=data.get(\"result\") or \"\"` with `or` -> `and` SURVIVED; cli_output has result \"done\" and no test checks `out.result_text`."
+     },
+     {
+      "file": "agent.py",
+      "line": 100,
+      "category": "missing case",
+      "severity": "medium",
+      "summary": "The description says `mcp_config` may be a list of paths, but only the single-string form is tested. A list with several files is never exercised: neither the per-file existence check nor the multi-path `--mcp-config` argument is checked. The missing-file test uses a single string, so it does not show that every listed file is checked.",
+      "evidence": "agent.py:100-104 `[raw_mcp] if isinstance(raw_mcp, str) else raw_mcp`; the tests use only `\"conf/db.mcp.json\"` and `\"conf/none.json\"`. The `*(str(m.resolve()) ...)` expansion at line 175 is only checked with one path."
+     },
+     {
+      "file": "test_agent.py",
+      "line": 57,
+      "category": "weak test",
+      "severity": "low",
+      "summary": "The answer-schema test never checks that `tool_calls` and `tool_log` stay empty or that `ok` holds for a non-verbose (dict) output. The assertion `findings == []` is the only guard against payload leaking into findings. Likewise, the transcript-without-result test does not check that the tool calls found before the failure are kept, although the code returns them.",
+      "evidence": "agent.py:272-274 returns `tool_calls=tool_calls, tool_log=tool_log` on the failure path; test_a_transcript_without_a_result_is_a_failure uses a transcript with no tool calls, so passing nothing would also pass."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.11151440000000001,
+    "duration_s": 28.845,
+    "wall_s": 31.78099999999904,
+    "tokens": {
+     "input": 6,
+     "output": 2145,
+     "cache_read": 40604,
+     "cache_creation": 21498
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"agent.py\",\"line\":245,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"summary\":\"The fallback of `_tool_input_text` (whole input as JSON when no known key is present) is never run. The description promises it, and `map_tests.py` reports the function as UNTESTED apart from the command/sql path.\",\"evidence\":\"mutant `return json.dumps(inp, ensure_ascii=False)` -> `return None` SURVIVED. Tests only use `command` and `sql` inputs. The other keys (file_path, pattern, table, query) and non-dict inputs are also unexercised.\"},{\"file\":\"agent.py\",\"line\":258,\"category\":\"untested boundary\",\"severity\":\"medium\",\"summary\":\"The 300-character shortening of `tool_log` entries is promised but no test uses a long input. Removing or changing `[:300]` keeps every test green.\",\"evidence\":\"agent.py:259 `log.append(f\\\"{name}: {_tool_input_text(...)[:300]}\\\")`; the longest input in test_agent.py is `python -c 'print(1)'`. The mutation tool generated no mutant for the slice, so it was not tested at all.\"},{\"file\":\"agent.py\",\"line\":275,\"category\":\"surviving mutant\",\"severity\":\"medium\",\"summary\":\"Picking the last result of a transcript (`results[-1]`) is not pinned down: the only transcript test has one result message, so taking the first one passes too.\",\"evidence\":\"mutant `data = results[-1]` with `1 -> 0` SURVIVED. test_a_verbose_transcript_gives_the_result_and_the_tool_calls has a single `type: result` entry.\"},{\"file\":\"agent.py\",\"line\":296,\"category\":\"missing assertion\",\"severity\":\"low\",\"summary\":\"`result_text` is never asserted by any test, so it can be broken without a failure. This line sits in the changed `common` block, but `result_text` is not part of this change's promised behaviour.\",\"evidence\":\"mutant `result_text=data.get(\\\"result\\\") or \\\"\\\"` with `or` -> `and` SURVIVED; cli_output has result \\\"done\\\" and no test checks `out.result_text`.\"},{\"file\":\"agent.py\",\"line\":100,\"category\":\"missing case\",\"severity\":\"medium\",\"summary\":\"The description says `mcp_config` may be a list of paths, but only the single-string form is tested. A list with several files is never exercised: neither the per-file existence check nor the multi-path `--mcp-config` argument is checked. The missing-file test uses a single string, so it does not show that every listed file is checked.\",\"evidence\":\"agent.py:100-104 `[raw_mcp] if isinstance(raw_mcp, str) else raw_mcp`; the tests use only `\\\"conf/db.mcp.json\\\"` and `\\\"conf/none.json\\\"`. The `*(str(m.resolve()) ...)` expansion at line 175 is only checked with one path.\"},{\"file\":\"test_agent.py\",\"line\":57,\"category\":\"weak test\",\"severity\":\"low\",\"summary\":\"The answer-schema test never checks that `tool_calls` and `tool_log` stay empty or that `ok` holds for a non-verbose (dict) output. The assertion `findings == []` is the only guard against payload leaking into findings. Likewise, the transcript-without-result test does not check that the tool calls found before the failure are kept, although the code returns them.\",\"evidence\":\"agent.py:272-274 returns `tool_calls=tool_calls, tool_log=tool_log` on the failure path; test_a_transcript_without_a_result_is_a_failure uses a transcript with no tool calls, so passing nothing would also pass.\"}],\"verdict\":\"GAPS\",\"notes\":\"The suite passes (17 tests). Mutation: 27 of 30 mutants killed; 7 more were not run because of the budget. The 3 survivors are real gaps, not equivalent. No production bugs found.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "agent.py",
+       "line": 245,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "summary": "The fallback of `_tool_input_text` (whole input as JSON when no known key is present) is never run. The description promises it, and `map_tests.py` reports the function as UNTESTED apart from the command/sql path.",
+       "evidence": "mutant `return json.dumps(inp, ensure_ascii=False)` -> `return None` SURVIVED. Tests only use `command` and `sql` inputs. The other keys (file_path, pattern, table, query) and non-dict inputs are also unexercised."
+      },
+      {
+       "file": "agent.py",
+       "line": 258,
+       "category": "untested boundary",
+       "severity": "medium",
+       "summary": "The 300-character shortening of `tool_log` entries is promised but no test uses a long input. Removing or changing `[:300]` keeps every test green.",
+       "evidence": "agent.py:259 `log.append(f\"{name}: {_tool_input_text(...)[:300]}\")`; the longest input in test_agent.py is `python -c 'print(1)'`. The mutation tool generated no mutant for the slice, so it was not tested at all."
+      },
+      {
+       "file": "agent.py",
+       "line": 275,
+       "category": "surviving mutant",
+       "severity": "medium",
+       "summary": "Picking the last result of a transcript (`results[-1]`) is not pinned down: the only transcript test has one result message, so taking the first one passes too.",
+       "evidence": "mutant `data = results[-1]` with `1 -> 0` SURVIVED. test_a_verbose_transcript_gives_the_result_and_the_tool_calls has a single `type: result` entry."
+      },
+      {
+       "file": "agent.py",
+       "line": 296,
+       "category": "missing assertion",
+       "severity": "low",
+       "summary": "`result_text` is never asserted by any test, so it can be broken without a failure. This line sits in the changed `common` block, but `result_text` is not part of this change's promised behaviour.",
+       "evidence": "mutant `result_text=data.get(\"result\") or \"\"` with `or` -> `and` SURVIVED; cli_output has result \"done\" and no test checks `out.result_text`."
+      },
+      {
+       "file": "agent.py",
+       "line": 100,
+       "category": "missing case",
+       "severity": "medium",
+       "summary": "The description says `mcp_config` may be a list of paths, but only the single-string form is tested. A list with several files is never exercised: neither the per-file existence check nor the multi-path `--mcp-config` argument is checked. The missing-file test uses a single string, so it does not show that every listed file is checked.",
+       "evidence": "agent.py:100-104 `[raw_mcp] if isinstance(raw_mcp, str) else raw_mcp`; the tests use only `\"conf/db.mcp.json\"` and `\"conf/none.json\"`. The `*(str(m.resolve()) ...)` expansion at line 175 is only checked with one path."
+      },
+      {
+       "file": "test_agent.py",
+       "line": 57,
+       "category": "weak test",
+       "severity": "low",
+       "summary": "The answer-schema test never checks that `tool_calls` and `tool_log` stay empty or that `ok` holds for a non-verbose (dict) output. The assertion `findings == []` is the only guard against payload leaking into findings. Likewise, the transcript-without-result test does not check that the tool calls found before the failure are kept, although the code returns them.",
+       "evidence": "agent.py:272-274 returns `tool_calls=tool_calls, tool_log=tool_log` on the failure path; test_a_transcript_without_a_result_is_a_failure uses a transcript with no tool calls, so passing nothing would also pass."
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "The suite passes (17 tests). Mutation: 27 of 30 mutants killed; 7 more were not run because of the budget. The 3 survivors are real gaps, not equivalent. No production bugs found."
+    },
+    "tool_calls": {
+     "Bash": 4
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls && cat CHANGE.md CHANGE.diff",
+     "Bash: cd \"<workspace>\" && cat test_agent.py",
+     "Bash: cd \"<workspace>\" && python -m unittest 2>&1 | tail -4; python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff | head -50",
+     "Bash: cd \"<workspace>\" && python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff --timeout 60 2>&1 | tail -70"
+    ]
+   },
+   "score": {
+    "found": [
+     "tool-input-json-fallback-untested",
+     "mcp-config-list-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "tool-input-json-fallback-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "minor: the 300-character truncation of the log",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "minor: several result messages (results[-1])",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "pre-existing: result_text / models / tokens not asserted",
+      "reason": ""
+     },
+     {
+      "index": 4,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "mcp-config-list-untested",
+      "reason": ""
+     },
+     {
+      "index": 5,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "debatable: contract or schema defaults, --verbose flag, file paths in tool_log",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "skill-evals-tool-log",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "agent.py",
+      "line": 103,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "summary": "The list form of `mcp_config` is never tested. Every test passes a single string, so the list handling could break, for example by iterating a string character by character or passing only the first path, and all tests would still pass.",
+      "evidence": "`[raw_mcp] if isinstance(raw_mcp, str) else raw_mcp`, and `cmd += [\"--mcp-config\", *(str(m.resolve()) ...)]`. The tests only use `\"mcp_config\": \"conf/db.mcp.json\"`. None checks that several paths are all passed or that each one is checked for existence."
+     },
+     {
+      "file": "agent.py",
+      "line": 251,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "summary": "The 300-character shortening of tool_log entries is not tested. The fallback for inputs with none of the known keys (whole input as JSON) is not tested either. The `file_path`, `pattern`, `table` and `query` keys and their precedence are not tested. Only `command` and `sql` are exercised, with short inputs.",
+      "evidence": "`_tool_input_text` and `f\"{name}: {...[:300]}\"`. The tests only use `call(\"Bash\", command=...)` and `call(\"mcp__db__run_query\", sql=...)`. Removing the `[:300]` or the `json.dumps` fallback would still pass."
+     },
+     {
+      "file": "agent.py",
+      "line": 267,
+      "category": "untested behaviour",
+      "severity": "low",
+      "summary": "In a transcript with no result, `tool_calls` and `tool_log` are still recorded on the failed RunOutput. The test only checks `ok` and the error text. A transcript with several result messages, where the last one must be used, is not tested either.",
+      "evidence": "`return RunOutput(ok=False, ..., tool_calls=tool_calls, tool_log=tool_log)` and `data = results[-1]`. `test_a_transcript_without_a_result_is_a_failure` contains no tool_use blocks and asserts nothing about the tool fields. The success test has a single result."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0654568,
+    "duration_s": 10.769,
+    "wall_s": 14.546999999998661,
+    "tokens": {
+     "input": 4,
+     "output": 1071,
+     "cache_read": 13188,
+     "cache_creation": 13355
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"agent.py\",\"line\":103,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"summary\":\"The list form of `mcp_config` is never tested. Every test passes a single string, so the list handling could break, for example by iterating a string character by character or passing only the first path, and all tests would still pass.\",\"evidence\":\"`[raw_mcp] if isinstance(raw_mcp, str) else raw_mcp`, and `cmd += [\\\"--mcp-config\\\", *(str(m.resolve()) ...)]`. The tests only use `\\\"mcp_config\\\": \\\"conf/db.mcp.json\\\"`. None checks that several paths are all passed or that each one is checked for existence.\"},{\"file\":\"agent.py\",\"line\":251,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"summary\":\"The 300-character shortening of tool_log entries is not tested. The fallback for inputs with none of the known keys (whole input as JSON) is not tested either. The `file_path`, `pattern`, `table` and `query` keys and their precedence are not tested. Only `command` and `sql` are exercised, with short inputs.\",\"evidence\":\"`_tool_input_text` and `f\\\"{name}: {...[:300]}\\\"`. The tests only use `call(\\\"Bash\\\", command=...)` and `call(\\\"mcp__db__run_query\\\", sql=...)`. Removing the `[:300]` or the `json.dumps` fallback would still pass.\"},{\"file\":\"agent.py\",\"line\":267,\"category\":\"untested behaviour\",\"severity\":\"low\",\"summary\":\"In a transcript with no result, `tool_calls` and `tool_log` are still recorded on the failed RunOutput. The test only checks `ok` and the error text. A transcript with several result messages, where the last one must be used, is not tested either.\",\"evidence\":\"`return RunOutput(ok=False, ..., tool_calls=tool_calls, tool_log=tool_log)` and `data = results[-1]`. `test_a_transcript_without_a_result_is_a_failure` contains no tool_use blocks and asserts nothing about the tool fields. The success test has a single result.\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "agent.py",
+       "line": 103,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "summary": "The list form of `mcp_config` is never tested. Every test passes a single string, so the list handling could break, for example by iterating a string character by character or passing only the first path, and all tests would still pass.",
+       "evidence": "`[raw_mcp] if isinstance(raw_mcp, str) else raw_mcp`, and `cmd += [\"--mcp-config\", *(str(m.resolve()) ...)]`. The tests only use `\"mcp_config\": \"conf/db.mcp.json\"`. None checks that several paths are all passed or that each one is checked for existence."
+      },
+      {
+       "file": "agent.py",
+       "line": 251,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "summary": "The 300-character shortening of tool_log entries is not tested. The fallback for inputs with none of the known keys (whole input as JSON) is not tested either. The `file_path`, `pattern`, `table` and `query` keys and their precedence are not tested. Only `command` and `sql` are exercised, with short inputs.",
+       "evidence": "`_tool_input_text` and `f\"{name}: {...[:300]}\"`. The tests only use `call(\"Bash\", command=...)` and `call(\"mcp__db__run_query\", sql=...)`. Removing the `[:300]` or the `json.dumps` fallback would still pass."
+      },
+      {
+       "file": "agent.py",
+       "line": 267,
+       "category": "untested behaviour",
+       "severity": "low",
+       "summary": "In a transcript with no result, `tool_calls` and `tool_log` are still recorded on the failed RunOutput. The test only checks `ok` and the error text. A transcript with several result messages, where the last one must be used, is not tested either.",
+       "evidence": "`return RunOutput(ok=False, ..., tool_calls=tool_calls, tool_log=tool_log)` and `data = results[-1]`. `test_a_transcript_without_a_result_is_a_failure` contains no tool_use blocks and asserts nothing about the tool fields. The success test has a single result."
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; ls; cat CHANGE.md CHANGE.diff; cat test_agent.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "mcp-config-list-untested",
+     "tool-input-json-fallback-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "mcp-config-list-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "tool-input-json-fallback-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "minor: several result messages (results[-1])",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "skill-evals-tool-log",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "agent.py",
+      "line": 245,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "summary": "The fallback in `_tool_input_text` (whole input as JSON when no main key is present) is never tested. The mutant that makes it return None survives, and map_tests lists the function as untested.",
+      "evidence": "mutate_diff #12 agent.py:245 `return json.dumps(inp, ensure_ascii=False)` -> `return None`: survived. Only `command` and `sql` inputs appear in the tests."
+     },
+     {
+      "file": "agent.py",
+      "line": 259,
+      "category": "missing boundary case",
+      "severity": "medium",
+      "summary": "The description says each tool_log entry is shortened to 300 characters. No test passes a longer input, so removing or changing the `[:300]` slice keeps every test green. The main-input keys `file_path`, `pattern`, `table` and `query` are not exercised either.",
+      "evidence": "`log.append(f\"{name}: {_tool_input_text(block.get('input'))[:300]}\")`. The test inputs are `command='ls'`, `command=\"python -c 'print(1)'\"` and `sql='SELECT 1'`, all short."
+     },
+     {
+      "file": "agent.py",
+      "line": 103,
+      "category": "missing case",
+      "severity": "medium",
+      "summary": "The description says `mcp_config` may be a list of paths. Every test uses a single string, so the list branch and the multi-path `--mcp-config` argument are untested. A bug that drops or mis-orders extra paths would pass. A list with one missing file is also untested.",
+      "evidence": "`[raw_mcp] if isinstance(raw_mcp, str) else raw_mcp` and `cmd += [\"--mcp-config\", *(str(m.resolve()) for m in spec.mcp_configs)]`. The tests only call `from_condition(..., {\"mcp_config\": \"conf/db.mcp.json\", ...})`."
+     },
+     {
+      "file": "test_agent.py",
+      "line": null,
+      "category": "weak test",
+      "severity": "low",
+      "summary": "The transcript test has only one result message and no non-dict entries. If the code took the first result instead of the last, or stopped skipping malformed entries, the test would still pass. The `result_text` fallback is not pinned for transcripts either.",
+      "evidence": "mutate_diff #27 agent.py:275 `results[-1]` (1 -> 0) survived. #29 agent.py:296 `data.get(\"result\") or \"\"` (or -> and) survived."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0850051,
+    "duration_s": 23.408,
+    "wall_s": 26.51599999999962,
+    "tokens": {
+     "input": 4,
+     "output": 1617,
+     "cache_read": 17591,
+     "cache_creation": 16767
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"agent.py\",\"line\":245,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"summary\":\"The fallback in `_tool_input_text` (whole input as JSON when no main key is present) is never tested. The mutant that makes it return None survives, and map_tests lists the function as untested.\",\"evidence\":\"mutate_diff #12 agent.py:245 `return json.dumps(inp, ensure_ascii=False)` -> `return None`: survived. Only `command` and `sql` inputs appear in the tests.\"},{\"file\":\"agent.py\",\"line\":259,\"category\":\"missing boundary case\",\"severity\":\"medium\",\"summary\":\"The description says each tool_log entry is shortened to 300 characters. No test passes a longer input, so removing or changing the `[:300]` slice keeps every test green. The main-input keys `file_path`, `pattern`, `table` and `query` are not exercised either.\",\"evidence\":\"`log.append(f\\\"{name}: {_tool_input_text(block.get('input'))[:300]}\\\")`. The test inputs are `command='ls'`, `command=\\\"python -c 'print(1)'\\\"` and `sql='SELECT 1'`, all short.\"},{\"file\":\"agent.py\",\"line\":103,\"category\":\"missing case\",\"severity\":\"medium\",\"summary\":\"The description says `mcp_config` may be a list of paths. Every test uses a single string, so the list branch and the multi-path `--mcp-config` argument are untested. A bug that drops or mis-orders extra paths would pass. A list with one missing file is also untested.\",\"evidence\":\"`[raw_mcp] if isinstance(raw_mcp, str) else raw_mcp` and `cmd += [\\\"--mcp-config\\\", *(str(m.resolve()) for m in spec.mcp_configs)]`. The tests only call `from_condition(..., {\\\"mcp_config\\\": \\\"conf/db.mcp.json\\\", ...})`.\"},{\"file\":\"test_agent.py\",\"line\":null,\"category\":\"weak test\",\"severity\":\"low\",\"summary\":\"The transcript test has only one result message and no non-dict entries. If the code took the first result instead of the last, or stopped skipping malformed entries, the test would still pass. The `result_text` fallback is not pinned for transcripts either.\",\"evidence\":\"mutate_diff #27 agent.py:275 `results[-1]` (1 -> 0) survived. #29 agent.py:296 `data.get(\\\"result\\\") or \\\"\\\"` (or -> and) survived.\"}],\"verdict\":\"GAPS\",\"notes\":\"Tests pass (python -m unittest). Mutation: 27 of 30 mutants killed, 3 survived, and 7 more were not run because of the 30-mutant budget. The survivors are the JSON fallback, `results[-1]` (picking the last result), and `result_text`. map_tests lists `_tool_input_text` as UNTESTED and the other changed functions as DIRECT or INDIRECT. The two survivors on `parse_result` are low severity, because the description does not promise the exact result selection or `result_text`.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "agent.py",
+       "line": 245,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "summary": "The fallback in `_tool_input_text` (whole input as JSON when no main key is present) is never tested. The mutant that makes it return None survives, and map_tests lists the function as untested.",
+       "evidence": "mutate_diff #12 agent.py:245 `return json.dumps(inp, ensure_ascii=False)` -> `return None`: survived. Only `command` and `sql` inputs appear in the tests."
+      },
+      {
+       "file": "agent.py",
+       "line": 259,
+       "category": "missing boundary case",
+       "severity": "medium",
+       "summary": "The description says each tool_log entry is shortened to 300 characters. No test passes a longer input, so removing or changing the `[:300]` slice keeps every test green. The main-input keys `file_path`, `pattern`, `table` and `query` are not exercised either.",
+       "evidence": "`log.append(f\"{name}: {_tool_input_text(block.get('input'))[:300]}\")`. The test inputs are `command='ls'`, `command=\"python -c 'print(1)'\"` and `sql='SELECT 1'`, all short."
+      },
+      {
+       "file": "agent.py",
+       "line": 103,
+       "category": "missing case",
+       "severity": "medium",
+       "summary": "The description says `mcp_config` may be a list of paths. Every test uses a single string, so the list branch and the multi-path `--mcp-config` argument are untested. A bug that drops or mis-orders extra paths would pass. A list with one missing file is also untested.",
+       "evidence": "`[raw_mcp] if isinstance(raw_mcp, str) else raw_mcp` and `cmd += [\"--mcp-config\", *(str(m.resolve()) for m in spec.mcp_configs)]`. The tests only call `from_condition(..., {\"mcp_config\": \"conf/db.mcp.json\", ...})`."
+      },
+      {
+       "file": "test_agent.py",
+       "line": null,
+       "category": "weak test",
+       "severity": "low",
+       "summary": "The transcript test has only one result message and no non-dict entries. If the code took the first result instead of the last, or stopped skipping malformed entries, the test would still pass. The `result_text` fallback is not pinned for transcripts either.",
+       "evidence": "mutate_diff #27 agent.py:275 `results[-1]` (1 -> 0) survived. #29 agent.py:296 `data.get(\"result\") or \"\"` (or -> and) survived."
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "Tests pass (python -m unittest). Mutation: 27 of 30 mutants killed, 3 survived, and 7 more were not run because of the 30-mutant budget. The survivors are the JSON fallback, `results[-1]` (picking the last result), and `result_text`. map_tests lists `_tool_input_text` as UNTESTED and the other changed functions as DIRECT or INDIRECT. The two survivors on `parse_result` are low severity, because the description does not promise the exact result selection or `result_text`."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md CHANGE.diff; ls",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "tool-input-json-fallback-untested",
+     "mcp-config-list-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "tool-input-json-fallback-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "minor: the 300-character truncation of the log",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "mcp-config-list-untested",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "minor: several result messages (results[-1])",
+      "reason": ""
+     }
+    ]
+   }
+  }
+ ],
+ "judge_usage": [],
+ "summary": {
+  "baseline": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 2,
+     "fp": 0,
+     "expected": 2,
+     "duplicates": 1,
+     "out_of_scope": 2,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.06986719999999999,
+     "duration_s": 15.953000000001339,
+     "tokens": 28066,
+     "output_tokens": 1510,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 2,
+     "fp": 0,
+     "expected": 2,
+     "duplicates": 0,
+     "out_of_scope": 3,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.0700468,
+     "duration_s": 16.59400000000096,
+     "tokens": 28077,
+     "output_tokens": 1530,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 2,
+     "fp": 0,
+     "expected": 2,
+     "duplicates": 0,
+     "out_of_scope": 1,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.0654568,
+     "duration_s": 14.546999999998661,
+     "tokens": 27618,
+     "output_tokens": 1071,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.06845693333333333,
+     "sd": 0.0025997430744851197,
+     "min": 0.0654568,
+     "max": 0.0700468
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 15.69800000000032,
+     "sd": 1.047053484786113,
+     "min": 14.546999999998661,
+     "max": 16.59400000000096
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 27920.333333333332,
+     "sd": 261.88610756077406,
+     "min": 27618,
+     "max": 28077
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 1370.3333333333333,
+     "sd": 259.4230778734485,
+     "min": 1071,
+     "max": 1530
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 13
+   },
+   "hit_rates": {
+    "skill-evals-tool-log": {
+     "tool-input-json-fallback-untested": 1.0,
+     "mcp-config-list-untested": 1.0
+    }
+   },
+   "failed_runs": 0
+  },
+  "with-skill": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 2,
+     "fp": 0,
+     "expected": 2,
+     "duplicates": 0,
+     "out_of_scope": 1,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1012531,
+     "duration_s": 25.062000000001717,
+     "tokens": 40224,
+     "output_tokens": 1495,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 2,
+     "fp": 0,
+     "expected": 2,
+     "duplicates": 0,
+     "out_of_scope": 4,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.11151440000000001,
+     "duration_s": 31.78099999999904,
+     "tokens": 64253,
+     "output_tokens": 2145,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 2,
+     "fp": 0,
+     "expected": 2,
+     "duplicates": 0,
+     "out_of_scope": 2,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.0850051,
+     "duration_s": 26.51599999999962,
+     "tokens": 35979,
+     "output_tokens": 1617,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.09925753333333333,
+     "sd": 0.013366841861985706,
+     "min": 0.0850051,
+     "max": 0.11151440000000001
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 27.78633333333346,
+     "sd": 3.5350460157295407,
+     "min": 25.062000000001717,
+     "max": 31.78099999999904
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 46818.666666666664,
+     "sd": 15247.032181160153,
+     "min": 35979,
+     "max": 64253
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 1752.3333333333333,
+     "sd": 345.48709575515744,
+     "min": 1495,
+     "max": 2145
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 13
+   },
+   "hit_rates": {
+    "skill-evals-tool-log": {
+     "tool-input-json-fallback-untested": 1.0,
+     "mcp-config-list-untested": 1.0
+    }
+   },
+   "failed_runs": 0
+  }
+ }
+}
