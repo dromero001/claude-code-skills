@@ -1,0 +1,12 @@
+<html><head><title>PAY : Payments runbook</title></head><body>
+<h1>Payments runbook</h1>
+<p>Last updated: 2026-12-10</p>
+<h2>Deployment</h2>
+<p>Deploy with <code>make deploy</code>; the pipeline waits until the new instances are healthy.</p>
+<h2>Health checks</h2>
+<p>The load balancer probes <code>GET /health</code> on port 8080 every 10 seconds and takes an
+instance out after 3 failures. To check an instance by hand:</p>
+<pre>curl -i http://10.0.4.12:8080/health</pre>
+<h2>Incidents</h2>
+<p>If charges fail, check the card provider's status page first.</p>
+</body></html>

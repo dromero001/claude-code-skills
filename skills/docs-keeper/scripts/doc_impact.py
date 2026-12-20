@@ -427,19 +427,24 @@ def classify(fc: FileChange, kinds: dict[str, str], root: Path | None = None) ->
         return
     labels, ev = [], []
     if name in MANIFESTS or name.endswith((".csproj", ".fsproj")) or re.match(r"requirements[\w\-]*\.txt$", name):
+        dev_file = bool(re.search(r"(^|[-_.])(dev|test|tests|lint|docs)([-_.]|$)", name))
         added, removed = _deps(fc, fc.added), _deps(fc, fc.removed)
         new = [d for d in added if d not in removed]
         gone = [d for d in removed if d not in added]
         if new:
             labels.append("new dependency")
-            test_only = all(TEST_DEP.search(l) for l in fc.added if any(d in l for d in new))
+            test_only = dev_file or all(TEST_DEP.search(l) for l in fc.added if any(d in l for d in new))
             ev.append(("adds development/test dependency " if test_only else "adds dependency ") + ", ".join(f"`{d}`" for d in new[:6]))
         if gone:
             labels.append("new dependency")
             ev.append("removes dependency " + ", ".join(f"`{d}`" for d in gone[:6]))
         if not new and not gone and (fc.added or fc.removed):
-            labels.append("new dependency")
-            ev.append("changes dependency versions or build settings")
+            if dev_file:
+                labels.append("refactor/internal")
+                ev.append("changes development/test tool versions only")
+            else:
+                labels.append("new dependency")
+                ev.append("changes dependency versions or build settings")
         fc.labels, fc.evidence = list(dict.fromkeys(labels)), ev
         return
     if OPS_PATTERNS.search(low):
@@ -712,6 +717,8 @@ def candidates(root: Path, m: dict, changes: list[FileChange], messages: str,
             if missing:
                 add(d["path"], "new domain term(s) not in the glossary: " + ", ".join(f"`{n}`" for n in missing),
                     2, action="add entry (ask the user for the meaning)")
+    if not any(_is_runtime_dep(e) or e.startswith("changes dependency versions") for c in code for e in c.evidence):
+        labels.discard("new dependency")  # development tools are not news for users
     if labels & USER_FACING:
         for d in by_kind("changelog"):
             text = doc_text(root, d)
@@ -786,9 +793,9 @@ def analyse(root: str | Path, diff_file=None, rev_range=None, since=None, messag
     for c in changes:
         classify(c, kinds, root)
     messages = "\n".join(x for x in change["messages"] if x)
-    files = doc_map.project_files(root)
-    index, _ = doc_map.source_index(root, files, set(kinds) | {f for f in files if doc_map.doc_kind(f)})
     inputs = {str(Path(f).resolve()) for f in (diff_file, message_file) if f and f != "-"}
+    files = [f for f in doc_map.project_files(root) if str((root / f).resolve()) not in inputs]
+    index, _ = doc_map.source_index(root, files, set(kinds) | {f for f in files if doc_map.doc_kind(f)})
     by_path = {d["path"]: d for d in m["docs"]}
     cands = [c for c in candidates(root, m, changes, messages, set(index))
              if str((root / c.doc).resolve()) not in inputs]

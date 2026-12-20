@@ -1,0 +1,31 @@
+diff --git a/src/main/kotlin/com/acme/csv/CsvReader.kt b/src/main/kotlin/com/acme/csv/CsvReader.kt
+index abc8c49..0ced7c2 100644
+--- a/src/main/kotlin/com/acme/csv/CsvReader.kt
++++ b/src/main/kotlin/com/acme/csv/CsvReader.kt
+@@ -4,20 +4,22 @@ package com.acme.csv
+ class CsvReader(private val separator: Char = ',') {
+ 
+     fun read(text: String): List<List<String>> =
+-        text.lineSequence().filter { it.isNotBlank() }.map { parseLine(it) }.toList()
++        text.lineSequence().filter { it.isNotBlank() }.map { splitFields(it) }.toList()
+ 
+-    private fun parseLine(line: String): List<String> {
++    private fun splitFields(line: String): List<String> {
+         val fields = mutableListOf<String>()
+         val current = StringBuilder()
+         var quoted = false
+         for (ch in line) {
+             when {
+                 ch == '"' -> quoted = !quoted
+-                ch == separator && !quoted -> { fields.add(current.toString()); current.clear() }
++                ch == separator && !quoted -> fields.add(current.take())
+                 else -> current.append(ch)
+             }
+         }
+-        fields.add(current.toString())
++        fields.add(current.take())
+         return fields
+     }
++
++    private fun StringBuilder.take(): String = toString().also { clear() }
+ }

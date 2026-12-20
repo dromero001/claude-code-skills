@@ -1,0 +1,18 @@
+diff --git a/.env.example b/.env.example
+index 67fe667..bf3eb7e 100644
+--- a/.env.example
++++ b/.env.example
+@@ -1,2 +1,2 @@
+-PAY_API_URL=https://bank.example.com/payouts
++PAYMENTS_API_URL=https://bank.example.com/payouts
+ PAYOUT_HOUR=2
+diff --git a/payouts/settings.py b/payouts/settings.py
+index 4f4262d..3958a52 100644
+--- a/payouts/settings.py
++++ b/payouts/settings.py
+@@ -1,4 +1,4 @@
+ import os
+ 
+-API_URL = os.environ["PAY_API_URL"]
++API_URL = os.environ["PAYMENTS_API_URL"]
+ HOUR = int(os.environ.get("PAYOUT_HOUR", "2"))

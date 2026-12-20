@@ -1,0 +1,62 @@
+diff --git a/src/main/kotlin/shop/application/Checkout.kt b/src/main/kotlin/shop/application/Checkout.kt
+index f746938..8e7d65d 100644
+--- a/src/main/kotlin/shop/application/Checkout.kt
++++ b/src/main/kotlin/shop/application/Checkout.kt
+@@ -1,9 +1,14 @@
+ package shop.application
+ 
++import java.time.Clock
+ import shop.domain.Stock
++import shop.domain.StockHold
+ 
+-class Checkout(private val stock: (String) -> Stock) {
+-    fun paymentConfirmed(lines: Map<String, Int>) {
+-        lines.forEach { (sku, units) -> stock(sku).take(units) }
++class Checkout(private val stock: (String) -> Stock, private val clock: Clock) {
++    fun start(lines: Map<String, Int>): List<StockHold> =
++        lines.map { (sku, units) -> stock(sku).hold(units, clock.instant()) }
++
++    fun expire(holds: List<StockHold>) {
++        holds.filter { it.isExpired(clock.instant()) }.forEach { stock(it.sku).release(it) }
+     }
+ }
+diff --git a/src/main/kotlin/shop/domain/Stock.kt b/src/main/kotlin/shop/domain/Stock.kt
+index e2efe16..3d7bb7a 100644
+--- a/src/main/kotlin/shop/domain/Stock.kt
++++ b/src/main/kotlin/shop/domain/Stock.kt
+@@ -1,8 +1,15 @@
+ package shop.domain
+ 
++import java.time.Instant
++
+ class Stock(val sku: String, var available: Int) {
+-    fun take(units: Int) {
++    fun hold(units: Int, now: Instant): StockHold {
+         require(units <= available) { "only $available left of $sku" }
+         available -= units
++        return StockHold(sku, units, now.plus(StockHold.DURATION))
++    }
++
++    fun release(hold: StockHold) {
++        available += hold.units
+     }
+ }
+diff --git a/src/main/kotlin/shop/domain/StockHold.kt b/src/main/kotlin/shop/domain/StockHold.kt
+new file mode 100644
+index 0000000..4218edc
+--- /dev/null
++++ b/src/main/kotlin/shop/domain/StockHold.kt
+@@ -0,0 +1,13 @@
++package shop.domain
++
++import java.time.Duration
++import java.time.Instant
++
++/** Units of a product kept aside for one checkout until it is paid or the hold expires. */
++class StockHold(val sku: String, val units: Int, val expiresAt: Instant) {
++    fun isExpired(now: Instant) = now.isAfter(expiresAt)
++
++    companion object {
++        val DURATION: Duration = Duration.ofMinutes(15)
++    }
++}

@@ -1,0 +1,40 @@
+diff --git a/habits/store.py b/habits/store.py
+index 27179ff..ce1200a 100644
+--- a/habits/store.py
++++ b/habits/store.py
+@@ -1,25 +1,21 @@
+-import json
++import sqlite3
+ from pathlib import Path
+ 
+-DATA_FILE = Path.home() / ".habits" / "data.json"
++DATA_FILE = Path.home() / ".habits" / "habits.db"
+ 
+ 
+-def load():
+-    if not DATA_FILE.exists():
+-        return {"habits": {}}
+-    return json.loads(DATA_FILE.read_text(encoding="utf-8"))
+-
+-
+-def save(data):
++def connect():
+     DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
+-    DATA_FILE.write_text(json.dumps(data, indent=1), encoding="utf-8")
++    db = sqlite3.connect(DATA_FILE)
++    db.execute("CREATE TABLE IF NOT EXISTS done (habit TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY (habit, day))")
++    return db
+ 
+ 
+ def mark_done(habit, day):
+-    data = load()
+-    data["habits"].setdefault(habit, []).append(day)
+-    save(data)
++    with connect() as db:
++        db.execute("INSERT OR IGNORE INTO done (habit, day) VALUES (?, ?)", (habit, day))
+ 
+ 
+ def days_done(habit):
+-    return sorted(load()["habits"].get(habit, []))
++    with connect() as db:
++        return [row[0] for row in db.execute("SELECT day FROM done WHERE habit = ? ORDER BY day", (habit,))]

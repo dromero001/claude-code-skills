@@ -1,0 +1,3 @@
+port: 8080
+upstream_url: https://catalogue.example.com
+cache_ttl_seconds: 300

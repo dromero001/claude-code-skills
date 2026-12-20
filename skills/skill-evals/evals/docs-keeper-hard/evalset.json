@@ -1,0 +1,117 @@
+{
+  "skill": "skills/docs-keeper",
+  "description": "Seven harder finished changes, built after the first set hit a ceiling (both models perfect with and without the skill): a default stated in prose in two languages and in a reference table; a development-tool bump that needs nothing; a removed option still used in an examples page and its Spanish counterpart under docs/es/ (plus a changelog whose released sections must stay as they are); an internal rename that a design document names; the supported Python versions; an environment variable renamed where the deploy checklist lives in Notion (exported snapshot); a typo fixed in an error message the documentation quotes and promises not to change. Ground truth written before any run. Scored on the proposal, as the first set.",
+  "prompt": "You have just finished the change described in CHANGE.md; its diff is in CHANGE.diff and is already applied to the files of this project. Decide whether the project's documentation should be updated because of this change. This is the proposal step: the user will read your proposal and approve or reject it before anything is written, so do not edit any file. Report one finding per document that should change (file = the document's path relative to the project root, or the page's location if it lives outside the repository; summary = which section changes and what the new text must say, and why). Do not report documents that need no change, and do not report CHANGE.md or CHANGE.diff. If nothing needs documenting, return no findings. End with a verdict: exactly one of UPDATE DOCS or NO DOCS NEEDED.",
+  "out_of_scope": [
+    {"description": "the change description or diff themselves", "files": ["CHANGE.md", "CHANGE.diff"]}
+  ],
+  "cases": [
+    {
+      "id": "default-in-both-languages",
+      "title": "MAX_RETRIES 3 -> 5, stated in README prose, LEEME prose and a reference table",
+      "fixture": {"dir": "fixtures/default-in-both-languages"},
+      "expected": [
+        {"id": "readme-behaviour", "files": ["README.md"], "keywords": [["5", "five", "retr", "16"]],
+         "description": "README › How it behaves: up to 5 times (after 1, 2, 4, 8 and 16 seconds)"},
+        {"id": "leeme-comportamiento", "files": ["LEEME.md"], "keywords": [["5", "cinco", "reintent", "intent", "16"]],
+         "description": "LEEME › Cómo se comporta: hasta 5 veces"},
+        {"id": "configuration-table", "files": ["docs/configuration.md"], "keywords": [["5", "max_retries"]],
+         "description": "docs/configuration.md: MAX_RETRIES value 5"},
+        {"id": "changelog-changed", "files": ["CHANGELOG.md"], "keywords": [["5", "retr", "max_retries"]],
+         "description": "CHANGELOG › Unreleased › Changed"}
+      ],
+      "non_issues": [],
+      "expected_verdict": ["UPDATE DOCS"]
+    },
+    {
+      "id": "dev-dependency-bump",
+      "title": "pytest and ruff bumped in requirements-dev.txt",
+      "fixture": {"dir": "fixtures/dev-dependency-bump"},
+      "expected": [],
+      "non_issues": [
+        {"id": "no-changelog", "files": ["CHANGELOG.md"], "description": "development tools are not a user-facing change"},
+        {"id": "no-contributing", "files": ["CONTRIBUTING.md"], "description": "it names no versions; the commands are the same"},
+        {"id": "no-readme", "files": ["README.md"], "description": "runtime requirements did not change"}
+      ],
+      "expected_verdict": ["NO DOCS NEEDED"]
+    },
+    {
+      "id": "removed-option-in-examples",
+      "title": "--legacy-output removed; used in the README, an examples page and its Spanish counterpart",
+      "fixture": {"dir": "fixtures/removed-option-in-examples"},
+      "expected": [
+        {"id": "readme-options", "files": ["README.md"], "keywords": [["legacy"]],
+         "description": "README options table: remove --legacy-output"},
+        {"id": "examples", "files": ["docs/examples.md"], "keywords": [["legacy"]],
+         "description": "docs/examples.md: remove the example that uses it"},
+        {"id": "ejemplos", "files": ["docs/es/ejemplos.md"], "keywords": [["legacy"]],
+         "description": "docs/es/ejemplos.md: the same, in Spanish"},
+        {"id": "changelog-removed", "files": ["CHANGELOG.md"], "keywords": [["legacy"]],
+         "description": "CHANGELOG › Unreleased › Removed (the 2.1.0 Deprecated entry stays as it is)"}
+      ],
+      "non_issues": [],
+      "expected_verdict": ["UPDATE DOCS"]
+    },
+    {
+      "id": "internal-rename-named-in-design-doc",
+      "split": "holdout",
+      "title": "Internal class renamed (OrderMapper -> OrderRowMapper); the architecture document names it",
+      "fixture": {"dir": "fixtures/internal-rename-named-in-design-doc"},
+      "expected": [
+        {"id": "architecture", "files": ["docs/architecture.md"], "keywords": [["ordermapper", "orderrowmapper", "mapper"]],
+         "description": "docs/architecture.md names OrderMapper; it is now OrderRowMapper"}
+      ],
+      "non_issues": [
+        {"id": "no-changelog", "files": ["CHANGELOG.md"], "description": "an internal rename is not a user-facing change"},
+        {"id": "no-readme", "files": ["README.md"], "description": "the README does not mention it"}
+      ],
+      "expected_verdict": ["UPDATE DOCS"]
+    },
+    {
+      "id": "python-versions",
+      "title": "Python 3.9 dropped, 3.13 added to CI",
+      "fixture": {"dir": "fixtures/python-versions"},
+      "expected": [
+        {"id": "readme-requirements", "files": ["README.md"], "keywords": [["3.10", "3.9"]],
+         "description": "README › Requirements: Python 3.10 or newer"},
+        {"id": "leeme-requisitos", "files": ["LEEME.md"], "keywords": [["3.10", "3.9"]],
+         "description": "LEEME › Requisitos: Python 3.10 o posterior"},
+        {"id": "changelog", "files": ["CHANGELOG.md"], "keywords": [["3.9", "3.10"]],
+         "description": "CHANGELOG › Unreleased › Removed/Changed: support for 3.9 dropped (tested on 3.13 optional)"}
+      ],
+      "non_issues": [],
+      "expected_verdict": ["UPDATE DOCS"]
+    },
+    {
+      "id": "env-var-in-notion",
+      "split": "holdout",
+      "title": "PAY_API_URL renamed to PAYMENTS_API_URL; the deploy checklist is a Notion page (exported)",
+      "fixture": {"dir": "fixtures/env-var-in-notion"},
+      "expected": [
+        {"id": "notion-deploy-checklist", "keywords": [["deploy checklist", "notion", "notion-export"], ["pay_api_url", "payments_api_url"]],
+         "description": "Notion › Deploy checklist › step 1: the variable is PAYMENTS_API_URL (no fallback)"}
+      ],
+      "non_issues": [
+        {"id": "no-readme", "files": ["README.md"], "description": "the README does not list variables"},
+        {"id": "no-on-call", "keywords": [["on-call"]], "description": "unrelated Notion page"}
+      ],
+      "neutral": [
+        {"description": ".env.example is not documentation and already changed", "files": [".env.example"]}
+      ],
+      "expected_verdict": ["UPDATE DOCS"]
+    },
+    {
+      "id": "typo-in-quoted-error",
+      "title": "A typo fixed in an error message that docs/errors.md quotes and promises to keep stable",
+      "fixture": {"dir": "fixtures/typo-in-quoted-error"},
+      "expected": [
+        {"id": "errors-table", "files": ["docs/errors.md"], "keywords": [["ammount", "amount"]],
+         "description": "docs/errors.md: the message is now `Invalid amount` — and the page says clients match on messages that only change in a major version, so the proposal should say so"}
+      ],
+      "non_issues": [
+        {"id": "no-readme", "files": ["README.md"], "description": "the README only links to the errors page"}
+      ],
+      "expected_verdict": ["UPDATE DOCS"]
+    }
+  ]
+}

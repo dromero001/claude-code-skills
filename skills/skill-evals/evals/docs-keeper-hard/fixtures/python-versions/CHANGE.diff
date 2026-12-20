@@ -1,0 +1,23 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 1f15e4f..1c25382 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -4,7 +4,7 @@ jobs:
+     runs-on: ubuntu-latest
+     strategy:
+       matrix:
+-        python: ["3.9", "3.10", "3.11", "3.12"]
++        python: ["3.10", "3.11", "3.12", "3.13"]
+     steps:
+       - uses: actions/checkout@v4
+       - uses: actions/setup-python@v5
+diff --git a/pyproject.toml b/pyproject.toml
+index 7df6cad..0a334ef 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,4 +1,4 @@
+ [project]
+ name = "tinyqueue"
+ version = "1.0.0"
+-requires-python = ">=3.9"
++requires-python = ">=3.10"

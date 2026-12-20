@@ -1,0 +1,34 @@
+diff --git a/config/default.yaml b/config/default.yaml
+index 7cda28f..ead1416 100644
+--- a/config/default.yaml
++++ b/config/default.yaml
+@@ -1,3 +1,3 @@
+ port: 8080
+ upstream_url: https://catalogue.example.com
+-cache_ttl: 300
++cache_ttl_seconds: 300
+diff --git a/priceproxy/cache.py b/priceproxy/cache.py
+index f8c71ab..d133e1f 100644
+--- a/priceproxy/cache.py
++++ b/priceproxy/cache.py
+@@ -3,7 +3,7 @@ import time
+ 
+ class PriceCache:
+     def __init__(self, settings):
+-        self.ttl = settings["cache_ttl"]
++        self.ttl = settings["cache_ttl_seconds"]
+         self.entries = {}
+ 
+     def get(self, sku):
+diff --git a/priceproxy/settings.py b/priceproxy/settings.py
+index 6c86e23..02def11 100644
+--- a/priceproxy/settings.py
++++ b/priceproxy/settings.py
+@@ -7,6 +7,6 @@ def load(path="config/default.yaml"):
+     raw = yaml_lite.read(path)
+     return {
+         "port": int(os.environ.get("APP_PORT", raw.get("port", 8080))),
+-        "cache_ttl": int(raw.get("cache_ttl", 300)),
++        "cache_ttl_seconds": int(raw.get("cache_ttl_seconds", 300)),
+         "upstream_url": raw["upstream_url"],
+     }

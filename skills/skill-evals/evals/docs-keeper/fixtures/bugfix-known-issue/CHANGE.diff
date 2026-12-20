@@ -1,0 +1,25 @@
+diff --git a/contacts_import/loader.py b/contacts_import/loader.py
+index 6c3f166..e1f32da 100644
+--- a/contacts_import/loader.py
++++ b/contacts_import/loader.py
+@@ -2,5 +2,5 @@ import csv
+ 
+ 
+ def load_contacts(path):
+-    with open(path, newline="", encoding="utf-8") as f:
++    with open(path, newline="", encoding="utf-8-sig") as f:
+         return [{"name": r["name"], "email": r["email"].strip().lower()} for r in csv.DictReader(f)]
+diff --git a/tests/test_loader.py b/tests/test_loader.py
+index e0e3bcd..f34a164 100644
+--- a/tests/test_loader.py
++++ b/tests/test_loader.py
+@@ -11,3 +11,9 @@ class LoaderTest(unittest.TestCase):
+             f = Path(d) / "c.csv"
+             f.write_text("name,email\nAna,ANA@X.ES\n", encoding="utf-8")
+             self.assertEqual(load_contacts(f)[0]["email"], "ana@x.es")
++
++    def test_reads_files_saved_by_excel_with_a_byte_order_mark(self):
++        with tempfile.TemporaryDirectory() as d:
++            f = Path(d) / "c.csv"
++            f.write_text("name,email\nAna,ana@x.es\n", encoding="utf-8-sig")
++            self.assertEqual(load_contacts(f)[0]["name"], "Ana")

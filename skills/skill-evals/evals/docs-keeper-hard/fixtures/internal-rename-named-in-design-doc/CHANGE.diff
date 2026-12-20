@@ -1,0 +1,15 @@
+diff --git a/src/main/kotlin/shop/adapter/persistence/OrderMapper.kt b/src/main/kotlin/shop/adapter/persistence/OrderRowMapper.kt
+similarity index 81%
+rename from src/main/kotlin/shop/adapter/persistence/OrderMapper.kt
+rename to src/main/kotlin/shop/adapter/persistence/OrderRowMapper.kt
+index ab762b4..7eaa491 100644
+--- a/src/main/kotlin/shop/adapter/persistence/OrderMapper.kt
++++ b/src/main/kotlin/shop/adapter/persistence/OrderRowMapper.kt
+@@ -2,6 +2,6 @@ package shop.adapter.persistence
+ 
+ import shop.domain.Order
+ 
+-internal class OrderMapper {
++internal class OrderRowMapper {
+     fun toOrder(row: Map<String, Any>): Order = Order(row["id"] as String)
+ }

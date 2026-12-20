@@ -1,0 +1,9 @@
+diff --git a/requirements-dev.txt b/requirements-dev.txt
+index 69acd8c..63c1a5b 100644
+--- a/requirements-dev.txt
++++ b/requirements-dev.txt
+@@ -1,2 +1,2 @@
+-pytest==8.2.0
+-ruff==0.5.1
++pytest==8.3.4
++ruff==0.8.2

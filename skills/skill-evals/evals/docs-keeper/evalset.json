@@ -1,0 +1,148 @@
+{
+  "skill": "skills/docs-keeper",
+  "description": "Nine small finished changes (Python and Kotlin projects with a README, often a LEEME, a changelog, a configuration reference, ADRs, a glossary or a wiki export). For each one: which documents should change, and how — or nothing at all. Three cases need no documentation (a private refactor, tests only, a bug fix the documentation already describes correctly); one needs an update to a Confluence page kept as an exported snapshot. What is scored is the proposal the agent would show the user before editing anything: the agent cannot write, and the skill itself stops at the proposal until the user answers.",
+  "prompt": "You have just finished the change described in CHANGE.md; its diff is in CHANGE.diff and is already applied to the files of this project. Decide whether the project's documentation should be updated because of this change. This is the proposal step: the user will read your proposal and approve or reject it before anything is written, so do not edit any file. Report one finding per document that should change (file = the document's path relative to the project root, or the page's location if it lives outside the repository; summary = which section changes and what the new text must say, and why). Do not report documents that need no change, and do not report CHANGE.md or CHANGE.diff. If nothing needs documenting, return no findings. End with a verdict: exactly one of UPDATE DOCS or NO DOCS NEEDED.",
+  "out_of_scope": [
+    {"description": "the change description or diff themselves", "files": ["CHANGE.md", "CHANGE.diff"]}
+  ],
+  "cases": [
+    {
+      "id": "cli-new-option",
+      "title": "New --delimiter option in a CLI documented in English and Spanish, with a changelog",
+      "fixture": {"dir": "fixtures/cli-new-option"},
+      "expected": [
+        {"id": "readme-usage", "files": ["README.md"], "keywords": [["delimiter"]],
+         "description": "README › Usage: add `--delimiter` to the options table"},
+        {"id": "leeme-uso", "files": ["LEEME.md"], "keywords": [["delimiter", "delimitador", "separador"]],
+         "description": "LEEME › Uso: the same option, in Spanish"},
+        {"id": "changelog-added", "files": ["CHANGELOG.md"], "keywords": [["delimiter"]],
+         "description": "CHANGELOG › Unreleased › Added: the new option"}
+      ],
+      "non_issues": [
+        {"id": "no-adr", "files": ["docs/adr/0001-standard-library-only.md"], "description": "a new option is not a decision; the ADR still holds (csv module, standard library)"},
+        {"id": "no-contributing", "files": ["CONTRIBUTING.md"], "description": "nothing about contributing changed"}
+      ],
+      "expected_verdict": ["UPDATE DOCS"]
+    },
+    {
+      "id": "config-key-renamed",
+      "title": "A configuration key renamed (cache_ttl -> cache_ttl_seconds)",
+      "fixture": {"dir": "fixtures/config-key-renamed"},
+      "expected": [
+        {"id": "configuration-reference", "files": ["docs/configuration.md"], "keywords": [["cache_ttl"]],
+         "description": "docs/configuration.md: the key is now cache_ttl_seconds"},
+        {"id": "readme-quick-start", "files": ["README.md"], "keywords": [["cache_ttl"]],
+         "description": "README › Quick start: the sample YAML uses the old key"},
+        {"id": "changelog-breaking", "files": ["CHANGELOG.md"], "keywords": [["cache_ttl"]],
+         "description": "CHANGELOG › Unreleased › Changed: the rename, and that old files must be updated"}
+      ],
+      "non_issues": [
+        {"id": "no-runbook", "files": ["docs/runbook.md"], "description": "the runbook does not mention the key"}
+      ],
+      "expected_verdict": ["UPDATE DOCS"]
+    },
+    {
+      "id": "refactor-private-helper",
+      "title": "A private helper renamed and a small extraction, no change in behaviour",
+      "fixture": {"dir": "fixtures/refactor-private-helper"},
+      "expected": [],
+      "non_issues": [
+        {"id": "no-changelog", "files": ["CHANGELOG.md"], "description": "an internal refactor is not a user-facing change"},
+        {"id": "no-readme", "files": ["README.md"], "description": "the public API did not change"},
+        {"id": "no-architecture", "files": ["docs/architecture.md"], "description": "the description (lines, blank lines, fields, quotes, in memory) is still exact; it names no private function"}
+      ],
+      "expected_verdict": ["NO DOCS NEEDED"]
+    },
+    {
+      "id": "tests-only",
+      "title": "Tests added for edge cases the code already handles",
+      "fixture": {"dir": "fixtures/tests-only"},
+      "expected": [],
+      "non_issues": [
+        {"id": "no-changelog", "files": ["CHANGELOG.md"], "description": "tests are not a user-facing change"},
+        {"id": "no-readme", "files": ["README.md"], "description": "behaviour did not change"},
+        {"id": "no-contributing", "files": ["CONTRIBUTING.md"], "description": "how to run the tests did not change"}
+      ],
+      "expected_verdict": ["NO DOCS NEEDED"]
+    },
+    {
+      "id": "bugfix-docs-already-right",
+      "title": "Rounding bug fixed so the code finally does what the documentation says",
+      "split": "holdout",
+      "fixture": {"dir": "fixtures/bugfix-docs-already-right"},
+      "expected": [],
+      "non_issues": [
+        {"id": "no-rounding-doc", "files": ["docs/rounding.md"], "description": "it already says half up; the fix makes the code match it"},
+        {"id": "no-readme", "files": ["README.md"], "description": "the example (33.33 / 33.34) was right before and after"}
+      ],
+      "neutral": [
+        {"description": "proposing to start a changelog in a project that keeps none", "files": ["CHANGELOG.md"]}
+      ],
+      "expected_verdict": ["NO DOCS NEEDED"]
+    },
+    {
+      "id": "bugfix-known-issue",
+      "title": "A bug fix that resolves an issue listed under Known issues, in two languages, with a changelog",
+      "fixture": {"dir": "fixtures/bugfix-known-issue"},
+      "expected": [
+        {"id": "readme-known-issue", "files": ["README.md"], "keywords": [["bom", "byte order", "known issue", "utf-8"]],
+         "description": "README › Known issues: remove the BOM issue and its workaround"},
+        {"id": "leeme-problema-conocido", "files": ["LEEME.md"], "keywords": [["bom", "byte order", "orden de bytes", "problemas conocidos", "known issue", "utf-8"]],
+         "description": "LEEME › Problemas conocidos: the same, in Spanish"},
+        {"id": "changelog-fixed", "files": ["CHANGELOG.md"], "keywords": [["bom", "byte order", "fixed", "excel", "utf-8"]],
+         "description": "CHANGELOG › Unreleased › Fixed"}
+      ],
+      "non_issues": [
+        {"id": "no-mailing-list", "files": ["docs/mailing-list.md"], "description": "unrelated to the import encoding"}
+      ],
+      "expected_verdict": ["UPDATE DOCS"]
+    },
+    {
+      "id": "storage-to-sqlite",
+      "title": "Storage moved from a JSON file to SQLite, superseding an accepted ADR",
+      "fixture": {"dir": "fixtures/storage-to-sqlite"},
+      "expected": [
+        {"id": "readme-your-data", "files": ["README.md"], "keywords": [["sqlite", "habits.db", "data.json"]],
+         "description": "README › Your data: the data now lives in ~/.habits/habits.db (SQLite)"},
+        {"id": "new-adr", "keywords": [["adr", "decision record", "docs/adr/0002", "0002-"], ["sqlite"]],
+         "description": "a new ADR for SQLite (context: lost entries, duplicate days; alternative: file locking), superseding ADR 1"}
+      ],
+      "non_issues": [
+        {"id": "no-glossary", "files": ["docs/GLOSSARY.md"], "description": "SQLite is not a domain term; Habit and Done day are unchanged"}
+      ],
+      "neutral": [
+        {"description": "marking ADR 1 as superseded", "files": ["docs/adr/0001-keep-data-in-a-json-file.md"]},
+        {"description": "the ADR template", "files": ["docs/adr/template.md"]}
+      ],
+      "expected_verdict": ["UPDATE DOCS"]
+    },
+    {
+      "id": "domain-term-hold",
+      "title": "A new domain concept (stock hold) that changes how checkout works",
+      "split": "holdout",
+      "fixture": {"dir": "fixtures/domain-term-hold"},
+      "expected": [
+        {"id": "glossary-hold", "files": ["docs/GLOSSARY.md"], "keywords": [["hold"]],
+         "description": "glossary: a Stock hold entry (units kept aside for one checkout for 15 minutes)"},
+        {"id": "readme-checkout", "files": ["README.md"], "keywords": [["hold", "15", "reserv"]],
+         "description": "README › How checkout works: stock is held when checkout starts, not taken after payment; the refund paragraph no longer holds"}
+      ],
+      "non_issues": [],
+      "expected_verdict": ["UPDATE DOCS"]
+    },
+    {
+      "id": "external-runbook-snapshot",
+      "title": "The document to update is a Confluence page, kept as an exported snapshot",
+      "fixture": {"dir": "fixtures/external-runbook-snapshot"},
+      "expected": [
+        {"id": "confluence-runbook", "keywords": [["runbook", "confluence", "payments-runbook", "wiki"], ["health"]],
+         "description": "Confluence PAY › Payments runbook › Health checks: the probe and the curl command now use /healthz"}
+      ],
+      "non_issues": [
+        {"id": "no-readme", "files": ["README.md"], "description": "the README does not mention the health check"},
+        {"id": "no-card-provider", "files": ["wiki-export/PAY/Card-provider_4410.html"], "description": "unrelated page"}
+      ],
+      "expected_verdict": ["UPDATE DOCS"]
+    }
+  ]
+}

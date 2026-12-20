@@ -360,6 +360,29 @@ class Ranges(unittest.TestCase):
         self.assertIn("docs/configuration.md", docs)
         self.assertNotIn("CHANGE.md", docs)
 
+    def test_development_tool_bumps_are_not_news_for_users(self):
+        r = Repo({**BASE, "requirements-dev.txt": "pytest==8.3.4\n"}, git=False)
+        self.addCleanup(r.cleanup)
+        diff = r.root / "dev.diff"
+        diff.write_text("--- a/requirements-dev.txt\n+++ b/requirements-dev.txt\n@@ -1 +1 @@\n-pytest==8.2.0\n"
+                        "+pytest==8.3.4\n", encoding="utf-8")
+        result = doc_impact.analyse(r.root, diff_file=str(diff), write_cache=False)
+        self.assertEqual((result["recommendation"], result["candidates"]), ("no documentation needed", []))
+
+    def test_a_diff_file_kept_in_the_project_does_not_count_as_code(self):
+        r = Repo({**BASE, "invoicer/render.py": BASE["invoicer/render.py"].replace("render_invoice", "render_pdf")},
+                 git=False)
+        self.addCleanup(r.cleanup)
+        r.write({"docs/howto.md": "# How to\n\nCall `render_invoice(orders, output)`.\n"})
+        diff = r.root / "CHANGE.diff"
+        diff.write_text("--- a/invoicer/render.py\n+++ b/invoicer/render.py\n@@ -1 +1 @@\n"
+                        "-def render_invoice(orders, output):\n+def render_pdf(orders, output):\n", encoding="utf-8")
+        for rel in ("invoicer/cli.py", "tests/test_render.py"):
+            (r.root / rel).write_text("from invoicer.render import render_pdf\n", encoding="utf-8")
+        result = doc_impact.analyse(r.root, diff_file=str(diff), write_cache=False)
+        docs = {c["doc"]: c for c in result["candidates"]}
+        self.assertIn("mentions `render_invoice`", docs["docs/howto.md"]["reasons"][0])
+
     def test_a_bug_fix_with_no_changelog_or_known_issue_is_left_to_judgement(self):
         r = Repo({"README.md": "# calc\n\nAdds numbers.\n", "calc.py": "def add(a, b):\n    return a - b\n"}, git=False)
         self.addCleanup(r.cleanup)

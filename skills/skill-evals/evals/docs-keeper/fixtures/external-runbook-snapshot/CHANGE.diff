@@ -1,0 +1,13 @@
+diff --git a/payments/app.py b/payments/app.py
+index 7120869..052fecd 100644
+--- a/payments/app.py
++++ b/payments/app.py
+@@ -2,7 +2,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
+ 
+ from payments.charges import create_charge
+ 
+-HEALTH_PATH = "/health"
++HEALTH_PATH = "/healthz"
+ 
+ 
+ class Handler(BaseHTTPRequestHandler):

@@ -1,0 +1,13 @@
+diff --git a/ratesync/client.py b/ratesync/client.py
+index c5ef5b1..58d4b80 100644
+--- a/ratesync/client.py
++++ b/ratesync/client.py
+@@ -1,7 +1,7 @@
+ import time
+ import urllib.request
+ 
+-MAX_RETRIES = 3
++MAX_RETRIES = 5
+ 
+ 
+ def fetch(url):

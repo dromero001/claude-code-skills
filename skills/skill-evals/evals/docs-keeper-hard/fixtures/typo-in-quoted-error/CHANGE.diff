@@ -1,0 +1,10 @@
+diff --git a/refunds/validate.py b/refunds/validate.py
+index d67bdd7..85b7c97 100644
+--- a/refunds/validate.py
++++ b/refunds/validate.py
+@@ -1,4 +1,4 @@
+ def validate(amount):
+     if amount <= 0:
+-        raise ValueError("Invalid ammount")
++        raise ValueError("Invalid amount")
+     return amount

@@ -1,0 +1,30 @@
+diff --git a/csvtool/cli.py b/csvtool/cli.py
+index 7a166a6..753ec54 100644
+--- a/csvtool/cli.py
++++ b/csvtool/cli.py
+@@ -10,9 +10,10 @@ def main(argv=None):
+     parser.add_argument("file", help="CSV file to read")
+     parser.add_argument("--column", required=True, help="column to summarise")
+     parser.add_argument("--json", action="store_true", help="print the result as JSON")
++    parser.add_argument("--delimiter", default=",", help="field separator (default: comma)")
+     args = parser.parse_args(argv)
+     with open(args.file, newline="", encoding="utf-8") as f:
+-        rows = list(csv.DictReader(f))
++        rows = list(csv.DictReader(f, delimiter=args.delimiter))
+     stats = column_stats(rows, args.column)
+     if args.json:
+         import json
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index 5ac7da9..06cb6f9 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -11,3 +11,9 @@ class CliTest(unittest.TestCase):
+             f = Path(d) / "s.csv"
+             f.write_text("amount\n3\n5\n", encoding="utf-8")
+             self.assertEqual(main([str(f), "--column", "amount"]), 0)
++
++    def test_reads_semicolon_separated_files(self):
++        with tempfile.TemporaryDirectory() as d:
++            f = Path(d) / "s.csv"
++            f.write_text("name;amount\na;3\nb;5\n", encoding="utf-8")
++            self.assertEqual(main([str(f), "--column", "amount", "--delimiter", ";"]), 0)

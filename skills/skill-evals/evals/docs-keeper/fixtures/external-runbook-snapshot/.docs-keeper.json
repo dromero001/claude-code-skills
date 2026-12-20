@@ -1,0 +1,6 @@
+{
+  "sources": [
+    {"type": "repo"},
+    {"type": "confluence", "name": "pay-space", "space": "PAY", "root_page": "4401", "snapshot": "wiki-export"}
+  ]
+}

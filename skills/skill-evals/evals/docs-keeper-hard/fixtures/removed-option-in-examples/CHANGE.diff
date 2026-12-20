@@ -1,0 +1,11 @@
+diff --git a/pdfstamp/cli.py b/pdfstamp/cli.py
+index 4b01d4b..e35c7cb 100644
+--- a/pdfstamp/cli.py
++++ b/pdfstamp/cli.py
+@@ -5,6 +5,5 @@ def main(argv=None):
+     parser = argparse.ArgumentParser(prog="pdfstamp")
+     parser.add_argument("pdf")
+     parser.add_argument("--text", required=True)
+-    parser.add_argument("--legacy-output", action="store_true")
+     args = parser.parse_args(argv)
+     return args
