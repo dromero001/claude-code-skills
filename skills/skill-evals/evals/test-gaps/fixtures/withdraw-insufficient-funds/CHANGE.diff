@@ -1,0 +1,31 @@
+--- a/bank/account.py
++++ b/bank/account.py
+@@ -1,3 +1,7 @@
++class InsufficientFunds(Exception):
++    pass
++
++
+ class Account:
+     def __init__(self, owner, balance=0):
+         self.owner = owner
+@@ -11,4 +15,6 @@
+     def withdraw(self, amount):
+         if amount <= 0:
+             raise ValueError("amount must be positive")
++        if amount > self.balance:
++            raise InsufficientFunds(f"{self.owner} has {self.balance}, asked {amount}")
+         self.balance -= amount
+--- a/tests/test_account.py
++++ b/tests/test_account.py
+@@ -14,6 +14,11 @@
+         acc.withdraw(4)
+         self.assertEqual(acc.balance, 6)
+ 
++    def test_withdraw_can_empty_the_account(self):
++        acc = Account("ana", 10)
++        acc.withdraw(10)
++        self.assertEqual(acc.balance, 0)
++
+     def test_amounts_must_be_positive(self):
+         with self.assertRaises(ValueError):
+             Account("ana", 10).withdraw(0)

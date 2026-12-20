@@ -1,0 +1,26 @@
+--- a/shop/pricing.py
++++ b/shop/pricing.py
+@@ -1,2 +1,6 @@
++VAT = 0.21
++
++
+ def order_total(items):
+-    return round(sum(i["price"] * i["quantity"] for i in items), 2)
++    net = sum(i["price"] * i["quantity"] for i in items)
++    return round(net * (1 + VAT), 2)
+--- a/tests/test_checkout.py
++++ b/tests/test_checkout.py
+@@ -5,10 +5,10 @@
+ 
+ 
+ class CheckoutTest(unittest.TestCase):
+-    @patch("shop.checkout.order_total", return_value=100.0)
+-    def test_the_order_carries_the_total(self, _total):
++    @patch("shop.checkout.order_total", return_value=121.0)
++    def test_the_order_carries_the_total_with_vat(self, _total):
+         order = place_order("ana", [{"price": 50.0, "quantity": 2}])
+-        self.assertEqual(order["total"], 100.0)
++        self.assertEqual(order["total"], 121.0)
+ 
+     def test_an_order_needs_items(self):
+         with self.assertRaises(ValueError):

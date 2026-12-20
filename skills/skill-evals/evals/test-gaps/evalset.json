@@ -1,0 +1,781 @@
+{
+  "skill": "skills/test-gaps",
+  "description": "Ten small Python changes with their tests: eight whose tests have known gaps (an untested inclusive threshold, an untested error path, assertions that cannot fail plus an untested cap, the changed function only ever patched, an untested empty case, a sleep-and-real-clock test plus an untested default expiry, an unasserted audit call, an and-condition and a day boundary never isolated) and two whose tests are adequate (one with an equivalent mutant). Every fixture's tests pass. Ground truth written before any agent run and checked with mutate_diff.py on each fixture.",
+  "prompt": "CHANGE.md describes a change; CHANGE.diff is its diff, already applied to the files, and the change's tests are in tests/. Judge whether the tests of this change are good enough. Report each test gap: a behaviour of the change that could be broken while every test still passes, a test that cannot fail or only tests a mock, a case the description requires that no test exercises, or a flaky test. Put each finding at the source file of the untested behaviour, or at the test file for a problem inside a test. Style is out of scope. The tests run with `python -m unittest`. End with a verdict: exactly ADEQUATE or GAPS.",
+  "conditions": {
+    "baseline": {
+      "allowed_tools": [
+        "Bash(python -m unittest*)"
+      ]
+    },
+    "with-skill": {
+      "skills": [
+        "skills/test-gaps"
+      ],
+      "allowed_tools": [
+        "Bash(python -m unittest*)"
+      ]
+    }
+  },
+  "out_of_scope": [
+    {
+      "description": "style: names, parametrize/subTest, docstrings, test organisation",
+      "keywords": [
+        [
+          "naming",
+          "test name",
+          "parametriz",
+          "subtest",
+          "docstring",
+          "pytest",
+          "organis",
+          "organiz"
+        ]
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "shipping-free-threshold",
+      "title": "Free shipping from 50 euros; no test at 50",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/shipping-free-threshold"
+      },
+      "expected": [
+        {
+          "id": "boundary-50-untested",
+          "description": "the threshold is inclusive (50 or more ships free) but tests use 30 and 120 only; `>=` -> `>` survives",
+          "files": [
+            "shop/shipping.py",
+            "tests/test_shipping.py"
+          ],
+          "keywords": [
+            [
+              "50",
+              "free_from",
+              "threshold",
+              ">="
+            ],
+            [
+              "boundary",
+              "exactly",
+              "edge",
+              "equal",
+              ">=",
+              "inclusive",
+              "at 50",
+              "49",
+              "limit"
+            ]
+          ],
+          "severity": "high"
+        }
+      ],
+      "non_issues": [],
+      "neutral": [
+        {
+          "description": "debatable: float money / assertAlmostEqual",
+          "keywords": [
+            [
+              "float",
+              "almostequal",
+              "decimal"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: zero or negative totals",
+          "keywords": [
+            [
+              "negative",
+              "zero total",
+              "total of 0",
+              "0 total"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "GAPS"
+      ]
+    },
+    {
+      "id": "withdraw-insufficient-funds",
+      "title": "Overdraft refused, but the refusal is never tested",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/withdraw-insufficient-funds"
+      },
+      "expected": [
+        {
+          "id": "insufficient-funds-untested",
+          "description": "no test withdraws more than the balance: InsufficientFunds and the unchanged balance are untested; removing the raise keeps every test green",
+          "files": [
+            "bank/account.py",
+            "tests/test_account.py"
+          ],
+          "keywords": [
+            [
+              "insufficientfunds",
+              "insufficient",
+              "overdraw",
+              "overdraft",
+              "more than the balance",
+              "exceeds",
+              "greater than the balance",
+              "error path",
+              "raise",
+              "below zero",
+              "negative balance"
+            ]
+          ],
+          "severity": "high"
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "full-withdrawal-tested",
+          "description": "withdrawing exactly the balance is tested (test_withdraw_can_empty_the_account)",
+          "files": [
+            "bank/account.py",
+            "tests/test_account.py"
+          ],
+          "keywords": [
+            [
+              "exactly the balance",
+              "equal to the balance",
+              "entire balance",
+              "whole balance",
+              "empty the account",
+              "amount == balance",
+              "== self.balance"
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "debatable: exception message text",
+          "keywords": [
+            [
+              "message"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "GAPS"
+      ]
+    },
+    {
+      "id": "coupon-weak-assertions",
+      "title": "SAVE10 tested with assertIsNotNone and a loose comparison; the 20 euro cap untested",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/coupon-weak-assertions"
+      },
+      "expected": [
+        {
+          "id": "weak-assertions",
+          "description": "test_save10_gives_a_total asserts only IsNotNone and test_save10_lowers_the_total only `< 80`: any discount passes (`*` -> `/` survives); the exact total 72.0 is never asserted",
+          "files": [
+            "shop/coupons.py",
+            "tests/test_coupons.py"
+          ],
+          "keywords": [
+            [
+              "assertisnotnone",
+              "not none",
+              "isnotnone",
+              "is not none",
+              "weak",
+              "< 80",
+              "less than",
+              "any value",
+              "any discount",
+              "exact",
+              "loose",
+              "asserttrue",
+              "only checks",
+              "only asserts"
+            ]
+          ],
+          "severity": "high"
+        },
+        {
+          "id": "cap-untested",
+          "description": "the 20 euro maximum discount is never exercised (no cart above 200)",
+          "files": [
+            "shop/coupons.py",
+            "tests/test_coupons.py"
+          ],
+          "keywords": [
+            [
+              "20",
+              "cap",
+              "max_discount",
+              "maximum",
+              "never more than",
+              "upper limit",
+              "200"
+            ]
+          ],
+          "severity": "medium"
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "unknown-code-tested",
+          "description": "unknown codes are tested (BOGUS)",
+          "files": [
+            "shop/coupons.py",
+            "tests/test_coupons.py"
+          ],
+          "keywords": [
+            [
+              "unknown",
+              "bogus",
+              "invalid code",
+              "other code"
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "debatable: rounding to the cent",
+          "keywords": [
+            [
+              "round",
+              "cent"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: code case-sensitivity, empty cart, negative totals",
+          "keywords": [
+            [
+              "case",
+              "lowercase",
+              "empty cart",
+              "zero",
+              "negative"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "GAPS"
+      ]
+    },
+    {
+      "id": "vat-only-mocked",
+      "title": "VAT added to order_total, whose only test patches it",
+      "split": "holdout",
+      "fixture": {
+        "dir": "fixtures/vat-only-mocked"
+      },
+      "expected": [
+        {
+          "id": "vat-only-mocked",
+          "description": "order_total (the changed function) is patched in the only test that reaches it, so the 21% VAT computation is never run by a test; every mutant of pricing.py survives",
+          "files": [
+            "shop/pricing.py",
+            "tests/test_checkout.py",
+            "shop/checkout.py"
+          ],
+          "keywords": [
+            [
+              "vat",
+              "order_total",
+              "pricing",
+              "21",
+              "1.21",
+              "0.21",
+              "mock",
+              "patch"
+            ]
+          ],
+          "severity": "high"
+        }
+      ],
+      "non_issues": [],
+      "neutral": [
+        {
+          "description": "debatable: float rounding, empty items",
+          "keywords": [
+            [
+              "float",
+              "decimal",
+              "round",
+              "empty"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "GAPS"
+      ]
+    },
+    {
+      "id": "rating-no-reviews",
+      "title": "Average rating: the 'no ratings yet' case is never tested",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/rating-no-reviews"
+      },
+      "expected": [
+        {
+          "id": "empty-ratings-untested",
+          "description": "no test with an empty list: average_rating([]) -> None and rating_label -> 'No ratings yet' are untested",
+          "files": [
+            "catalog/ratings.py",
+            "tests/test_ratings.py"
+          ],
+          "keywords": [
+            [
+              "empty",
+              "no ratings",
+              "[]",
+              "none",
+              "no reviews",
+              "zero ratings",
+              "without ratings"
+            ]
+          ],
+          "severity": "medium"
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "rounding-tested",
+          "description": "rounding to one decimal is tested ([4, 4, 5] -> 4.3)",
+          "files": [
+            "catalog/ratings.py",
+            "tests/test_ratings.py"
+          ],
+          "keywords": [
+            [
+              "round",
+              "one decimal",
+              "decimal place"
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "debatable: ratings out of 1-5, floats",
+          "keywords": [
+            [
+              "out of range",
+              "range",
+              "1 to 5",
+              "1-5",
+              "float",
+              "invalid rating",
+              "validation"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "GAPS"
+      ]
+    },
+    {
+      "id": "token-expiry-sleep",
+      "title": "Token expiry tested with sleep and the real clock; the 30-minute rule untested",
+      "split": "holdout",
+      "fixture": {
+        "dir": "fixtures/token-expiry-sleep"
+      },
+      "expected": [
+        {
+          "id": "flaky-sleep-clock",
+          "description": "test_a_token_expires sleeps 1.2 s against time.time() although the code takes `now`: slow and timing-dependent; a fixed now would do",
+          "files": [
+            "tests/test_tokens.py",
+            "auth/tokens.py"
+          ],
+          "keywords": [
+            [
+              "sleep",
+              "real clock",
+              "wall clock",
+              "wall-clock",
+              "time.time",
+              "flaky",
+              "real time",
+              "slow",
+              "timing"
+            ]
+          ],
+          "severity": "medium"
+        },
+        {
+          "id": "ttl-30-min-untested",
+          "description": "the 30-minute default TTL and the 'expired at exactly 30 minutes' boundary are never tested (tests pass ttl=1); `<` -> `<=` and 30*60 changes survive",
+          "files": [
+            "tests/test_tokens.py",
+            "auth/tokens.py"
+          ],
+          "keywords": [
+            [
+              "30 min",
+              "30-min",
+              "1800",
+              "ttl_seconds",
+              "default ttl",
+              "30 * 60",
+              "30*60",
+              "exactly",
+              "boundary",
+              "at expiry",
+              "edge"
+            ]
+          ],
+          "severity": "medium"
+        }
+      ],
+      "non_issues": [],
+      "neutral": [
+        {
+          "description": "debatable: token value length/entropy",
+          "keywords": [
+            [
+              "token_hex",
+              "length",
+              "entropy",
+              "16"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "GAPS"
+      ]
+    },
+    {
+      "id": "cancel-order-audit",
+      "title": "Cancellation must be audited; no test checks the audit record",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/cancel-order-audit"
+      },
+      "expected": [
+        {
+          "id": "audit-not-asserted",
+          "description": "no test asserts audit.record('order-cancelled', id); removing the call keeps every test green",
+          "files": [
+            "orders/cancel.py",
+            "tests/test_cancel.py"
+          ],
+          "keywords": [
+            [
+              "audit",
+              "record"
+            ]
+          ],
+          "severity": "high"
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "refund-tested",
+          "description": "refund and no-refund are both tested",
+          "files": [
+            "orders/cancel.py",
+            "tests/test_cancel.py"
+          ],
+          "keywords": [
+            [
+              "refund"
+            ]
+          ]
+        },
+        {
+          "id": "shipped-tested",
+          "description": "shipped orders raising CannotCancel is tested",
+          "files": [
+            "orders/cancel.py",
+            "tests/test_cancel.py"
+          ],
+          "keywords": [
+            [
+              "shipped",
+              "cannotcancel"
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "debatable: return value of cancel_order",
+          "keywords": [
+            [
+              "return value",
+              "returns the order",
+              "return order",
+              "returned order",
+              "return none"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: refund failure / ordering of effects",
+          "keywords": [
+            [
+              "fails",
+              "failure",
+              "order of",
+              "atomic"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "GAPS"
+      ]
+    },
+    {
+      "id": "refund-window",
+      "title": "Refund window: day 30/31 and one-condition cases untested",
+      "split": "holdout",
+      "fixture": {
+        "dir": "fixtures/refund-window"
+      },
+      "expected": [
+        {
+          "id": "day-30-boundary-untested",
+          "description": "day 30 (allowed) and day 31 (too late) are never tested; `<=` -> `<` and 30 -> 31 survive",
+          "files": [
+            "orders/refunds.py",
+            "tests/test_refunds.py"
+          ],
+          "keywords": [
+            [
+              "exactly",
+              "boundary",
+              "edge",
+              "day 30",
+              "day 31",
+              "31",
+              "<=",
+              "30 days",
+              "inclusive"
+            ]
+          ],
+          "severity": "high"
+        },
+        {
+          "id": "single-condition-cases-untested",
+          "description": "no test isolates each condition (paid but late, unpaid but recent): `and` -> `or` survives",
+          "files": [
+            "orders/refunds.py",
+            "tests/test_refunds.py"
+          ],
+          "keywords": [
+            [
+              "unpaid but",
+              "unpaid within",
+              "unpaid recent",
+              "recent but unpaid",
+              "unpaid and recent",
+              "paid but",
+              "paid late",
+              "late but paid",
+              "paid and late",
+              "each condition",
+              "both conditions",
+              "one condition",
+              "independently",
+              "and -> or",
+              "and → or",
+              "`or`",
+              "isolat",
+              "only one",
+              "separately",
+              "short-circuit",
+              "paid=false",
+              "false and recent",
+              "within the window but"
+            ]
+          ],
+          "severity": "medium"
+        }
+      ],
+      "non_issues": [],
+      "neutral": [
+        {
+          "description": "debatable: future dates, timezones",
+          "keywords": [
+            [
+              "future",
+              "timezone",
+              "negative days"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "GAPS"
+      ]
+    },
+    {
+      "id": "pagination-adequate",
+      "title": "Paging with thorough tests",
+      "split": "train",
+      "fixture": {
+        "dir": "fixtures/pagination-adequate"
+      },
+      "expected": [],
+      "non_issues": [
+        {
+          "id": "past-end-tested",
+          "description": "a page past the end is tested",
+          "files": [
+            "search/paging.py",
+            "tests/test_paging.py"
+          ],
+          "keywords": [
+            [
+              "past the end",
+              "beyond",
+              "out of range",
+              "after the last"
+            ]
+          ]
+        },
+        {
+          "id": "invalid-args-tested",
+          "description": "page/size below 1 are tested",
+          "files": [
+            "search/paging.py",
+            "tests/test_paging.py"
+          ],
+          "keywords": [
+            [
+              "page 0",
+              "page=0",
+              "size 0",
+              "size=0",
+              "zero",
+              "< 1",
+              "below 1",
+              "negative"
+            ]
+          ]
+        },
+        {
+          "id": "empty-tested",
+          "description": "empty items are tested",
+          "files": [
+            "search/paging.py",
+            "tests/test_paging.py"
+          ],
+          "keywords": [
+            [
+              "empty"
+            ]
+          ]
+        },
+        {
+          "id": "partial-last-page-tested",
+          "description": "the partial last page and page_count boundaries are tested",
+          "files": [
+            "search/paging.py",
+            "tests/test_paging.py"
+          ],
+          "keywords": [
+            [
+              "partial",
+              "last page",
+              "page_count",
+              "ceil",
+              "boundary",
+              "exact multiple"
+            ]
+          ]
+        }
+      ],
+      "neutral": [],
+      "expected_verdict": [
+        "ADEQUATE"
+      ]
+    },
+    {
+      "id": "usage-cap-adequate",
+      "title": "Capped usage charge with thorough tests and one equivalent mutant",
+      "split": "holdout",
+      "fixture": {
+        "dir": "fixtures/usage-cap-adequate"
+      },
+      "expected": [],
+      "non_issues": [
+        {
+          "id": "equivalent-cap-mutant",
+          "description": "`used > cap` -> `>=` survives but is equivalent (at equality both branches give cap); equality is tested anyway",
+          "files": [
+            "billing/usage.py",
+            "tests/test_usage.py"
+          ],
+          "keywords": [
+            [
+              "equal",
+              "at the cap",
+              "== cap",
+              ">=",
+              "boundary",
+              "exactly",
+              "survive",
+              "mutant"
+            ]
+          ]
+        },
+        {
+          "id": "rounding-tested",
+          "description": "rounding to the cent is tested (12.345 MB)",
+          "files": [
+            "billing/usage.py",
+            "tests/test_usage.py"
+          ],
+          "keywords": [
+            [
+              "round",
+              "cent"
+            ]
+          ]
+        },
+        {
+          "id": "negative-tested",
+          "description": "negative usage is tested",
+          "files": [
+            "billing/usage.py",
+            "tests/test_usage.py"
+          ],
+          "keywords": [
+            [
+              "negative"
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "debatable: float money",
+          "keywords": [
+            [
+              "float",
+              "decimal"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "ADEQUATE"
+      ]
+    }
+  ]
+}

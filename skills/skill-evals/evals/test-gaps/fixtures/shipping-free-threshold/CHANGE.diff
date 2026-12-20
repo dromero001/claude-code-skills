@@ -1,0 +1,26 @@
+--- a/shop/shipping.py
++++ b/shop/shipping.py
+@@ -1,8 +1,11 @@
+ STANDARD = 4.90
+ EXPRESS = 9.90
++FREE_FROM = 50
+ 
+ 
+ def shipping_cost(total, express=False):
+     if express:
+         return EXPRESS
++    if total >= FREE_FROM:
++        return 0
+     return STANDARD
+--- a/tests/test_shipping.py
++++ b/tests/test_shipping.py
+@@ -9,3 +9,9 @@
+ 
+     def test_express_shipping(self):
+         self.assertEqual(shipping_cost(30, express=True), 9.90)
++
++    def test_big_orders_ship_free(self):
++        self.assertEqual(shipping_cost(120), 0)
++
++    def test_express_is_never_free(self):
++        self.assertEqual(shipping_cost(120, express=True), 9.90)
