@@ -63,6 +63,9 @@ Real runs, 19/12/2026, two repeats per case (cost = API-equivalent reported by t
 | `adversarial-review` vs plain, set built to provoke false alarms, Haiku | 1.00 → 1.00 | 0.88 → 0.38 | 0.93 → 0.55 |
 | `adversarial-review` vs plain, set built to provoke false alarms, Sonnet | 1.00 → 1.00 | 0.88 → 0.80 | 0.93 → 0.88 |
 | `adversarial-review` 2.5 → 2.6 (changes from two real reviews), same set, Haiku | 1.00 → 1.00 | 0.38 → 0.50 | 0.55 → 0.63 |
+| `test-gaps`, Sonnet, without → with the skill | 1.00 → 1.00 | 0.92 → 0.85 | 0.96 → 0.92 |
+| `test-gaps`, Haiku, without → with the skill | 0.91 → 0.95 | 0.72 → **0.96** | 0.80 → **0.95** |
+| `docs-keeper`, Sonnet and Haiku, 16 changes, without → with the skill | 0.96–1.00 → 1.00 | 1.00 → 1.00 | 0.98–1.00 → 1.00 |
 
 The tuned edit had zero false positives in all 20 runs, held-out cases included — so it was applied to
 `hexagonal-check`. `structural-review` sits at a ceiling: without it both models already find almost every planted
@@ -72,7 +75,9 @@ reviewer raise false alarms, plain review took the bait once in 16 runs per mode
 planted false alarms — more breadth, not more precision, at 14–22× the cost. Version 2.6 took what two real reviews
 taught (tests before reviewing, refuters by severity, latent and accepted claims, a tally fix): on the same set its
 verdict accuracy rose from 0.38 to 0.69 with 39% fewer subagents, but it is still below plain review (precision 0.50
-vs 0.88) at 17× the cost.
+vs 0.88) at 17× the cost. `test-gaps` helps a small model (Haiku) and only adds cost to Sonnet, which already finds every
+planted gap; `docs-keeper` sits at the ceiling on small changes — it adds the process (every source, asking
+before writing), not accuracy.
 
 ### Architecture
 
