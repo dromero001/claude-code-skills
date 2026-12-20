@@ -29,11 +29,13 @@ pero funcionan igual aunque le hables en español.
 | [`prove-it-works`](skills/prove-it-works/SKILL.md) | Nada de «hecho», «arreglado» o «debería funcionar» sin ejecutar la comprobación en ese momento y enseñar su salida; lo que no se pudo comprobar se dice claramente. |
 | [`progress-report`](skills/progress-report/SKILL.md) | Un informe diario en el repositorio (hecho, pruebas, decisiones, pendiente, siguiente paso) para que una sesión cortada u otra persona sigan justo donde se quedó. |
 | [`prompt-log`](skills/prompt-log/SKILL.md) | Para proyectos que deben documentar el uso de IA: apunta cada mensaje que cambió el resultado, en el momento en que ocurre, traducido con fidelidad. |
+| [`docs-keeper`](skills/docs-keeper/README.md) | Tras cada incremento, corrección o cambio: conoce la documentación existente (repositorio y también Notion, Confluence o una wiki, vía conector o exportación), decide si algo merece documentarse —también «no hay nada que documentar»—, propone el texto exacto y **pregunta antes de escribir**; mantiene a la par README/LEEME y el CHANGELOG. Medido con honestidad: los modelos actuales ya eligen bien los documentos en cambios pequeños; aporta el proceso, no precisión. |
 
 ### Antes de integrar
 
 | Skill / subagente | Qué hace |
 |---|---|
+| [`test-gaps`](skills/test-gaps/README.md) | Juzga si los tests de un cambio fallarían si el cambio estuviera mal: relaciona cada función cambiada con sus tests, muta solo las líneas cambiadas en una copia temporal y revisa aserciones débiles, mocks, casos que faltan y tests frágiles. Da el test mínimo para cada hueco y un veredicto ADEQUATE o GAPS. Medido: con Sonnet no mejora (ya está en el techo); con Haiku, F1 de 0,80 a 0,95. |
 | [`diff-cleanup`](skills/diff-cleanup/SKILL.md) | Quita el ruido que los asistentes de código dejan en una rama (comentarios que narran, comprobaciones de casos imposibles, logs olvidados, escapes de tipos, opciones muertas) sin cambiar el comportamiento, y lo comprueba con las pruebas. |
 | [`structural-review`](skills/structural-review/SKILL.md) | Revisión estricta de mantenibilidad en cuatro pasadas (qué sobra, dónde debe vivir cada pieza, contratos y fallos a medias, y el diseño de conjunto), con hallazgos localizados, alternativas concretas, un tope de detalles menores y un veredicto claro. |
 | [`functional-reviewer`](agents/functional-reviewer.md) (subagente) | ¿Hace el cambio lo que piden el enunciado, la especificación y el plan, sin que falte nada ni sobre nada sin aprobar? |
