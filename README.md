@@ -27,6 +27,7 @@ before it merges.**
 | [`progress-report`](skills/progress-report/SKILL.md) | A daily report in the repository (done, evidence, decisions, open, next) so a dropped session or another person can carry on exactly where the work stopped. |
 | [`prompt-log`](skills/prompt-log/SKILL.md) | For projects that must document their use of AI: records each prompt that changed the outcome, when it happens, translated faithfully. |
 | [`docs-keeper`](skills/docs-keeper/README.md) | After each increment, fix or change: maps the existing documentation (the repository, plus Notion, Confluence or a wiki through a connector or an export), decides whether anything is worth documenting — "nothing to document" included — proposes the exact text and **asks before writing**; keeps language pairs and the changelog in step. Measured honestly: current models already pick the right documents on small changes; it adds the process, not accuracy. |
+| [`context-budget`](skills/context-budget/README.md) | Measures where Claude Code tokens go: what every session loads (CLAUDE.md chain, memory index, skills, MCP deferred vs upfront) and what the transcripts show (cache rebuilt after idle gaps, giant tool results, redundant re-reads, subagent share); proposes changes ranked by tokens saved and never edits configuration unasked. Measured: false alarms 0.6 → 0 per case with Sonnet, F1 0.69 → 1.00 at a fifth of the cost. |
 
 ### Before merging
 
@@ -66,6 +67,8 @@ Real runs, 19/12/2026, two repeats per case (cost = API-equivalent reported by t
 | `test-gaps`, Sonnet, without → with the skill | 1.00 → 1.00 | 0.92 → 0.85 | 0.96 → 0.92 |
 | `test-gaps`, Haiku, without → with the skill | 0.91 → 0.95 | 0.72 → **0.96** | 0.80 → **0.95** |
 | `docs-keeper`, Sonnet and Haiku, 16 changes, without → with the skill | 0.96–1.00 → 1.00 | 1.00 → 1.00 | 0.98–1.00 → 1.00 |
+| `context-budget`, Sonnet, without → with the skill | 0.92 → **1.00** | 0.56 → **1.00** | 0.69 → **1.00** |
+| `context-budget`, Haiku, without → with the skill (ground truth v2, judge) | 1.00 → 0.92 | 0.55 → **1.00** | 0.71 → **0.95** |
 
 The tuned edit had zero false positives in all 20 runs, held-out cases included — so it was applied to
 `hexagonal-check`. `structural-review` sits at a ceiling: without it both models already find almost every planted

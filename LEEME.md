@@ -30,6 +30,7 @@ pero funcionan igual aunque le hables en español.
 | [`progress-report`](skills/progress-report/SKILL.md) | Un informe diario en el repositorio (hecho, pruebas, decisiones, pendiente, siguiente paso) para que una sesión cortada u otra persona sigan justo donde se quedó. |
 | [`prompt-log`](skills/prompt-log/SKILL.md) | Para proyectos que deben documentar el uso de IA: apunta cada mensaje que cambió el resultado, en el momento en que ocurre, traducido con fidelidad. |
 | [`docs-keeper`](skills/docs-keeper/README.md) | Tras cada incremento, corrección o cambio: conoce la documentación existente (repositorio y también Notion, Confluence o una wiki, vía conector o exportación), decide si algo merece documentarse —también «no hay nada que documentar»—, propone el texto exacto y **pregunta antes de escribir**; mantiene a la par README/LEEME y el CHANGELOG. Medido con honestidad: los modelos actuales ya eligen bien los documentos en cambios pequeños; aporta el proceso, no precisión. |
+| [`context-budget`](skills/context-budget/README.md) | Mide en qué se van los tokens de Claude Code: lo que carga cada sesión (CLAUDE.md, índice de memoria, skills, MCP diferido o completo) y lo que muestran las transcripciones (caché reescrita tras pausas, resultados gigantes, relecturas, gasto de subagentes); propone cambios ordenados por ahorro y nunca toca la configuración sin preguntar. Medido: con Sonnet, falsas alarmas de 0,6 a 0 por caso y F1 de 0,69 a 1,00 a una quinta parte del coste. |
 
 ### Antes de integrar
 
