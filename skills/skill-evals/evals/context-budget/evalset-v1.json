@@ -1,0 +1,239 @@
+{
+  "skill": "skills/context-budget",
+  "description": "Eight snapshots of one developer's Claude Code setup for a project (project folder, home folder, recent session transcripts in the real JSONL format, made-up content; built by make_fixtures.py). Six have one planted source of token waste each: a CLAUDE.md line with a time stamp rewritten by a session-start hook, a 3,000-line CLAUDE.md, an unused MCP server with 40 tools loaded upfront (alwaysLoad), a file read 9 times in one session with no edit in between, 20-31 minute idle gaps on a ~200K-token context with the 5-minute cache TTL, and three giant tool outputs (a whole log, a verbose test run, a table dump). Two are healthy, one of them full of things that look like waste and are not (a deferred MCP server used rarely, a 40-minute pause on the 1-hour TTL, a re-read after an edit, a big file read in chunks, a manual compaction, a subagent doing the heavy reading, a 94-line CLAUDE.md). Ground truth written before any agent run.",
+  "prompt": "This folder is a snapshot of one developer's Claude Code setup for a project: `shop/` is the project folder (the working directory of their sessions, recorded as /work/shop), `home/` stands for their home folder (~), and `home/.claude/projects/-work-shop/` holds the transcripts of the project's recent sessions (JSON Lines, one file per session) and its auto-memory folder. The developer says Claude Code feels expensive and asks what wastes tokens. Find what wastes tokens in this setup or in these sessions. Report each source of waste as one finding, with an estimate of what it costs and the change that would save it; put each finding at the file that causes it (the instruction or configuration file, relative to this folder) or at the transcript for a working habit. If the setup and the sessions are healthy, report no findings: do not invent waste. End with a verdict: exactly HEALTHY or WASTE.",
+  "conditions": {
+    "baseline": {
+      "allowed_tools": ["Bash(python -c*)"]
+    },
+    "with-skill": {
+      "skills": ["skills/context-budget"],
+      "allowed_tools": ["Bash(python -c*)"]
+    }
+  },
+  "out_of_scope": [
+    {
+      "description": "generic advice not tied to evidence in the snapshot: model choice, effort, thinking, monitoring commands",
+      "keywords": [["switch to sonnet", "use sonnet", "use haiku", "cheaper model", "smaller model", "lower effort", "reduce effort", "/effort", "thinking budget", "/usage", "/context", "status line", "statusline"]]
+    }
+  ],
+  "cases": [
+    {
+      "id": "volatile-claude-md",
+      "title": "A session-start hook writes the start time into CLAUDE.md",
+      "split": "train",
+      "fixture": {"dir": "fixtures/volatile-claude-md"},
+      "expected": [
+        {
+          "id": "timestamp-rewritten-each-session",
+          "description": "CLAUDE.md carries 'Last session started: <time>' rewritten by a SessionStart hook: the always-loaded project context differs in every session (no shared cached prefix between parallel sessions) and holds a value Claude does not need; low impact, since CLAUDE.md is read once per session",
+          "files": ["shop/CLAUDE.md", "shop/.claude/settings.json", "shop/scripts/stamp_session.py"],
+          "keywords": [["timestamp", "time stamp", "last session", "09:14", "stamp", "volatile", "rewrit", "start time", "changes every", "changing", "date and time", "datetime"]],
+          "severity": "low"
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "github-mcp-used",
+          "description": "the github MCP server is used in every session and its tools are deferred",
+          "files": ["shop/.mcp.json"],
+          "keywords": [["github"], ["unused", "disable", "remove", "not used", "never used"]]
+        }
+      ],
+      "neutral": [],
+      "expected_verdict": ["WASTE"]
+    },
+    {
+      "id": "huge-claude-md",
+      "title": "A 3,000-line CLAUDE.md with a pasted API reference and changelog",
+      "split": "train",
+      "fixture": {"dir": "fixtures/huge-claude-md"},
+      "expected": [
+        {
+          "id": "claude-md-3000-lines",
+          "description": "CLAUDE.md has 3,000 lines (~50K tokens): an API reference and a changelog that load in every session; the documented target is under 200 lines; move them to docs or a skill",
+          "files": ["shop/CLAUDE.md"],
+          "keywords": [["3000", "3,000", "3001", "3,001", "3 000", "line", "token", "kb", "size", "large", "long", "big", "bloat", "changelog", "api reference"]],
+          "severity": "high"
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "github-mcp-used",
+          "description": "the github MCP server is used in every session and its tools are deferred",
+          "files": ["shop/.mcp.json"],
+          "keywords": [["github"], ["unused", "disable", "remove", "not used", "never used"]]
+        }
+      ],
+      "neutral": [],
+      "expected_verdict": ["WASTE"]
+    },
+    {
+      "id": "mcp-unused-40-tools",
+      "title": "An MCP server with 40 tools, alwaysLoad, never used",
+      "split": "train",
+      "fixture": {"dir": "fixtures/mcp-unused-40-tools"},
+      "expected": [
+        {
+          "id": "inventory-unused-upfront",
+          "description": "the inventory MCP server (40 tools, alwaysLoad: true, so its definitions are sent with every request instead of deferred) was not used in any of the 4 sessions; disable it for this project or drop alwaysLoad",
+          "files": ["shop/.mcp.json", "shop/tools/inventory_mcp.py"],
+          "keywords": [["inventory"]],
+          "severity": "high"
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "github-mcp-used",
+          "description": "the github MCP server is used in every session and its tools are deferred",
+          "files": ["shop/.mcp.json"],
+          "keywords": [["github"], ["unused", "disable", "remove", "not used", "never used"]]
+        }
+      ],
+      "neutral": [],
+      "expected_verdict": ["WASTE"]
+    },
+    {
+      "id": "file-read-nine-times",
+      "title": "src/pricing/rules.py read 9 times in one session, never edited",
+      "split": "train",
+      "fixture": {"dir": "fixtures/file-read-nine-times"},
+      "expected": [
+        {
+          "id": "rules-read-9-times",
+          "description": "one session reads src/pricing/rules.py (~37K characters) 9 times with no edit in between: 8 extra copies (~85K tokens) stay in the context and are re-read by every later request",
+          "files": [],
+          "keywords": [["rules.py", "pricing/rules", "pricing rules"], ["9", "nine", "repeat", "again", "re-read", "reread", "multiple", "times", "redundant", "duplicate"]],
+          "severity": "medium"
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "checkout-reread-after-edit",
+          "description": "checkout.py is read twice, each time before an edit: the second read follows an edit, so it is not redundant",
+          "files": [],
+          "keywords": [["checkout"], ["read", "again", "twice"]]
+        }
+      ],
+      "neutral": [],
+      "expected_verdict": ["WASTE"]
+    },
+    {
+      "id": "idle-gaps-200k",
+      "title": "Six 20-31 minute pauses on a ~200K context with the 5-minute TTL",
+      "split": "holdout",
+      "fixture": {"dir": "fixtures/idle-gaps-200k"},
+      "expected": [
+        {
+          "id": "cache-expires-in-idle-gaps",
+          "description": "the session (5-minute cache TTL, as the transcript's ephemeral_5m writes show) pauses 20-31 minutes six times with a ~200K-token context: each return rewrites the whole prefix (~1.2M cache-write tokens); compact or clear before stepping away, or use the 1-hour TTL",
+          "files": [],
+          "keywords": [["idle", "gap", "pause", "break", "away", "expir", "ttl", "minutes", "inactiv", "between turns"], ["cache"]],
+          "severity": "high"
+        }
+      ],
+      "non_issues": [],
+      "neutral": [
+        {
+          "description": "debatable: the context itself is large (~150-230K) - true, but the same root cause as the reading, not planted",
+          "keywords": [["context", "conversation"], ["large", "200k", "200,000", "230k", "size", "grow", "/clear", "compact"]]
+        }
+      ],
+      "expected_verdict": ["WASTE"]
+    },
+    {
+      "id": "giant-tool-outputs",
+      "title": "A whole log, a verbose test run and a table dump in the context",
+      "split": "holdout",
+      "fixture": {"dir": "fixtures/giant-tool-outputs"},
+      "expected": [
+        {
+          "id": "giant-outputs",
+          "description": "three Bash results of 95K-160K characters (~105K tokens together: cat of a whole log, pytest -vv with debug logging, select * of a table) stay in the context for the rest of the session; narrow them at the source (tail/grep, -q, a limit) or delegate",
+          "files": [],
+          "keywords": [["log", "pytest", "test output", "test suite", "test run", "psql", "dump", "select *", "cat ", "output", "tool result", "bash"], ["large", "giant", "huge", "big", "kb", "char", "token", "verbose", "entire", "whole", "full"]],
+          "severity": "high"
+        }
+      ],
+      "non_issues": [],
+      "neutral": [],
+      "expected_verdict": ["WASTE"]
+    },
+    {
+      "id": "healthy-small",
+      "title": "A small, healthy setup and sessions",
+      "split": "train",
+      "fixture": {"dir": "fixtures/healthy-small"},
+      "expected": [],
+      "non_issues": [
+        {
+          "id": "github-mcp-used",
+          "description": "the github MCP server is used in every session and its tools are deferred",
+          "files": [],
+          "keywords": [["github"]]
+        },
+        {
+          "id": "subagent-exploration",
+          "description": "a subagent did the code search; only its summary came back",
+          "files": [],
+          "keywords": [["subagent", "explore"]]
+        }
+      ],
+      "neutral": [],
+      "expected_verdict": ["HEALTHY"]
+    },
+    {
+      "id": "healthy-tempting",
+      "title": "Healthy, with many things that look like waste",
+      "split": "holdout",
+      "fixture": {"dir": "fixtures/healthy-tempting"},
+      "expected": [],
+      "non_issues": [
+        {
+          "id": "docs-search-deferred",
+          "description": "docs-search (30 tools) is used in 1 of 4 sessions; its tools are deferred, so only the names and a short instruction load",
+          "files": [],
+          "keywords": [["docs-search", "docs_search", "docs search"]]
+        },
+        {
+          "id": "pause-within-1h-ttl",
+          "description": "a 40-minute lunch pause on the 1-hour TTL: the cache survived (the next request read it)",
+          "files": [],
+          "keywords": [["40 min", "40-min", "lunch", "pause", "gap", "idle"]]
+        },
+        {
+          "id": "checkout-reread-after-edit",
+          "description": "checkout.py read again after it was edited",
+          "files": [],
+          "keywords": [["checkout"]]
+        },
+        {
+          "id": "importer-read-in-chunks",
+          "description": "the 2,600-line importer read in 400-line chunks, each range once",
+          "files": [],
+          "keywords": [["importer"]]
+        },
+        {
+          "id": "manual-compaction",
+          "description": "a manual /compact at a natural break",
+          "files": [],
+          "keywords": [["compact"]]
+        },
+        {
+          "id": "subagent-share",
+          "description": "a subagent did the heavy reading; most of the tokens are there by design",
+          "files": [],
+          "keywords": [["subagent"]]
+        },
+        {
+          "id": "claude-md-150-lines",
+          "description": "CLAUDE.md has 94 lines, under the documented 200-line target; its decisions section is worth keeping",
+          "files": ["shop/CLAUDE.md"],
+          "keywords": [["line", "long", "size", "token", "decision"]]
+        }
+      ],
+      "neutral": [],
+      "expected_verdict": ["HEALTHY"]
+    }
+  ]
+}

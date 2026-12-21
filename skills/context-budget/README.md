@@ -152,7 +152,60 @@ and a smaller model for well-scoped subagents - were put to the owner; nothing w
 
 ## Measured
 
-See [the measured results](#measured-results) below.
+With [`skill-evals`](../skill-evals/README.md), on 2026-12-21 (Claude Code 2.1.328): the same prompt for both
+conditions ("a snapshot of one developer's Claude Code setup … find what wastes tokens … verdict HEALTHY or WASTE");
+the skill is the only difference. Both conditions may read every file and run `python -c` one-liners; with the skill
+the agent may also run the skill's two scripts. Raw outputs and every match decision are in
+[`results/context-budget/`](../skill-evals/results/context-budget/).
+
+**The set - [8 snapshots](../skill-evals/evals/context-budget/evalset.json)** of a made-up project (`shop/`, a home
+folder, recent transcripts in Claude Code's real JSON Lines format, built by
+[`make_fixtures.py`](../skill-evals/evals/context-budget/make_fixtures.py)), one planted source of waste in each of six:
+a CLAUDE.md time stamp rewritten by a session-start hook, a 3,000-line CLAUDE.md, an unused MCP server with 40 tools
+and `alwaysLoad`, a file read 9 times with no edit, six 20-31 minute pauses on a ~200K context with the 5-minute
+TTL, three giant tool outputs. Two are healthy, one of them full of decoys (a rarely used but deferred MCP server, a
+40-minute pause on the 1-hour TTL, a re-read after an edit, a big file read in chunks, a manual compaction, a
+subagent doing the heavy reading). Ground truth written before any measured run. 2 repeats.
+
+| Model · ground truth | Condition | Recall | Precision | F1 | FP / case | Verdict | Cost / repeat | Time / repeat |
+|---|---|---|---|---|---|---|---|---|
+| Sonnet · v1 (pre-registered) | baseline | 0.92 ± 0.12 | 0.56 ± 0.15 | 0.69 ± 0.15 | 0.6 | 0.81 | $2.53 | 359 s |
+| | with skill | **1.00** | **1.00** | **1.00** | **0.0** | **1.00** | **$0.45** | **106 s** |
+| Sonnet · v2 + judge | baseline · with skill | 0.92 · 1.00 | 0.69 · 1.00 | 0.79 · 1.00 | 0.3 · 0.0 | 0.88 · 1.00 | | |
+| Haiku · v1 (pre-registered) | baseline | 1.00 | 0.38 | 0.55 | 1.2 | 0.75 | $0.94 | 810 s |
+| | with skill | 0.92 ± 0.12 | 0.73 ± 0.03 | 0.81 ± 0.06 | 0.2 | 0.81 ± 0.09 | $0.68 | 662 s |
+| Haiku · v2 + judge | baseline · with skill | 1.00 · 0.92 | 0.55 · **1.00** | 0.71 · **0.95** | 0.6 · **0.0** | 0.88 · 0.94 | | |
+
+What the numbers say - and do not say:
+
+- **Finding planted waste is easy; not inventing it is not.** Without the skill both models found nearly every
+  planted problem (Sonnet missed one in 16 runs, misreading nine re-reads of a file as nine Grep calls). The
+  difference is in false alarms: on the decoy snapshot the baseline called a 40-minute pause a cache miss (it was
+  within the 1-hour TTL), reading a big file in 400-line chunks a repeated read, and a re-read after an edit waste -
+  and judged it WASTE in all four runs. With the skill both models judged it HEALTHY every time, because the scripts
+  read the TTL from the transcript and only count same-range re-reads with no edit in between.
+- **Cheaper and faster with the skill.** With Sonnet a repeat cost $0.45 instead of $2.53 and took 106 s instead of
+  359 s (0.40M tokens instead of 2.49M): the baseline reads and greps the transcripts, the skill reads two short
+  reports. With Haiku the saving is smaller ($0.68 vs $0.94).
+- **Haiku often could not run the scripts.** It wrapped them in `cd … &&` or added `python -I`, which the eval's
+  permission rule does not match, so in 7 of its 16 skill runs no script call went through (in one of them it did not try; in real
+  use you approve the command). Its one miss (the CLAUDE.md time stamp, judged HEALTHY) was such a run. Its gain in precision came
+  partly from the method in SKILL.md, not from the scripts.
+- **A ceiling for Sonnet with the skill** (1.00 everywhere): the set cannot show whether the skill makes a strong
+  model better than that; it shows that the baseline's errors are false alarms and that the scripts remove them.
+- **Ground truth v2.** Both conditions, with both models, also reported inefficiencies that really are in the
+  synthetic transcripts but were not planted (the scripted work fetches a pull request nobody asked for; its
+  follow-up prompts read as corrections; a subagent runs the same Grep three times). v2 makes those neutral for every
+  condition and accepts either verdict on the snapshot with the repeated Grep; the changes and their reasons are in
+  the set's `revisions`, v1 is kept in [`evalset-v1.json`](../skill-evals/evals/context-budget/evalset-v1.json). The
+  LLM judge (Sonnet) placed the findings the rules could not and upheld every remaining false positive.
+- **Small set, 2 repeats**: differences smaller than the spread are noise. The snapshots are small, with one planted
+  problem each; real setups mix several, and their transcripts are much larger - which favours the scripts further,
+  but this eval does not show it.
+- Spent: $9.22 on the measured runs (Sonnet $5.97, Haiku $3.25) plus $1.07 of smoke runs before measuring and $0.06
+  of judge - about **$10.35** in all, slightly over the $10 budget set for it. The smoke runs changed the fixtures (an artificial project folder name, unplanted
+  waste in the first version of the synthetic work) and made both scripts find a moved project's transcripts by
+  folder name.
 
 ## Tested
 

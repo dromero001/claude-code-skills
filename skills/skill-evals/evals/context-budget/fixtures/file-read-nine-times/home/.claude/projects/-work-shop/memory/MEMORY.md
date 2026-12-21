@@ -1,0 +1,2 @@
+- [Payments provider](payments.md) - sandbox keys live in 1Password
+- [Release process](release.md) - tag, then `make release`

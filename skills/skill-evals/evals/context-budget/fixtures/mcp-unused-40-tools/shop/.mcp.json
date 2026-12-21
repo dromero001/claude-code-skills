@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "github": {
+      "command": "github-mcp-server",
+      "args": [
+        "stdio"
+      ]
+    },
+    "inventory": {
+      "command": "python",
+      "args": [
+        "tools/inventory_mcp.py"
+      ],
+      "alwaysLoad": true
+    }
+  }
+}
