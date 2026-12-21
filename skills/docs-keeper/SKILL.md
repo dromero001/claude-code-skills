@@ -32,9 +32,12 @@ For each source outside the repository:
   and add `"snapshot"`). Never present the map as complete when a source was not seen.
 
 ```bash
-python scripts/doc_map.py <project-root>          # summary; caches .docs-keeper/doc-map.json
-python scripts/doc_map.py <project-root> --json -  # the whole map
+python <this skill>/scripts/doc_map.py <project-root>          # summary; caches .docs-keeper/doc-map.json
+python <this skill>/scripts/doc_map.py <project-root> --json -  # the whole map
 ```
+
+`<this skill>` is the folder this SKILL.md was loaded from: write its full path, because commands run from the project
+folder, not from here.
 
 Read the summary before judging anything: which documents exist and what each is for (from its headings), the
 languages and the **language counterparts** (README ↔ LEEME, `x.md` ↔ `x.es.md`, `docs/en/` ↔ `docs/es/`), whether
@@ -49,9 +52,9 @@ written, the changelog format (Keep a Changelog, dated sections), the ADR templa
 ## 2. Find the change and what it touches
 
 ```bash
-python scripts/doc_impact.py <project-root>                     # since the last checkpoint (else the last commit), working tree included
-python scripts/doc_impact.py <project-root> --range main..HEAD  # a branch
-python scripts/doc_impact.py <project-root> --diff change.diff --message "what the change is for"
+python <this skill>/scripts/doc_impact.py <project-root>                     # since the last checkpoint (else the last commit), working tree included
+python <this skill>/scripts/doc_impact.py <project-root> --range main..HEAD  # a branch
+python <this skill>/scripts/doc_impact.py <project-root> --diff change.diff --message "what the change is for"
 ```
 
 It classifies each changed file — user-visible feature, behaviour change, bug fix, API / CLI / config change, new
@@ -130,7 +133,7 @@ yes. In a headless run where nobody can answer, return the proposal and edit not
 ## 5. Record the checkpoint
 
 ```bash
-python scripts/doc_impact.py <project-root> --record-checkpoint   # after the documentation is committed (or settled)
+python <this skill>/scripts/doc_impact.py <project-root> --record-checkpoint   # after the documentation is committed (or settled)
 ```
 
 It stores the commit in `.docs-keeper/checkpoint.json`, so the next run starts from there. Record it after the

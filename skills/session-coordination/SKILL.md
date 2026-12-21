@@ -15,8 +15,10 @@ alone. This skill gives every session on a machine the same small shared state â
 
 1. Pick a **session name** that others will recognise and use it for every command: what you work on plus a short
    tag, e.g. `billing-refactor`, `bots-night-check`. Write it at the top of your notes for the user.
-2. Run `python scripts/coord.py status`: active claims (who holds what, until when, why), open tasks and the last
+2. Run `python <this skill>/scripts/coord.py status`: active claims (who holds what, until when, why), open tasks and the last
    notes. Read the handoff and announce notes before deciding anything.
+   `<this skill>` is the folder this SKILL.md was loaded from: write its full path, because commands run from the project
+   folder, not from here.
 3. If the environment offers tools to list and message other sessions (for example a list-agents and a
    send-message tool), list them too: the coordination folder only knows about sessions that use this skill.
 4. If someone holds what your task needs, do not work around it: wait, pick another part, or ask that session or the
@@ -27,10 +29,10 @@ alone. This skill gives every session on a machine the same small shared state â
 A claim is a promise: "I am using this; do not touch it until I release it or the claim expires".
 
 ```bash
-python scripts/coord.py claim "repo:shop/src/billing" --by billing-refactor --minutes 45 --note "splitting InvoiceService"
-python scripts/coord.py wait  "service:payments-worker restart" --by bots-night-check --timeout 600
-python scripts/coord.py renew "repo:shop/src/billing" --by billing-refactor --minutes 45
-python scripts/coord.py release "repo:shop/src/billing" --by billing-refactor
+python <this skill>/scripts/coord.py claim "repo:shop/src/billing" --by billing-refactor --minutes 45 --note "splitting InvoiceService"
+python <this skill>/scripts/coord.py wait  "service:payments-worker restart" --by bots-night-check --timeout 600
+python <this skill>/scripts/coord.py renew "repo:shop/src/billing" --by billing-refactor --minutes 45
+python <this skill>/scripts/coord.py release "repo:shop/src/billing" --by billing-refactor
 ```
 
 Exit code **0** means granted, **2** means another session holds it (the output names the holder, the expiry and
@@ -65,10 +67,10 @@ collision the claim was for.
 When a job is shared between parallel sessions, put the parts on the board instead of dividing them in your head:
 
 ```bash
-python scripts/coord.py task add "fix the flaky ExportTest" --by lead
-python scripts/coord.py task take 3 --by worker-2          # exit 2 if someone else already took it
-python scripts/coord.py task done 3 --by worker-2 --note "root cause: shared temp dir; fixed in 4f2a1c"
-python scripts/coord.py task list
+python <this skill>/scripts/coord.py task add "fix the flaky ExportTest" --by lead
+python <this skill>/scripts/coord.py task take 3 --by worker-2          # exit 2 if someone else already took it
+python <this skill>/scripts/coord.py task done 3 --by worker-2 --note "root cause: shared temp dir; fixed in 4f2a1c"
+python <this skill>/scripts/coord.py task list
 ```
 
 Take a task before starting it; finish it with a note that says what changed and where (the note becomes a handoff).
@@ -76,8 +78,8 @@ Take a task before starting it; finish it with a note that says what changed and
 ## 4. Announce and hand off
 
 ```bash
-python scripts/coord.py note "restarting payments-worker at 14:05 for the config change" --by bots-night-check --kind announce
-python scripts/coord.py note "billing split done up to InvoiceTotals; tests green; next: move PDF rendering" --by billing-refactor --kind handoff
+python <this skill>/scripts/coord.py note "restarting payments-worker at 14:05 for the config change" --by bots-night-check --kind announce
+python <this skill>/scripts/coord.py note "billing split done up to InvoiceTotals; tests green; next: move PDF rendering" --by billing-refactor --kind handoff
 ```
 
 - **Announce** before any action that affects other sessions (restarts, migrations, a changed shared file, a long

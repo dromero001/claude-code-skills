@@ -15,6 +15,8 @@ problem in place, and each failed guess adds noise for the next attempt. This is
 - Make it happen on demand with the fewest steps possible, ideally as a failing test or a single command.
 - If it cannot be reproduced, the next job is to collect more evidence (logs, timestamps, the state at the time), not
   to change code.
+- If it fails only sometimes, measure how often: run it enough times to know the rate (say, 6 of 50) and write it down.
+  It is the baseline the fix is compared with; one green run proves nothing.
 
 ## 2. Narrow down
 
@@ -36,6 +38,9 @@ the key ignores the currency"). For each one:
 
 Change one thing per experiment, and undo experiments that did not confirm anything.
 
+After **three refuted hypotheses**, stop inventing a fourth: go back to step 2 with what they ruled out, and check
+the assumption they shared (that this is the code running, the configuration loaded, the data you think it is).
+
 ## 4. Fix the cause
 
 - Write a test that fails because of the confirmed cause (see `test-first`).
@@ -43,6 +48,9 @@ Change one thing per experiment, and undo experiments that did not confirm anyth
   that failed.
 - Look for the same cause elsewhere: other callers, other places that build the same value.
 - Prove it (see `prove-it-works`): the new test passes, the original reproduction no longer fails, the suite is green.
+  For an intermittent failure, repeat it enough times that the old rate would have shown.
+- If production cannot wait for the cause, a mitigation (roll back, switch the feature off) is fine: call it that, and
+  keep the investigation open.
 
 ## Red flags — stop and go back to step 1 or 3
 

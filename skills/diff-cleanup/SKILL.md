@@ -10,8 +10,9 @@ from **the lines your branch changed**, and nothing else.
 
 ## Steps
 
-1. **Get the diff** against the branch it will merge into (`git diff <base>...HEAD`). Only these hunks are in
-   scope; untouched code stays as it is, however tempting.
+1. **Get the whole change**, uncommitted work included: `git diff --merge-base <base>` (`<base>...HEAD` would miss
+   what is not committed yet) plus the new files in `git status --short`. Only these hunks are in scope; untouched
+   code stays as it is, however tempting. Run the tests now: a suite that is already red cannot prove step 5.
 2. **Read the neighbourhood** of each hunk: how does the surrounding file comment, name things, handle errors?
    The local style is the standard, not your preference.
 3. **Classify every hunk** with one of:

@@ -17,7 +17,7 @@ look, a single reviewer is enough.
 
 ## 1. Scope the change
 
-Settle what is under review before launching anything: the diff (`git diff <base>..HEAD`, or the patch or file list
+Settle what is under review before launching anything: the diff (`git diff <base>...HEAD`, or the patch or file list
 you were given), the change's description or specification, and the project's `CLAUDE.md`/`README` and decision
 records (ADRs). Write the scope in two lines; every brief below starts with it.
 
@@ -73,8 +73,8 @@ behave like that, does the spec, an ADR or the change's documents allow it):
 
 On real changes, one refuter per low claim gave the same statuses as three at a third of the cost. Launch all
 claims' refuters together, in the foreground, and wait for every vote before tallying. Each refuter gets the scope
-(with the test result), the claim, its trigger and its angle — not the reviewer's reasoning and not the other
-refuters' votes — and returns `REFUTED`, `STANDS`, `ACCEPTED` (true, but a document allows it) or `INCONCLUSIVE`
+(with the test result), the claim, its trigger, its `latent` label if it has one, and its angle — not the
+reviewer's reasoning and not the other refuters' votes — and returns `REFUTED`, `STANDS`, `ACCEPTED` (true, but a document allows it) or `INCONCLUSIVE`
 with evidence, plus `narrowed` when the claim holds only in a narrower case than written.
 
 Never vote yourself, never re-run refuters on a claim to get a different result, and never drop a claim because

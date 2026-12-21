@@ -27,6 +27,16 @@ does, not what it should do — and nobody has seen it fail, so nobody knows it 
 Reproduce the bug as a failing test first, using the input that triggered it. The test fails for the reason the bug
 report gives; then fix; then it passes. A bug fixed without such a test can come back unnoticed.
 
+## Existing code without tests
+
+- **Changing its behaviour:** first pin down what it does today around the change with a few tests that pass now
+  (characterisation tests), then add the failing test for the new behaviour. These are the one kind of test that is
+  meant to pass the first time; break the code once to see that they can fail.
+- **Refactoring:** no new failing test, because no behaviour changes. The suite must cover what you move, and stay green.
+- **Hard to reach** (a clock, the network, a constructor that does everything): make the smallest change that lets the
+  test in, such as passing the dependency as a parameter, and nothing more.
+- **No test set-up at all:** say so and propose the smallest one; do not skip the test silently.
+
 ## Keep the evidence
 
 When the project asks for it (progress reports, pull request descriptions), record for each behaviour the test name,
@@ -36,7 +46,7 @@ little.
 ## Red flags — stop and go back to step 2
 
 - Writing production code with no failing test that asks for it.
-- A new test that passes the first time it runs.
+- A new test that passes the first time it runs (unless it pins down existing behaviour).
 - "I'll add the tests at the end."
 - Changing a test's expectation to match what the code does, without a requirement saying so.
 - A test that would still pass if the feature were deleted.

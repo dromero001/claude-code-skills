@@ -69,6 +69,8 @@ When the user writes in another language than the documentation:
 - Translate faithfully: keep the meaning, the tone and the order of the ideas. Do not polish, shorten into a summary,
   or add politeness.
 - Keep names, code, numbers and quoted UI text exactly as written.
+- Leave out what must not be published: replace keys, passwords, personal data and customer names with a mark such as
+  `[key removed]`. It is the one change allowed inside a quotation.
 - Never invent, merge or improve a prompt. If you only remember its gist, write the gist as a paraphrase without
   quotation marks and say so: `Paraphrased: …`.
 

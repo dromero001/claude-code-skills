@@ -15,8 +15,11 @@ it shows. Reasoning that the code *should* work is not evidence.
 2. **Pick the check that shows it:** the relevant tests, the build, the linter, a request to the running service, the
    app on a device, a query on the data. Prefer the check closest to what the user will do.
 3. **Run it now**, on the current code. A run from before the last change does not count.
-4. **Read the output**, all of it: warnings, skipped tests and partial failures included.
-5. **Report with the evidence:** the command, the relevant lines of its output, and what they show. If something could
+4. **Make sure the check could have failed.** A test that never reaches the change, a filter that matched 0 tests or a
+   request answered by the old process passes whatever you did. If you have not seen it fail, break the change for a
+   moment (or run it on the previous version), see it fail, and restore it.
+5. **Read the output**, all of it: warnings, skipped tests and partial failures included.
+6. **Report with the evidence:** the command, the relevant lines of its output, and what they show. If something could
    not be checked (no device, no credentials, no network), say exactly that and what remains unverified.
 
 ## How to word the result
@@ -34,5 +37,7 @@ it shows. Reasoning that the code *should* work is not evidence.
 - Quoting a test run from before your last edit.
 - Reporting only the passing part of a mixed result.
 - "I can't run it, but I'm confident."
+- "The subagent says it is done." Its report is a claim too: look at the diff and run the check yourself.
+- "0 tests run" or "no files matched" read as a pass.
 
 Each one means: run the check, or say plainly that it was not run.

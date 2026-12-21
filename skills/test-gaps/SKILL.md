@@ -46,8 +46,8 @@ seconds on a small change, and they show what reading misses - a test that never
 wrong with every test green. Run them from the project root, passing the project as `.`.
 
 ```bash
-python scripts/map_tests.py <project> --diff change.diff          # a diff whose changes are already applied
-python scripts/map_tests.py <project> --git main...HEAD           # a branch; default: uncommitted changes
+python <this skill>/scripts/map_tests.py <project> --diff change.diff          # a diff whose changes are already applied
+python <this skill>/scripts/map_tests.py <project> --git main...HEAD           # a branch; default: uncommitted changes
 ```
 
 For each changed function or method it lists the test cases that call it (**DIRECT**), reach it through one caller
@@ -65,9 +65,9 @@ Run the project's tests first; they must pass. A red suite is the first finding,
 nothing.
 
 ```bash
-python scripts/mutate_diff.py <project> --diff change.diff --dry-run                       # list the mutants
-python scripts/mutate_diff.py <project> --diff change.diff                                 # test command detected
-python scripts/mutate_diff.py <project> --git main...HEAD --test-cmd "<the relevant tests>" --max-mutants 30 --timeout 120
+python <this skill>/scripts/mutate_diff.py <project> --diff change.diff --dry-run                       # list the mutants
+python <this skill>/scripts/mutate_diff.py <project> --diff change.diff                                 # test command detected
+python <this skill>/scripts/mutate_diff.py <project> --git main...HEAD --test-cmd "<the relevant tests>" --max-mutants 30 --timeout 120
 ```
 
 It makes small, classic bugs **only on the lines the change added** - `<` ↔ `<=`, `==` ↔ `!=`, negated conditions,

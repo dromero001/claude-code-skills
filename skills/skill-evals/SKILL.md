@@ -12,6 +12,8 @@ agent with and without the skill, repeated runs, and a report that shows the spr
 the scorer made.
 
 The tools are in `scripts/` (Python 3.10+, standard library only; they call the `claude` CLI, nothing else).
+`<this skill>` is the folder this SKILL.md was loaded from: write its full path, because commands run from the project
+folder, not from here.
 
 ## 1. Write the eval set first
 
@@ -35,8 +37,8 @@ make the numbers nicer: if an agent finds a real problem you missed, add it **wi
 ## 2. Run
 
 ```bash
-python scripts/run_evals.py evals/<skill>/evalset.json --dry-run          # see the exact commands
-python scripts/run_evals.py evals/<skill>/evalset.json --repeats 2 --out results/<skill>/<model>
+python <this skill>/scripts/run_evals.py evals/<skill>/evalset.json --dry-run          # see the exact commands
+python <this skill>/scripts/run_evals.py evals/<skill>/evalset.json --repeats 2 --out results/<skill>/<model>
 ```
 
 Each run gets a fresh temporary copy of the fixture and a `claude -p` session with no user settings, hooks, MCP
@@ -47,7 +49,7 @@ tools, an MCP server of its own through `mcp_config`). Use at least two repeats:
 smaller than the spread is not a difference.
 
 A run that failed for a reason outside the agent (the account's usage limit, a timeout of the machine) is not a
-miss: re-run only those with `python scripts/run_evals.py --retry-failed results/<skill>/<model>/results.json`, which
+miss: re-run only those with `python <this skill>/scripts/run_evals.py --retry-failed results/<skill>/<model>/results.json`, which
 keeps the successful runs and lists every replaced one with its original error.
 
 ## 3. Read the report, not just the table
@@ -64,7 +66,7 @@ false positive decide which it is:
 ## 4. Tune, only if the numbers say so
 
 ```bash
-python scripts/tune.py evals/<skill>/evalset.json --before results/<skill>/<model>/results.json --out results/<skill>/tune
+python <this skill>/scripts/tune.py evals/<skill>/evalset.json --before results/<skill>/<model>/results.json --out results/<skill>/tune
 ```
 
 An agent proposes one edit to SKILL.md from the **train** misses and false positives (holdout cases are never shown

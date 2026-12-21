@@ -42,6 +42,9 @@ Resolve every point you can by looking it up and mark it **Fact** with its sourc
 - Ask about one thing only. If a question needs "and", split it.
 - Never answer a question for the user, never treat silence or a vague reply as a yes, and never move on with a
   provisional assumption "to be confirmed later". A vague answer gets a follow-up question.
+- If the user hands the choice back ("you decide", "whatever is best"), that is an answer: take your recommended
+  option, record it as a **Decision** delegated by the user with its reason, and show it in the summary. It covers
+  that point only, not the ones still Open.
 - After each answer, update the list: the point becomes a **Decision**, and new points it raises are added as **Open**.
 
 Keep going until there are no Open points left, however many questions that takes. Do not stop early to save the
@@ -63,6 +66,11 @@ summary again.
 If anything new comes up that the summary does not settle — an unexpected result, a second way to read a decision,
 a missing detail — stop that part of the work and ask, with the same rules. Do not pick the option that looks most
 likely and carry on. Record the answer as a new Decision so it is not asked twice.
+
+## When nobody can answer
+
+In a subagent or an unattended run, do the lookups, then return the summary so far and the Open points as questions,
+each with its recommended answer and what it blocks. Do only the work that no Open point affects.
 
 ## Red flags — you are assuming
 

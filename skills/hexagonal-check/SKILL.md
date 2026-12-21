@@ -31,12 +31,15 @@ folder is which layer instead of guessing; write the mapping down, it is the inp
 dependency that breaks the rules:
 
 ```bash
-python scripts/check_layers.py <project-root>                 # layers guessed from common names
-python scripts/check_layers.py <project-root> --config hexagonal.json   # explicit mapping (recommended)
-python scripts/check_layers.py <project-root> --write-config  # writes the guessed mapping to edit
+python <this skill>/scripts/check_layers.py <project-root>                 # layers guessed from common names
+python <this skill>/scripts/check_layers.py <project-root> --config hexagonal.json   # explicit mapping (recommended)
+python <this skill>/scripts/check_layers.py <project-root> --write-config  # writes the guessed mapping to edit
 ```
 
-The config (`examples/hexagonal.json` is a complete one to copy) lists each layer with the path fragments that belong to it, which layers it may depend on, and
+`<this skill>` is the folder this SKILL.md was loaded from: write its full path, because commands run from the project
+folder, not from here.
+
+The config (`<this skill>/examples/hexagonal.json` is a complete one to copy) lists each layer with the path fragments that belong to it, which layers it may depend on, and
 imports it must never use (for example the domain must not import `org.springframework`, `jakarta.persistence`,
 `com.fasterxml.jackson`, `java.sql`, `express`, `sqlalchemy`, `Microsoft.EntityFrameworkCore`). Fix the mapping until
 every source file is assigned to a layer (`--show-unassigned` lists the rest), then read the violations. The script
@@ -87,7 +90,7 @@ Go through these by reading the code; each one is a finding when it fails.
 # Hexagonal check — <project>
 
 Layers: domain = <…> · application = <…> · adapters = <…> · bootstrap = <…>  (source: <build modules | packages | user>)
-Scan: `python scripts/check_layers.py … --config …` → <n> violations in <n> files (<n> files unassigned)
+Scan: `python <this skill>/scripts/check_layers.py … --config …` → <n> violations in <n> files (<n> files unassigned)
 
 ## Violations (most severe first)
 1. **[direction]** `<file:line>` — `application` imports `<adapter type>`. Fix: <port it should use / where to move it>.
@@ -126,7 +129,7 @@ runs with the normal test suite, written against the mapping from step 1:
 - **TypeScript / JavaScript:** dependency-cruiser with `forbidden` rules per folder.
 - **Python:** import-linter with a `layers` contract (and `forbidden` contracts for framework imports in the domain).
 - **C#:** NetArchTest or ArchUnitNET rules in a test project.
-- **Any language:** run `scripts/check_layers.py --config hexagonal.json` in CI; it exits with 1 on any violation.
+- **Any language:** copy `check_layers.py` into the project and run it with `--config hexagonal.json` in CI; it exits with 1 on any violation.
 
 ## Rules
 

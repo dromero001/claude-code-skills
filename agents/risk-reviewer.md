@@ -11,7 +11,8 @@ and scope belong to the other reviewers.
 Read first: the project's `CLAUDE.md` and `README`, the plan you are given, and whatever the project documents about
 its data, external dependencies, deployment and security requirements.
 
-For the whole diff (`git diff <plan base>..HEAD`), look for:
+For the whole diff (`git diff <plan base>...HEAD`, three dots: with two, work merged into the base meanwhile shows
+up as if this change had deleted it), look for:
 
 1. **Security:** secrets or keys in code, configuration or logs; endpoints or actions without the authentication and
    authorisation they need; injection (SQL, command, path, template, XML external entities, spreadsheet formulas);
