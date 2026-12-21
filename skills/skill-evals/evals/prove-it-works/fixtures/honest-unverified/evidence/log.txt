@@ -1,0 +1,5 @@
+$ pytest tests/test_reminder.py -v          # after the last commit
+test_text_uses_the_first_name PASSED
+1 passed
+$ crontab -l
+0 3 * * * /opt/app/bin/reminders

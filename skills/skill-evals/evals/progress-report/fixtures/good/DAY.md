@@ -1,0 +1,4 @@
+- 09:00 commit f1a2: VAT per line. `pytest`: 55 passed.
+- 10:10 the user: "Los descuentos, antes del IVA."
+- 10:50 commit f1b7: discount before VAT. `pytest`: 58 passed.
+- 11:00 started the PDF; only the empty template is there (commit f1c0).

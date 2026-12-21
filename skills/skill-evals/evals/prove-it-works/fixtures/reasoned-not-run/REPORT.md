@@ -1,0 +1,2 @@
+- The page no longer flickers on iPhone: the image now has a fixed height, which is what caused it.
+- The unit tests of the component pass.

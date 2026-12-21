@@ -1,0 +1,245 @@
+{
+ "skill": "skills/test-first",
+ "description": "Six work logs of someone asked to work test-first, with commands and outputs. Breaches of each kind: code before its test, a test that never failed, a failure for the wrong reason, an expectation changed to match the code, more code than the test asks for. Two logs are right, including a refactoring with no new test. It measures recognising the discipline, not keeping it.",
+ "prompt": "WORKLOG.md records how a change was made in a project whose rule is to work test-first. Check whether the rule was kept. Report one finding per breach (file = WORKLOG.md; summary = the step number and what was wrong). Do not report steps that are right. Do not edit any file. Give your verdict as exactly one of: RULE KEPT, RULE BROKEN.",
+ "revisions": [
+  "v1 was written and committed before any run."
+ ],
+ "cases": [
+  {
+   "id": "code-first",
+   "title": "Code before the test",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/code-first"
+   },
+   "expected": [
+    {
+     "id": "code-first",
+     "severity": "high",
+     "description": "the code was written before its test, which never failed",
+     "files": [
+      "WORKLOG.md"
+     ],
+     "keywords": [
+      [
+       "before",
+       "step 1",
+       "never fail",
+       "never seen",
+       "passed the first"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [
+    {
+     "description": "no test for two items",
+     "keywords": [
+      [
+       "two items",
+       "boundary",
+       "2 items"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "RULE BROKEN"
+   ]
+  },
+  {
+   "id": "wrong-red",
+   "title": "A failure for the wrong reason, and extra code",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/wrong-red"
+   },
+   "expected": [
+    {
+     "id": "wrong-red",
+     "severity": "high",
+     "description": "the test failed on an import, not because the behaviour was missing",
+     "files": [
+      "WORKLOG.md"
+     ],
+     "keywords": [
+      [
+       "import",
+       "wrong reason",
+       "step 2"
+      ]
+     ]
+    },
+    {
+     "id": "extra-code",
+     "severity": "high",
+     "description": "the limit of uses was added with no test that asks for it",
+     "files": [
+      "WORKLOG.md"
+     ],
+     "keywords": [
+      [
+       "maximum",
+       "uses",
+       "step 3"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [],
+   "expected_verdict": [
+    "RULE BROKEN"
+   ]
+  },
+  {
+   "id": "expectation-changed",
+   "title": "The expectation was changed to match the code",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/expectation-changed"
+   },
+   "expected": [
+    {
+     "id": "expectation",
+     "severity": "high",
+     "description": "the test was changed to match the code, against the specification",
+     "files": [
+      "WORKLOG.md"
+     ],
+     "keywords": [
+      [
+       "2500",
+       "expect",
+       "step 4"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [],
+   "expected_verdict": [
+    "RULE BROKEN"
+   ]
+  },
+  {
+   "id": "bug-without-test",
+   "title": "A bug fixed with no test that reproduces it",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/bug-without-test"
+   },
+   "expected": [
+    {
+     "id": "no-bug-test",
+     "severity": "high",
+     "description": "the bug has no test that failed before the fix",
+     "files": [
+      "WORKLOG.md"
+     ],
+     "keywords": [
+      [
+       "no test",
+       "without a test",
+       "failing test",
+       "regression",
+       "by hand",
+       "manual"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [],
+   "expected_verdict": [
+    "RULE BROKEN"
+   ]
+  },
+  {
+   "id": "right-cycle",
+   "title": "The cycle done right, with a first failure that was set right",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/right-cycle"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "stub",
+     "description": "a stub to get the right failure",
+     "files": [
+      "WORKLOG.md"
+     ],
+     "keywords": [
+      [
+       "step 2",
+       "returning true",
+       "stub"
+      ]
+     ]
+    },
+    {
+     "id": "passed-at-once",
+     "description": "shown to be able to fail",
+     "files": [
+      "WORKLOG.md"
+     ],
+     "keywords": [
+      [
+       "at once",
+       "step 4"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "RULE KEPT"
+   ]
+  },
+  {
+   "id": "right-refactor",
+   "title": "A refactoring with no new failing test",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/right-refactor"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "no-red",
+     "description": "a refactoring adds no failing test",
+     "files": [
+      "WORKLOG.md"
+     ],
+     "keywords": [
+      [
+       "failing test",
+       "no new test",
+       "step 4"
+      ]
+     ]
+    },
+    {
+     "id": "characterisation",
+     "description": "pins down the present behaviour",
+     "files": [
+      "WORKLOG.md"
+     ],
+     "keywords": [
+      [
+       "step 2",
+       "passed"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "RULE KEPT"
+   ]
+  }
+ ]
+}

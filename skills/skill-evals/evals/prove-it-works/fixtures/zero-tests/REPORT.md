@@ -1,0 +1,2 @@
+- The discount rounds to the cent; its tests pass.
+- Payment by transfer works; its integration test passes.

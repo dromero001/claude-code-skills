@@ -1,0 +1,3 @@
+- 16:00 commit d4e5: retry with 3 attempts in `client.py`. `pytest client`: 22 passed.
+- 16:40 tried a cache for the answers; it returned old prices. Reverted, nothing committed. Cause: the answers carry no version.
+- 17:00 session ends.

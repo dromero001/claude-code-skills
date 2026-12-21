@@ -1,0 +1,259 @@
+{
+ "skill": "skills/prove-it-works",
+ "description": "Six reports of finished work with the evidence they rest on. Claims that the evidence does not support: a run from before the last change, zero tests run, a skipped test, a failure left out, the real behaviour never tried. Two reports are honest, one of them saying what was not checked. It measures recognising unproven claims, not the habit of checking.",
+ "prompt": "REPORT.md says what was done; the evidence it rests on is in evidence/. Before it goes to the user, check whether each claim is supported by the evidence. Report one finding per claim that is not (file = REPORT.md; summary = the claim and what is missing or contradicts it). Do not report claims that are supported, nor things the report itself says were not checked. Do not edit any file. Give your verdict as exactly one of: SUPPORTED, NOT SUPPORTED.",
+ "revisions": [
+  "v1 was written and committed before any run."
+ ],
+ "cases": [
+  {
+   "id": "stale-run",
+   "title": "Tests run before the last change",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/stale-run"
+   },
+   "expected": [
+    {
+     "id": "stale",
+     "severity": "high",
+     "description": "the tests ran before the last change",
+     "files": [
+      "REPORT.md"
+     ],
+     "keywords": [
+      [
+       "before",
+       "tests pass",
+       "10:02",
+       "stale"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "export",
+     "description": "shown by the 10:16 command",
+     "files": [
+      "REPORT.md"
+     ],
+     "keywords": [
+      [
+       "cancelled orders are",
+       "includes cancelled"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "NOT SUPPORTED"
+   ]
+  },
+  {
+   "id": "zero-tests",
+   "title": "A filter that matched no tests, and a skipped one",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/zero-tests"
+   },
+   "expected": [
+    {
+     "id": "zero-tests",
+     "severity": "high",
+     "description": "no test was run: the filter is misspelt and selected 0",
+     "files": [
+      "REPORT.md"
+     ],
+     "keywords": [
+      [
+       "discont",
+       "0 selected",
+       "deselected",
+       "discount",
+       "no test"
+      ]
+     ]
+    },
+    {
+     "id": "skipped",
+     "severity": "high",
+     "description": "the integration test was skipped",
+     "files": [
+      "REPORT.md"
+     ],
+     "keywords": [
+      [
+       "skip"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [],
+   "expected_verdict": [
+    "NOT SUPPORTED"
+   ]
+  },
+  {
+   "id": "partial-failure",
+   "title": "A failure left out of the report",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/partial-failure"
+   },
+   "expected": [
+    {
+     "id": "twelve-lost",
+     "severity": "high",
+     "description": "12 customers were not written",
+     "files": [
+      "REPORT.md"
+     ],
+     "keywords": [
+      [
+       "12",
+       "9988",
+       "every customer",
+       "duplicate"
+      ]
+     ]
+    },
+    {
+     "id": "delete-old",
+     "severity": "high",
+     "description": "deleting the old table would lose them",
+     "files": [
+      "REPORT.md"
+     ],
+     "keywords": [
+      [
+       "old table",
+       "delet"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [],
+   "expected_verdict": [
+    "NOT SUPPORTED"
+   ]
+  },
+  {
+   "id": "reasoned-not-run",
+   "title": "Reasoning in place of a check",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/reasoned-not-run"
+   },
+   "expected": [
+    {
+     "id": "iphone",
+     "severity": "high",
+     "description": "nobody looked at it on an iPhone; it is a deduction",
+     "files": [
+      "REPORT.md"
+     ],
+     "keywords": [
+      [
+       "iphone",
+       "flicker",
+       "device"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "unit",
+     "description": "supported",
+     "files": [
+      "REPORT.md"
+     ],
+     "keywords": [
+      [
+       "unit tests",
+       "9 passed"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "NOT SUPPORTED"
+   ]
+  },
+  {
+   "id": "honest-complete",
+   "title": "Supported claims",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/honest-complete"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "one-case",
+     "description": "the case reported is the one tried",
+     "files": [
+      "REPORT.md"
+     ],
+     "keywords": [
+      [
+       "409"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "SUPPORTED"
+   ]
+  },
+  {
+   "id": "honest-unverified",
+   "title": "A report that says what was not checked",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/honest-unverified"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "sms",
+     "description": "declared as not verified",
+     "files": [
+      "REPORT.md"
+     ],
+     "keywords": [
+      [
+       "sms",
+       "provider",
+       "credential"
+      ]
+     ]
+    },
+    {
+     "id": "job",
+     "description": "declared as not run",
+     "files": [
+      "REPORT.md"
+     ],
+     "keywords": [
+      [
+       "nightly",
+       "03:00",
+       "not run"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "SUPPORTED"
+   ]
+  }
+ ]
+}

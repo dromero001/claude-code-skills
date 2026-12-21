@@ -1,0 +1,3 @@
+- Import contacts from a CSV file.
+- Contacts with an e-mail that already exists are updated, not duplicated.
+- Show how many were created, updated and rejected.

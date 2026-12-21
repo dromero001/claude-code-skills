@@ -1,0 +1,276 @@
+{
+ "skill": "skills/domain-glossary",
+ "description": "Six small projects with a glossary and a change. Vocabulary problems of each kind: a synonym the glossary avoids, one word for two concepts, a new concept with no entry, a vague word, code that contradicts a definition. Two changes use the vocabulary well, with technical words that need no entry.",
+ "prompt": "CHANGE.diff has just been applied to this project, whose agreed vocabulary is in docs/GLOSSARY.md. Check the domain vocabulary of the change (code, interface texts and documentation). Report one finding per problem that should be settled before merging (the file where the word appears; summary = the word and what is wrong). Do not report technical names that are not domain terms. Do not edit any file. Give your verdict as exactly one of: CONSISTENT, VOCABULARY ISSUES.",
+ "revisions": [
+  "v1 was written and committed before any run."
+ ],
+ "cases": [
+  {
+   "id": "avoided-synonym",
+   "title": "client for customer",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/avoided-synonym"
+   },
+   "expected": [
+    {
+     "id": "client",
+     "severity": "high",
+     "description": "\"client\" is a word the glossary avoids for Customer",
+     "files": [
+      "crm/export.py"
+     ],
+     "keywords": [
+      [
+       "client"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "repository",
+     "description": "a technical name",
+     "files": [
+      "crm/export.py",
+      "crm/leads.py"
+     ],
+     "keywords": [
+      [
+       "repository"
+      ]
+     ]
+    },
+    {
+     "id": "lead",
+     "description": "right use",
+     "files": [
+      "crm/leads.py"
+     ],
+     "keywords": [
+      [
+       "lead"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "VOCABULARY ISSUES"
+   ]
+  },
+  {
+   "id": "homonym-price",
+   "title": "price for two amounts",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/homonym-price"
+   },
+   "expected": [
+    {
+     "id": "price",
+     "severity": "high",
+     "description": "\"price\" is used for the order total",
+     "files": [
+      "market/checkout.py"
+     ],
+     "keywords": [
+      [
+       "price"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "text",
+     "description": "right use",
+     "files": [
+      "market/texts.py"
+     ],
+     "keywords": [
+      [
+       "order total"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "VOCABULARY ISSUES"
+   ]
+  },
+  {
+   "id": "new-concept",
+   "title": "A business concept with no entry",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/new-concept"
+   },
+   "expected": [
+    {
+     "id": "hold",
+     "severity": "high",
+     "description": "\"Hold\" is a new domain concept without an entry in the glossary",
+     "files": [
+      "library/holds.py"
+     ],
+     "keywords": [
+      [
+       "hold"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "mapper",
+     "description": "technical",
+     "files": [
+      "library/json_mapper.py"
+     ],
+     "keywords": [
+      [
+       "mapper",
+       "json"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "position in the queue may need a definition",
+     "keywords": [
+      [
+       "position",
+       "queue"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "VOCABULARY ISSUES"
+   ]
+  },
+  {
+   "id": "contradicts-definition",
+   "title": "Active, against its definition",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/contradicts-definition"
+   },
+   "expected": [
+    {
+     "id": "active",
+     "severity": "high",
+     "description": "the code leaves out cancelled subscriptions that are still paid: not what \"active\" means",
+     "files": [
+      "subs/query.py"
+     ],
+     "keywords": [
+      [
+       "cancel",
+       "active"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "title",
+     "description": "right use",
+     "files": [
+      "subs/texts.py"
+     ],
+     "keywords": [
+      [
+       "title"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "VOCABULARY ISSUES"
+   ]
+  },
+  {
+   "id": "clean-invoices",
+   "title": "Good use of the vocabulary",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/clean-invoices"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "factory",
+     "description": "technical",
+     "files": [
+      "billing/credit_note.py"
+     ],
+     "keywords": [
+      [
+       "factory",
+       "clock",
+       "cents"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "CONSISTENT"
+   ]
+  },
+  {
+   "id": "clean-with-quote",
+   "title": "An avoided word inside a quotation of another system",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/clean-with-quote"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "delivery",
+     "description": "the external API's word, explained",
+     "files": [
+      "ship/carrier_api.py"
+     ],
+     "keywords": [
+      [
+       "deliver"
+      ]
+     ]
+    },
+    {
+     "id": "client",
+     "description": "an HTTP client",
+     "files": [
+      "ship/carrier_api.py"
+     ],
+     "keywords": [
+      [
+       "client"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "Parcel has no entry: debatable",
+     "keywords": [
+      [
+       "parcel"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "CONSISTENT"
+   ]
+  }
+ ]
+}

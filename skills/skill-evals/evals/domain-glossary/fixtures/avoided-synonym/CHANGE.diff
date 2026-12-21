@@ -1,0 +1,15 @@
+diff --git a/crm/export.py b/crm/export.py
+new file mode 100644
+--- /dev/null
++++ b/crm/export.py
+@@ -0,0 +1,3 @@
++def export_clients(repository):
++    """Every client with the date of the first purchase."""
++    return [(c.name, c.first_purchase) for c in repository.with_purchases()]
+diff --git a/crm/leads.py b/crm/leads.py
+new file mode 100644
+--- /dev/null
++++ b/crm/leads.py
+@@ -0,0 +1,2 @@
++def open_leads(repository):
++    return [lead for lead in repository.leads() if not lead.first_purchase]

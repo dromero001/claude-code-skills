@@ -1,0 +1,7 @@
+$ curl -s -o /dev/null -w "%{http_code}" -d @order-17.json localhost:8080/orders      # version before the fix
+500
+14:20 edited orders/api.py; restarted the service (pid 8121, started 14:21)
+14:22 $ curl -s -o /dev/null -w "%{http_code}" -d @order-17.json localhost:8080/orders
+409
+14:23 $ pytest
+      203 passed, 0 skipped in 9.8s

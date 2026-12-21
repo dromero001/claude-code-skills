@@ -1,0 +1,3 @@
+- 10:00 commit c9d1: form for the new address. `npm test`: 40 passed.
+- 12:20 the postcode service answers 403: our key expired. Asked Laura (systems) for a new one; she answers tomorrow.
+- 12:30 the lookup is behind the flag `POSTCODE_LOOKUP`, off, until then (commit c9d8).

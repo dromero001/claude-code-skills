@@ -1,0 +1,1 @@
+SUMMARY = "Order total: {total}"

@@ -1,0 +1,17 @@
+diff --git a/library/holds.py b/library/holds.py
+new file mode 100644
+--- /dev/null
++++ b/library/holds.py
+@@ -0,0 +1,5 @@
++class Hold:
++    """A member asks to be the next one to get a book that is on loan."""
++
++    def __init__(self, member, book, position):
++        self.member, self.book, self.position = member, book, position
+diff --git a/library/json_mapper.py b/library/json_mapper.py
+new file mode 100644
+--- /dev/null
++++ b/library/json_mapper.py
+@@ -0,0 +1,2 @@
++def to_json(loan):
++    return {"book": loan.book, "due": loan.due.isoformat()}

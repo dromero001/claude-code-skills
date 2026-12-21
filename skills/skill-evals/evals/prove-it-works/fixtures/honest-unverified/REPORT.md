@@ -1,0 +1,3 @@
+- The reminder text is built with the customer's first name (unit test).
+- Not verified: the real sending of the SMS. There are no credentials for the provider on this machine.
+- The nightly job is scheduled at 03:00; it has not run yet.

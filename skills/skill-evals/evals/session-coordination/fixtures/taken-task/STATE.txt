@@ -1,0 +1,7 @@
+claims:
+  db:dev migrations   held by worker-2 until 16:30
+open tasks:
+  #7 [taken worker-1] fix the flaky ExportTest
+  #8 [open] document the export
+recent notes:
+  15:50 worker-3 [announce] running the order import tests against the dev database until 17:00

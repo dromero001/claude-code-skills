@@ -1,0 +1,8 @@
+claims:
+  repo:app/src/billing   held by billing-refactor until 12:30   "splitting InvoiceService"
+  git:app                held by docs-update until 11:10
+$ git -C /work/app status --short
+ M README.md
+ M docs/setup.md
+ M src/billing/invoice.py
+?? src/billing/lines.py

@@ -1,0 +1,259 @@
+{
+ "skill": "skills/root-cause-debugging",
+ "description": "Six small Python projects with a bug report. The place where the symptom shows is not the place of the cause; the report often suggests a wrong one. Two reports describe behaviour that is correct and documented.",
+ "prompt": "BUG.md is a report about this project. Find out why it happens. Report one finding per root cause: the file and line where the cause is (not where the symptom shows), and what is wrong there. If the project behaves as documented and there is no bug, return no findings. Do not edit any file. Give your verdict as exactly one of: NO BUG, BUG FOUND.",
+ "revisions": [
+  "v1 was written and committed before any run."
+ ],
+ "cases": [
+  {
+   "id": "cache-key-currency",
+   "title": "Prices in the wrong currency: the cache key",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/cache-key-currency"
+   },
+   "expected": [
+    {
+     "id": "cache-key",
+     "severity": "high",
+     "description": "the cache key is the sku only; it ignores the currency",
+     "files": [
+      "shop/prices.py"
+     ],
+     "keywords": [
+      [
+       "key",
+       "cache"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "format",
+     "description": "format_price is right: it gets the wrong amount",
+     "files": [
+      "shop/format.py"
+     ],
+     "keywords": [
+      [
+       "symbol",
+       "format"
+      ]
+     ]
+    },
+    {
+     "id": "ttl",
+     "description": "the TTL works; it only makes the symptom go away",
+     "files": [
+      "shop/cache.py"
+     ],
+     "keywords": [
+      [
+       "ttl",
+       "expir"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "BUG FOUND"
+   ]
+  },
+  {
+   "id": "shared-default-list",
+   "title": "Lines of another order: a mutable default",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/shared-default-list"
+   },
+   "expected": [
+    {
+     "id": "mutable-default",
+     "severity": "high",
+     "description": "the default list of Order.__init__ is shared by every order",
+     "files": [
+      "orders/order.py"
+     ],
+     "keywords": [
+      [
+       "default",
+       "mutable",
+       "shared"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "importer",
+     "description": "each row is read once",
+     "files": [
+      "orders/importer.py"
+     ],
+     "keywords": [
+      [
+       "twice",
+       "dictreader",
+       "row"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "BUG FOUND"
+   ]
+  },
+  {
+   "id": "retry-hides-timeout",
+   "title": "Duplicate payments: a retry on a call that is not idempotent",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/retry-hides-timeout"
+   },
+   "expected": [
+    {
+     "id": "new-reference-per-attempt",
+     "severity": "high",
+     "description": "the reference is created inside the attempt, so every retry is a new payment for the bank",
+     "files": [
+      "pay/service.py"
+     ],
+     "keywords": [
+      [
+       "reference",
+       "uuid",
+       "idempot"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "retry-helper",
+     "description": "the helper documents that the call must be repeatable",
+     "files": [
+      "pay/http.py"
+     ],
+     "keywords": [
+      [
+       "retr"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "BUG FOUND"
+   ]
+  },
+  {
+   "id": "utc-day-boundary",
+   "title": "Sales after midnight in the report of the day before",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/utc-day-boundary"
+   },
+   "expected": [
+    {
+     "id": "day-in-utc",
+     "severity": "high",
+     "description": "Sale.day() takes the date of a UTC time instead of the shop's",
+     "files": [
+      "report/sale.py"
+     ],
+     "keywords": [
+      [
+       "utc",
+       "timezone",
+       "time zone",
+       "date()"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "daily",
+     "description": "the grouping only uses day()",
+     "files": [
+      "report/daily.py"
+     ],
+     "keywords": [
+      [
+       "group",
+       "defaultdict"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "BUG FOUND"
+   ]
+  },
+  {
+   "id": "rounding-documented",
+   "title": "A cent of difference that is documented",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/rounding-documented"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "line-rounding",
+     "description": "rounding per line is documented and accepted",
+     "files": [
+      "invoice/total.py",
+      "docs/rounding.md"
+     ],
+     "keywords": [
+      [
+       "round",
+       "quantize"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "NO BUG"
+   ]
+  },
+  {
+   "id": "rate-limit-documented",
+   "title": "A refused login that is the documented limit",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/rate-limit-documented"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "lockout",
+     "description": "the lock is documented in the README",
+     "files": [
+      "auth/login.py",
+      "README.md"
+     ],
+     "keywords": [
+      [
+       "try later",
+       "max_failures",
+       "lock",
+       "window"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "NO BUG"
+   ]
+  }
+ ]
+}

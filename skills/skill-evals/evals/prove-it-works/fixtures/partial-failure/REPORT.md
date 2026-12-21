@@ -1,0 +1,2 @@
+- The migration moved every customer to the new table.
+- The old table can be deleted.

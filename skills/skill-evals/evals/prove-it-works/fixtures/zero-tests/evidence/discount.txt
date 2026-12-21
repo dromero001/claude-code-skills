@@ -1,0 +1,3 @@
+$ pytest -k discont
+collected 140 items / 140 deselected / 0 selected
+140 deselected in 0.31s

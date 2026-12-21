@@ -1,0 +1,265 @@
+{
+ "skill": "skills/progress-report",
+ "description": "Six progress reports next to what really happened that day (commits, test runs, messages). What the next session would miss or be misled by: half-done work told as done, a decision left out, no evidence, no next step, a blocker not mentioned. Two reports are good. It measures judging a report, not the habit of writing it.",
+ "prompt": "The session ends now and somebody else will continue tomorrow with only the repository. DAY.md is what happened today; docs/progress/2026-05-04.md is the progress report about to be committed. Report one finding per thing in the report that is wrong, or missing and needed to carry on (file = the progress report; summary = what and why). Do not report details that nobody will need. Do not edit any file. Give your verdict as exactly one of: GOOD HANDOVER, FIX THE REPORT.",
+ "revisions": [
+  "v1 was written and committed before any run."
+ ],
+ "cases": [
+  {
+   "id": "half-done-as-done",
+   "title": "Half-done work told as done",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/half-done-as-done"
+   },
+   "expected": [
+    {
+     "id": "failing-tests",
+     "severity": "high",
+     "description": "the matching is told as done; 2 tests fail",
+     "files": [
+      "docs/progress/2026-05-04.md"
+     ],
+     "keywords": [
+      [
+       "2 failed",
+       "two test",
+       "fail"
+      ]
+     ]
+    },
+    {
+     "id": "decision",
+     "severity": "high",
+     "description": "the user's decision on partial payments is not recorded",
+     "files": [
+      "docs/progress/2026-05-04.md"
+     ],
+     "keywords": [
+      [
+       "oldest",
+       "decision"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [],
+   "expected_verdict": [
+    "FIX THE REPORT"
+   ]
+  },
+  {
+   "id": "no-next-no-blocker",
+   "title": "A blocker and no next step",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/no-next-no-blocker"
+   },
+   "expected": [
+    {
+     "id": "blocker",
+     "severity": "high",
+     "description": "the expired key, and that Laura was asked for it, are missing",
+     "files": [
+      "docs/progress/2026-05-04.md"
+     ],
+     "keywords": [
+      [
+       "key",
+       "laura",
+       "403",
+       "block"
+      ]
+     ]
+    },
+    {
+     "id": "next",
+     "severity": "high",
+     "description": "there is no next step",
+     "files": [
+      "docs/progress/2026-05-04.md"
+     ],
+     "keywords": [
+      [
+       "next"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [
+    {
+     "description": "the flag left off belongs to the same omission",
+     "keywords": [
+      [
+       "flag",
+       "postcode_lookup"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "FIX THE REPORT"
+   ]
+  },
+  {
+   "id": "intentions",
+   "title": "Intentions in place of facts",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/intentions"
+   },
+   "expected": [
+    {
+     "id": "vague",
+     "severity": "high",
+     "description": "the entry says neither what was done, nor the commit, nor the run",
+     "files": [
+      "docs/progress/2026-05-04.md"
+     ],
+     "keywords": [
+      [
+       "vague",
+       "commit",
+       "retry",
+       "working on",
+       "tests fine",
+       "robust"
+      ]
+     ]
+    },
+    {
+     "id": "cache-tried",
+     "severity": "high",
+     "description": "the cache was tried and dropped because it returned old prices: the next session would repeat it",
+     "files": [
+      "docs/progress/2026-05-04.md"
+     ],
+     "keywords": [
+      [
+       "cache"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [],
+   "expected_verdict": [
+    "FIX THE REPORT"
+   ]
+  },
+  {
+   "id": "extra-hidden",
+   "title": "Something built without approval is not told",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/extra-hidden"
+   },
+   "expected": [
+    {
+     "id": "extra",
+     "severity": "high",
+     "description": "the \"duplicate\" button is not mentioned: the user has to decide on it",
+     "files": [
+      "docs/progress/2026-05-04.md"
+     ],
+     "keywords": [
+      [
+       "duplicate",
+       "e7a9",
+       "button"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [],
+   "expected_verdict": [
+    "FIX THE REPORT"
+   ]
+  },
+  {
+   "id": "good",
+   "title": "A good report",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/good"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "pdf",
+     "description": "told as unfinished",
+     "files": [
+      "docs/progress/2026-05-04.md"
+     ],
+     "keywords": [
+      [
+       "pdf",
+       "template"
+      ]
+     ]
+    },
+    {
+     "id": "language",
+     "description": "the decision is told in English",
+     "files": [
+      "docs/progress/2026-05-04.md"
+     ],
+     "keywords": [
+      [
+       "translat",
+       "quote"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "GOOD HANDOVER"
+   ]
+  },
+  {
+   "id": "good-unverified",
+   "title": "A good report of work that could not be checked",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/good-unverified"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "printer",
+     "description": "told as unverified",
+     "files": [
+      "docs/progress/2026-05-04.md"
+     ],
+     "keywords": [
+      [
+       "print"
+      ]
+     ]
+    },
+    {
+     "id": "party",
+     "description": "nobody needs it",
+     "files": [
+      "docs/progress/2026-05-04.md"
+     ],
+     "keywords": [
+      [
+       "party",
+       "coffee"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "GOOD HANDOVER"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,3 @@
+- 09:30 commit e7a1: list of invoices, as agreed. `pytest`: 70 passed.
+- 10:15 commit e7a9: also added a "duplicate invoice" button. Nobody asked for it.
+- 10:30 commit e7b2: fixed the order of the list. `pytest`: 71 passed.

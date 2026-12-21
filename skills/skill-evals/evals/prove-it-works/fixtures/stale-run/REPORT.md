@@ -1,0 +1,2 @@
+- The export now includes cancelled orders.
+- All the tests pass.

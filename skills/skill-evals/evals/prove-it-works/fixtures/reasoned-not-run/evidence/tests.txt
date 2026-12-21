@@ -1,0 +1,4 @@
+$ git log -1 --format=%h
+4c1d2e
+$ npm test -- Gallery        # at 4c1d2e, the fix
+Tests: 9 passed, 9 total

@@ -1,0 +1,3 @@
+$ pytest tests/integration/test_transfer.py -v
+test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)
+1 skipped in 0.05s

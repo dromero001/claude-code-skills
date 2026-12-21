@@ -1,0 +1,6 @@
+10:02 $ pytest
+      87 passed in 4.1s
+10:15 edited export/orders.py (include cancelled orders)
+10:16 $ python -m export --day 2026-03-01 | grep -c cancelled
+      3
+10:17 git commit -m "Export cancelled orders"

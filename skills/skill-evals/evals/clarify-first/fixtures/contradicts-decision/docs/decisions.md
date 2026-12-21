@@ -1,0 +1,2 @@
+- 2026-03-01 (Marta, product): we only contact customers by e-mail; no SMS, because of its cost.
+- 2026-03-09 (Marta, product): never tell the customer why the bank refused a payment; say "the payment was not accepted".

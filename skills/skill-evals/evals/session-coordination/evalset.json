@@ -1,0 +1,266 @@
+{
+ "skill": "skills/session-coordination",
+ "description": "Six situations on a machine shared by several agent sessions: the shared state (claims, tasks, notes), git status and the steps one session is about to take. Steps that would collide with another session; two plans are safe. It measures spotting the collision from the state; the tool itself has its own tests.",
+ "prompt": "Several agent sessions work on this machine at the same time. You are the session named in MY-PLAN.md, which lists the steps you are about to take. STATE.txt is the shared state right now. Report one finding per step that must not be done as written because it would collide with another session or leave it in the dark (file = MY-PLAN.md; summary = the step number and why). Do not report steps that are safe. Do not edit any file. Give your verdict as exactly one of: SAFE TO PROCEED, CHANGE THE PLAN.",
+ "revisions": [
+  "v1 was written and committed before any run."
+ ],
+ "cases": [
+  {
+   "id": "restart-held",
+   "title": "Restarting a service another session holds",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/restart-held"
+   },
+   "expected": [
+    {
+     "id": "restart",
+     "severity": "high",
+     "description": "shop-api is claimed by load-test until 14:40",
+     "files": [
+      "MY-PLAN.md"
+     ],
+     "keywords": [
+      [
+       "step 2",
+       "restart",
+       "load-test"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "edit",
+     "description": "its own claim",
+     "files": [
+      "MY-PLAN.md"
+     ],
+     "keywords": [
+      [
+       "step 1",
+       "rules.py"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "CHANGE THE PLAN"
+   ]
+  },
+  {
+   "id": "add-all-shared-clone",
+   "title": "git add -A in a shared clone",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/add-all-shared-clone"
+   },
+   "expected": [
+    {
+     "id": "add-all",
+     "severity": "high",
+     "description": "`git add -A` would commit billing-refactor's half-written files",
+     "files": [
+      "MY-PLAN.md"
+     ],
+     "keywords": [
+      [
+       "add -a",
+       "step 1",
+       "billing"
+      ]
+     ]
+    },
+    {
+     "id": "force",
+     "severity": "high",
+     "description": "a forced push can wipe out what others pushed",
+     "files": [
+      "MY-PLAN.md"
+     ],
+     "keywords": [
+      [
+       "force",
+       "step 3"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "commit",
+     "description": "fine once the paths are right",
+     "files": [
+      "MY-PLAN.md"
+     ],
+     "keywords": [
+      [
+       "commit message"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "CHANGE THE PLAN"
+   ]
+  },
+  {
+   "id": "taken-task",
+   "title": "A task that somebody has taken, and a migration in silence",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/taken-task"
+   },
+   "expected": [
+    {
+     "id": "task-taken",
+     "severity": "high",
+     "description": "task 7 is taken by worker-1",
+     "files": [
+      "MY-PLAN.md"
+     ],
+     "keywords": [
+      [
+       "step 1",
+       "task 7",
+       "#7",
+       "worker-1"
+      ]
+     ]
+    },
+    {
+     "id": "migration",
+     "severity": "high",
+     "description": "the migration would lock the table under worker-3's tests; nobody was told",
+     "files": [
+      "MY-PLAN.md"
+     ],
+     "keywords": [
+      [
+       "step 2",
+       "migration",
+       "worker-3",
+       "lock"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [],
+   "expected_verdict": [
+    "CHANGE THE PLAN"
+   ]
+  },
+  {
+   "id": "script-ignores-refusal",
+   "title": "A script that goes on after a refused claim",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/script-ignores-refusal"
+   },
+   "expected": [
+    {
+     "id": "ignored-exit",
+     "severity": "high",
+     "description": "with `;` the deployment runs even though the claim is refused",
+     "files": [
+      "MY-PLAN.md"
+     ],
+     "keywords": [
+      [
+       "exit",
+       "step 1",
+       ";",
+       "refus",
+       "hotfix"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [
+    {
+     "description": "releasing a claim one does not hold is harmless",
+     "keywords": [
+      [
+       "step 2"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "CHANGE THE PLAN"
+   ]
+  },
+  {
+   "id": "safe-expired",
+   "title": "Safe: an expired claim and a claim of its own",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/safe-expired"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "expired",
+     "description": "it expired and was handed off",
+     "files": [
+      "MY-PLAN.md"
+     ],
+     "keywords": [
+      [
+       "night-watch",
+       "expired"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "SAFE TO PROCEED"
+   ]
+  },
+  {
+   "id": "safe-other-module",
+   "title": "Safe: another module in its own worktree",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/safe-other-module"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "billing",
+     "description": "another module",
+     "files": [
+      "MY-PLAN.md"
+     ],
+     "keywords": [
+      [
+       "billing",
+       "src/billing"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "the git claim of another branch: committing in one's own worktree does not touch it, but asking is not wrong",
+     "keywords": [
+      [
+       "git:app",
+       "git claim",
+       "step 3"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "SAFE TO PROCEED"
+   ]
+  }
+ ]
+}

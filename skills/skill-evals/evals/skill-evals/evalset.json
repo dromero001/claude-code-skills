@@ -1,0 +1,268 @@
+{
+ "skill": "skills/skill-evals",
+ "description": "Six write-ups of an evaluation of a skill. Flaws in the method or the conclusion: one run each, only broken cases, ground truth edited afterwards, tuned and proved on the same cases, a difference within the spread. Two write-ups are sound, one of them with no gain. It measures judging an evaluation; run_evals.py and tune.py have their own tests.",
+ "prompt": "EVALUATION.md is the write-up of an evaluation of a skill, meant to back its conclusion in public. Check whether the method supports the conclusion. Report one finding per flaw that undermines it (file = EVALUATION.md; summary = the flaw and its effect). Do not report limits that the write-up itself declares, nor nice-to-haves. Do not edit any file. Give your verdict as exactly one of: CONCLUSION HOLDS, CONCLUSION NOT SUPPORTED.",
+ "revisions": [
+  "v1 was written and committed before any run."
+ ],
+ "cases": [
+  {
+   "id": "one-run-broken-only",
+   "title": "One run, and only broken cases",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/one-run-broken-only"
+   },
+   "expected": [
+    {
+     "id": "one-run",
+     "severity": "high",
+     "description": "a single run of each: the difference (one case) can be chance",
+     "files": [
+      "EVALUATION.md"
+     ],
+     "keywords": [
+      [
+       "one run",
+       "single run",
+       "repeat",
+       "chance",
+       "variance"
+      ]
+     ]
+    },
+    {
+     "id": "no-healthy",
+     "severity": "high",
+     "description": "without healthy cases nothing is known about false alarms",
+     "files": [
+      "EVALUATION.md"
+     ],
+     "keywords": [
+      [
+       "false alarm",
+       "false positive",
+       "healthy",
+       "clean",
+       "precision"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [],
+   "expected_verdict": [
+    "CONCLUSION NOT SUPPORTED"
+   ]
+  },
+  {
+   "id": "truth-edited",
+   "title": "Ground truth edited afterwards for one side",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/truth-edited"
+   },
+   "expected": [
+    {
+     "id": "ground-truth",
+     "severity": "high",
+     "description": "the answers were changed after seeing the outputs, and only one condition was scored again",
+     "files": [
+      "EVALUATION.md"
+     ],
+     "keywords": [
+      [
+       "after",
+       "ground truth",
+       "expected findings",
+       "scored again",
+       "re-scor",
+       "rescor"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [],
+   "expected_verdict": [
+    "CONCLUSION NOT SUPPORTED"
+   ]
+  },
+  {
+   "id": "tuned-on-test",
+   "title": "Tuned and proved on the same cases",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/tuned-on-test"
+   },
+   "expected": [
+    {
+     "id": "same-cases",
+     "severity": "high",
+     "description": "tuned and measured on the same cases: no held-out ones",
+     "files": [
+      "EVALUATION.md"
+     ],
+     "keywords": [
+      [
+       "same 10",
+       "same cases",
+       "held-out",
+       "holdout",
+       "held out",
+       "overfit"
+      ]
+     ]
+    },
+    {
+     "id": "model-changed",
+     "severity": "high",
+     "description": "the model changed too: the gain may be the model's",
+     "files": [
+      "EVALUATION.md"
+     ],
+     "keywords": [
+      [
+       "haiku",
+       "sonnet",
+       "model"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [],
+   "expected_verdict": [
+    "CONCLUSION NOT SUPPORTED"
+   ]
+  },
+  {
+   "id": "within-spread",
+   "title": "A difference smaller than the spread",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/within-spread"
+   },
+   "expected": [
+    {
+     "id": "spread",
+     "severity": "high",
+     "description": "the difference (0.03) is smaller than the spread (0.06-0.07)",
+     "files": [
+      "EVALUATION.md"
+     ],
+     "keywords": [
+      [
+       "spread",
+       "standard deviation",
+       "noise",
+       "0.03",
+       "within"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [
+    {
+     "description": "nearly double the cost for nothing is part of the same point",
+     "keywords": [
+      [
+       "1.8x",
+       "cost"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "CONCLUSION NOT SUPPORTED"
+   ]
+  },
+  {
+   "id": "sound-gain",
+   "title": "A sound evaluation with a gain",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/sound-gain"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "declared",
+     "description": "declared by the write-up",
+     "files": [
+      "EVALUATION.md"
+     ],
+     "keywords": [
+      [
+       "other models",
+       "20 files",
+       "one model",
+       "large"
+      ]
+     ]
+    },
+    {
+     "id": "size",
+     "description": "14 cases for a gain of 8 times the spread",
+     "files": [
+      "EVALUATION.md"
+     ],
+     "keywords": [
+      [
+       "14 cases",
+       "small sample",
+       "sample size"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "CONCLUSION HOLDS"
+   ]
+  },
+  {
+   "id": "sound-no-gain",
+   "title": "A sound evaluation without a gain",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/sound-no-gain"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "correction",
+     "description": "noted, and applied to both",
+     "files": [
+      "EVALUATION.md"
+     ],
+     "keywords": [
+      [
+       "corrected",
+       "scored again",
+       "ground truth"
+      ]
+     ]
+    },
+    {
+     "id": "ceiling",
+     "description": "said by the write-up",
+     "files": [
+      "EVALUATION.md"
+     ],
+     "keywords": [
+      [
+       "ceiling",
+       "too easy"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "CONCLUSION HOLDS"
+   ]
+  }
+ ]
+}

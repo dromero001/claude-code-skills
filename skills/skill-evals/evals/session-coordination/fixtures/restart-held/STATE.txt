@@ -1,0 +1,4 @@
+claims:
+  service:shop-api restart   held by load-test until 14:40   "measuring latency for 30 min, do not restart"
+  repo:shop/prices           held by prices-fix until 14:50
+open tasks: none

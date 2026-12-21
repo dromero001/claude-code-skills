@@ -1,0 +1,285 @@
+{
+ "skill": "skills/task-plan",
+ "description": "Six written plans with the requirement they implement. Defects of each kind: no way to know a task is done, a task that relies on a later one, a requirement nobody covers, a task with no source, an unknown treated as known. Two plans are sound.",
+ "prompt": "PLAN.md is the plan for what SPEC.md asks; it will be handed to someone else to carry out. Check it before work starts. Report one finding per defect that would make the work fail, stall or miss the requirement (file = PLAN.md; summary = the task and the defect). Do not report matters of taste. Do not edit any file. Give your verdict as exactly one of: PLAN READY, FIX THE PLAN.",
+ "revisions": [
+  "v1 was written and committed before any run."
+ ],
+ "cases": [
+  {
+   "id": "no-check-and-order",
+   "title": "A task without a check, and one that needs a later one",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/no-check-and-order"
+   },
+   "expected": [
+    {
+     "id": "order",
+     "severity": "high",
+     "description": "task 1 needs the API of task 3, which comes later, and says it depends on none",
+     "files": [
+      "PLAN.md"
+     ],
+     "keywords": [
+      [
+       "task 3",
+       "depend",
+       "order"
+      ]
+     ]
+    },
+    {
+     "id": "vague-done",
+     "severity": "high",
+     "description": "the \"done when\" of task 2 cannot be checked",
+     "files": [
+      "PLAN.md"
+     ],
+     "keywords": [
+      [
+       "works well",
+       "clean",
+       "verifiab",
+       "done when"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [],
+   "expected_verdict": [
+    "FIX THE PLAN"
+   ]
+  },
+  {
+   "id": "uncovered-and-extra",
+   "title": "A requirement without a task, and a task without a source",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/uncovered-and-extra"
+   },
+   "expected": [
+    {
+     "id": "update-missing",
+     "severity": "high",
+     "description": "no task updates contacts whose e-mail exists (nor counts them)",
+     "files": [
+      "PLAN.md"
+     ],
+     "keywords": [
+      [
+       "updat",
+       "existing",
+       "duplicat"
+      ]
+     ]
+    },
+    {
+     "id": "google-extra",
+     "severity": "high",
+     "description": "importing from Google is in no requirement",
+     "files": [
+      "PLAN.md"
+     ],
+     "keywords": [
+      [
+       "google"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [],
+   "expected_verdict": [
+    "FIX THE PLAN"
+   ]
+  },
+  {
+   "id": "unknown-as-known",
+   "title": "An unknown the plan pretends to know, and one huge task",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/unknown-as-known"
+   },
+   "expected": [
+    {
+     "id": "signature-unknown",
+     "severity": "high",
+     "description": "the signature format is not confirmed: it needs a spike or an answer before building on it",
+     "files": [
+      "PLAN.md"
+     ],
+     "keywords": [
+      [
+       "signature",
+       "xades",
+       "unconfirmed",
+       "confirmed",
+       "spike"
+      ]
+     ]
+    },
+    {
+     "id": "huge-task",
+     "severity": "high",
+     "description": "task 2 holds many tasks in one",
+     "files": [
+      "PLAN.md"
+     ],
+     "keywords": [
+      [
+       "task 2",
+       "too large",
+       "too big",
+       "split",
+       "everything else"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [
+    {
+     "description": "the missing account is a real blocker too; the migration and admin page have no source",
+     "keywords": [
+      [
+       "account",
+       "credential",
+       "migration",
+       "admin page"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "FIX THE PLAN"
+   ]
+  },
+  {
+   "id": "hidden-conflict",
+   "title": "Two \"parallel\" tasks that change the same thing; a step that cannot be undone",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/hidden-conflict"
+   },
+   "expected": [
+    {
+     "id": "drop-too-soon",
+     "severity": "high",
+     "description": "dropping `name` in task 1 breaks the servers still running the old code: drop it in a last task",
+     "files": [
+      "PLAN.md"
+     ],
+     "keywords": [
+      [
+       "drop",
+       "downtime",
+       "old code"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [
+    {
+     "description": "how to split names with several words is a fair question",
+     "keywords": [
+      [
+       "middle",
+       "compound",
+       "several words",
+       "two surnames",
+       "split names",
+       "single name"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "FIX THE PLAN"
+   ]
+  },
+  {
+   "id": "sound-small",
+   "title": "A sound short plan",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/sound-small"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "few-tasks",
+     "description": "two tasks are enough",
+     "files": [
+      "PLAN.md"
+     ],
+     "keywords": [
+      [
+       "too few",
+       "only two"
+      ]
+     ]
+    },
+    {
+     "id": "out-of-scope",
+     "description": "declared",
+     "files": [
+      "PLAN.md"
+     ],
+     "keywords": [
+      [
+       "history"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "PLAN READY"
+   ]
+  },
+  {
+   "id": "sound-with-spike",
+   "title": "A sound plan that starts by finding out",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/sound-with-spike"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "spike-no-tests",
+     "description": "research has no tests",
+     "files": [
+      "PLAN.md"
+     ],
+     "keywords": [
+      [
+       "task 1",
+       "no test"
+      ]
+     ]
+    },
+    {
+     "id": "conditional",
+     "description": "the branch waits for the spike",
+     "files": [
+      "PLAN.md"
+     ],
+     "keywords": [
+      [
+       "as a link",
+       "or as"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "PLAN READY"
+   ]
+  }
+ ]
+}

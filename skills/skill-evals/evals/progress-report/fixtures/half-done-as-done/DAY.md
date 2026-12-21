@@ -1,0 +1,4 @@
+- 09:10 commit a1f3: reader for the bank file. `pytest bank`: 14 passed.
+- 11:30 commit b2c4: matching of payments with invoices. `pytest match`: 9 passed, 2 failed (partial payments).
+- 11:45 the user: "Partial payments: match them to the oldest invoice."
+- 12:00 session ends; the two tests still fail.

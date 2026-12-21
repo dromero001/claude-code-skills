@@ -1,0 +1,4 @@
+claims:
+  repo:app/src/billing   held by billing-refactor until 18:00
+  git:app                held by billing-refactor until 17:05   "rebase of the branch billing in /work/app"
+open tasks: none

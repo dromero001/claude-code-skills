@@ -1,0 +1,5 @@
+$ python migrate.py
+read 10000 customers
+written 9988
+warning: 12 rows not written: duplicate e-mail (see migrate.log)
+done

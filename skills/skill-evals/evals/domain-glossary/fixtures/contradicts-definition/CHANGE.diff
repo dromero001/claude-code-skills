@@ -1,0 +1,13 @@
+diff --git a/subs/query.py b/subs/query.py
+new file mode 100644
+--- /dev/null
++++ b/subs/query.py
+@@ -0,0 +1,2 @@
++def active_subscriptions(subscriptions, today):
++    return [s for s in subscriptions if s.paid_until >= today and not s.cancelled]
+diff --git a/subs/texts.py b/subs/texts.py
+new file mode 100644
+--- /dev/null
++++ b/subs/texts.py
+@@ -0,0 +1,1 @@
++TITLE = "Active subscriptions"

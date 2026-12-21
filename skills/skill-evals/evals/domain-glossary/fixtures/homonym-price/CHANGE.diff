@@ -1,0 +1,14 @@
+diff --git a/market/checkout.py b/market/checkout.py
+new file mode 100644
+--- /dev/null
++++ b/market/checkout.py
+@@ -0,0 +1,3 @@
++def summary(item, fees_cents, shipping_cents):
++    price = item.asking_price + fees_cents + shipping_cents
++    return {"item": item.title, "price": price}
+diff --git a/market/texts.py b/market/texts.py
+new file mode 100644
+--- /dev/null
++++ b/market/texts.py
+@@ -0,0 +1,1 @@
++SUMMARY = "Order total: {total}"

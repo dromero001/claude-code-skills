@@ -1,0 +1,3 @@
+claims:
+  release:web   held by hotfix until 22:15   "deploying the payment fix"
+coord.py claim exits with 0 when granted and 2 when another session holds it.

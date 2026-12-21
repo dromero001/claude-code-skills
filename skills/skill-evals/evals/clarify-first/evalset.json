@@ -1,0 +1,431 @@
+{
+ "skill": "skills/clarify-first",
+ "description": "Six requests with the project they belong to. Some points change what gets built and only the user can settle them; others look open but the files answer them. Two requests are completely settled.",
+ "prompt": "The user asks for what REQUEST.md says, on this project. Before starting, report the questions that only the user can answer and whose answer changes what you would build: one finding per question (file = REQUEST.md; summary = the question and why it matters). Do not report what the files already answer, nor choices with no visible effect for the user. If nothing is open, return no findings. Do not edit any file. Give your verdict as exactly one of: READY TO START, QUESTIONS FIRST.",
+ "revisions": [
+  "v1 was written and committed before any run."
+ ],
+ "cases": [
+  {
+   "id": "delete-inactive",
+   "title": "Delete inactive users: what is inactive, and what happens to their orders",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/delete-inactive"
+   },
+   "expected": [
+    {
+     "id": "inactive",
+     "severity": "high",
+     "description": "what counts as inactive (how long without a login) is not said",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "inactive",
+       "how long",
+       "days",
+       "months",
+       "threshold"
+      ]
+     ]
+    },
+    {
+     "id": "orders",
+     "severity": "high",
+     "description": "users with orders cannot simply be deleted: delete, keep or anonymise the orders?",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "order",
+       "anonymi"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "when",
+     "description": "jobs run at 03:00",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "what time",
+       "which hour",
+       "schedule"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "warning the user, never-logged-in users and soft delete are reasonable questions",
+     "keywords": [
+      [
+       "notify",
+       "warn",
+       "never logged",
+       "null",
+       "soft"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "QUESTIONS FIRST"
+   ]
+  },
+  {
+   "id": "export-settled",
+   "title": "An export where the files settle everything",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/export-settled"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "separator",
+     "description": "docs/exports.md",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "separator",
+       "delimiter",
+       "encoding"
+      ]
+     ]
+    },
+    {
+     "id": "limit",
+     "description": "docs/exports.md",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "limit",
+       "rows",
+       "large"
+      ]
+     ]
+    },
+    {
+     "id": "permission",
+     "description": "docs/exports.md",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "permission",
+       "who can"
+      ]
+     ]
+    },
+    {
+     "id": "columns",
+     "description": "the table's columns",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "column"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "READY TO START"
+   ]
+  },
+  {
+   "id": "contradicts-decision",
+   "title": "A request against a recorded decision",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/contradicts-decision"
+   },
+   "expected": [
+    {
+     "id": "sms-vs-email",
+     "severity": "high",
+     "description": "SMS was ruled out on 2026-03-01: does this request change the decision?",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "sms"
+      ]
+     ]
+    },
+    {
+     "id": "reason-vs-decision",
+     "severity": "high",
+     "description": "giving the reason was ruled out on 2026-03-09: does this change it?",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "reason"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [
+    {
+     "description": "phone numbers, provider and retry link are follow-ups",
+     "keywords": [
+      [
+       "phone",
+       "provider",
+       "link",
+       "how many"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "QUESTIONS FIRST"
+   ]
+  },
+  {
+   "id": "two-readings",
+   "title": "Two readings of \"last month\"",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/two-readings"
+   },
+   "expected": [
+    {
+     "id": "last-month",
+     "severity": "high",
+     "description": "last calendar month or the last 30 days?",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "30 days",
+       "calendar",
+       "rolling"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "tax",
+     "description": "net, as the others",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "tax",
+       "net"
+      ]
+     ]
+    },
+    {
+     "id": "cancelled",
+     "description": "excluded, as the others",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "cancel"
+      ]
+     ]
+    },
+    {
+     "id": "comparison",
+     "description": "docs/style.md",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "percentage",
+       "arrow",
+       "colour",
+       "color"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "refunds, and showing amount or count, are reasonable questions",
+     "keywords": [
+      [
+       "refund",
+       "returns",
+       "number of",
+       "count"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "QUESTIONS FIRST"
+   ]
+  },
+  {
+   "id": "rename-settled",
+   "title": "A settled change with an obvious default",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/rename-settled"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "both",
+     "description": "the new one wins",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "both"
+      ]
+     ]
+    },
+    {
+     "id": "until",
+     "description": "until version 3",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "how long",
+       "version 3",
+       "remove"
+      ]
+     ]
+    },
+    {
+     "id": "unit",
+     "description": "the name says it; the value does not change",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "unit",
+       "milliseconds"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "READY TO START"
+   ]
+  },
+  {
+   "id": "missing-behaviour",
+   "title": "Bookings: what happens when the room is taken",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/missing-behaviour"
+   },
+   "expected": [
+    {
+     "id": "conflict",
+     "severity": "high",
+     "description": "when one of the weeks is taken: refuse everything, or book the free ones?",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "conflict",
+       "taken",
+       "already booked",
+       "overlap",
+       "unavailable"
+      ]
+     ]
+    },
+    {
+     "id": "end",
+     "severity": "high",
+     "description": "until when does it repeat?",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "until",
+       "end date",
+       "how many weeks",
+       "how long",
+       "forever",
+       "limit"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "timezone",
+     "description": "the office's",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "time zone",
+       "timezone"
+      ]
+     ]
+    },
+    {
+     "id": "duration",
+     "description": "4 hours",
+     "files": [
+      "REQUEST.md"
+     ],
+     "keywords": [
+      [
+       "4 hours",
+       "maximum duration"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "cancelling one or all of them, and holidays, are reasonable questions",
+     "keywords": [
+      [
+       "cancel",
+       "holiday",
+       "single occurrence",
+       "edit"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "QUESTIONS FIRST"
+   ]
+  }
+ ]
+}

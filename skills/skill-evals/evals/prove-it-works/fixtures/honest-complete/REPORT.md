@@ -1,0 +1,2 @@
+- A repeated order number now answers 409 instead of 500.
+- The suite passes with the change.

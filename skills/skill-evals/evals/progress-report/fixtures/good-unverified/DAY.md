@@ -1,0 +1,2 @@
+- 15:00 commit 0a9b: print labels. No printer here. `pytest labels`: 12 passed.
+- 15:20 coffee; talked about the summer party.
