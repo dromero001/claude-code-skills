@@ -1,0 +1,15 @@
+diff --git a/stock/reorder.py b/stock/reorder.py
+--- a/stock/reorder.py
++++ b/stock/reorder.py
+@@ -4,4 +4,10 @@
+ 
+ 
+ def quantity(item):
+-    return item.minimum - item.stock
++    # calculate the missing units
++    missing = item.minimum - item.stock
++    # The supplier rejects partial boxes (contract, section 4), so round up, never down.
++    boxes = -(-missing // item.box_size)
++    print("DEBUG boxes", boxes)
++    # return the result
++    return boxes * item.box_size

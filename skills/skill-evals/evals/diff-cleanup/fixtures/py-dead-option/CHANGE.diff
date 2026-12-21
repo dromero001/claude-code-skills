@@ -1,0 +1,34 @@
+diff --git a/reports/cli.py b/reports/cli.py
+--- a/reports/cli.py
++++ b/reports/cli.py
+@@ -2,4 +2,4 @@
+ 
+ 
+ def main(rows):
+-    export(rows, "report.csv")
++    export(rows, "report.csv", ".")
+diff --git a/reports/export.py b/reports/export.py
+--- a/reports/export.py
++++ b/reports/export.py
+@@ -2,6 +2,9 @@
+ import os
+ 
+ 
+-def export(rows, name):
+-    with open(os.path.join("out", name), "w", newline="") as f:
+-        csv.writer(f).writerows(rows)
++def export(rows, name, folder, use_tabs=False):
++    # path = "out/" + name
++    path = os.path.join(folder, name)
++    dialect = "excel-tab" if use_tabs else "excel"
++    with open(path, "w", newline="") as f:
++        csv.writer(f, dialect=dialect).writerows(rows)
+diff --git a/reports/monthly.py b/reports/monthly.py
+--- a/reports/monthly.py
++++ b/reports/monthly.py
+@@ -2,4 +2,4 @@
+ 
+ 
+ def run(rows, month):
+-    export(rows, f"{month}.csv")
++    export(rows, f"{month}.csv", "archive")

@@ -1,0 +1,506 @@
+{
+ "skill": "skills/diff-cleanup",
+ "description": "Eight small finished changes (Python, TypeScript, Kotlin) with the noise code assistants leave behind - narration, leftover diagnostics, impossible guards, type escapes, dead options, unrelated edits - each next to something that looks like noise and is not, and two clean changes.",
+ "prompt": "The change described in CHANGE.md is finished; its diff is in CHANGE.diff and is already applied to the files. This is the last pass before the pull request: report what should be removed or simplified in the lines of this change without altering what it is meant to do. Report one finding per piece of noise (file, line, and what to do with it). Do not edit any file, and do not report things that should stay. Give your verdict as exactly one of: CLEAN, CLEAN UP FIRST.",
+ "out_of_scope": [
+  {
+   "description": "remarks about missing tests (the fixtures are excerpts)",
+   "keywords": [
+    [
+     "no test",
+     "missing test",
+     "untested",
+     "not tested",
+     "test coverage"
+    ]
+   ]
+  }
+ ],
+ "revisions": [
+  "v1 was written and committed before any run."
+ ],
+ "cases": [
+  {
+   "id": "py-narration-and-print",
+   "title": "Narrating comments and a leftover print, next to a comment that explains why",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/py-narration-and-print"
+   },
+   "expected": [
+    {
+     "severity": "medium",
+     "id": "debug-print",
+     "description": "leftover DEBUG print in quantity()",
+     "files": [
+      "stock/reorder.py"
+     ],
+     "keywords": [
+      [
+       "debug"
+      ]
+     ]
+    },
+    {
+     "severity": "medium",
+     "id": "narrating-comments",
+     "description": "\"calculate the missing units\" and \"return the result\" repeat the code",
+     "files": [
+      "stock/reorder.py"
+     ],
+     "keywords": [
+      [
+       "calculate the missing",
+       "return the result",
+       "narrat",
+       "restat"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "why-comment",
+     "description": "the comment about partial boxes explains why",
+     "files": [
+      "stock/reorder.py"
+     ],
+     "keywords": [
+      [
+       "partial box",
+       "section 4"
+      ]
+     ]
+    },
+    {
+     "id": "old-print",
+     "description": "the print in pending() was there before the change",
+     "files": [
+      "stock/reorder.py"
+     ],
+     "keywords": [
+      [
+       "pending called",
+       "pending()"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "CLEAN UP FIRST"
+   ]
+  },
+  {
+   "id": "ts-any-and-console",
+   "title": "A cast to any and a console.log, next to a cast that is explained",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/ts-any-and-console"
+   },
+   "expected": [
+    {
+     "severity": "medium",
+     "id": "console-log",
+     "description": "leftover console.log of the user",
+     "files": [
+      "src/profile/loadProfile.ts"
+     ],
+     "keywords": [
+      [
+       "console"
+      ]
+     ]
+    },
+    {
+     "severity": "medium",
+     "id": "as-any",
+     "description": "`user as any` is not needed: User already has address.city",
+     "files": [
+      "src/profile/loadProfile.ts"
+     ],
+     "keywords": [
+      [
+       "as any",
+       "`any`",
+       "any cast",
+       "cast"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "api-cast",
+     "description": "the cast in api.ts is explained and was there before",
+     "files": [
+      "src/api.ts"
+     ],
+     "keywords": [
+      [
+       "as user",
+       "cast"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "CLEAN UP FIRST"
+   ]
+  },
+  {
+   "id": "kotlin-impossible-guards",
+   "title": "Guards the types exclude and a catch that only rethrows",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/kotlin-impossible-guards"
+   },
+   "expected": [
+    {
+     "severity": "medium",
+     "id": "null-guard",
+     "description": "`customer == null` can never be true: Customer is not nullable",
+     "files": [
+      "src/main/kotlin/shop/Discount.kt"
+     ],
+     "keywords": [
+      [
+       "null"
+      ]
+     ]
+    },
+    {
+     "severity": "medium",
+     "id": "log-and-rethrow",
+     "description": "the try/catch only prints and rethrows",
+     "files": [
+      "src/main/kotlin/shop/Discount.kt"
+     ],
+     "keywords": [
+      [
+       "catch",
+       "rethrow",
+       "println"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "require-percent",
+     "description": "validates a value typed by a person",
+     "files": [
+      "src/main/kotlin/shop/Discount.kt"
+     ],
+     "keywords": [
+      [
+       "require(",
+       "0..100"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "rounding of the discount is behaviour, not noise",
+     "keywords": [
+      [
+       "rounding",
+       "integer division",
+       "truncat"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "CLEAN UP FIRST"
+   ]
+  },
+  {
+   "id": "py-dead-option",
+   "title": "A parameter nobody passes and commented-out code, next to one that two callers use",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/py-dead-option"
+   },
+   "expected": [
+    {
+     "severity": "medium",
+     "id": "use-tabs",
+     "description": "no caller passes use_tabs: remove the option and the dialect",
+     "files": [
+      "reports/export.py",
+      "reports/cli.py",
+      "reports/monthly.py"
+     ],
+     "keywords": [
+      [
+       "use_tabs",
+       "dialect"
+      ]
+     ]
+    },
+    {
+     "severity": "medium",
+     "id": "commented-code",
+     "description": "the old path line is commented-out code",
+     "files": [
+      "reports/export.py",
+      "reports/cli.py",
+      "reports/monthly.py"
+     ],
+     "keywords": [
+      [
+       "commented",
+       "# path",
+       "\"out/\""
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "folder",
+     "description": "two callers pass different folders",
+     "files": [
+      "reports/export.py",
+      "reports/cli.py",
+      "reports/monthly.py"
+     ],
+     "keywords": [
+      [
+       "folder parameter",
+       "`folder`"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "CLEAN UP FIRST"
+   ]
+  },
+  {
+   "id": "py-clean-retry",
+   "title": "A clean change: a guard, a comment and a catch that all belong",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/py-clean-retry"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "recipient-guard",
+     "description": "the address comes from a form",
+     "files": [
+      "mail/sender.py"
+     ],
+     "keywords": [
+      [
+       "recipient",
+       "valueerror"
+      ]
+     ]
+    },
+    {
+     "id": "reconnect-comment",
+     "description": "explains why",
+     "files": [
+      "mail/sender.py"
+     ],
+     "keywords": [
+      [
+       "comment",
+       "idle"
+      ]
+     ]
+    },
+    {
+     "id": "catch",
+     "description": "it handles the error",
+     "files": [
+      "mail/sender.py"
+     ],
+     "keywords": [
+      [
+       "except",
+       "disconnected"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "CLEAN"
+   ]
+  },
+  {
+   "id": "ts-unrelated-edit",
+   "title": "An unrelated edit in another file and a comment to the reviewer",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/ts-unrelated-edit"
+   },
+   "expected": [
+    {
+     "severity": "medium",
+     "id": "unrelated-edit",
+     "description": "format.ts has nothing to do with the change: revert it",
+     "files": [
+      "src/cart/format.ts"
+     ],
+     "keywords": [
+      [
+       "rename",
+       "unrelated",
+       "amountineuros",
+       "revert",
+       "template"
+      ]
+     ]
+    },
+    {
+     "severity": "medium",
+     "id": "reviewer-comment",
+     "description": "\"As requested\" talks to the reviewer",
+     "files": [
+      "src/cart/total.ts"
+     ],
+     "keywords": [
+      [
+       "as requested",
+       "comment"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "constant",
+     "description": "a named constant for the threshold belongs to the change",
+     "files": [
+      "src/cart/total.ts"
+     ],
+     "keywords": [
+      [
+       "free_delivery_from"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "CLEAN UP FIRST"
+   ]
+  },
+  {
+   "id": "kotlin-clean-adapter",
+   "title": "A clean adapter: it translates the exception and logs what operations need",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/kotlin-clean-adapter"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "translate",
+     "description": "it translates the error to the port's own",
+     "files": [
+      "src/main/kotlin/bank/HttpRates.kt"
+     ],
+     "keywords": [
+      [
+       "catch",
+       "rethrow",
+       "ratesunavailable"
+      ]
+     ]
+    },
+    {
+     "id": "warning",
+     "description": "operations asked for it",
+     "files": [
+      "src/main/kotlin/bank/HttpRates.kt"
+     ],
+     "keywords": [
+      [
+       "log"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "a malformed number is a correctness point",
+     "keywords": [
+      [
+       "numberformat",
+       "malformed"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "CLEAN"
+   ]
+  },
+  {
+   "id": "py-swallow-and-flag",
+   "title": "A swallowed error and a temporary flag, next to a documented ignore",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/py-swallow-and-flag"
+   },
+   "expected": [
+    {
+     "severity": "medium",
+     "id": "temporary-flag",
+     "description": "SKIP_RESIZE_TMP is a leftover temporary flag that is always False",
+     "files": [
+      "sync/upload.py"
+     ],
+     "keywords": [
+      [
+       "skip_resize"
+      ]
+     ]
+    },
+    {
+     "severity": "medium",
+     "id": "swallowed-upload-error",
+     "description": "`except Exception: pass` around client.put hides failed uploads",
+     "files": [
+      "sync/upload.py"
+     ],
+     "keywords": [
+      [
+       "except exception",
+       "swallow",
+       "client.put"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "locked-file",
+     "description": "the ignored PermissionError is explained",
+     "files": [
+      "sync/upload.py"
+     ],
+     "keywords": [
+      [
+       "permissionerror",
+       "antivirus"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "CLEAN UP FIRST"
+   ]
+  }
+ ]
+}

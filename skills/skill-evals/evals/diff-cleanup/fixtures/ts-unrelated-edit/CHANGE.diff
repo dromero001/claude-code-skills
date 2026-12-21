@@ -1,0 +1,27 @@
+diff --git a/src/cart/format.ts b/src/cart/format.ts
+--- a/src/cart/format.ts
++++ b/src/cart/format.ts
+@@ -1,4 +1,4 @@
+ export function euros(cents: number): string {
+-  const value = cents / 100;
+-  return value.toFixed(2) + " EUR";
++  const amountInEuros = cents / 100;
++  return `${amountInEuros.toFixed(2)} EUR`;
+ }
+diff --git a/src/cart/total.ts b/src/cart/total.ts
+--- a/src/cart/total.ts
++++ b/src/cart/total.ts
+@@ -1,10 +1,12 @@
+ import { euros } from "./format";
+ 
+ const DELIVERY = 495;
++const FREE_DELIVERY_FROM = 5000;
+ 
+ export function total(items: number[]): number {
+   const sum = items.reduce((a, b) => a + b, 0);
+-  return sum + DELIVERY;
++  // As requested, delivery is now free from 50 euros
++  return sum >= FREE_DELIVERY_FROM ? sum : sum + DELIVERY;
+ }
+ 
+ export function label(items: number[]): string {

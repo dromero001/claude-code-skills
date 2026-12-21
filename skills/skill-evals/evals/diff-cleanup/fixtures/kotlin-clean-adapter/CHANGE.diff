@@ -1,0 +1,21 @@
+diff --git a/src/main/kotlin/bank/HttpRates.kt b/src/main/kotlin/bank/HttpRates.kt
+new file mode 100644
+--- /dev/null
++++ b/src/main/kotlin/bank/HttpRates.kt
+@@ -0,0 +1,16 @@
++package bank
++
++import java.io.IOException
++import java.util.logging.Logger
++
++class HttpRates(private val get: (String) -> String) : Rates {
++    private val log = Logger.getLogger(HttpRates::class.java.name)
++
++    override fun rate(currency: String): Double =
++        try {
++            get("/rates/$currency").toDouble()
++        } catch (e: IOException) {
++            log.warning("rates API failed for $currency: ${e.message}")
++            throw RatesUnavailable(currency, e)
++        }
++}

@@ -1,0 +1,17 @@
+diff --git a/src/profile/loadProfile.ts b/src/profile/loadProfile.ts
+--- a/src/profile/loadProfile.ts
++++ b/src/profile/loadProfile.ts
+@@ -2,9 +2,12 @@
+ 
+ export interface Profile {
+   name: string;
++  city: string;
+ }
+ 
+ export async function loadProfile(id: string): Promise<Profile> {
+   const user = await api.getUser(id);
+-  return { name: user.name };
++  console.log("user", user);
++  const city = (user as any).address.city;
++  return { name: user.name, city };
+ }

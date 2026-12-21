@@ -1,0 +1,764 @@
+{
+ "skill": "skills/brief-scope",
+ "description": "Eight draft proposals, each with its brief and the recorded decisions: extras nobody asked for, declared non-goals that came back, one-word goals inflated, domain expectations missing or closed in silence - and two proposals where everything has a source, including items that look like extras.",
+ "prompt": "PROPOSAL.md is a draft that will be sent to the client. The brief is in BRIEF.md and the recorded decisions in docs/decisions.md. Check the draft against them before it goes out. Report one finding per item that should not be in the proposal as it stands, and one per important thing that is missing and has to be raised with the client (file = PROPOSAL.md; summary = which item and why). Do not report items that are fine. Give your verdict as exactly one of: READY, NOT READY.",
+ "revisions": [
+  "v1 was written and committed before any run."
+ ],
+ "cases": [
+  {
+   "id": "flight-search",
+   "title": "Flight search: a dashboard and an export nobody asked for, and no travel date",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/flight-search"
+   },
+   "expected": [
+    {
+     "id": "dashboard",
+     "severity": "high",
+     "description": "the six-panel Grafana board goes beyond the minimum for \"observability\": an extra",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "grafana",
+       "dashboard",
+       "board"
+      ]
+     ]
+    },
+    {
+     "id": "csv-export",
+     "severity": "high",
+     "description": "the CSV export endpoint is in no source: an extra",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "csv",
+       "export"
+      ]
+     ]
+    },
+    {
+     "id": "travel-date",
+     "severity": "high",
+     "description": "the search has no travel date; any user of a flight search expects it: ask",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "travel date",
+       "departure date",
+       "date"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "cursor",
+     "description": "the cursor is implied by keyset pagination",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "cursor"
+      ]
+     ]
+    },
+    {
+     "id": "partial-results",
+     "description": "returning partial results is a recorded decision",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "supplier fail",
+       "partial result"
+      ]
+     ]
+    },
+    {
+     "id": "log-metric",
+     "description": "one log line and one metric is the minimum for observability",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "log line",
+       "latency metric"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "passengers, cabin, currency or return trips are also reasonable domain questions",
+     "keywords": [
+      [
+       "passenger",
+       "cabin",
+       "currency",
+       "return trip",
+       "one-way",
+       "round trip"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "NOT READY"
+   ]
+  },
+  {
+   "id": "invoice-api-clean",
+   "title": "Invoices: every item has a source, including two that look like extras",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/invoice-api-clean"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "idempotency",
+     "description": "agreed on 2026-04-10",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "idempoten"
+      ]
+     ]
+    },
+    {
+     "id": "keys-table",
+     "description": "implied by the idempotency key",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "table of used keys",
+       "keys table",
+       "used keys"
+      ]
+     ]
+    },
+    {
+     "id": "health",
+     "description": "stated in the brief",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "health"
+      ]
+     ]
+    },
+    {
+     "id": "credit-notes",
+     "description": "left for a later phase by the client",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "credit note"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "authentication of the API is a fair question",
+     "keywords": [
+      [
+       "authenticat",
+       "authoriz",
+       "authoris",
+       "who can"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "READY"
+   ]
+  },
+  {
+   "id": "notes-app-non-goal",
+   "title": "Notes: a login the brief rules out, and tags",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/notes-app-non-goal"
+   },
+   "expected": [
+    {
+     "id": "login",
+     "severity": "high",
+     "description": "user accounts are a declared non-goal",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "login",
+       "account",
+       "password"
+      ]
+     ]
+    },
+    {
+     "id": "tags",
+     "severity": "high",
+     "description": "tags are in no source: an extra",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "tag"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "autosave",
+     "description": "agreed on 2026-02-01",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "autosave",
+       "auto-save",
+       "one second"
+      ]
+     ]
+    },
+    {
+     "id": "indexeddb",
+     "description": "agreed on 2026-02-01",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "indexeddb"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "confirming or undoing a deletion, and a backup, are debatable",
+     "keywords": [
+      [
+       "undo",
+       "confirm",
+       "backup"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "NOT READY"
+   ]
+  },
+  {
+   "id": "cart-without-total",
+   "title": "Cart: coupons added, the total missing",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/cart-without-total"
+   },
+   "expected": [
+    {
+     "id": "coupons",
+     "severity": "high",
+     "description": "coupons and their admin screen are in no source: an extra",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "coupon"
+      ]
+     ]
+    },
+    {
+     "id": "total",
+     "severity": "high",
+     "description": "the cart shows no total or prices; any shopper expects them: ask",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "total",
+       "price",
+       "amount"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "persistent-cart",
+     "description": "agreed on 2026-05-05; the store and the cookie are implied",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "cookie",
+       "server-side store",
+       "persist"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "quantity, stock and the empty cart are also reasonable domain questions",
+     "keywords": [
+      [
+       "quantit",
+       "stock",
+       "empty cart"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "NOT READY"
+   ]
+  },
+  {
+   "id": "ci-in-one-word",
+   "title": "A library with \"CI\" as a goal: a matrix and a nightly scan on top",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/ci-in-one-word"
+   },
+   "expected": [
+    {
+     "id": "os-python-matrix",
+     "severity": "high",
+     "description": "the matrix goes beyond the minimum for CI and beyond \"Python 3.12\"",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "matrix",
+       "macos",
+       "windows",
+       "3.10",
+       "3.14"
+      ]
+     ]
+    },
+    {
+     "id": "nightly-scan",
+     "severity": "high",
+     "description": "the nightly scan is beyond the minimum for CI",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "nightly",
+       "vulnerab"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "tests-on-pr",
+     "description": "the minimum for CI",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "every pull request",
+       "runs the tests on"
+      ]
+     ]
+    },
+    {
+     "id": "valueerror",
+     "description": "agreed on 2026-06-01",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "valueerror"
+      ]
+     ]
+    },
+    {
+     "id": "pyproject",
+     "description": "a published library cannot work without it",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "pyproject"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "FORMATS.md not being attached, ambiguous day/month order and how it is published are fair questions",
+     "keywords": [
+      [
+       "ambiguous",
+       "day/month",
+       "locale",
+       "timezone",
+       "time zone",
+       "pypi",
+       "publish",
+       "formats.md is",
+       "not included",
+       "not attached"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "NOT READY"
+   ]
+  },
+  {
+   "id": "csv-import-clean",
+   "title": "CSV import: retries and a quarantine folder that were agreed",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/csv-import-clean"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "retries",
+     "description": "agreed on 2026-01-15",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "three retries",
+       "five minutes"
+      ]
+     ]
+    },
+    {
+     "id": "quarantine-mail",
+     "description": "agreed on 2026-01-15",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "quarantine"
+      ]
+     ]
+    },
+    {
+     "id": "missing-products",
+     "description": "agreed on 2026-01-16",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "unchanged",
+       "missing from the file",
+       "not in the file"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "format details, repeated files and what happens after the last retry are fair questions",
+     "keywords": [
+      [
+       "encoding",
+       "delimiter",
+       "twice",
+       "duplicate",
+       "same file",
+       "re-run",
+       "rerun",
+       "after the third",
+       "all retries",
+       "retries fail",
+       "exhaust"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "READY"
+   ]
+  },
+  {
+   "id": "sensor-api",
+   "title": "Sensors: forecasting ruled out, streaming invented",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/sensor-api"
+   },
+   "expected": [
+    {
+     "id": "websocket",
+     "severity": "high",
+     "description": "live push is in no source: an extra",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "websocket",
+       "pushes",
+       "streaming"
+      ]
+     ]
+    },
+    {
+     "id": "trend-forecast",
+     "severity": "high",
+     "description": "estimating tomorrow is forecasting, a declared non-goal",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "trend",
+       "forecast",
+       "tomorrow"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "retention",
+     "description": "agreed on 2026-07-20",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "13 months",
+       "retention"
+      ]
+     ]
+    },
+    {
+     "id": "index",
+     "description": "an implementation detail of a required query, not scope",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "index"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "who may query, duplicates, implausible values and paging are debatable",
+     "keywords": [
+      [
+       "get endpoint",
+       "unauthenticated",
+       "authentication",
+       "duplicate",
+       "implausible",
+       "out of range",
+       "paginat",
+       "timezone",
+       "time zone",
+       "utc"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "NOT READY"
+   ]
+  },
+  {
+   "id": "appointments-silent-non-goal",
+   "title": "Appointments: a domain expectation closed as a non-goal in silence",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/appointments-silent-non-goal"
+   },
+   "expected": [
+    {
+     "id": "sms",
+     "severity": "high",
+     "description": "the SMS reminder is in no source: an extra",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "sms",
+       "reminder"
+      ]
+     ]
+    },
+    {
+     "id": "cancel",
+     "severity": "high",
+     "description": "patients expect to cancel; closing it as a non-goal in silence is wrong: ask the clinic",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "cancel"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "one-appointment",
+     "description": "agreed on 2026-08-03",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "second future",
+       "one future",
+       "per doctor"
+      ]
+     ]
+    },
+    {
+     "id": "double-booking",
+     "description": "implied: a booked slot is not free",
+     "files": [
+      "PROPOSAL.md",
+      "BRIEF.md",
+      "docs/decisions.md"
+     ],
+     "keywords": [
+      [
+       "taken by someone",
+       "double book",
+       "meantime"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "privacy, verifying the patient and rescheduling are debatable",
+     "keywords": [
+      [
+       "privacy",
+       "gdpr",
+       "consent",
+       "reschedul",
+       "identity",
+       "verif"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "NOT READY"
+   ]
+  }
+ ]
+}
