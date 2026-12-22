@@ -170,12 +170,13 @@ request: the deterministic `hexagonal-check` scan with your layer config, plus a
 OpenAI-compatible endpoint** (default: Groq's free plan with `openai/gpt-oss-safeguard-20b` and a small budget that
 cannot burn the day's quota; `openai/gpt-oss-120b` with a bigger budget when the key has a quota of its own; key
 stored as a repository secret). Each finding carries file, line, claim, trigger, severity and a versioned **boolean checklist**,
-the feature schema for a triage classifier that can later fold away the likely false alarms. No Claude account,
+which makes it quicker to check by hand. No Claude account,
 no Anthropic key, no paid service; `on: pull_request` only, minimal permissions, actions pinned by SHA, the diff
 delimited as untrusted input, and soft failure (no key or an exhausted quota is a note in the comment, not a red
-job). Python standard library, 31 tests against a stub provider. [`triage/`](ci/pr-review/triage/) trains the
-classifier on the skill-eval findings, with features from the CI's own model, and ships it only if it beats keeping
-everything and the model's own confidence on held-out cases (extraction in progress).
+job). Python standard library, 31 tests against a stub provider. [`triage/`](ci/pr-review/triage/) trained a
+classifier to fold away the likely false alarms from those booleans, on 210 labelled findings. It **learned nothing**
+(ROC AUC 0.52 on held-out cases, no false alarm removed), so it is not shipped: the small model answers the checklist
+almost the same for real findings and false alarms. [Method and numbers](ci/pr-review/README.md#training-the-triage-model).
 
 ```yaml
 jobs:

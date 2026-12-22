@@ -90,6 +90,11 @@ def label_finding(case, es, reported, judged):
     return d.outcome, d.decided_by, d.ref
 
 
+# The sample was fixed on 2026-12-20, before any answer was asked for. Results of the same sets recorded later are
+# left out: they would change it halfway (this one, a rejected variant, only added false alarms).
+LATER_RESULTS = ("adversarial-review-hard/haiku-latent-candidate/",)
+
+
 def load_sets():
     return {name: evalset.load(os.path.join(EVALS, "evals", name, "evalset.json")) for name in EVAL_SETS}
 
@@ -101,6 +106,8 @@ def collect_candidates(results_glob=None):
     pattern = results_glob or os.path.join(EVALS, "results", "**", "results.json")
     seen = collections.OrderedDict()
     for path in sorted(glob.glob(pattern, recursive=True)):
+        if any(later in path.replace("\\", "/") for later in LATER_RESULTS):
+            continue
         with open(path, encoding="utf-8") as fh:
             data = json.load(fh)
         set_name = data["evalset"].replace("\\", "/").split("/")[-2]

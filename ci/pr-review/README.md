@@ -173,8 +173,8 @@ Without a triage file the comment shows the model's own `confidence`, labelled *
 (the numbers are an illustration, not a trained model), each finding gets `p = sigmoid(w · x + b)` with `x` the
 checklist booleans as 0/1. Findings with `p` below `threshold` go into a collapsed "below the triage threshold"
 section. The file must name exactly the features of the checklist version in use; otherwise it is ignored and the
-comment says why. No model is shipped yet: [Training the triage model](#training-the-triage-model) says how one
-is trained and judged.
+comment says why. No model is shipped, because the one trained learned nothing:
+[Training the triage model](#training-the-triage-model) has the method and the numbers.
 
 ## Training the triage model
 
@@ -220,8 +220,27 @@ the real findings). It is compared on the held-out cases with (a) keeping everyt
 ROC AUC and a reliability table, mean ± spread over the folds. The weights file is written only if the model
 beats both on F1 in most folds and on Brier; otherwise nothing ships.
 
-**Status.** Extraction in progress (the daily quota allows about 75 candidates a day); the results and, if it
-earns it, the model come with the release that completes it.
+**Result (22/12/2026): negative, so no model is shipped.** 210 findings of 29 cases ([dataset](triage/dataset.jsonl),
+[full report](triage/results.md)):
+
+| On cases the model had not seen | F1 | False alarms removed | ROC AUC |
+|---|---|---|---|
+| keep every finding | 0.87 ± 0.11 | 0 % | 0.50 |
+| the reviewer's own `confidence` | 0.86 ± 0.11 | 1 % | 0.57 ± 0.10 |
+| triage model | 0.87 ± 0.11 | 0 % | 0.52 ± 0.06 |
+
+The model kept everything in the 25 test folds: it gives every finding nearly the same probability. The fault is in
+the answers it learns from, not in the fit: the CI's small model says yes to "the trigger is reachable" for 93 % of
+the real findings and 95 % of the false alarms, and to "I checked for a guard and there is none" for 46 % and 56 %. A
+checklist answered by the model that made the claim, or by one like it, repeats the claim. The booleans still make a
+finding easier to check by hand, and the `confidence` shown in the comment should be read as barely better than chance.
+
+What it does not show: that no classifier can work. The findings were written by Claude reviewers on small planted
+cases, two could not be asked (too long for the free plan), and 28 false alarms are labelled only by default (without
+them the result is the same). Next to try would be features that are measured instead of asked, such as whether the
+cited line is in the diff or whether a test covers it, and labels from real pull requests.
+
+The sample was fixed on 20/12, before the first answer; results recorded later for the same cases are left out.
 
 ## Security
 

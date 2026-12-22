@@ -406,5 +406,13 @@ class Run(unittest.TestCase):
             self.assertEqual(ef.load_cache(os.path.join(d, "c.jsonl")), {})
 
 
+class FixedSampleTest(unittest.TestCase):
+    def test_results_recorded_after_the_sample_was_fixed_are_left_out(self):
+        cands, _ = ef.collect_candidates()
+        sources = {s for c in cands for s in c["sources"]}
+        self.assertTrue(any("adversarial-review-hard/haiku/" in s for s in sources))
+        self.assertFalse([s for s in sources if any(later in s for later in ef.LATER_RESULTS)])
+
+
 if __name__ == "__main__":
     unittest.main()

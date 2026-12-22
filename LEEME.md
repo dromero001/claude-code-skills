@@ -128,13 +128,14 @@ de Groq con `openai/gpt-oss-safeguard-20b` y un presupuesto pequeño que no pued
 `openai/gpt-oss-120b` con más presupuesto si la clave tiene una cuota propia; la clave va como secreto del
 repositorio). Cada
 hallazgo trae fichero, línea, afirmación, disparador, gravedad y una **lista de comprobación booleana** versionada,
-que es el esquema de características de un clasificador que más adelante podrá plegar las falsas alarmas probables.
+que ayuda a comprobarlo a mano más deprisa.
 Sin cuenta de Claude, sin clave de Anthropic y sin servicios de pago; solo `on: pull_request`, permisos mínimos,
 acciones fijadas por SHA, el diff delimitado como entrada no fiable y fallo suave (sin clave o con la cuota agotada
 sale una nota en el comentario, no un job en rojo). Python estándar y 31 tests contra un proveedor simulado.
-[`triage/`](ci/pr-review/triage/) entrena ese clasificador con los hallazgos de las evaluaciones de skills, con
-características sacadas del mismo modelo que usa la CI, y solo lo publica si gana a quedarse con todo y a la propia
-confianza del modelo en casos no vistos (extracción en curso).
+En [`triage/`](ci/pr-review/triage/) se entrenó un clasificador para plegar las falsas alarmas probables a partir de esas
+respuestas, con 210 hallazgos etiquetados. **No aprendió nada** (ROC AUC de 0,52 en casos no vistos y ninguna falsa
+alarma quitada), así que no se publica: el modelo pequeño contesta la lista casi igual en los hallazgos reales que en las
+falsas alarmas. [Método y cifras](ci/pr-review/README.md#training-the-triage-model).
 
 Para activar la IA: crea una clave en [console.groq.com](https://console.groq.com) y guárdala como secreto
 `GROQ_API_KEY` en cada repositorio (`gh secret set GROQ_API_KEY --repo <dueño>/<repo>`); en una cuenta personal

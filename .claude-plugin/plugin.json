@@ -1,6 +1,6 @@
 {
   "name": "david-skills",
-  "version": "2.10.0",
+  "version": "2.11.0",
   "description": "A development kit for any software project: 18 skills to settle what to build (clarify-first, brief-scope, domain-glossary, task-plan), build it (test-first, root-cause-debugging, prove-it-works, progress-report, prompt-log, docs-keeper, context-budget), review it (test-gaps, diff-cleanup, structural-review, adversarial-review, hexagonal-check), coordinate sessions and measure skills (skill-evals), all measured with and without the skill; four reviewer subagents, and the project-knowledge and CodeGraph MCP servers.",
   "author": {
     "name": "David Romero",
