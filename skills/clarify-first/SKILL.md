@@ -30,7 +30,13 @@ Before asking anything, go through the task and write down every point the resul
 - **Integration:** what it touches, who else uses it, what could break.
 - **Delivery:** where it runs, how it is tested, documented and handed over.
 
-Resolve every point you can by looking it up and mark it **Fact** with its source. What remains is the question list.
+Then read the request once more, word by word, for a second ordinary meaning: a period, a quantity, "all", "new". Two
+readings that give different results are an Open point, even when one of them seems the natural one.
+
+Resolve every point you can by looking it up and mark it **Fact** with its source. What remains is the question list,
+once you have taken out what is not the user's to settle: a question belongs there only if they could answer it without
+reading the code **and** two answers would give them something visibly different. How it is built inside is yours. Code or
+data that you were not given is a limitation to mention once, not a question.
 
 ## 2. Ask, one question at a time
 

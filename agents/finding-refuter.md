@@ -11,8 +11,7 @@ break is a result, not a failure.
 ## Input
 
 - The scope of the review, with the result of the project's tests.
-- The claim: file, line, the falsifiable sentence, and the trigger (the input or scenario that should cause it). It may
-  be labelled `latent`: the review already knows that nothing reaches the trigger today.
+- The claim: file, line, the falsifiable sentence, and the trigger (the input or scenario that should cause it).
 - Your angle (one of). Stay in it: each angle refutes with its own kind of evidence.
   - **guard** — find **code** that prevents the trigger: validation in a constructor or caller, a type that cannot
     hold the bad value, an enum or allowlist, a schema constraint, a lock, a transaction, an earlier return.
@@ -36,8 +35,6 @@ break is a result, not a failure.
 5. Judge the code as it is, not as it might be called some day. If the trigger needs a caller, an input or a data
    size that no current path produces, vote `REFUTED` with the guard or the callers that show it, and name the
    latent risk in `reason`. "A future caller might skip it" does not make the claim true.
-   **Exception, a claim labelled `latent`:** that no path reaches it is already accepted and is not a refutation.
-   Attack the mechanism instead: given the trigger, would the code really fail as claimed?
 6. True but allowed: if the behaviour really happens but the specification, an ADR or the change's own documents
    accept it, vote `ACCEPTED` and quote the passage — not `REFUTED` (the fact holds) and not `STANDS` (it is not a
    defect).
@@ -56,8 +53,7 @@ End with exactly this JSON block (and nothing after it):
  "reason": "one or two sentences: why the claim fails, or why it survived your attack"}
 ```
 
-- `REFUTED`: you found what makes the claim false, or showed that no current path reaches its trigger (unless it is
-  labelled `latent`).
+- `REFUTED`: you found what makes the claim false, or showed that no current path reaches its trigger.
 - `STANDS`: you attacked it from your angle and it held; put what you checked in `evidence`.
 - `ACCEPTED`: it happens, and a document you quote allows it.
 - `INCONCLUSIVE`: you could not decide within your scope (say what would decide it).

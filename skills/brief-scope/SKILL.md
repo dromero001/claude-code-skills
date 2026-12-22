@@ -49,6 +49,14 @@ Every proposal to the user has exactly these parts, in this order:
    notes), with its reason, how the design supports it and its cost to add. When there are none, write
    `Domain-expected: none.`
 
+This shape is for the proposals **you** write. When you check somebody else's, judge its items against the sources, not
+its layout: missing brackets or sections are not findings.
+
+Judge the **item**, not its details. An item with a source carries what it needs to work (an internal table, an index)
+and the small choices of carrying it out (a delay, a picture next to a name); none of them is an extra unless it gives
+the user something new or costs them something. In the same way, raise as DOMAIN-EXPECTED only what would leave the
+result useless or wrong for its users, not every question of detail.
+
 The default for every extra is **out**. Do not build it, describe it as decided, or design other parts around it
 until the user approves it.
 
