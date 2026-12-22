@@ -33,6 +33,7 @@ flowchart LR
 | [`evals/adversarial-review/`](evals/adversarial-review/evalset.json) | 3 Python changes with runnable tests: real bugs plus the classic false alarms (injection through an enum, race under a lock, non-atomic write inside a transaction…). |
 | [`evals/structural-review/`](evals/structural-review/evalset.json) | 10 small changes (Python, Kotlin, TypeScript): a helper the codebase already has, a special case beside a lookup table, a flag plus an optional field, domain logic in a controller, a pass-through wrapper, two transactions where one is needed, a swallowed error, `any`-typed contracts, a shared utility that learns a feature, a function past the size and nesting thresholds — and two healthy changes. |
 | [`evals/adversarial-review-hard/`](evals/adversarial-review-hard/evalset.json) | 8 Python changes built to make a single reviewer raise false alarms (a guard in another module, a CHECK or NOT NULL constraint, a type that cannot be empty, a documented precondition, an idempotency key, a single event loop), 3 of them with one real bug each. |
+| [`evals/`](evals/) | One set for each of the other skills too; the twelve added on 2026-12-22 are summed up in the [main README](../../README.md#measuring-skills). |
 | [`results/`](results/) | The real runs quoted below, with every raw output and match decision. |
 
 Python 3.10+, **standard library only**. The only external program is the Claude Code CLI.
@@ -260,7 +261,7 @@ acceptance and rejection rule of the tuner.
 
 ## Limits
 
-- **Small sets, few repeats.** Sets of 3 to 10 cases and 2 repeats show direction and spread, not significance. The report
+- **Small sets, few repeats.** Sets of 3 to 10 cases and 2 or 3 repeats show direction and spread, not significance. The report
   says so; treat a difference smaller than the spread as noise.
 - **Ceiling.** Strong models already do well on small fixtures; the tuned hexagonal-check scores 1.00, and Sonnet
   without structural-review already finds 96% of the planted structural problems, so these sets can no longer tell a
@@ -271,6 +272,9 @@ acceptance and rejection rule of the tuner.
   content, not whether its `description` makes Claude load it at the right moment.
 - **The measured agent cannot write.** Commands that change files are denied, so reproductions are limited to
   existing tests and read-only commands; skills that need to write (scaffolding, fixes) need another setup.
+- **Recognising is not doing.** The sets of task-plan, test-first, prove-it-works, progress-report,
+  session-coordination and skill-evals ask the agent to find the broken rule in a written record. They do not show that
+  the skill keeps the agent to the rule while it works.
 - Reported time is the CLI's duration (wall-clock time for runs with subagents); cost is the CLI's API-equivalent
   estimate.
 

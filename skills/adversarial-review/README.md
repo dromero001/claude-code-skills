@@ -236,6 +236,11 @@ quality metric at 17× its cost. Haiku's refuters still confirmed the unchecked 
 `payment-retries` change still drew 1.5 false positives per run. The conclusion above stands; 2.6 makes the method
 cheaper and its verdict less misleading, not more precise than a single reviewer.
 
+**A later candidate, rejected (22/12/2026).** Refuters were told not to refute a claim labelled `latent` just because
+nothing reaches it today. On the same set, Haiku, 2 repeats: precision 0.27 (0.23–0.30) against 0.50 (0.25–0.75), verdict
+accuracy 0.56 against 0.69, 122 subagents against 105. The ranges overlap, but nothing improved, so it was not kept
+([results](../skill-evals/results/adversarial-review-hard/haiku-latent-candidate/)).
+
 ## Use it
 
 As part of the plugin, ask for it by name: *"run an adversarial review of this branch against main"*. It uses the

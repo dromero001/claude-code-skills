@@ -56,6 +56,35 @@ de producción suelen estar *entre* tareas.
 | [`skill-evals`](skills/skill-evals/README.md) | Mide si una skill ayuda de verdad: ejecuta un agente sobre casos con respuesta conocida, **con y sin la skill**, en copias desechables sin nada instalado, y puntúa recall, precisión, F1, falsos positivos, coste, tokens y tiempo (media ± dispersión). `tune.py` propone una mejora a partir de los fallos, la vuelve a medir con casos que no ha visto y solo la acepta si mejora sin regresiones. Con la mejora aceptada, `hexagonal-check` pasó de 0,71 a **1,00** de precisión (cero falsos positivos en 20 ejecuciones). `structural-review` (10 casos, Sonnet y Haiku) está en el techo: sin la skill ambos modelos ya encuentran casi todos los problemas sembrados (Sonnet F1 0,90 → 0,94; Haiku 0,89 → 0,92, diferencias del tamaño de la dispersión); lo que mejora es el veredicto. |
 | [`adversarial-review`](skills/adversarial-review/README.md) + [`finding-refuter`](agents/finding-refuter.md) | Revisores en paralelo y de uno a tres refutadores por hallazgo, según su gravedad, que intentan desmentirlo contra el código; solo sobrevive lo que resiste, con nivel de confianza. Medida con honestidad: da más amplitud a 14–25 veces el coste y **no** mejoró la precisión en ninguno de los dos conjuntos, ni siquiera en uno hecho para provocar falsas alarmas: la revisión simple picó una vez en 16 ejecuciones por modelo, y con Haiku los refutadores *confirmaron* falsas alarmas sembradas. La 2.6 aplica lo aprendido en dos revisiones reales (pruebas antes de revisar, refutadores según la gravedad, hallazgos «latentes» y «aceptados»): el veredicto acierta más (0,38 → 0,69) con un 39 % menos de subagentes, pero sigue por debajo de la revisión simple ([cifras y análisis](skills/adversarial-review/README.md)). |
 
+Segunda ronda, 22/12/2026: las doce skills que nunca se habían medido, con 3 repeticiones por caso y de 6 a 8 casos cada
+una (entre un cuarto y un tercio, sin nada que encontrar). Las respuestas se guardaron en git antes de la primera ejecución:
+
+| Skill, sin → con ella | Su propia tarea | Sonnet: precisión | Sonnet: F1 | Haiku: precisión | Haiku: F1 |
+|---|---|---|---|---|---|
+| `diff-cleanup` | sí | 0,92 → **1,00** | 0,96 → **1,00** | 0,78 → **1,00** | 0,85 → **1,00** |
+| `brief-scope` ¹ | sí | 0,51 → 0,65 | 0,65 → **0,79** | 0,71 → 0,84 | 0,76 → **0,91** |
+| `clarify-first` ¹ | sí | 1,00 → 1,00 | 0,92 → **1,00** | 0,81 → 0,64 | 0,81 → 0,78 |
+| `domain-glossary` | sí | 1,00 → 0,93 | 1,00 → 0,96 | 1,00 → 0,93 | 0,86 → **0,96** |
+| `prompt-log` ² | sí | 1,00 → 1,00 | 1,00 → 1,00 | 0,73 → 0,83 | 0,80 → 0,90 |
+| `root-cause-debugging` | sí | 1,00 → 1,00 | 1,00 → 1,00 | 1,00 → 1,00 | 1,00 → 1,00 |
+| `task-plan` | solo incumplimientos | 0,59 → 0,53 | 0,74 → 0,69 | 0,46 → 0,61 | 0,57 → **0,74** |
+| `progress-report` | solo incumplimientos | 0,96 → 1,00 | 0,98 → 1,00 | 0,60 → 0,70 | 0,71 → **0,83** |
+| `session-coordination` | solo incumplimientos | 0,86 → 0,92 | 0,92 → 0,95 | 0,86 → **1,00** | 0,92 → **1,00** |
+| `test-first` | solo incumplimientos | 0,94 → 0,94 | 0,97 → 0,97 | 0,82 → 0,83 | 0,87 → 0,91 |
+| `prove-it-works` | solo incumplimientos | 1,00 → 1,00 | 1,00 → 1,00 | 0,86 → 0,86 | 0,92 → 0,92 |
+| `skill-evals` | solo incumplimientos | 0,40 → 0,43 | 0,57 → 0,60 | 0,59 → 0,62 | 0,74 → 0,75 |
+
+¹ Medida, corregida y vuelta a medir. La primera versión lo encontraba todo, pero señalaba de más: F1 de 0,63 (Sonnet) y
+0,79 (Haiku) en `brief-scope`; 0,85 y 0,65 en `clarify-first`, peor que sin la skill. El autor ya había leído todas las
+salidas, también las de los casos reservados, así que la segunda cifra es menos independiente. Las dos están en el repositorio.
+² Verdad de referencia v2: los ficheros llevaban una fecha fija que las dos condiciones señalaban con razón; se corrigió
+para ambas y se conserva la v1.
+
+**Qué dice:** quien más gana es el modelo pequeño. Sonnet ya hace bien solo casi todas estas tareas, y en
+`root-cause-debugging` y `prove-it-works` no se vio mejora con ninguno. `clarify-first` con Haiku aún pregunta de más.
+**Qué no dice:** «solo incumplimientos» significa que se mide si el agente reconoce una regla rota en un registro escrito,
+porque el agente medido no puede escribir ficheros; no se ha medido si mantiene el hábito en una sesión larga.
+
 ### Arquitectura
 
 | Skill | Qué hace |

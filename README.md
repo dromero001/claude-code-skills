@@ -50,7 +50,7 @@ to fix early); risk review fits the whole plan, because operational risks usuall
 
 | Skill | What it does |
 |---|---|
-| [`skill-evals`](skills/skill-evals/README.md) | Measures whether a skill actually helps: runs an agent headless on cases with known answers, **with and without the skill**, in throw-away copies with nothing installed, and scores recall, precision, F1, false positives, cost, tokens and time (mean ± spread over repeats; deterministic matching, optional LLM judge, every decision recorded). `tune.py` proposes an edit from the misses on training cases, re-runs everything including held-out cases, and keeps it only if it improves without regressions. Ships eval sets (hexagonal-check, structural-review, two for adversarial-review), 64 tests, and real results. |
+| [`skill-evals`](skills/skill-evals/README.md) | Measures whether a skill actually helps: runs an agent headless on cases with known answers, **with and without the skill**, in throw-away copies with nothing installed, and scores recall, precision, F1, false positives, cost, tokens and time (mean ± spread over repeats; deterministic matching, optional LLM judge, every decision recorded). `tune.py` proposes an edit from the misses on training cases, re-runs everything including held-out cases, and keeps it only if it improves without regressions. Ships eval sets for the 18 skills, 64 tests, and real results. |
 
 Real runs, 19/12/2026, two repeats per case (cost = API-equivalent reported by the CLI):
 
@@ -69,6 +69,35 @@ Real runs, 19/12/2026, two repeats per case (cost = API-equivalent reported by t
 | `docs-keeper`, Sonnet and Haiku, 16 changes, without → with the skill | 0.96–1.00 → 1.00 | 1.00 → 1.00 | 0.98–1.00 → 1.00 |
 | `context-budget`, Sonnet, without → with the skill | 0.92 → **1.00** | 0.56 → **1.00** | 0.69 → **1.00** |
 | `context-budget`, Haiku, without → with the skill (ground truth v2, judge) | 1.00 → 0.92 | 0.55 → **1.00** | 0.71 → **0.95** |
+
+Second round, 22/12/2026: the twelve skills that had never been measured, three repeats per case, 6 to 8 cases each (a
+quarter to a third with nothing to find), ground truth committed before the first run:
+
+| Skill, without → with it | Its own task | Sonnet: precision | Sonnet: F1 | Haiku: precision | Haiku: F1 |
+|---|---|---|---|---|---|
+| `diff-cleanup` | yes | 0.92 → **1.00** | 0.96 → **1.00** | 0.78 → **1.00** | 0.85 → **1.00** |
+| `brief-scope` ¹ | yes | 0.51 → 0.65 | 0.65 → **0.79** | 0.71 → 0.84 | 0.76 → **0.91** |
+| `clarify-first` ¹ | yes | 1.00 → 1.00 | 0.92 → **1.00** | 0.81 → 0.64 | 0.81 → 0.78 |
+| `domain-glossary` | yes | 1.00 → 0.93 | 1.00 → 0.96 | 1.00 → 0.93 | 0.86 → **0.96** |
+| `prompt-log` ² | yes | 1.00 → 1.00 | 1.00 → 1.00 | 0.73 → 0.83 | 0.80 → 0.90 |
+| `root-cause-debugging` | yes | 1.00 → 1.00 | 1.00 → 1.00 | 1.00 → 1.00 | 1.00 → 1.00 |
+| `task-plan` | breaches only | 0.59 → 0.53 | 0.74 → 0.69 | 0.46 → 0.61 | 0.57 → **0.74** |
+| `progress-report` | breaches only | 0.96 → 1.00 | 0.98 → 1.00 | 0.60 → 0.70 | 0.71 → **0.83** |
+| `session-coordination` | breaches only | 0.86 → 0.92 | 0.92 → 0.95 | 0.86 → **1.00** | 0.92 → **1.00** |
+| `test-first` | breaches only | 0.94 → 0.94 | 0.97 → 0.97 | 0.82 → 0.83 | 0.87 → 0.91 |
+| `prove-it-works` | breaches only | 1.00 → 1.00 | 1.00 → 1.00 | 0.86 → 0.86 | 0.92 → 0.92 |
+| `skill-evals` | breaches only | 0.40 → 0.43 | 0.57 → 0.60 | 0.59 → 0.62 | 0.74 → 0.75 |
+
+¹ Measured, edited and measured again. The first version found everything but reported too much: `brief-scope` 0.63
+(Sonnet) and 0.79 (Haiku) of F1, `clarify-first` 0.85 and 0.65, worse than no skill at all. The author had read all the
+outputs, held-out cases included, so the second number is less independent than the first. Both are in the repository.
+² Ground truth v2: the fixtures had a fixed date that both conditions rightly reported; corrected for both, v1 kept.
+
+**What it says:** the gains are mostly for the small model. Sonnet already does most of these tasks well alone, and for
+`root-cause-debugging` and `prove-it-works` no gain was seen with either model. `clarify-first` with Haiku still asks
+too much. **What it does not say:** "breaches only" means that the set measures recognising a broken rule in a written
+record, because the measured agent cannot write files; whether the skill keeps the habit through a long session is not
+measured.
 
 The tuned edit had zero false positives in all 20 runs, held-out cases included — so it was applied to
 `hexagonal-check`. `structural-review` sits at a ceiling: without it both models already find almost every planted

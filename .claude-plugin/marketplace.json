@@ -1,16 +1,16 @@
 {
-    "name":  "dromero001-skills",
-    "description":  "David Romero\u0027s Claude Code development kit: skills and reviewer subagents for any software project.",
-    "owner":  {
-                  "name":  "David Romero",
-                  "url":  "https://github.com/dromero001"
-              },
-    "plugins":  [
-                    {
-                        "name":  "david-skills",
-                        "source":  "./",
-                        "description":  "A development kit for any software project: clarify-first, brief-scope, domain-glossary, task-plan, test-first, root-cause-debugging, prove-it-works, progress-report, prompt-log, diff-cleanup and structural-review skills, functional/code/risk reviewer subagents, and the CodeGraph MCP server.",
-                        "version":  "2.9.0"
-                    }
-                ]
+  "name": "dromero001-skills",
+  "description": "David Romero's Claude Code development kit: skills and reviewer subagents for any software project.",
+  "owner": {
+    "name": "David Romero",
+    "url": "https://github.com/dromero001"
+  },
+  "plugins": [
+    {
+      "name": "david-skills",
+      "source": "./",
+      "description": "A development kit for any software project: 18 skills to settle what to build (clarify-first, brief-scope, domain-glossary, task-plan), build it (test-first, root-cause-debugging, prove-it-works, progress-report, prompt-log, docs-keeper, context-budget), review it (test-gaps, diff-cleanup, structural-review, adversarial-review, hexagonal-check), coordinate sessions and measure skills (skill-evals), all measured with and without the skill; four reviewer subagents, and the project-knowledge and CodeGraph MCP servers.",
+      "version": "2.10.0"
+    }
+  ]
 }
