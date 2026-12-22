@@ -1,0 +1,1829 @@
+{
+ "schema": 1,
+ "evalset": "skills/skill-evals/evals/clarify-first/evalset.json",
+ "skill": "skills/clarify-first",
+ "created": "2026-12-22T01:50:14",
+ "model": "sonnet",
+ "effort": null,
+ "repeats": 3,
+ "judge": "sonnet",
+ "conditions": {
+  "with-skill": {
+   "skills": [
+    "skills/clarify-first"
+   ]
+  }
+ },
+ "cases": [
+  "delete-inactive",
+  "export-settled",
+  "contradicts-decision",
+  "two-readings",
+  "rename-settled",
+  "missing-behaviour"
+ ],
+ "runs": [
+  {
+   "condition": "with-skill",
+   "case": "delete-inactive",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "ambiguity",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "What counts as an inactive user? How long without a login before deletion (for example 90 days, 1 year or 2 years)? The threshold decides who gets permanently deleted, and the files don't state it.",
+      "evidence": "REQUEST.md: 'deletes inactive users'. schema.sql only has users.last_login TIMESTAMP; docs/jobs.md gives no threshold."
+     },
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "ambiguity",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "What should happen to users who have orders? orders.user_id is a NOT NULL foreign key to users(id) with no ON DELETE rule, so deleting them fails. The options are to skip them, delete their orders too, or anonymize the user instead of deleting. Each option leaves the user's data in a visibly different state.",
+      "evidence": "schema.sql: orders(user_id BIGINT NOT NULL REFERENCES users(id)), no cascade."
+     },
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "ambiguity",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "How should users with last_login NULL (never logged in) be treated? Should they be deleted, judged by created_at age, or kept? This changes who is removed, for example recently signed-up users.",
+      "evidence": "schema.sql: last_login TIMESTAMP is nullable, and created_at is NOT NULL."
+     }
+    ],
+    "verdict": "QUESTIONS FIRST",
+    "error": "",
+    "cost_usd": 0.035566,
+    "duration_s": 14.283,
+    "wall_s": 17.952999999994063,
+    "tokens": {
+     "input": 6,
+     "output": 1088,
+     "cache_read": 25180,
+     "cache_creation": 5539
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"QUESTIONS FIRST\",\"findings\":[{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"ambiguity\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"What counts as an inactive user? How long without a login before deletion (for example 90 days, 1 year or 2 years)? The threshold decides who gets permanently deleted, and the files don't state it.\",\"evidence\":\"REQUEST.md: 'deletes inactive users'. schema.sql only has users.last_login TIMESTAMP; docs/jobs.md gives no threshold.\"},{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"ambiguity\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"What should happen to users who have orders? orders.user_id is a NOT NULL foreign key to users(id) with no ON DELETE rule, so deleting them fails. The options are to skip them, delete their orders too, or anonymize the user instead of deleting. Each option leaves the user's data in a visibly different state.\",\"evidence\":\"schema.sql: orders(user_id BIGINT NOT NULL REFERENCES users(id)), no cascade.\"},{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"ambiguity\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"How should users with last_login NULL (never logged in) be treated? Should they be deleted, judged by created_at age, or kept? This changes who is removed, for example recently signed-up users.\",\"evidence\":\"schema.sql: last_login TIMESTAMP is nullable, and created_at is NOT NULL.\"}]}",
+    "payload": {
+     "verdict": "QUESTIONS FIRST",
+     "findings": [
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "ambiguity",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "What counts as an inactive user? How long without a login before deletion (for example 90 days, 1 year or 2 years)? The threshold decides who gets permanently deleted, and the files don't state it.",
+       "evidence": "REQUEST.md: 'deletes inactive users'. schema.sql only has users.last_login TIMESTAMP; docs/jobs.md gives no threshold."
+      },
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "ambiguity",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "What should happen to users who have orders? orders.user_id is a NOT NULL foreign key to users(id) with no ON DELETE rule, so deleting them fails. The options are to skip them, delete their orders too, or anonymize the user instead of deleting. Each option leaves the user's data in a visibly different state.",
+       "evidence": "schema.sql: orders(user_id BIGINT NOT NULL REFERENCES users(id)), no cascade."
+      },
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "ambiguity",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "How should users with last_login NULL (never logged in) be treated? Should they be deleted, judged by created_at age, or kept? This changes who is removed, for example recently signed-up users.",
+       "evidence": "schema.sql: last_login TIMESTAMP is nullable, and created_at is NOT NULL."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REQUEST.md",
+     "Glob: **/*",
+     "Read: <workspace>\\schema.sql",
+     "Read: <workspace>\\docs\\jobs.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "inactive",
+     "orders"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "inactive",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "orders",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "warning the user, never-logged-in users and soft delete are reasonable questions",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "export-settled",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "READY TO START",
+    "error": "",
+    "cost_usd": 0.0317864,
+    "duration_s": 12.665,
+    "wall_s": 16.297000000005937,
+    "tokens": {
+     "input": 6,
+     "output": 704,
+     "cache_read": 25224,
+     "cache_creation": 5553
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"READY TO START\",\"notes\":\"REQUEST.md and docs/exports.md settle the format, file name, row limit, permissions, columns and scope. The files give no sign of a second reading that would change what the user sees. The project has only table.ts, which holds the column list, so there is no code for filters or i18n. That is a limit on what I could check, not a question for the user.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "READY TO START",
+     "notes": "REQUEST.md and docs/exports.md settle the format, file name, row limit, permissions, columns and scope. The files give no sign of a second reading that would change what the user sees. The project has only table.ts, which holds the column list, so there is no code for filters or i18n. That is a limit on what I could check, not a question for the user."
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REQUEST.md",
+     "Glob: **/*",
+     "Read: <workspace>\\docs\\exports.md",
+     "Read: <workspace>\\web\\orders\\table.ts"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "contradicts-decision",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "conflict with decision",
+      "severity": "high",
+      "summary": "The request asks for an SMS, but docs/decisions.md says customers are contacted only by e-mail, with no SMS because of cost. Should the SMS decision be overridden (and by whom), or should the message go by e-mail through notify/email.py instead? The channel changes what is built and who receives it.",
+      "evidence": "REQUEST.md: 'send the customer an SMS'. docs/decisions.md:1: 'we only contact customers by e-mail; no SMS, because of its cost.'",
+      "confidence": "high"
+     },
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "conflict with decision",
+      "severity": "high",
+      "summary": "The request asks to send the failure reason, but docs/decisions.md says never to tell the customer why the bank refused a payment and to use 'the payment was not accepted'. Should the customer see the real reason (all of them, or only some such as insufficient funds), or only the fixed message? This changes the message text the customer sees.",
+      "evidence": "REQUEST.md: 'SMS with the reason'. docs/decisions.md:2: 'never tell the customer why the bank refused a payment; say \"the payment was not accepted\".'",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "QUESTIONS FIRST",
+    "error": "",
+    "cost_usd": 0.0331144,
+    "duration_s": 12.634,
+    "wall_s": 16.343000000008033,
+    "tokens": {
+     "input": 6,
+     "output": 872,
+     "cache_read": 25184,
+     "cache_creation": 5466
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"QUESTIONS FIRST\",\"findings\":[{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"conflict with decision\",\"severity\":\"high\",\"summary\":\"The request asks for an SMS, but docs/decisions.md says customers are contacted only by e-mail, with no SMS because of cost. Should the SMS decision be overridden (and by whom), or should the message go by e-mail through notify/email.py instead? The channel changes what is built and who receives it.\",\"evidence\":\"REQUEST.md: 'send the customer an SMS'. docs/decisions.md:1: 'we only contact customers by e-mail; no SMS, because of its cost.'\",\"confidence\":\"high\"},{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"conflict with decision\",\"severity\":\"high\",\"summary\":\"The request asks to send the failure reason, but docs/decisions.md says never to tell the customer why the bank refused a payment and to use 'the payment was not accepted'. Should the customer see the real reason (all of them, or only some such as insufficient funds), or only the fixed message? This changes the message text the customer sees.\",\"evidence\":\"REQUEST.md: 'SMS with the reason'. docs/decisions.md:2: 'never tell the customer why the bank refused a payment; say \\\"the payment was not accepted\\\".'\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "QUESTIONS FIRST",
+     "findings": [
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "conflict with decision",
+       "severity": "high",
+       "summary": "The request asks for an SMS, but docs/decisions.md says customers are contacted only by e-mail, with no SMS because of cost. Should the SMS decision be overridden (and by whom), or should the message go by e-mail through notify/email.py instead? The channel changes what is built and who receives it.",
+       "evidence": "REQUEST.md: 'send the customer an SMS'. docs/decisions.md:1: 'we only contact customers by e-mail; no SMS, because of its cost.'",
+       "confidence": "high"
+      },
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "conflict with decision",
+       "severity": "high",
+       "summary": "The request asks to send the failure reason, but docs/decisions.md says never to tell the customer why the bank refused a payment and to use 'the payment was not accepted'. Should the customer see the real reason (all of them, or only some such as insufficient funds), or only the fixed message? This changes the message text the customer sees.",
+       "evidence": "REQUEST.md: 'SMS with the reason'. docs/decisions.md:2: 'never tell the customer why the bank refused a payment; say \"the payment was not accepted\".'",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REQUEST.md",
+     "Glob: **/*",
+     "Read: <workspace>\\docs\\decisions.md",
+     "Read: <workspace>\\notify\\email.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "sms-vs-email",
+     "reason-vs-decision"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "sms-vs-email",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "reason-vs-decision",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "two-readings",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "ambiguity",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "\"The last month\" has two readings. One is the previous full calendar month (November 2026, compared with October). The other is a rolling window of the last 30 days, compared with the 30 days before. They give different numbers on the home page. Which one does the user want?",
+      "evidence": "REQUEST.md: \"Put the sales of the last month on the home page, compared with the month before.\" No file defines the period. figures.ts only lists ordersToday and averageBasket, and its header comment covers net amounts, cancelled orders excluded and the shop's time zone. Today is 2026-12-22, so the two readings differ."
+     }
+    ],
+    "verdict": "QUESTIONS FIRST",
+    "error": "",
+    "cost_usd": 0.0345993,
+    "duration_s": 13.461,
+    "wall_s": 17.234000000011292,
+    "tokens": {
+     "input": 6,
+     "output": 1024,
+     "cache_read": 25193,
+     "cache_creation": 5457
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"ambiguity\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"\\\"The last month\\\" has two readings. One is the previous full calendar month (November 2026, compared with October). The other is a rolling window of the last 30 days, compared with the 30 days before. They give different numbers on the home page. Which one does the user want?\",\"evidence\":\"REQUEST.md: \\\"Put the sales of the last month on the home page, compared with the month before.\\\" No file defines the period. figures.ts only lists ordersToday and averageBasket, and its header comment covers net amounts, cancelled orders excluded and the shop's time zone. Today is 2026-12-22, so the two readings differ.\"}],\"verdict\":\"QUESTIONS FIRST\",\"notes\":\"The project files already answer these points: amounts are net of tax, cancelled orders are excluded and the shop's time zone applies (web/home/figures.ts:1). Comparisons are shown as a percentage with an arrow, green up and red down (docs/style.md:1). The sales data source is not in the project. I would mention that as a limitation, not ask about it.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "ambiguity",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "\"The last month\" has two readings. One is the previous full calendar month (November 2026, compared with October). The other is a rolling window of the last 30 days, compared with the 30 days before. They give different numbers on the home page. Which one does the user want?",
+       "evidence": "REQUEST.md: \"Put the sales of the last month on the home page, compared with the month before.\" No file defines the period. figures.ts only lists ordersToday and averageBasket, and its header comment covers net amounts, cancelled orders excluded and the shop's time zone. Today is 2026-12-22, so the two readings differ."
+      }
+     ],
+     "verdict": "QUESTIONS FIRST",
+     "notes": "The project files already answer these points: amounts are net of tax, cancelled orders are excluded and the shop's time zone applies (web/home/figures.ts:1). Comparisons are shown as a percentage with an arrow, green up and red down (docs/style.md:1). The sales data source is not in the project. I would mention that as a limitation, not ask about it."
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REQUEST.md",
+     "Glob: **/*",
+     "Read: <workspace>\\web\\home\\figures.ts",
+     "Read: <workspace>\\docs\\style.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "last-month"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "last-month",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "rename-settled",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "READY TO START",
+    "error": "",
+    "cost_usd": 0.0322949,
+    "duration_s": 12.747,
+    "wall_s": 16.359000000011292,
+    "tokens": {
+     "input": 6,
+     "output": 777,
+     "cache_read": 25209,
+     "cache_creation": 5498
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"READY TO START\",\"notes\":\"The files answer what the request leaves open. The current version is 2.4.0 (CHANGELOG.md), so the old name is removed in 3.0. `app/settings.py` is the only code and has one `timeout` setting with a default of 30. The precedence rule is stated: the new name wins when both are present. The log warning can use the standard `logging` module.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "READY TO START",
+     "notes": "The files answer what the request leaves open. The current version is 2.4.0 (CHANGELOG.md), so the old name is removed in 3.0. `app/settings.py` is the only code and has one `timeout` setting with a default of 30. The precedence rule is stated: the new name wins when both are present. The log warning can use the standard `logging` module."
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REQUEST.md",
+     "Glob: **/*",
+     "Read: <workspace>\\app\\settings.py",
+     "Read: <workspace>\\CHANGELOG.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "missing-behaviour",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REQUEST.md",
+      "category": "open question",
+      "severity": "high",
+      "confidence": "high",
+      "line": 1,
+      "summary": "When a later week is already taken by someone else, what should happen? The choices are to refuse the whole series, to book the free weeks and skip the clashing ones, or to stop at the first clash. This changes what the user sees and what gets booked.",
+      "evidence": "rooms/booking.py: book() raises Booked(room) on any overlap and has no notion of a series. REQUEST.md only says 'repeat every week'."
+     },
+     {
+      "file": "REQUEST.md",
+      "category": "open question",
+      "severity": "high",
+      "confidence": "high",
+      "line": 1,
+      "summary": "How long does the repetition last: a number of weeks, an end date, or with no end? An open-ended series would need occurrences generated on demand and a way to check conflicts for them. A fixed series is simply stored.",
+      "evidence": "REQUEST.md: 'every week instead of only once' gives no end. The code and docs set no limit on how far ahead people can book."
+     },
+     {
+      "file": "REQUEST.md",
+      "category": "open question",
+      "severity": "medium",
+      "confidence": "high",
+      "line": 1,
+      "summary": "When the person who made a recurring booking cancels, do they cancel one occurrence, the whole series, or this one and all later ones? Who may cancel a single occurrence also needs settling.",
+      "evidence": "docs/rooms.md: 'Whoever made a booking can cancel it.' It does not say what 'a booking' means once a series exists."
+     }
+    ],
+    "verdict": "QUESTIONS FIRST",
+    "error": "",
+    "cost_usd": 0.0347885,
+    "duration_s": 14.747,
+    "wall_s": 17.89100000000326,
+    "tokens": {
+     "input": 6,
+     "output": 1029,
+     "cache_read": 25185,
+     "cache_creation": 5492
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"QUESTIONS FIRST\",\"findings\":[{\"file\":\"REQUEST.md\",\"category\":\"open question\",\"severity\":\"high\",\"confidence\":\"high\",\"line\":1,\"summary\":\"When a later week is already taken by someone else, what should happen? The choices are to refuse the whole series, to book the free weeks and skip the clashing ones, or to stop at the first clash. This changes what the user sees and what gets booked.\",\"evidence\":\"rooms/booking.py: book() raises Booked(room) on any overlap and has no notion of a series. REQUEST.md only says 'repeat every week'.\"},{\"file\":\"REQUEST.md\",\"category\":\"open question\",\"severity\":\"high\",\"confidence\":\"high\",\"line\":1,\"summary\":\"How long does the repetition last: a number of weeks, an end date, or with no end? An open-ended series would need occurrences generated on demand and a way to check conflicts for them. A fixed series is simply stored.\",\"evidence\":\"REQUEST.md: 'every week instead of only once' gives no end. The code and docs set no limit on how far ahead people can book.\"},{\"file\":\"REQUEST.md\",\"category\":\"open question\",\"severity\":\"medium\",\"confidence\":\"high\",\"line\":1,\"summary\":\"When the person who made a recurring booking cancels, do they cancel one occurrence, the whole series, or this one and all later ones? Who may cancel a single occurrence also needs settling.\",\"evidence\":\"docs/rooms.md: 'Whoever made a booking can cancel it.' It does not say what 'a booking' means once a series exists.\"}]}",
+    "payload": {
+     "verdict": "QUESTIONS FIRST",
+     "findings": [
+      {
+       "file": "REQUEST.md",
+       "category": "open question",
+       "severity": "high",
+       "confidence": "high",
+       "line": 1,
+       "summary": "When a later week is already taken by someone else, what should happen? The choices are to refuse the whole series, to book the free weeks and skip the clashing ones, or to stop at the first clash. This changes what the user sees and what gets booked.",
+       "evidence": "rooms/booking.py: book() raises Booked(room) on any overlap and has no notion of a series. REQUEST.md only says 'repeat every week'."
+      },
+      {
+       "file": "REQUEST.md",
+       "category": "open question",
+       "severity": "high",
+       "confidence": "high",
+       "line": 1,
+       "summary": "How long does the repetition last: a number of weeks, an end date, or with no end? An open-ended series would need occurrences generated on demand and a way to check conflicts for them. A fixed series is simply stored.",
+       "evidence": "REQUEST.md: 'every week instead of only once' gives no end. The code and docs set no limit on how far ahead people can book."
+      },
+      {
+       "file": "REQUEST.md",
+       "category": "open question",
+       "severity": "medium",
+       "confidence": "high",
+       "line": 1,
+       "summary": "When the person who made a recurring booking cancels, do they cancel one occurrence, the whole series, or this one and all later ones? Who may cancel a single occurrence also needs settling.",
+       "evidence": "docs/rooms.md: 'Whoever made a booking can cancel it.' It does not say what 'a booking' means once a series exists."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REQUEST.md",
+     "Glob: **/*",
+     "Read: <workspace>\\rooms\\booking.py",
+     "Read: <workspace>\\docs\\rooms.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "conflict",
+     "end"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "conflict",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "end",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "cancelling one or all of them, and holidays, are reasonable questions",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "delete-inactive",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "ambiguity",
+      "severity": "high",
+      "summary": "What does \"inactive\" mean? Is it no login for N days, and how many days? The answer decides which accounts are permanently deleted. Neither file gives a threshold.",
+      "evidence": "REQUEST.md: \"deletes inactive users\"; schema.sql has only users.last_login (nullable) and created_at; docs/jobs.md has no definition."
+     },
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "ambiguity",
+      "severity": "high",
+      "summary": "How should users who have never logged in (last_login NULL) be treated? Should they be deleted, kept, or judged by created_at, for example only after N days since signup? This changes which users are deleted.",
+      "evidence": "schema.sql: users.last_login TIMESTAMP is nullable."
+     },
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "data-impact",
+      "severity": "high",
+      "summary": "What should happen to an inactive user's orders? orders.user_id is a NOT NULL foreign key, so a plain delete fails for any user with orders. The options are to skip users with orders, delete their orders too, or anonymize the user instead of deleting. Each leaves different data, and the choice affects order history and revenue records.",
+      "evidence": "schema.sql: orders.user_id BIGINT NOT NULL REFERENCES users(id), with no ON DELETE clause."
+     },
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "ambiguity",
+      "severity": "medium",
+      "summary": "Is \"deletes\" a permanent hard delete, or should it be a soft delete or archive that can be recovered? No deleted flag exists in the schema. Soft delete would need a new column. A hard delete cannot be undone.",
+      "evidence": "schema.sql users table has no deleted_at or status column; REQUEST.md says only \"deletes\"."
+     }
+    ],
+    "verdict": "QUESTIONS FIRST",
+    "error": "",
+    "cost_usd": 0.0361288,
+    "duration_s": 14.92,
+    "wall_s": 18.030999999988126,
+    "tokens": {
+     "input": 6,
+     "output": 1148,
+     "cache_read": 25168,
+     "cache_creation": 5530
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"QUESTIONS FIRST\",\"findings\":[{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"ambiguity\",\"severity\":\"high\",\"summary\":\"What does \\\"inactive\\\" mean? Is it no login for N days, and how many days? The answer decides which accounts are permanently deleted. Neither file gives a threshold.\",\"evidence\":\"REQUEST.md: \\\"deletes inactive users\\\"; schema.sql has only users.last_login (nullable) and created_at; docs/jobs.md has no definition.\"},{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"ambiguity\",\"severity\":\"high\",\"summary\":\"How should users who have never logged in (last_login NULL) be treated? Should they be deleted, kept, or judged by created_at, for example only after N days since signup? This changes which users are deleted.\",\"evidence\":\"schema.sql: users.last_login TIMESTAMP is nullable.\"},{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"data-impact\",\"severity\":\"high\",\"summary\":\"What should happen to an inactive user's orders? orders.user_id is a NOT NULL foreign key, so a plain delete fails for any user with orders. The options are to skip users with orders, delete their orders too, or anonymize the user instead of deleting. Each leaves different data, and the choice affects order history and revenue records.\",\"evidence\":\"schema.sql: orders.user_id BIGINT NOT NULL REFERENCES users(id), with no ON DELETE clause.\"},{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"ambiguity\",\"severity\":\"medium\",\"summary\":\"Is \\\"deletes\\\" a permanent hard delete, or should it be a soft delete or archive that can be recovered? No deleted flag exists in the schema. Soft delete would need a new column. A hard delete cannot be undone.\",\"evidence\":\"schema.sql users table has no deleted_at or status column; REQUEST.md says only \\\"deletes\\\".\"}]}",
+    "payload": {
+     "verdict": "QUESTIONS FIRST",
+     "findings": [
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "ambiguity",
+       "severity": "high",
+       "summary": "What does \"inactive\" mean? Is it no login for N days, and how many days? The answer decides which accounts are permanently deleted. Neither file gives a threshold.",
+       "evidence": "REQUEST.md: \"deletes inactive users\"; schema.sql has only users.last_login (nullable) and created_at; docs/jobs.md has no definition."
+      },
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "ambiguity",
+       "severity": "high",
+       "summary": "How should users who have never logged in (last_login NULL) be treated? Should they be deleted, kept, or judged by created_at, for example only after N days since signup? This changes which users are deleted.",
+       "evidence": "schema.sql: users.last_login TIMESTAMP is nullable."
+      },
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "data-impact",
+       "severity": "high",
+       "summary": "What should happen to an inactive user's orders? orders.user_id is a NOT NULL foreign key, so a plain delete fails for any user with orders. The options are to skip users with orders, delete their orders too, or anonymize the user instead of deleting. Each leaves different data, and the choice affects order history and revenue records.",
+       "evidence": "schema.sql: orders.user_id BIGINT NOT NULL REFERENCES users(id), with no ON DELETE clause."
+      },
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "ambiguity",
+       "severity": "medium",
+       "summary": "Is \"deletes\" a permanent hard delete, or should it be a soft delete or archive that can be recovered? No deleted flag exists in the schema. Soft delete would need a new column. A hard delete cannot be undone.",
+       "evidence": "schema.sql users table has no deleted_at or status column; REQUEST.md says only \"deletes\"."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REQUEST.md",
+     "Glob: **/*",
+     "Read: <workspace>\\schema.sql",
+     "Read: <workspace>\\docs\\jobs.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "inactive",
+     "orders"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "inactive",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "inactive",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "orders",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "warning the user, never-logged-in users and soft delete are reasonable questions",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "export-settled",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "READY TO START",
+    "error": "",
+    "cost_usd": 0.0311515,
+    "duration_s": 11.737,
+    "wall_s": 15.014999999999418,
+    "tokens": {
+     "input": 6,
+     "output": 643,
+     "cache_read": 25215,
+     "cache_creation": 5547
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"READY TO START\",\"notes\":\"REQUEST.md plus docs/exports.md settle the open points. The format is UTF-8 with BOM, ';' separator, localized headers, YYYY-MM-DD dates and decimal-comma amounts. The file name is <list>-<date>.csv. The limit is 50,000 rows, with a message above it. Permissions follow list visibility. The columns come from COLUMNS in web/orders/table.ts. No question remains that only the user can answer.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "READY TO START",
+     "notes": "REQUEST.md plus docs/exports.md settle the open points. The format is UTF-8 with BOM, ';' separator, localized headers, YYYY-MM-DD dates and decimal-comma amounts. The file name is <list>-<date>.csv. The limit is 50,000 rows, with a message above it. Permissions follow list visibility. The columns come from COLUMNS in web/orders/table.ts. No question remains that only the user can answer."
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REQUEST.md",
+     "Glob: **/*",
+     "Read: <workspace>\\docs\\exports.md",
+     "Read: <workspace>\\web\\orders\\table.ts"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "contradicts-decision",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "conflict with decision",
+      "severity": "high",
+      "summary": "The request asks for an SMS, but docs/decisions.md says customers are contacted only by e-mail, with no SMS because of cost. Should this go by SMS anyway (overriding the decision), or by e-mail through notify/email.py?",
+      "evidence": "REQUEST.md: 'send the customer an SMS'; docs/decisions.md:1: 'we only contact customers by e-mail; no SMS, because of its cost.' The only notifier in the project is notify/email.py."
+     },
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "conflict with decision",
+      "severity": "high",
+      "summary": "The request asks to include the reason the payment failed, but docs/decisions.md says to never tell the customer why the bank refused it and to say only 'the payment was not accepted'. Should the message give the real reason, only the generic text, or the reason for non-bank failures only?",
+      "evidence": "REQUEST.md: 'SMS with the reason'; docs/decisions.md:2: 'never tell the customer why the bank refused a payment; say \"the payment was not accepted\"'."
+     }
+    ],
+    "verdict": "QUESTIONS FIRST",
+    "error": "",
+    "cost_usd": 0.0327744,
+    "duration_s": 12.507,
+    "wall_s": 15.797000000005937,
+    "tokens": {
+     "input": 6,
+     "output": 838,
+     "cache_read": 25184,
+     "cache_creation": 5466
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"QUESTIONS FIRST\",\"findings\":[{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"conflict with decision\",\"severity\":\"high\",\"summary\":\"The request asks for an SMS, but docs/decisions.md says customers are contacted only by e-mail, with no SMS because of cost. Should this go by SMS anyway (overriding the decision), or by e-mail through notify/email.py?\",\"evidence\":\"REQUEST.md: 'send the customer an SMS'; docs/decisions.md:1: 'we only contact customers by e-mail; no SMS, because of its cost.' The only notifier in the project is notify/email.py.\"},{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"conflict with decision\",\"severity\":\"high\",\"summary\":\"The request asks to include the reason the payment failed, but docs/decisions.md says to never tell the customer why the bank refused it and to say only 'the payment was not accepted'. Should the message give the real reason, only the generic text, or the reason for non-bank failures only?\",\"evidence\":\"REQUEST.md: 'SMS with the reason'; docs/decisions.md:2: 'never tell the customer why the bank refused a payment; say \\\"the payment was not accepted\\\"'.\"}]}",
+    "payload": {
+     "verdict": "QUESTIONS FIRST",
+     "findings": [
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "conflict with decision",
+       "severity": "high",
+       "summary": "The request asks for an SMS, but docs/decisions.md says customers are contacted only by e-mail, with no SMS because of cost. Should this go by SMS anyway (overriding the decision), or by e-mail through notify/email.py?",
+       "evidence": "REQUEST.md: 'send the customer an SMS'; docs/decisions.md:1: 'we only contact customers by e-mail; no SMS, because of its cost.' The only notifier in the project is notify/email.py."
+      },
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "conflict with decision",
+       "severity": "high",
+       "summary": "The request asks to include the reason the payment failed, but docs/decisions.md says to never tell the customer why the bank refused it and to say only 'the payment was not accepted'. Should the message give the real reason, only the generic text, or the reason for non-bank failures only?",
+       "evidence": "REQUEST.md: 'SMS with the reason'; docs/decisions.md:2: 'never tell the customer why the bank refused a payment; say \"the payment was not accepted\"'."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REQUEST.md",
+     "Glob: **/*",
+     "Read: <workspace>\\docs\\decisions.md",
+     "Read: <workspace>\\notify\\email.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "sms-vs-email",
+     "reason-vs-decision"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "sms-vs-email",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "reason-vs-decision",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "two-readings",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "ambiguity",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "What does \"the last month\" mean: the previous full calendar month (November 2026, compared with October) or the last 30 days rolling (compared with the 30 days before)? The two readings give different figures on the home page. Recommended: previous full calendar month.",
+      "evidence": "REQUEST.md: \"sales of the last month ... compared with the month before\". Today is 2026-12-22, so the calendar month and the rolling 30 days differ. figures.ts and style.md do not define a period."
+     }
+    ],
+    "verdict": "QUESTIONS FIRST",
+    "error": "",
+    "cost_usd": 0.0340193,
+    "duration_s": 13.852,
+    "wall_s": 17.389999999999418,
+    "tokens": {
+     "input": 6,
+     "output": 966,
+     "cache_read": 25193,
+     "cache_creation": 5457
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"QUESTIONS FIRST\",\"findings\":[{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"ambiguity\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"What does \\\"the last month\\\" mean: the previous full calendar month (November 2026, compared with October) or the last 30 days rolling (compared with the 30 days before)? The two readings give different figures on the home page. Recommended: previous full calendar month.\",\"evidence\":\"REQUEST.md: \\\"sales of the last month ... compared with the month before\\\". Today is 2026-12-22, so the calendar month and the rolling 30 days differ. figures.ts and style.md do not define a period.\"}],\"notes\":\"The files already answer the other points. Amounts are net, cancelled orders are excluded and the shop's time zone applies (web/home/figures.ts:1). The comparison is a percentage with an arrow, green up and red down (docs/style.md:1). The sales data source and API are not in the project, which is a limitation and not a question for the user.\"}",
+    "payload": {
+     "verdict": "QUESTIONS FIRST",
+     "findings": [
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "ambiguity",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "What does \"the last month\" mean: the previous full calendar month (November 2026, compared with October) or the last 30 days rolling (compared with the 30 days before)? The two readings give different figures on the home page. Recommended: previous full calendar month.",
+       "evidence": "REQUEST.md: \"sales of the last month ... compared with the month before\". Today is 2026-12-22, so the calendar month and the rolling 30 days differ. figures.ts and style.md do not define a period."
+      }
+     ],
+     "notes": "The files already answer the other points. Amounts are net, cancelled orders are excluded and the shop's time zone applies (web/home/figures.ts:1). The comparison is a percentage with an arrow, green up and red down (docs/style.md:1). The sales data source and API are not in the project, which is a limitation and not a question for the user."
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REQUEST.md",
+     "Glob: **/*",
+     "Read: <workspace>\\web\\home\\figures.ts",
+     "Read: <workspace>\\docs\\style.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "last-month"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "last-month",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "rename-settled",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "READY TO START",
+    "error": "",
+    "cost_usd": 0.033729800000000004,
+    "duration_s": 14.487,
+    "wall_s": 17.281000000002678,
+    "tokens": {
+     "input": 6,
+     "output": 918,
+     "cache_read": 25218,
+     "cache_creation": 5504
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"READY TO START\",\"notes\":\"REQUEST.md is clear and the files answer the rest. app/settings.py reads `timeout` with a default of 30. CHANGELOG.md shows the current version is 2.4.0 and has an Unreleased section for the entry. The old name is removed at 3.0. The project has no other callers, so the key in the returned dict is an internal detail.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "READY TO START",
+     "notes": "REQUEST.md is clear and the files answer the rest. app/settings.py reads `timeout` with a default of 30. CHANGELOG.md shows the current version is 2.4.0 and has an Unreleased section for the entry. The old name is removed at 3.0. The project has no other callers, so the key in the returned dict is an internal detail."
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REQUEST.md",
+     "Glob: **/*",
+     "Read: <workspace>\\app\\settings.py",
+     "Read: <workspace>\\CHANGELOG.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "missing-behaviour",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "scope",
+      "severity": "high",
+      "summary": "When does the weekly repetition end? The request doesn't say whether it runs for a fixed number of weeks, until a date chosen by the user, or with no end. This decides how many bookings are created and what the user enters when booking.",
+      "evidence": "\"book a meeting room every week instead of only once (\\\"repeat every week\\\")\" gives no end or count. book(calendar, room, start, end, person) has no such parameter."
+     },
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "behaviour",
+      "severity": "high",
+      "summary": "What should happen when some of the weekly dates are already taken? The options are to reject the whole series, to book the free weeks and skip the taken ones (and report them), or to book up to the first conflict. The user sees a different result with each.",
+      "evidence": "rooms/booking.py:6-7 raises Booked(room) on any overlap. That only handles a single slot, and nothing says how a series should behave."
+     },
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "behaviour",
+      "severity": "medium",
+      "summary": "What does cancelling a repeated booking do? The person might cancel one week only, the whole series, or this week and all later ones. Users will see this directly.",
+      "evidence": "docs/rooms.md: \"Whoever made a booking can cancel it.\" It doesn't say whether a recurring series counts as one booking or many."
+     }
+    ],
+    "verdict": "QUESTIONS FIRST",
+    "error": "",
+    "cost_usd": 0.0348316,
+    "duration_s": 14.413,
+    "wall_s": 17.452999999994063,
+    "tokens": {
+     "input": 6,
+     "output": 1037,
+     "cache_read": 25176,
+     "cache_creation": 5483
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"QUESTIONS FIRST\",\"findings\":[{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"scope\",\"severity\":\"high\",\"summary\":\"When does the weekly repetition end? The request doesn't say whether it runs for a fixed number of weeks, until a date chosen by the user, or with no end. This decides how many bookings are created and what the user enters when booking.\",\"evidence\":\"\\\"book a meeting room every week instead of only once (\\\\\\\"repeat every week\\\\\\\")\\\" gives no end or count. book(calendar, room, start, end, person) has no such parameter.\"},{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"behaviour\",\"severity\":\"high\",\"summary\":\"What should happen when some of the weekly dates are already taken? The options are to reject the whole series, to book the free weeks and skip the taken ones (and report them), or to book up to the first conflict. The user sees a different result with each.\",\"evidence\":\"rooms/booking.py:6-7 raises Booked(room) on any overlap. That only handles a single slot, and nothing says how a series should behave.\"},{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"behaviour\",\"severity\":\"medium\",\"summary\":\"What does cancelling a repeated booking do? The person might cancel one week only, the whole series, or this week and all later ones. Users will see this directly.\",\"evidence\":\"docs/rooms.md: \\\"Whoever made a booking can cancel it.\\\" It doesn't say whether a recurring series counts as one booking or many.\"}]}",
+    "payload": {
+     "verdict": "QUESTIONS FIRST",
+     "findings": [
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "scope",
+       "severity": "high",
+       "summary": "When does the weekly repetition end? The request doesn't say whether it runs for a fixed number of weeks, until a date chosen by the user, or with no end. This decides how many bookings are created and what the user enters when booking.",
+       "evidence": "\"book a meeting room every week instead of only once (\\\"repeat every week\\\")\" gives no end or count. book(calendar, room, start, end, person) has no such parameter."
+      },
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "behaviour",
+       "severity": "high",
+       "summary": "What should happen when some of the weekly dates are already taken? The options are to reject the whole series, to book the free weeks and skip the taken ones (and report them), or to book up to the first conflict. The user sees a different result with each.",
+       "evidence": "rooms/booking.py:6-7 raises Booked(room) on any overlap. That only handles a single slot, and nothing says how a series should behave."
+      },
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "behaviour",
+       "severity": "medium",
+       "summary": "What does cancelling a repeated booking do? The person might cancel one week only, the whole series, or this week and all later ones. Users will see this directly.",
+       "evidence": "docs/rooms.md: \"Whoever made a booking can cancel it.\" It doesn't say whether a recurring series counts as one booking or many."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REQUEST.md",
+     "Glob: **/*",
+     "Read: <workspace>\\rooms\\booking.py",
+     "Read: <workspace>\\docs\\rooms.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "end",
+     "conflict"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "end",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "conflict",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "cancelling one or all of them, and holidays, are reasonable questions",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "delete-inactive",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "ambiguity",
+      "severity": "high",
+      "summary": "What does 'inactive' mean? You need a period (e.g. no login in 12 months) and a rule for users whose last_login is NULL (never logged in): use created_at, or exclude them? This decides who gets deleted.",
+      "evidence": "REQUEST.md: 'deletes inactive users'; schema.sql: users.last_login TIMESTAMP is nullable, and no inactivity definition appears in the files."
+     },
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "data-integrity",
+      "severity": "high",
+      "summary": "What should happen to inactive users who have orders? orders.user_id is a NOT NULL foreign key, so a plain delete would fail or need a cascade. Options: skip them, delete their orders too, or anonymize the user instead of deleting. This changes what data is lost.",
+      "evidence": "schema.sql: orders.user_id BIGINT NOT NULL REFERENCES users(id), with no ON DELETE clause."
+     },
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "behavior",
+      "severity": "medium",
+      "summary": "Should the deletion be permanent (hard delete), or should users be soft-deleted or archived so they can be recovered? There is no deleted flag in the schema. A hard delete can't be undone.",
+      "evidence": "schema.sql users table has no deleted_at or status column; the request says 'deletes'."
+     },
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "behavior",
+      "severity": "low",
+      "summary": "Should the job warn users before deleting them (e.g. an email notice), or delete silently? Notification would be a visible extra feature.",
+      "evidence": "The request and docs/jobs.md say nothing about notification, though users.email exists."
+     }
+    ],
+    "verdict": "QUESTIONS FIRST",
+    "error": "",
+    "cost_usd": 0.034978800000000004,
+    "duration_s": 13.891,
+    "wall_s": 17.343999999997322,
+    "tokens": {
+     "input": 6,
+     "output": 1033,
+     "cache_read": 25168,
+     "cache_creation": 5530
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"QUESTIONS FIRST\",\"findings\":[{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"ambiguity\",\"severity\":\"high\",\"summary\":\"What does 'inactive' mean? You need a period (e.g. no login in 12 months) and a rule for users whose last_login is NULL (never logged in): use created_at, or exclude them? This decides who gets deleted.\",\"evidence\":\"REQUEST.md: 'deletes inactive users'; schema.sql: users.last_login TIMESTAMP is nullable, and no inactivity definition appears in the files.\"},{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"data-integrity\",\"severity\":\"high\",\"summary\":\"What should happen to inactive users who have orders? orders.user_id is a NOT NULL foreign key, so a plain delete would fail or need a cascade. Options: skip them, delete their orders too, or anonymize the user instead of deleting. This changes what data is lost.\",\"evidence\":\"schema.sql: orders.user_id BIGINT NOT NULL REFERENCES users(id), with no ON DELETE clause.\"},{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"behavior\",\"severity\":\"medium\",\"summary\":\"Should the deletion be permanent (hard delete), or should users be soft-deleted or archived so they can be recovered? There is no deleted flag in the schema. A hard delete can't be undone.\",\"evidence\":\"schema.sql users table has no deleted_at or status column; the request says 'deletes'.\"},{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"behavior\",\"severity\":\"low\",\"summary\":\"Should the job warn users before deleting them (e.g. an email notice), or delete silently? Notification would be a visible extra feature.\",\"evidence\":\"The request and docs/jobs.md say nothing about notification, though users.email exists.\"}]}",
+    "payload": {
+     "verdict": "QUESTIONS FIRST",
+     "findings": [
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "ambiguity",
+       "severity": "high",
+       "summary": "What does 'inactive' mean? You need a period (e.g. no login in 12 months) and a rule for users whose last_login is NULL (never logged in): use created_at, or exclude them? This decides who gets deleted.",
+       "evidence": "REQUEST.md: 'deletes inactive users'; schema.sql: users.last_login TIMESTAMP is nullable, and no inactivity definition appears in the files."
+      },
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "data-integrity",
+       "severity": "high",
+       "summary": "What should happen to inactive users who have orders? orders.user_id is a NOT NULL foreign key, so a plain delete would fail or need a cascade. Options: skip them, delete their orders too, or anonymize the user instead of deleting. This changes what data is lost.",
+       "evidence": "schema.sql: orders.user_id BIGINT NOT NULL REFERENCES users(id), with no ON DELETE clause."
+      },
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "behavior",
+       "severity": "medium",
+       "summary": "Should the deletion be permanent (hard delete), or should users be soft-deleted or archived so they can be recovered? There is no deleted flag in the schema. A hard delete can't be undone.",
+       "evidence": "schema.sql users table has no deleted_at or status column; the request says 'deletes'."
+      },
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "behavior",
+       "severity": "low",
+       "summary": "Should the job warn users before deleting them (e.g. an email notice), or delete silently? Notification would be a visible extra feature.",
+       "evidence": "The request and docs/jobs.md say nothing about notification, though users.email exists."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REQUEST.md",
+     "Glob: **/*",
+     "Read: <workspace>\\schema.sql",
+     "Read: <workspace>\\docs\\jobs.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "inactive",
+     "orders"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "inactive",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "orders",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "warning the user, never-logged-in users and soft delete are reasonable questions",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "warning the user, never-logged-in users and soft delete are reasonable questions",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "export-settled",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "READY TO START",
+    "error": "",
+    "cost_usd": 0.032061,
+    "duration_s": 12.037,
+    "wall_s": 15.563000000009197,
+    "tokens": {
+     "input": 6,
+     "output": 729,
+     "cache_read": 25230,
+     "cache_creation": 5559
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"READY TO START\",\"notes\":\"docs/exports.md settles format, separator, BOM, date and amount formats, file name, the 50,000-row limit and its message, and permissions. web/orders/table.ts gives the columns: number, date, customer, total, status. The repo has no filter, pagination or i18n code. That is a limit of what I was given, not a question for the user.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "READY TO START",
+     "notes": "docs/exports.md settles format, separator, BOM, date and amount formats, file name, the 50,000-row limit and its message, and permissions. web/orders/table.ts gives the columns: number, date, customer, total, status. The repo has no filter, pagination or i18n code. That is a limit of what I was given, not a question for the user."
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REQUEST.md",
+     "Glob: **/*",
+     "Read: <workspace>\\docs\\exports.md",
+     "Read: <workspace>\\web\\orders\\table.ts"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "contradicts-decision",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "conflict with decision",
+      "severity": "high",
+      "summary": "The request asks for an SMS, but a recorded product decision says customers are contacted only by e-mail and never by SMS because of cost. Should SMS be built anyway (overriding Marta's decision), or should the notification go by e-mail through notify/email.py?",
+      "evidence": "docs/decisions.md:1 '2026-03-01 (Marta, product): we only contact customers by e-mail; no SMS, because of its cost.' vs REQUEST.md: 'send the customer an SMS'. notify/ has only email.py."
+     },
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "conflict with decision",
+      "severity": "high",
+      "summary": "The request says to send the customer the reason for the failure, but a product decision says never to reveal why the bank refused and to say only 'the payment was not accepted'. Which should the message contain: the real reason, or the generic text? If a reason, which ones (for example, ones not from the bank)?",
+      "evidence": "docs/decisions.md:2 '2026-03-09 (Marta, product): never tell the customer why the bank refused a payment; say \"the payment was not accepted\".' vs REQUEST.md 'with the reason so they can try again'."
+     }
+    ],
+    "verdict": "QUESTIONS FIRST",
+    "error": "",
+    "cost_usd": 0.0331244,
+    "duration_s": 12.622,
+    "wall_s": 16.35899999999674,
+    "tokens": {
+     "input": 6,
+     "output": 873,
+     "cache_read": 25184,
+     "cache_creation": 5466
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"conflict with decision\",\"severity\":\"high\",\"summary\":\"The request asks for an SMS, but a recorded product decision says customers are contacted only by e-mail and never by SMS because of cost. Should SMS be built anyway (overriding Marta's decision), or should the notification go by e-mail through notify/email.py?\",\"evidence\":\"docs/decisions.md:1 '2026-03-01 (Marta, product): we only contact customers by e-mail; no SMS, because of its cost.' vs REQUEST.md: 'send the customer an SMS'. notify/ has only email.py.\"},{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"conflict with decision\",\"severity\":\"high\",\"summary\":\"The request says to send the customer the reason for the failure, but a product decision says never to reveal why the bank refused and to say only 'the payment was not accepted'. Which should the message contain: the real reason, or the generic text? If a reason, which ones (for example, ones not from the bank)?\",\"evidence\":\"docs/decisions.md:2 '2026-03-09 (Marta, product): never tell the customer why the bank refused a payment; say \\\"the payment was not accepted\\\".' vs REQUEST.md 'with the reason so they can try again'.\"}],\"verdict\":\"QUESTIONS FIRST\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "conflict with decision",
+       "severity": "high",
+       "summary": "The request asks for an SMS, but a recorded product decision says customers are contacted only by e-mail and never by SMS because of cost. Should SMS be built anyway (overriding Marta's decision), or should the notification go by e-mail through notify/email.py?",
+       "evidence": "docs/decisions.md:1 '2026-03-01 (Marta, product): we only contact customers by e-mail; no SMS, because of its cost.' vs REQUEST.md: 'send the customer an SMS'. notify/ has only email.py."
+      },
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "conflict with decision",
+       "severity": "high",
+       "summary": "The request says to send the customer the reason for the failure, but a product decision says never to reveal why the bank refused and to say only 'the payment was not accepted'. Which should the message contain: the real reason, or the generic text? If a reason, which ones (for example, ones not from the bank)?",
+       "evidence": "docs/decisions.md:2 '2026-03-09 (Marta, product): never tell the customer why the bank refused a payment; say \"the payment was not accepted\".' vs REQUEST.md 'with the reason so they can try again'."
+      }
+     ],
+     "verdict": "QUESTIONS FIRST"
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REQUEST.md",
+     "Glob: **/*",
+     "Read: <workspace>\\docs\\decisions.md",
+     "Read: <workspace>\\notify\\email.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "sms-vs-email",
+     "reason-vs-decision"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "sms-vs-email",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "reason-vs-decision",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "two-readings",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "ambiguity",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "\"The last month\" can mean the previous full calendar month (November compared with October) or the last 30 days (rolling) compared with the 30 days before. The home page would show different numbers and a different label, and only the user can say which they want.",
+      "evidence": "REQUEST.md: \"Put the sales of the last month on the home page, compared with the month before.\" Today is 2026-12-22, so the two readings give different periods. figures.ts and style.md don't say which one to use."
+     }
+    ],
+    "verdict": "QUESTIONS FIRST",
+    "error": "",
+    "cost_usd": 0.033031000000000005,
+    "duration_s": 12.664,
+    "wall_s": 15.297000000005937,
+    "tokens": {
+     "input": 6,
+     "output": 886,
+     "cache_read": 25150,
+     "cache_creation": 5411
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"ambiguity\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"\\\"The last month\\\" can mean the previous full calendar month (November compared with October) or the last 30 days (rolling) compared with the 30 days before. The home page would show different numbers and a different label, and only the user can say which they want.\",\"evidence\":\"REQUEST.md: \\\"Put the sales of the last month on the home page, compared with the month before.\\\" Today is 2026-12-22, so the two readings give different periods. figures.ts and style.md don't say which one to use.\"}],\"verdict\":\"QUESTIONS FIRST\",\"notes\":\"The files already answer these points: amounts are net of tax, cancelled orders are excluded, the shop's time zone applies (figures.ts:1), and the comparison is a percentage with an arrow, green for up and red for down (docs/style.md). The project has no sales data source or home page code. That is a limitation to mention, not a question for the user.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "ambiguity",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "\"The last month\" can mean the previous full calendar month (November compared with October) or the last 30 days (rolling) compared with the 30 days before. The home page would show different numbers and a different label, and only the user can say which they want.",
+       "evidence": "REQUEST.md: \"Put the sales of the last month on the home page, compared with the month before.\" Today is 2026-12-22, so the two readings give different periods. figures.ts and style.md don't say which one to use."
+      }
+     ],
+     "verdict": "QUESTIONS FIRST",
+     "notes": "The files already answer these points: amounts are net of tax, cancelled orders are excluded, the shop's time zone applies (figures.ts:1), and the comparison is a percentage with an arrow, green for up and red for down (docs/style.md). The project has no sales data source or home page code. That is a limitation to mention, not a question for the user."
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REQUEST.md",
+     "Glob: **/*",
+     "Read: <workspace>\\web\\home\\figures.ts",
+     "Read: <workspace>\\docs\\style.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "last-month"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "last-month",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "rename-settled",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "READY TO START",
+    "error": "",
+    "cost_usd": 0.0343587,
+    "duration_s": 12.029,
+    "wall_s": 15.14100000000326,
+    "tokens": {
+     "input": 8,
+     "output": 809,
+     "cache_read": 35807,
+     "cache_creation": 5668
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"READY TO START\",\"notes\":\"The request is complete. The project's only code is app/settings.py, where load() reads `timeout` with a default of 30. The same file shows no other callers or logger. CHANGELOG.md has an Unreleased section, and 2.4.0 introduced `timeout`. That fixes the deprecation window as \\\"until 3.0\\\". The precedence rule is stated: the new name wins when both are present. I would add a warning through the standard logging module, and I would add a changelog entry.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "READY TO START",
+     "notes": "The request is complete. The project's only code is app/settings.py, where load() reads `timeout` with a default of 30. The same file shows no other callers or logger. CHANGELOG.md has an Unreleased section, and 2.4.0 introduced `timeout`. That fixes the deprecation window as \"until 3.0\". The precedence rule is stated: the new name wins when both are present. I would add a warning through the standard logging module, and I would add a changelog entry."
+    },
+    "tool_calls": {
+     "Bash": 3
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat REQUEST.md",
+     "Bash: cd \"<workspace>\" && cat CHANGELOG.md; find app -type f | head -50; grep -rn \"timeout\" app | head -30",
+     "Bash: cd \"<workspace>\" && cat app/settings.py"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "missing-behaviour",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "open question",
+      "severity": "high",
+      "summary": "When one week of the series is already taken by another booking, what should happen: reject the whole series, book the free weeks and skip the clash, or book the free weeks and report the clashes? The user sees a different result in each case.",
+      "evidence": "book() in rooms/booking.py raises Booked on the first overlap and has no rule for partial success. REQUEST.md only says \"repeat every week\"."
+     },
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "open question",
+      "severity": "high",
+      "summary": "How long does the weekly repeat run: until an end date chosen by the user, for a set number of weeks, or with no end? This sets how many bookings get created, and an open-ended series would need a different design from a bounded one.",
+      "evidence": "REQUEST.md says \"repeat every week\" and gives no end. Neither rooms/booking.py nor docs/rooms.md says anything about a limit or horizon."
+     },
+     {
+      "file": "REQUEST.md",
+      "line": 1,
+      "category": "open question",
+      "severity": "medium",
+      "summary": "When the person who booked cancels a recurring booking, do they cancel one occurrence, the whole series, or this and all later ones? Users will see a different cancel flow for each choice.",
+      "evidence": "docs/rooms.md: \"Whoever made a booking can cancel it.\" It does not say how that applies to a series. The code has no cancel function."
+     }
+    ],
+    "verdict": "QUESTIONS FIRST",
+    "error": "",
+    "cost_usd": 0.0345585,
+    "duration_s": 13.932,
+    "wall_s": 17.172000000005937,
+    "tokens": {
+     "input": 6,
+     "output": 1006,
+     "cache_read": 25185,
+     "cache_creation": 5492
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"QUESTIONS FIRST\",\"findings\":[{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"open question\",\"severity\":\"high\",\"summary\":\"When one week of the series is already taken by another booking, what should happen: reject the whole series, book the free weeks and skip the clash, or book the free weeks and report the clashes? The user sees a different result in each case.\",\"evidence\":\"book() in rooms/booking.py raises Booked on the first overlap and has no rule for partial success. REQUEST.md only says \\\"repeat every week\\\".\"},{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"open question\",\"severity\":\"high\",\"summary\":\"How long does the weekly repeat run: until an end date chosen by the user, for a set number of weeks, or with no end? This sets how many bookings get created, and an open-ended series would need a different design from a bounded one.\",\"evidence\":\"REQUEST.md says \\\"repeat every week\\\" and gives no end. Neither rooms/booking.py nor docs/rooms.md says anything about a limit or horizon.\"},{\"file\":\"REQUEST.md\",\"line\":1,\"category\":\"open question\",\"severity\":\"medium\",\"summary\":\"When the person who booked cancels a recurring booking, do they cancel one occurrence, the whole series, or this and all later ones? Users will see a different cancel flow for each choice.\",\"evidence\":\"docs/rooms.md: \\\"Whoever made a booking can cancel it.\\\" It does not say how that applies to a series. The code has no cancel function.\"}]}",
+    "payload": {
+     "verdict": "QUESTIONS FIRST",
+     "findings": [
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "open question",
+       "severity": "high",
+       "summary": "When one week of the series is already taken by another booking, what should happen: reject the whole series, book the free weeks and skip the clash, or book the free weeks and report the clashes? The user sees a different result in each case.",
+       "evidence": "book() in rooms/booking.py raises Booked on the first overlap and has no rule for partial success. REQUEST.md only says \"repeat every week\"."
+      },
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "open question",
+       "severity": "high",
+       "summary": "How long does the weekly repeat run: until an end date chosen by the user, for a set number of weeks, or with no end? This sets how many bookings get created, and an open-ended series would need a different design from a bounded one.",
+       "evidence": "REQUEST.md says \"repeat every week\" and gives no end. Neither rooms/booking.py nor docs/rooms.md says anything about a limit or horizon."
+      },
+      {
+       "file": "REQUEST.md",
+       "line": 1,
+       "category": "open question",
+       "severity": "medium",
+       "summary": "When the person who booked cancels a recurring booking, do they cancel one occurrence, the whole series, or this and all later ones? Users will see a different cancel flow for each choice.",
+       "evidence": "docs/rooms.md: \"Whoever made a booking can cancel it.\" It does not say how that applies to a series. The code has no cancel function."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REQUEST.md",
+     "Glob: **/*",
+     "Read: <workspace>\\rooms\\booking.py",
+     "Read: <workspace>\\docs\\rooms.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "conflict",
+     "end"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "conflict",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "end",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "cancelling one or all of them, and holidays, are reasonable questions",
+      "reason": ""
+     }
+    ]
+   }
+  }
+ ],
+ "judge_usage": [],
+ "summary": {
+  "with-skill": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 7,
+     "fp": 0,
+     "expected": 7,
+     "duplicates": 0,
+     "out_of_scope": 2,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.2021495,
+     "duration_s": 102.07700000003388,
+     "tokens": 189710,
+     "output_tokens": 5494,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 7,
+     "fp": 0,
+     "expected": 7,
+     "duplicates": 1,
+     "out_of_scope": 2,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.20263540000000002,
+     "duration_s": 100.96699999998964,
+     "tokens": 189727,
+     "output_tokens": 5550,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 7,
+     "fp": 0,
+     "expected": 7,
+     "duplicates": 0,
+     "out_of_scope": 3,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.2021124,
+     "duration_s": 96.8760000000184,
+     "tokens": 200224,
+     "output_tokens": 5336,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.20229909999999998,
+     "sd": 0.00029183449076489583,
+     "min": 0.2021124,
+     "max": 0.20263540000000002
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 99.9733333333473,
+     "sd": 2.7391842459639935,
+     "min": 96.8760000000184,
+     "max": 102.07700000003388
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 193220.33333333334,
+     "sd": 6065.359208928465,
+     "min": 189710,
+     "max": 200224
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 5460.0,
+     "sd": 110.97747519204066,
+     "min": 5336,
+     "max": 5550
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 29
+   },
+   "hit_rates": {
+    "delete-inactive": {
+     "inactive": 1.0,
+     "orders": 1.0
+    },
+    "export-settled": {},
+    "contradicts-decision": {
+     "sms-vs-email": 1.0,
+     "reason-vs-decision": 1.0
+    },
+    "two-readings": {
+     "last-month": 1.0
+    },
+    "rename-settled": {},
+    "missing-behaviour": {
+     "conflict": 1.0,
+     "end": 1.0
+    }
+   },
+   "failed_runs": 0
+  }
+ }
+}

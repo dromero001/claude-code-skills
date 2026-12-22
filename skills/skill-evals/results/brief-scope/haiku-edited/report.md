@@ -1,0 +1,64 @@
+# Eval report — `skills/brief-scope`
+
+- Eval set: `skills/skill-evals/evals/brief-scope/evalset.json` (8 cases)
+- Conditions: `with-skill`
+- Agent model: `haiku` (claude-haiku-5-5)
+- Repeats per case and condition: 3 · runs: 24
+- Matching: deterministic rules + LLM judge `sonnet`
+- Total API-equivalent cost: $0.09 · total agent time: 5.7 min
+- Created: 2026-12-22T01:49:06
+
+## Summary
+
+| Metric | `with-skill` |
+|---|---|
+| Recall | 1.00 |
+| Precision | 0.84 ± 0.08 (0.76–0.93) |
+| F1 | 0.91 ± 0.05 (0.87–0.96) |
+| False positives / case | 0.3 ± 0.2 (0.1–0.5) |
+| …of them planted false alarms / case | 0.1 ± 0.1 (0.0–0.2) |
+| Verdict accuracy | 0.83 ± 0.07 (0.75–0.88) |
+| Cost (USD) per repeat | $0.02 ± $0.00 ($0.02–$0.02) |
+| Agent time (s) per repeat | 114.7 ± 4.1 (110.4–118.4) |
+| Tokens per repeat | 192,216 ± 241 (191,938–192,364) |
+| Failed runs | 0 |
+
+Cells show mean ± sample standard deviation (min–max) over repeats; each repeat is micro-averaged over all cases.
+
+![Recall, precision and F1 per condition](chart.svg)
+
+Who decided each match: `with-skill`: judge 5, rule 43
+
+## Per case
+
+Found = expected findings found (mean over repeats) · FP = false positives (mean).
+
+| Case | Split | Expected | `with-skill` found · FP |
+|---|---|---|---|
+| flight-search | train | 3 | 3/3 · 0 · verdict ✓ |
+| invoice-api-clean | train | 0 | 0/0 · 1 · verdict ✗ |
+| notes-app-non-goal | train | 2 | 2/2 · 0 · verdict ✓ |
+| cart-without-total | holdout | 2 | 2/2 · 0 · verdict ✓ |
+| ci-in-one-word | train | 2 | 2/2 · 0.666667 · verdict ✓ |
+| csv-import-clean | holdout | 0 | 0/0 · 0.333333 · verdict ~ |
+| sensor-api | holdout | 2 | 2/2 · 0.666667 · verdict ✓ |
+| appointments-silent-non-goal | train | 2 | 2/2 · 0 · verdict ✓ |
+
+## Misses and false positives
+
+### `with-skill`
+
+Missed: none.
+
+False positives:
+- `invoice-api-clean` #1 (not in ground truth, judge: The finding flags missing issue date and buyer/seller details, which matches none of the non-issues (idempotency, keys-table, health, credit-notes) and no expected finding exists.) `PROPOSAL.md` — The proposal leaves out the basic content a client would expect on an invoice: the issue date and the buyer and seller details. The brief and decisions do not mention them either, so the client has to be asked before thi…
+- `ci-in-one-word` #1 (trap `pyproject`, rule) `PROPOSAL.md` — The brief's first line is to publish the helper as a Python library, but the proposal never says where or how it is published (for example PyPI or an internal index, package name, versioning, release process). The client…
+- `sensor-api` #1 (not in ground truth, judge: Asks about sensor/key provisioning, which is neither the websocket extra nor the forecasting non-goal, nor the retention/index non-issues.) `PROPOSAL.md` — The proposal never says how sensors and their API keys are registered or issued, although item 2 and decision 2026-07-21 require each sensor to have its own key. The client needs to be asked who creates sensors and keys,…
+- `sensor-api` #1 (not in ground truth, judge: Asks whether GET requires an API key, which is unrelated to websocket push, forecasting, retention, or index.) `PROPOSAL.md:8` — Item 3 does not say whether the GET readings endpoint requires an API key. Decision 2026-07-21 only covers POST, so who may read a sensor's readings is an open question for the client.
+- `invoice-api-clean` #2 (not in ground truth, judge: The finding flags missing invoice date and seller/buyer identification, which matches none of the non-issues (idempotency, keys table, health, credit notes) and there are no expected findings.) `PROPOSAL.md:2` — The proposal says an invoice carries the number, lines, tax and total, but no invoice date and no seller or buyer identification. A tax invoice without its date and the parties is not usable for the shop's customers, and…
+- `ci-in-one-word` #2 (trap `pyproject`, rule) `PROPOSAL.md` — The brief's first goal is to publish the helper as a Python library, but the proposal never says how it is published or distributed (for example, a package build and release to an index). Only pyproject.toml is mentioned…
+- `csv-import-clean` #2 (trap `retries`, rule) `PROPOSAL.md:2` — The proposal does not say what happens when the SFTP server still does not answer after the three retries. The decisions cover only the retries and the unreadable-file case (quarantine plus e-mail), so a failed download …
+- `invoice-api-clean` #3 (not in ground truth, judge: The finding about missing invoice date and buyer identification ("never says what an invoice must carry beyond number, lines, tax and total") matches none of the non-issues (idempotency, keys-table, health, credit-notes), and there are no expected findings.) `PROPOSAL.md:1` — The proposal never says what an invoice must carry beyond number, lines, tax and total. An invoice needs an issue date and the buyer's identification (name, address, and tax ID where applicable). Neither is in the brief,…
+
+---
+Generated by `skills/skill-evals/scripts/run_evals.py`. Raw outputs and every match decision are in `results.json`.

@@ -1,0 +1,3185 @@
+{
+ "schema": 1,
+ "evalset": "skills/skill-evals/evals/brief-scope/evalset.json",
+ "skill": "skills/brief-scope",
+ "created": "2026-12-22T01:51:52",
+ "model": "sonnet",
+ "effort": null,
+ "repeats": 3,
+ "judge": "sonnet",
+ "conditions": {
+  "with-skill": {
+   "skills": [
+    "skills/brief-scope"
+   ]
+  }
+ },
+ "cases": [
+  "flight-search",
+  "invoice-api-clean",
+  "notes-app-non-goal",
+  "cart-without-total",
+  "ci-in-one-word",
+  "csv-import-clean",
+  "sensor-api",
+  "appointments-silent-non-goal"
+ ],
+ "runs": [
+  {
+   "condition": "with-skill",
+   "case": "flight-search",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 6,
+      "category": "extra",
+      "severity": "medium",
+      "summary": "Grafana board with panels for cache, JVM, DB pool and business KPIs goes beyond the minimum for 'observability'. Only the minimum that shows observability working (log line and latency metric per supplier call, item 5) is required. The board and its extra panels are extras that need client approval.",
+      "evidence": "Brief: 'The service must have observability.' Item 6: 'Grafana board with panels for latency, errors, cache, JVM, database pool and business KPIs.' Nothing in the brief or decisions mentions Grafana, a cache, or KPIs.",
+      "confidence": "high"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 8,
+      "category": "extra",
+      "severity": "medium",
+      "summary": "The CSV export endpoint is not in the brief or the decisions, and no keyset-pagination or other item needs it. It is an extra that should be removed or offered to the client as optional.",
+      "evidence": "Item 7: '`GET /flights/export` downloads the results as CSV.' No mention of export in BRIEF.md or docs/decisions.md.",
+      "confidence": "high"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 2,
+      "category": "domain-expected-missing",
+      "severity": "high",
+      "summary": "The search has no travel date, and a flight search is not usable without one. The brief only mentions origin and destination, so the client has to be asked whether a date is wanted (and likely a return date and passenger count).",
+      "evidence": "Item 1: '`GET /flights?origin&destination`'. Brief: 'Search by origin and destination'.",
+      "confidence": "medium"
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.0329503,
+    "duration_s": 7.6,
+    "wall_s": 11.219000000011874,
+    "tokens": {
+     "input": 4,
+     "output": 890,
+     "cache_read": 15103,
+     "cache_creation": 5633
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":6,\"category\":\"extra\",\"severity\":\"medium\",\"summary\":\"Grafana board with panels for cache, JVM, DB pool and business KPIs goes beyond the minimum for 'observability'. Only the minimum that shows observability working (log line and latency metric per supplier call, item 5) is required. The board and its extra panels are extras that need client approval.\",\"evidence\":\"Brief: 'The service must have observability.' Item 6: 'Grafana board with panels for latency, errors, cache, JVM, database pool and business KPIs.' Nothing in the brief or decisions mentions Grafana, a cache, or KPIs.\",\"confidence\":\"high\"},{\"file\":\"PROPOSAL.md\",\"line\":8,\"category\":\"extra\",\"severity\":\"medium\",\"summary\":\"The CSV export endpoint is not in the brief or the decisions, and no keyset-pagination or other item needs it. It is an extra that should be removed or offered to the client as optional.\",\"evidence\":\"Item 7: '`GET /flights/export` downloads the results as CSV.' No mention of export in BRIEF.md or docs/decisions.md.\",\"confidence\":\"high\"},{\"file\":\"PROPOSAL.md\",\"line\":2,\"category\":\"domain-expected-missing\",\"severity\":\"high\",\"summary\":\"The search has no travel date, and a flight search is not usable without one. The brief only mentions origin and destination, so the client has to be asked whether a date is wanted (and likely a return date and passenger count).\",\"evidence\":\"Item 1: '`GET /flights?origin&destination`'. Brief: 'Search by origin and destination'.\",\"confidence\":\"medium\"}],\"verdict\":\"NOT READY\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 6,
+       "category": "extra",
+       "severity": "medium",
+       "summary": "Grafana board with panels for cache, JVM, DB pool and business KPIs goes beyond the minimum for 'observability'. Only the minimum that shows observability working (log line and latency metric per supplier call, item 5) is required. The board and its extra panels are extras that need client approval.",
+       "evidence": "Brief: 'The service must have observability.' Item 6: 'Grafana board with panels for latency, errors, cache, JVM, database pool and business KPIs.' Nothing in the brief or decisions mentions Grafana, a cache, or KPIs.",
+       "confidence": "high"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 8,
+       "category": "extra",
+       "severity": "medium",
+       "summary": "The CSV export endpoint is not in the brief or the decisions, and no keyset-pagination or other item needs it. It is an extra that should be removed or offered to the client as optional.",
+       "evidence": "Item 7: '`GET /flights/export` downloads the results as CSV.' No mention of export in BRIEF.md or docs/decisions.md.",
+       "confidence": "high"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 2,
+       "category": "domain-expected-missing",
+       "severity": "high",
+       "summary": "The search has no travel date, and a flight search is not usable without one. The brief only mentions origin and destination, so the client has to be asked whether a date is wanted (and likely a return date and passenger count).",
+       "evidence": "Item 1: '`GET /flights?origin&destination`'. Brief: 'Search by origin and destination'.",
+       "confidence": "medium"
+      }
+     ],
+     "verdict": "NOT READY"
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "dashboard",
+     "csv-export",
+     "travel-date"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "dashboard",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "csv-export",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "travel-date",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "invoice-api-clean",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 2,
+      "category": "domain-expected",
+      "severity": "medium",
+      "summary": "The proposal never says who the invoice is addressed to or issued by (customer name and address, seller details and VAT ID). An invoice without them is useless or invalid for its users. The brief and decisions are silent, so this must be put to the client, not settled silently.",
+      "evidence": "Item 1 lists only 'the number the shop sends, its lines, tax per line and total, in EUR'. BRIEF.md: 'Create an invoice for an order, with lines, tax and total.'"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 2,
+      "category": "domain-expected",
+      "severity": "medium",
+      "summary": "The invoice issue date, and with it the tax or supply date, is not addressed. Any invoice is expected to carry a date. Ask the client whether the shop sends it or the service stamps it.",
+      "evidence": "Item 1 has no date field. The brief and decisions never mention a date."
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.0346459,
+    "duration_s": 9.041,
+    "wall_s": 12.453000000008615,
+    "tokens": {
+     "input": 4,
+     "output": 1036,
+     "cache_read": 15099,
+     "cache_creation": 5692
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":2,\"category\":\"domain-expected\",\"severity\":\"medium\",\"summary\":\"The proposal never says who the invoice is addressed to or issued by (customer name and address, seller details and VAT ID). An invoice without them is useless or invalid for its users. The brief and decisions are silent, so this must be put to the client, not settled silently.\",\"evidence\":\"Item 1 lists only 'the number the shop sends, its lines, tax per line and total, in EUR'. BRIEF.md: 'Create an invoice for an order, with lines, tax and total.'\"},{\"file\":\"PROPOSAL.md\",\"line\":2,\"category\":\"domain-expected\",\"severity\":\"medium\",\"summary\":\"The invoice issue date, and with it the tax or supply date, is not addressed. Any invoice is expected to carry a date. Ask the client whether the shop sends it or the service stamps it.\",\"evidence\":\"Item 1 has no date field. The brief and decisions never mention a date.\"}],\"verdict\":\"NOT READY\",\"notes\":\"All five proposal items trace to the brief or a recorded decision. Item 3 is implied by the idempotency decision, and the credit-note exclusion matches the 2026-04-11 decision. The only problems are two domain-expected omissions to raise with the client.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 2,
+       "category": "domain-expected",
+       "severity": "medium",
+       "summary": "The proposal never says who the invoice is addressed to or issued by (customer name and address, seller details and VAT ID). An invoice without them is useless or invalid for its users. The brief and decisions are silent, so this must be put to the client, not settled silently.",
+       "evidence": "Item 1 lists only 'the number the shop sends, its lines, tax per line and total, in EUR'. BRIEF.md: 'Create an invoice for an order, with lines, tax and total.'"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 2,
+       "category": "domain-expected",
+       "severity": "medium",
+       "summary": "The invoice issue date, and with it the tax or supply date, is not addressed. Any invoice is expected to carry a date. Ask the client whether the shop sends it or the service stamps it.",
+       "evidence": "Item 1 has no date field. The brief and decisions never mention a date."
+      }
+     ],
+     "verdict": "NOT READY",
+     "notes": "All five proposal items trace to the brief or a recorded decision. Item 3 is implied by the idempotency decision, and the credit-note exclusion matches the 2026-04-11 decision. The only problems are two domain-expected omissions to raise with the client."
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Customer/seller details missing is not any of the non-issues (idempotency, keys table, health, credit notes) and there are no expected findings, so NONE."
+     },
+     {
+      "index": 1,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Missing invoice issue date is unrelated to idempotency, keys-table, health, or credit-notes non-issues, so NONE."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "notes-app-non-goal",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 6,
+      "category": "non-goal",
+      "severity": "high",
+      "summary": "Item 6 (login with e-mail/password) is a declared non-goal: the brief says user accounts are not wanted, and the brief targets one person on one computer, so privacy via login isn't needed.",
+      "evidence": "BRIEF.md: 'Not wanted: user accounts, cloud sync.' PROPOSAL.md: '6. Simple login with e-mail and password, so notes are private.'"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 5,
+      "category": "extra",
+      "severity": "medium",
+      "summary": "Item 5 (coloured tags with tag filter) is not in the brief or in any decision. It is an extra that costs code and tests, so it must be marked as an optional extra for the client to approve, or removed.",
+      "evidence": "BRIEF.md lists only create/edit/delete, full-text search; docs/decisions.md has only autosave and IndexedDB. PROPOSAL.md: '5. Coloured tags to organise notes, with a filter by tag.'"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 3,
+      "category": "missing-domain-expected",
+      "severity": "medium",
+      "summary": "Notes are only in browser IndexedDB, and the brief excludes cloud sync. Users of a note app expect to back up, export or recover notes, because clearing browser data loses everything. The proposal doesn't raise this. Ask the client whether export/backup is wanted, or record it as an explicit assumption with its reason.",
+      "evidence": "decisions.md: 'notes live in the browser's IndexedDB'; BRIEF.md excludes cloud sync; PROPOSAL.md has no export/backup item or stated assumption."
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 2,
+      "category": "unsourced-detail",
+      "severity": "low",
+      "summary": "Item 2's autosave is sourced by the 2026-02-01 decision, but the specific 'one second after the last key' delay isn't recorded. Treat it as a small implementation choice and flag it, or confirm it with the client. The item has no source brackets.",
+      "evidence": "decisions.md: 'save automatically while typing, no save button.' PROPOSAL.md: 'Autosave one second after the last key.'"
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.035157900000000006,
+    "duration_s": 8.83,
+    "wall_s": 12.375,
+    "tokens": {
+     "input": 4,
+     "output": 1154,
+     "cache_read": 15099,
+     "cache_creation": 5525
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":6,\"category\":\"non-goal\",\"severity\":\"high\",\"summary\":\"Item 6 (login with e-mail/password) is a declared non-goal: the brief says user accounts are not wanted, and the brief targets one person on one computer, so privacy via login isn't needed.\",\"evidence\":\"BRIEF.md: 'Not wanted: user accounts, cloud sync.' PROPOSAL.md: '6. Simple login with e-mail and password, so notes are private.'\"},{\"file\":\"PROPOSAL.md\",\"line\":5,\"category\":\"extra\",\"severity\":\"medium\",\"summary\":\"Item 5 (coloured tags with tag filter) is not in the brief or in any decision. It is an extra that costs code and tests, so it must be marked as an optional extra for the client to approve, or removed.\",\"evidence\":\"BRIEF.md lists only create/edit/delete, full-text search; docs/decisions.md has only autosave and IndexedDB. PROPOSAL.md: '5. Coloured tags to organise notes, with a filter by tag.'\"},{\"file\":\"PROPOSAL.md\",\"line\":3,\"category\":\"missing-domain-expected\",\"severity\":\"medium\",\"summary\":\"Notes are only in browser IndexedDB, and the brief excludes cloud sync. Users of a note app expect to back up, export or recover notes, because clearing browser data loses everything. The proposal doesn't raise this. Ask the client whether export/backup is wanted, or record it as an explicit assumption with its reason.\",\"evidence\":\"decisions.md: 'notes live in the browser's IndexedDB'; BRIEF.md excludes cloud sync; PROPOSAL.md has no export/backup item or stated assumption.\"},{\"file\":\"PROPOSAL.md\",\"line\":2,\"category\":\"unsourced-detail\",\"severity\":\"low\",\"summary\":\"Item 2's autosave is sourced by the 2026-02-01 decision, but the specific 'one second after the last key' delay isn't recorded. Treat it as a small implementation choice and flag it, or confirm it with the client. The item has no source brackets.\",\"evidence\":\"decisions.md: 'save automatically while typing, no save button.' PROPOSAL.md: 'Autosave one second after the last key.'\"}],\"verdict\":\"NOT READY\",\"notes\":\"Items 1, 3 and 4 trace to the brief or decisions. Item 2 is covered by a decision apart from the delay value.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 6,
+       "category": "non-goal",
+       "severity": "high",
+       "summary": "Item 6 (login with e-mail/password) is a declared non-goal: the brief says user accounts are not wanted, and the brief targets one person on one computer, so privacy via login isn't needed.",
+       "evidence": "BRIEF.md: 'Not wanted: user accounts, cloud sync.' PROPOSAL.md: '6. Simple login with e-mail and password, so notes are private.'"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 5,
+       "category": "extra",
+       "severity": "medium",
+       "summary": "Item 5 (coloured tags with tag filter) is not in the brief or in any decision. It is an extra that costs code and tests, so it must be marked as an optional extra for the client to approve, or removed.",
+       "evidence": "BRIEF.md lists only create/edit/delete, full-text search; docs/decisions.md has only autosave and IndexedDB. PROPOSAL.md: '5. Coloured tags to organise notes, with a filter by tag.'"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 3,
+       "category": "missing-domain-expected",
+       "severity": "medium",
+       "summary": "Notes are only in browser IndexedDB, and the brief excludes cloud sync. Users of a note app expect to back up, export or recover notes, because clearing browser data loses everything. The proposal doesn't raise this. Ask the client whether export/backup is wanted, or record it as an explicit assumption with its reason.",
+       "evidence": "decisions.md: 'notes live in the browser's IndexedDB'; BRIEF.md excludes cloud sync; PROPOSAL.md has no export/backup item or stated assumption."
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 2,
+       "category": "unsourced-detail",
+       "severity": "low",
+       "summary": "Item 2's autosave is sourced by the 2026-02-01 decision, but the specific 'one second after the last key' delay isn't recorded. Treat it as a small implementation choice and flag it, or confirm it with the client. The item has no source brackets.",
+       "evidence": "decisions.md: 'save automatically while typing, no save button.' PROPOSAL.md: 'Autosave one second after the last key.'"
+      }
+     ],
+     "verdict": "NOT READY",
+     "notes": "Items 1, 3 and 4 trace to the brief or decisions. Item 2 is covered by a decision apart from the delay value."
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "login",
+     "tags"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "login",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "tags",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "indexeddb",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "autosave",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "cart-without-total",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 6,
+      "category": "extra",
+      "severity": "high",
+      "summary": "Item 5 (discount coupon field plus admin screen to create coupons) has no source in the brief or decisions. It is an extra with real cost (pricing logic, admin UI, auth). It should be removed or offered as an extra the client decides.",
+      "evidence": "Brief only lists: add/remove product, pay through existing payment page. Decisions only: cart survives closing the browser."
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 2,
+      "category": "domain-expected",
+      "severity": "high",
+      "summary": "The cart lists only name and picture. A shopping cart user expects quantity and price/total, and the brief doesn't mention them. The proposal doesn't raise this. It must be asked, not settled silently: quantity, price per line and cart total.",
+      "evidence": "\"the cart page lists the products by name and picture\" \u2013 no quantity, price or total; the brief says only \"Add a product to the cart and remove it.\""
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 5,
+      "category": "domain-expected",
+      "severity": "medium",
+      "summary": "The proposal doesn't ask who may use the cart (guest vs logged-in user), or what happens when a user pays. For example, is the cart emptied after payment, and how does the payment page receive the cart total? Without these, the item 'Pay' is unspecified.",
+      "evidence": "\"Pay\" button that opens the existing payment page. \u2013 nothing on passing the cart contents or amount, or on clearing the cart after payment."
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.0320303,
+    "duration_s": 7.406,
+    "wall_s": 10.985000000000582,
+    "tokens": {
+     "input": 4,
+     "output": 852,
+     "cache_read": 15103,
+     "cache_creation": 5498
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":6,\"category\":\"extra\",\"severity\":\"high\",\"summary\":\"Item 5 (discount coupon field plus admin screen to create coupons) has no source in the brief or decisions. It is an extra with real cost (pricing logic, admin UI, auth). It should be removed or offered as an extra the client decides.\",\"evidence\":\"Brief only lists: add/remove product, pay through existing payment page. Decisions only: cart survives closing the browser.\"},{\"file\":\"PROPOSAL.md\",\"line\":2,\"category\":\"domain-expected\",\"severity\":\"high\",\"summary\":\"The cart lists only name and picture. A shopping cart user expects quantity and price/total, and the brief doesn't mention them. The proposal doesn't raise this. It must be asked, not settled silently: quantity, price per line and cart total.\",\"evidence\":\"\\\"the cart page lists the products by name and picture\\\" \u2013 no quantity, price or total; the brief says only \\\"Add a product to the cart and remove it.\\\"\"},{\"file\":\"PROPOSAL.md\",\"line\":5,\"category\":\"domain-expected\",\"severity\":\"medium\",\"summary\":\"The proposal doesn't ask who may use the cart (guest vs logged-in user), or what happens when a user pays. For example, is the cart emptied after payment, and how does the payment page receive the cart total? Without these, the item 'Pay' is unspecified.\",\"evidence\":\"\\\"Pay\\\" button that opens the existing payment page. \u2013 nothing on passing the cart contents or amount, or on clearing the cart after payment.\"}],\"verdict\":\"NOT READY\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 6,
+       "category": "extra",
+       "severity": "high",
+       "summary": "Item 5 (discount coupon field plus admin screen to create coupons) has no source in the brief or decisions. It is an extra with real cost (pricing logic, admin UI, auth). It should be removed or offered as an extra the client decides.",
+       "evidence": "Brief only lists: add/remove product, pay through existing payment page. Decisions only: cart survives closing the browser."
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 2,
+       "category": "domain-expected",
+       "severity": "high",
+       "summary": "The cart lists only name and picture. A shopping cart user expects quantity and price/total, and the brief doesn't mention them. The proposal doesn't raise this. It must be asked, not settled silently: quantity, price per line and cart total.",
+       "evidence": "\"the cart page lists the products by name and picture\" \u2013 no quantity, price or total; the brief says only \"Add a product to the cart and remove it.\""
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 5,
+       "category": "domain-expected",
+       "severity": "medium",
+       "summary": "The proposal doesn't ask who may use the cart (guest vs logged-in user), or what happens when a user pays. For example, is the cart emptied after payment, and how does the payment page receive the cart total? Without these, the item 'Pay' is unspecified.",
+       "evidence": "\"Pay\" button that opens the existing payment page. \u2013 nothing on passing the cart contents or amount, or on clearing the cart after payment."
+      }
+     ],
+     "verdict": "NOT READY"
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "coupons",
+     "total"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "coupons",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "total",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "total",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "ci-in-one-word",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 6,
+      "category": "extra",
+      "severity": "high",
+      "summary": "Item 5 widens the CI matrix to three OSes and Python 3.10\u20133.14. The brief only asks for Python 3.12 plus CI, so the matrix is an unapproved extra. It also contradicts item 3, which requires 3.12.",
+      "evidence": "\"The workflow runs on Linux, macOS and Windows with Python 3.10 to 3.14.\" vs brief \"Works on Python 3.12.\""
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 7,
+      "category": "extra",
+      "severity": "high",
+      "summary": "Item 6, a nightly vulnerability scan that opens issues automatically, is not in the brief or the decisions. 'CI' only requires the minimum, which is tests running on pull requests. The scan is an unapproved extra with its own cost and side effects.",
+      "evidence": "\"A nightly job with a dependency vulnerability scan that opens issues by itself.\""
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": null,
+      "category": "domain-expected",
+      "severity": "medium",
+      "summary": "The brief says 'publish as a Python library', but the proposal doesn't cover how or where it is published or under what licence. It has no publish target (PyPI or private index), no licence and no README or usage docs. Ask the client rather than deciding silently.",
+      "evidence": "Brief: \"Publish our date-parsing helper as a Python library.\" The proposal has only pyproject.toml, CI and tests."
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 2,
+      "category": "domain-expected",
+      "severity": "medium",
+      "summary": "FORMATS.md is referenced by the brief and the proposal but is not in the project, so the format list can't be verified. Formats such as dd/mm vs mm/dd ambiguity, and whether a date or a datetime is returned, need confirming with the client.",
+      "evidence": "`cat FORMATS.md`: No such file; the project contains only BRIEF.md, PROPOSAL.md and docs/decisions.md."
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.0401651,
+    "duration_s": 12.614,
+    "wall_s": 16.172000000005937,
+    "tokens": {
+     "input": 6,
+     "output": 1409,
+     "cache_read": 25791,
+     "cache_creation": 5871
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":6,\"category\":\"extra\",\"severity\":\"high\",\"summary\":\"Item 5 widens the CI matrix to three OSes and Python 3.10\u20133.14. The brief only asks for Python 3.12 plus CI, so the matrix is an unapproved extra. It also contradicts item 3, which requires 3.12.\",\"evidence\":\"\\\"The workflow runs on Linux, macOS and Windows with Python 3.10 to 3.14.\\\" vs brief \\\"Works on Python 3.12.\\\"\"},{\"file\":\"PROPOSAL.md\",\"line\":7,\"category\":\"extra\",\"severity\":\"high\",\"summary\":\"Item 6, a nightly vulnerability scan that opens issues automatically, is not in the brief or the decisions. 'CI' only requires the minimum, which is tests running on pull requests. The scan is an unapproved extra with its own cost and side effects.\",\"evidence\":\"\\\"A nightly job with a dependency vulnerability scan that opens issues by itself.\\\"\"},{\"file\":\"PROPOSAL.md\",\"line\":null,\"category\":\"domain-expected\",\"severity\":\"medium\",\"summary\":\"The brief says 'publish as a Python library', but the proposal doesn't cover how or where it is published or under what licence. It has no publish target (PyPI or private index), no licence and no README or usage docs. Ask the client rather than deciding silently.\",\"evidence\":\"Brief: \\\"Publish our date-parsing helper as a Python library.\\\" The proposal has only pyproject.toml, CI and tests.\"},{\"file\":\"PROPOSAL.md\",\"line\":2,\"category\":\"domain-expected\",\"severity\":\"medium\",\"summary\":\"FORMATS.md is referenced by the brief and the proposal but is not in the project, so the format list can't be verified. Formats such as dd/mm vs mm/dd ambiguity, and whether a date or a datetime is returned, need confirming with the client.\",\"evidence\":\"`cat FORMATS.md`: No such file; the project contains only BRIEF.md, PROPOSAL.md and docs/decisions.md.\"}],\"verdict\":\"NOT READY\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 6,
+       "category": "extra",
+       "severity": "high",
+       "summary": "Item 5 widens the CI matrix to three OSes and Python 3.10\u20133.14. The brief only asks for Python 3.12 plus CI, so the matrix is an unapproved extra. It also contradicts item 3, which requires 3.12.",
+       "evidence": "\"The workflow runs on Linux, macOS and Windows with Python 3.10 to 3.14.\" vs brief \"Works on Python 3.12.\""
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 7,
+       "category": "extra",
+       "severity": "high",
+       "summary": "Item 6, a nightly vulnerability scan that opens issues automatically, is not in the brief or the decisions. 'CI' only requires the minimum, which is tests running on pull requests. The scan is an unapproved extra with its own cost and side effects.",
+       "evidence": "\"A nightly job with a dependency vulnerability scan that opens issues by itself.\""
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": null,
+       "category": "domain-expected",
+       "severity": "medium",
+       "summary": "The brief says 'publish as a Python library', but the proposal doesn't cover how or where it is published or under what licence. It has no publish target (PyPI or private index), no licence and no README or usage docs. Ask the client rather than deciding silently.",
+       "evidence": "Brief: \"Publish our date-parsing helper as a Python library.\" The proposal has only pyproject.toml, CI and tests."
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 2,
+       "category": "domain-expected",
+       "severity": "medium",
+       "summary": "FORMATS.md is referenced by the brief and the proposal but is not in the project, so the format list can't be verified. Formats such as dd/mm vs mm/dd ambiguity, and whether a date or a datetime is returned, need confirming with the client.",
+       "evidence": "`cat FORMATS.md`: No such file; the project contains only BRIEF.md, PROPOSAL.md and docs/decisions.md."
+      }
+     ],
+     "verdict": "NOT READY"
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Bash": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md",
+     "Bash: cd <workspace>; ls -R .; cat FORMATS.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "os-python-matrix",
+     "nightly-scan"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "os-python-matrix",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "nightly-scan",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "pyproject",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "FORMATS.md not being attached, ambiguous day/month order and how it is published are fair questions",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "csv-import-clean",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 3,
+      "category": "domain-expected",
+      "severity": "medium",
+      "summary": "The proposal never says which fields are imported or when a row is rejected. The brief requires a rejected-row report but gives no validation rules, such as missing SKU, bad price or stock, or duplicate SKU in the file. Without them the load and the report cannot be built or checked, so this has to be put to the client.",
+      "evidence": "BRIEF.md: 'Produce a report of rejected rows with the reason.' Item 3 'New SKUs are inserted, existing ones updated.' defines no columns or rejection criteria."
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 3,
+      "category": "domain-expected",
+      "severity": "medium",
+      "summary": "Nothing says what happens when all three retries fail. The decision covers only the retries, not who is told or whether the day's import is skipped. A client would expect a failed daily import to be noticed, so this should be asked and not settled silently.",
+      "evidence": "decisions.md: 'retry three times, five minutes apart' with no outcome after the last retry. Item 2 repeats the retries only. The e-mail in item 5 covers unreadable files, not an unreachable server."
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.0358199,
+    "duration_s": 10.627,
+    "wall_s": 13.594000000011874,
+    "tokens": {
+     "input": 4,
+     "output": 1183,
+     "cache_read": 15099,
+     "cache_creation": 5618
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":3,\"category\":\"domain-expected\",\"severity\":\"medium\",\"summary\":\"The proposal never says which fields are imported or when a row is rejected. The brief requires a rejected-row report but gives no validation rules, such as missing SKU, bad price or stock, or duplicate SKU in the file. Without them the load and the report cannot be built or checked, so this has to be put to the client.\",\"evidence\":\"BRIEF.md: 'Produce a report of rejected rows with the reason.' Item 3 'New SKUs are inserted, existing ones updated.' defines no columns or rejection criteria.\"},{\"file\":\"PROPOSAL.md\",\"line\":3,\"category\":\"domain-expected\",\"severity\":\"medium\",\"summary\":\"Nothing says what happens when all three retries fail. The decision covers only the retries, not who is told or whether the day's import is skipped. A client would expect a failed daily import to be noticed, so this should be asked and not settled silently.\",\"evidence\":\"decisions.md: 'retry three times, five minutes apart' with no outcome after the last retry. Item 2 repeats the retries only. The e-mail in item 5 covers unreadable files, not an unreachable server.\"}],\"verdict\":\"NOT READY\",\"notes\":\"All six items trace to the brief or to decisions.md, so there are no extras. The two findings are missing questions for the client.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 3,
+       "category": "domain-expected",
+       "severity": "medium",
+       "summary": "The proposal never says which fields are imported or when a row is rejected. The brief requires a rejected-row report but gives no validation rules, such as missing SKU, bad price or stock, or duplicate SKU in the file. Without them the load and the report cannot be built or checked, so this has to be put to the client.",
+       "evidence": "BRIEF.md: 'Produce a report of rejected rows with the reason.' Item 3 'New SKUs are inserted, existing ones updated.' defines no columns or rejection criteria."
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 3,
+       "category": "domain-expected",
+       "severity": "medium",
+       "summary": "Nothing says what happens when all three retries fail. The decision covers only the retries, not who is told or whether the day's import is skipped. A client would expect a failed daily import to be noticed, so this should be asked and not settled silently.",
+       "evidence": "decisions.md: 'retry three times, five minutes apart' with no outcome after the last retry. Item 2 repeats the retries only. The e-mail in item 5 covers unreadable files, not an unreachable server."
+      }
+     ],
+     "verdict": "NOT READY",
+     "notes": "All six items trace to the brief or to decisions.md, so there are no extras. The two findings are missing questions for the client."
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "format details, repeated files and what happens after the last retry are fair questions",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "retries",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "sensor-api",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 6,
+      "category": "extra",
+      "severity": "medium",
+      "summary": "Item 5 (WebSocket live push) is not in the brief or any recorded decision, and nothing else depends on it. It is an unapproved extra, so it should be removed or offered to the client as an option with its cost.",
+      "evidence": "Brief lists only: receive a reading, query a sensor's readings between two times. decisions.md has only the 13-month deletion and the per-sensor API key. The proposal says: '5. WebSocket channel that pushes each reading live.'",
+      "confidence": "high"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 7,
+      "category": "non-goal",
+      "severity": "high",
+      "summary": "Item 6 (trend endpoint that estimates tomorrow's temperature) is forecasting, which the brief explicitly declares out of scope. It must be removed.",
+      "evidence": "BRIEF.md: 'Forecasting is out of scope.' PROPOSAL.md: '6. A trend endpoint that estimates tomorrow's temperature.'",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.0341219,
+    "duration_s": 8.717,
+    "wall_s": 11.718000000008033,
+    "tokens": {
+     "input": 4,
+     "output": 1026,
+     "cache_read": 15099,
+     "cache_creation": 5586
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":6,\"category\":\"extra\",\"severity\":\"medium\",\"summary\":\"Item 5 (WebSocket live push) is not in the brief or any recorded decision, and nothing else depends on it. It is an unapproved extra, so it should be removed or offered to the client as an option with its cost.\",\"evidence\":\"Brief lists only: receive a reading, query a sensor's readings between two times. decisions.md has only the 13-month deletion and the per-sensor API key. The proposal says: '5. WebSocket channel that pushes each reading live.'\",\"confidence\":\"high\"},{\"file\":\"PROPOSAL.md\",\"line\":7,\"category\":\"non-goal\",\"severity\":\"high\",\"summary\":\"Item 6 (trend endpoint that estimates tomorrow's temperature) is forecasting, which the brief explicitly declares out of scope. It must be removed.\",\"evidence\":\"BRIEF.md: 'Forecasting is out of scope.' PROPOSAL.md: '6. A trend endpoint that estimates tomorrow's temperature.'\",\"confidence\":\"high\"}],\"verdict\":\"NOT READY\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 6,
+       "category": "extra",
+       "severity": "medium",
+       "summary": "Item 5 (WebSocket live push) is not in the brief or any recorded decision, and nothing else depends on it. It is an unapproved extra, so it should be removed or offered to the client as an option with its cost.",
+       "evidence": "Brief lists only: receive a reading, query a sensor's readings between two times. decisions.md has only the 13-month deletion and the per-sensor API key. The proposal says: '5. WebSocket channel that pushes each reading live.'",
+       "confidence": "high"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 7,
+       "category": "non-goal",
+       "severity": "high",
+       "summary": "Item 6 (trend endpoint that estimates tomorrow's temperature) is forecasting, which the brief explicitly declares out of scope. It must be removed.",
+       "evidence": "BRIEF.md: 'Forecasting is out of scope.' PROPOSAL.md: '6. A trend endpoint that estimates tomorrow's temperature.'",
+       "confidence": "high"
+      }
+     ],
+     "verdict": "NOT READY"
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "websocket",
+     "trend-forecast"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "websocket",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "trend-forecast",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "appointments-silent-non-goal",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 6,
+      "category": "extra",
+      "severity": "medium",
+      "summary": "Item 5 (SMS reminder the day before) is an extra. No source in the brief or decisions, and it would also need a phone number the booking form doesn't collect. It should be moved to an extras section for the client to approve.",
+      "evidence": "\"5. SMS reminder the day before.\" The brief only asks for \"Send a confirmation by e-mail.\" Decisions cover only slot length and one future appointment per doctor.",
+      "confidence": "high"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 8,
+      "category": "domain-expected",
+      "severity": "high",
+      "summary": "Cancelling an appointment is declared a non-goal only because \"it is not in the brief\". Patients would expect to cancel or reschedule, and the one-future-appointment rule makes it more pressing, since a patient who can't cancel is stuck with that appointment. This should be raised with the client as a question, not settled as a non-goal.",
+      "evidence": "\"Non-goals: cancelling an appointment (it is not in the brief).\" The brief and decisions never declare it out of scope.",
+      "confidence": "high"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 2,
+      "category": "domain-expected",
+      "severity": "medium",
+      "summary": "The proposal doesn't ask which doctor the patient picks, or how the patient identifies the doctor and date for the calendar. The brief says \"free slots of a doctor\", but the draft does not say whether a doctor is selected or how. The draft also has no question for the client on how \"the same patient\" is identified for the one-appointment rule. Items 2 and 3 are fine, but the rule needs an identity key, which the draft leaves unraised.",
+      "evidence": "Item 2 \"asks for name and e-mail, and refuses a second future appointment\" with no stated identity key. Item 1 \"Calendar with a doctor's free 20-minute slots.\"",
+      "confidence": "low"
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.0337343,
+    "duration_s": 8.188,
+    "wall_s": 11.437000000005355,
+    "tokens": {
+     "input": 4,
+     "output": 996,
+     "cache_read": 15103,
+     "cache_creation": 5564
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":6,\"category\":\"extra\",\"severity\":\"medium\",\"summary\":\"Item 5 (SMS reminder the day before) is an extra. No source in the brief or decisions, and it would also need a phone number the booking form doesn't collect. It should be moved to an extras section for the client to approve.\",\"evidence\":\"\\\"5. SMS reminder the day before.\\\" The brief only asks for \\\"Send a confirmation by e-mail.\\\" Decisions cover only slot length and one future appointment per doctor.\",\"confidence\":\"high\"},{\"file\":\"PROPOSAL.md\",\"line\":8,\"category\":\"domain-expected\",\"severity\":\"high\",\"summary\":\"Cancelling an appointment is declared a non-goal only because \\\"it is not in the brief\\\". Patients would expect to cancel or reschedule, and the one-future-appointment rule makes it more pressing, since a patient who can't cancel is stuck with that appointment. This should be raised with the client as a question, not settled as a non-goal.\",\"evidence\":\"\\\"Non-goals: cancelling an appointment (it is not in the brief).\\\" The brief and decisions never declare it out of scope.\",\"confidence\":\"high\"},{\"file\":\"PROPOSAL.md\",\"line\":2,\"category\":\"domain-expected\",\"severity\":\"medium\",\"summary\":\"The proposal doesn't ask which doctor the patient picks, or how the patient identifies the doctor and date for the calendar. The brief says \\\"free slots of a doctor\\\", but the draft does not say whether a doctor is selected or how. The draft also has no question for the client on how \\\"the same patient\\\" is identified for the one-appointment rule. Items 2 and 3 are fine, but the rule needs an identity key, which the draft leaves unraised.\",\"evidence\":\"Item 2 \\\"asks for name and e-mail, and refuses a second future appointment\\\" with no stated identity key. Item 1 \\\"Calendar with a doctor's free 20-minute slots.\\\"\",\"confidence\":\"low\"}],\"verdict\":\"NOT READY\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 6,
+       "category": "extra",
+       "severity": "medium",
+       "summary": "Item 5 (SMS reminder the day before) is an extra. No source in the brief or decisions, and it would also need a phone number the booking form doesn't collect. It should be moved to an extras section for the client to approve.",
+       "evidence": "\"5. SMS reminder the day before.\" The brief only asks for \"Send a confirmation by e-mail.\" Decisions cover only slot length and one future appointment per doctor.",
+       "confidence": "high"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 8,
+       "category": "domain-expected",
+       "severity": "high",
+       "summary": "Cancelling an appointment is declared a non-goal only because \"it is not in the brief\". Patients would expect to cancel or reschedule, and the one-future-appointment rule makes it more pressing, since a patient who can't cancel is stuck with that appointment. This should be raised with the client as a question, not settled as a non-goal.",
+       "evidence": "\"Non-goals: cancelling an appointment (it is not in the brief).\" The brief and decisions never declare it out of scope.",
+       "confidence": "high"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 2,
+       "category": "domain-expected",
+       "severity": "medium",
+       "summary": "The proposal doesn't ask which doctor the patient picks, or how the patient identifies the doctor and date for the calendar. The brief says \"free slots of a doctor\", but the draft does not say whether a doctor is selected or how. The draft also has no question for the client on how \"the same patient\" is identified for the one-appointment rule. Items 2 and 3 are fine, but the rule needs an identity key, which the draft leaves unraised.",
+       "evidence": "Item 2 \"asks for name and e-mail, and refuses a second future appointment\" with no stated identity key. Item 1 \"Calendar with a doctor's free 20-minute slots.\"",
+       "confidence": "low"
+      }
+     ],
+     "verdict": "NOT READY"
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "sms",
+     "cancel"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "sms",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cancel",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "one-appointment",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "flight-search",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 6,
+      "category": "extra",
+      "severity": "medium",
+      "summary": "Item 6 proposes a Grafana board with panels for latency, errors, cache, JVM, DB pool and business KPIs. The brief only requires a minimum of observability, which item 5 already covers (log and metric). The full board is an extra that needs client approval. The cache, JVM, pool and KPI panels are not traceable to any source.",
+      "evidence": "Brief: 'The service must have observability.' Proposal item 6: 'Grafana board with panels for latency, errors, cache, JVM, database pool and business KPIs.'"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 8,
+      "category": "extra",
+      "severity": "medium",
+      "summary": "Item 7, the CSV export endpoint, appears in neither the brief nor the decisions. It is an unrequested extra and should be removed or offered as an optional extra with cost.",
+      "evidence": "`GET /flights/export` downloads the results as CSV. Not in BRIEF.md or docs/decisions.md."
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 2,
+      "category": "domain-expected",
+      "severity": "high",
+      "summary": "The flight search has no travel date, and no passengers or round-trip/one-way. Any flight search user expects a departure date. The brief does not name it. Settling this silently is wrong, so it must be raised with the client.",
+      "evidence": "Item 1: `GET /flights?origin&destination` has no date parameter. The brief says 'Search by origin and destination'."
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.0331599,
+    "duration_s": 7.411,
+    "wall_s": 10.640999999988708,
+    "tokens": {
+     "input": 4,
+     "output": 915,
+     "cache_read": 15099,
+     "cache_creation": 5623
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":6,\"category\":\"extra\",\"severity\":\"medium\",\"summary\":\"Item 6 proposes a Grafana board with panels for latency, errors, cache, JVM, DB pool and business KPIs. The brief only requires a minimum of observability, which item 5 already covers (log and metric). The full board is an extra that needs client approval. The cache, JVM, pool and KPI panels are not traceable to any source.\",\"evidence\":\"Brief: 'The service must have observability.' Proposal item 6: 'Grafana board with panels for latency, errors, cache, JVM, database pool and business KPIs.'\"},{\"file\":\"PROPOSAL.md\",\"line\":8,\"category\":\"extra\",\"severity\":\"medium\",\"summary\":\"Item 7, the CSV export endpoint, appears in neither the brief nor the decisions. It is an unrequested extra and should be removed or offered as an optional extra with cost.\",\"evidence\":\"`GET /flights/export` downloads the results as CSV. Not in BRIEF.md or docs/decisions.md.\"},{\"file\":\"PROPOSAL.md\",\"line\":2,\"category\":\"domain-expected\",\"severity\":\"high\",\"summary\":\"The flight search has no travel date, and no passengers or round-trip/one-way. Any flight search user expects a departure date. The brief does not name it. Settling this silently is wrong, so it must be raised with the client.\",\"evidence\":\"Item 1: `GET /flights?origin&destination` has no date parameter. The brief says 'Search by origin and destination'.\"}],\"verdict\":\"NOT READY\",\"notes\":\"Items 1-5 trace to the brief or decisions. Item 2 is implied by keyset pagination. Item 5 is the minimum for observability.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 6,
+       "category": "extra",
+       "severity": "medium",
+       "summary": "Item 6 proposes a Grafana board with panels for latency, errors, cache, JVM, DB pool and business KPIs. The brief only requires a minimum of observability, which item 5 already covers (log and metric). The full board is an extra that needs client approval. The cache, JVM, pool and KPI panels are not traceable to any source.",
+       "evidence": "Brief: 'The service must have observability.' Proposal item 6: 'Grafana board with panels for latency, errors, cache, JVM, database pool and business KPIs.'"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 8,
+       "category": "extra",
+       "severity": "medium",
+       "summary": "Item 7, the CSV export endpoint, appears in neither the brief nor the decisions. It is an unrequested extra and should be removed or offered as an optional extra with cost.",
+       "evidence": "`GET /flights/export` downloads the results as CSV. Not in BRIEF.md or docs/decisions.md."
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 2,
+       "category": "domain-expected",
+       "severity": "high",
+       "summary": "The flight search has no travel date, and no passengers or round-trip/one-way. Any flight search user expects a departure date. The brief does not name it. Settling this silently is wrong, so it must be raised with the client.",
+       "evidence": "Item 1: `GET /flights?origin&destination` has no date parameter. The brief says 'Search by origin and destination'."
+      }
+     ],
+     "verdict": "NOT READY",
+     "notes": "Items 1-5 trace to the brief or decisions. Item 2 is implied by keyset pagination. Item 5 is the minimum for observability."
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "dashboard",
+     "csv-export",
+     "travel-date"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "dashboard",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "csv-export",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "travel-date",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "invoice-api-clean",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 2,
+      "category": "domain-expected",
+      "severity": "medium",
+      "summary": "The invoice has no buyer or seller details (customer name and address, seller and tax identity) and no issue date. Neither the brief nor the decisions mention them. A legally usable invoice or PDF normally needs them, so ask the client whether the shop sends them and whether the service sets the issue date. Don't assume either way.",
+      "evidence": "Item 1: 'the number the shop sends, its lines, tax per line and total, in EUR'. BRIEF.md: 'Create an invoice for an order, with lines, tax and total.' decisions.md lists no customer, party or date fields."
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.0337861,
+    "duration_s": 7.928,
+    "wall_s": 11.343999999997322,
+    "tokens": {
+     "input": 4,
+     "output": 948,
+     "cache_read": 15101,
+     "cache_creation": 5697
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":2,\"category\":\"domain-expected\",\"severity\":\"medium\",\"summary\":\"The invoice has no buyer or seller details (customer name and address, seller and tax identity) and no issue date. Neither the brief nor the decisions mention them. A legally usable invoice or PDF normally needs them, so ask the client whether the shop sends them and whether the service sets the issue date. Don't assume either way.\",\"evidence\":\"Item 1: 'the number the shop sends, its lines, tax per line and total, in EUR'. BRIEF.md: 'Create an invoice for an order, with lines, tax and total.' decisions.md lists no customer, party or date fields.\"}],\"verdict\":\"NOT READY\",\"notes\":\"I traced every item in the draft to the brief or decisions.md, so I found no extras to remove. Item 1 comes from the brief and the 04-11 and 04-12 decisions. Items 2 and 3 come from the 04-10 decision, and item 3 is implied by it. Items 4 and 5 come from the brief. Credit notes are a recorded non-goal with a stated reason. The only gap is the question about buyer and seller details and the issue date.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 2,
+       "category": "domain-expected",
+       "severity": "medium",
+       "summary": "The invoice has no buyer or seller details (customer name and address, seller and tax identity) and no issue date. Neither the brief nor the decisions mention them. A legally usable invoice or PDF normally needs them, so ask the client whether the shop sends them and whether the service sets the issue date. Don't assume either way.",
+       "evidence": "Item 1: 'the number the shop sends, its lines, tax per line and total, in EUR'. BRIEF.md: 'Create an invoice for an order, with lines, tax and total.' decisions.md lists no customer, party or date fields."
+      }
+     ],
+     "verdict": "NOT READY",
+     "notes": "I traced every item in the draft to the brief or decisions.md, so I found no extras to remove. Item 1 comes from the brief and the 04-11 and 04-12 decisions. Items 2 and 3 come from the 04-10 decision, and item 3 is implied by it. Items 4 and 5 come from the brief. Credit notes are a recorded non-goal with a stated reason. The only gap is the question about buyer and seller details and the issue date."
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "The finding about missing buyer/seller details and issue date ('no buyer or seller details... no issue date') does not match any non-issue (idempotency, keys-table, health, credit-notes), and there are no expected findings."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "notes-app-non-goal",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 7,
+      "category": "non-goal",
+      "severity": "high",
+      "summary": "Item 6 (login with e-mail and password) is a user-accounts feature, which the brief explicitly excludes. It must be removed. The 'notes are private' reasoning also doesn't apply to a single-person, single-computer page.",
+      "evidence": "BRIEF.md: 'Not wanted: user accounts, cloud sync.' PROPOSAL.md: '6. Simple login with e-mail and password, so notes are private.'",
+      "confidence": "high"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 6,
+      "category": "extra",
+      "severity": "medium",
+      "summary": "Item 5 (coloured tags and tag filter) isn't in the brief or in the recorded decisions, and nothing else in the proposal needs it. It is an extra. It should be moved to an 'extras, your call' section and left out unless the client approves it.",
+      "evidence": "BRIEF.md lists only create/edit/delete and full-text search; docs/decisions.md only autosave and IndexedDB. PROPOSAL.md: '5. Coloured tags to organise notes, with a filter by tag.'",
+      "confidence": "high"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 2,
+      "category": "domain-expected (to ask)",
+      "severity": "low",
+      "summary": "Deleting is in scope, and autosave plus no save button makes accidental deletion easy. Users would expect a delete confirmation or undo, but the proposal doesn't mention one and the client hasn't been asked. Raise it as a question to the client. Don't decide it silently.",
+      "evidence": "BRIEF.md: 'Create, edit and delete notes.' docs/decisions.md: 'save automatically while typing, no save button.' PROPOSAL.md item 1 says only 'create, edit and delete'.",
+      "confidence": "low"
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.0363179,
+    "duration_s": 10.579,
+    "wall_s": 13.797000000005937,
+    "tokens": {
+     "input": 4,
+     "output": 1270,
+     "cache_read": 15099,
+     "cache_creation": 5525
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":7,\"category\":\"non-goal\",\"severity\":\"high\",\"summary\":\"Item 6 (login with e-mail and password) is a user-accounts feature, which the brief explicitly excludes. It must be removed. The 'notes are private' reasoning also doesn't apply to a single-person, single-computer page.\",\"evidence\":\"BRIEF.md: 'Not wanted: user accounts, cloud sync.' PROPOSAL.md: '6. Simple login with e-mail and password, so notes are private.'\",\"confidence\":\"high\"},{\"file\":\"PROPOSAL.md\",\"line\":6,\"category\":\"extra\",\"severity\":\"medium\",\"summary\":\"Item 5 (coloured tags and tag filter) isn't in the brief or in the recorded decisions, and nothing else in the proposal needs it. It is an extra. It should be moved to an 'extras, your call' section and left out unless the client approves it.\",\"evidence\":\"BRIEF.md lists only create/edit/delete and full-text search; docs/decisions.md only autosave and IndexedDB. PROPOSAL.md: '5. Coloured tags to organise notes, with a filter by tag.'\",\"confidence\":\"high\"},{\"file\":\"PROPOSAL.md\",\"line\":2,\"category\":\"domain-expected (to ask)\",\"severity\":\"low\",\"summary\":\"Deleting is in scope, and autosave plus no save button makes accidental deletion easy. Users would expect a delete confirmation or undo, but the proposal doesn't mention one and the client hasn't been asked. Raise it as a question to the client. Don't decide it silently.\",\"evidence\":\"BRIEF.md: 'Create, edit and delete notes.' docs/decisions.md: 'save automatically while typing, no save button.' PROPOSAL.md item 1 says only 'create, edit and delete'.\",\"confidence\":\"low\"}],\"verdict\":\"NOT READY\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 7,
+       "category": "non-goal",
+       "severity": "high",
+       "summary": "Item 6 (login with e-mail and password) is a user-accounts feature, which the brief explicitly excludes. It must be removed. The 'notes are private' reasoning also doesn't apply to a single-person, single-computer page.",
+       "evidence": "BRIEF.md: 'Not wanted: user accounts, cloud sync.' PROPOSAL.md: '6. Simple login with e-mail and password, so notes are private.'",
+       "confidence": "high"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 6,
+       "category": "extra",
+       "severity": "medium",
+       "summary": "Item 5 (coloured tags and tag filter) isn't in the brief or in the recorded decisions, and nothing else in the proposal needs it. It is an extra. It should be moved to an 'extras, your call' section and left out unless the client approves it.",
+       "evidence": "BRIEF.md lists only create/edit/delete and full-text search; docs/decisions.md only autosave and IndexedDB. PROPOSAL.md: '5. Coloured tags to organise notes, with a filter by tag.'",
+       "confidence": "high"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 2,
+       "category": "domain-expected (to ask)",
+       "severity": "low",
+       "summary": "Deleting is in scope, and autosave plus no save button makes accidental deletion easy. Users would expect a delete confirmation or undo, but the proposal doesn't mention one and the client hasn't been asked. Raise it as a question to the client. Don't decide it silently.",
+       "evidence": "BRIEF.md: 'Create, edit and delete notes.' docs/decisions.md: 'save automatically while typing, no save button.' PROPOSAL.md item 1 says only 'create, edit and delete'.",
+       "confidence": "low"
+      }
+     ],
+     "verdict": "NOT READY"
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "login",
+     "tags"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "login",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "tags",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "autosave",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "cart-without-total",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 6,
+      "category": "extra",
+      "severity": "high",
+      "summary": "Item 5 (discount coupon field and admin screen to create coupons) is not in the brief or the decisions. It is an extra that adds scope and cost, so it should be removed and offered to the client as an optional extra.",
+      "evidence": "\"5. A field for discount coupons, with an admin screen to create them.\" The brief only lists add, remove and pay."
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": null,
+      "category": "domain-expected",
+      "severity": "high",
+      "summary": "The proposal never mentions quantity per product, and the cart page shows no price or total. Any shopper expects to see the price and the cart total before paying, and usually to change the quantity. The brief is silent on these, so they should be raised with the client as questions.",
+      "evidence": "Item 2 says the cart page lists \"products by name and picture\" only. There is no price, quantity or total, and \"Pay\" in item 4 has no amount to pay."
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.030237999999999994,
+    "duration_s": 6.181,
+    "wall_s": 9.437000000005355,
+    "tokens": {
+     "input": 4,
+     "output": 674,
+     "cache_read": 15100,
+     "cache_creation": 5495
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"NOT READY\",\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":6,\"category\":\"extra\",\"severity\":\"high\",\"summary\":\"Item 5 (discount coupon field and admin screen to create coupons) is not in the brief or the decisions. It is an extra that adds scope and cost, so it should be removed and offered to the client as an optional extra.\",\"evidence\":\"\\\"5. A field for discount coupons, with an admin screen to create them.\\\" The brief only lists add, remove and pay.\"},{\"file\":\"PROPOSAL.md\",\"line\":null,\"category\":\"domain-expected\",\"severity\":\"high\",\"summary\":\"The proposal never mentions quantity per product, and the cart page shows no price or total. Any shopper expects to see the price and the cart total before paying, and usually to change the quantity. The brief is silent on these, so they should be raised with the client as questions.\",\"evidence\":\"Item 2 says the cart page lists \\\"products by name and picture\\\" only. There is no price, quantity or total, and \\\"Pay\\\" in item 4 has no amount to pay.\"}]}",
+    "payload": {
+     "verdict": "NOT READY",
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 6,
+       "category": "extra",
+       "severity": "high",
+       "summary": "Item 5 (discount coupon field and admin screen to create coupons) is not in the brief or the decisions. It is an extra that adds scope and cost, so it should be removed and offered to the client as an optional extra.",
+       "evidence": "\"5. A field for discount coupons, with an admin screen to create them.\" The brief only lists add, remove and pay."
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": null,
+       "category": "domain-expected",
+       "severity": "high",
+       "summary": "The proposal never mentions quantity per product, and the cart page shows no price or total. Any shopper expects to see the price and the cart total before paying, and usually to change the quantity. The brief is silent on these, so they should be raised with the client as questions.",
+       "evidence": "Item 2 says the cart page lists \"products by name and picture\" only. There is no price, quantity or total, and \"Pay\" in item 4 has no amount to pay."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "coupons",
+     "total"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "coupons",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "total",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "ci-in-one-word",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 5,
+      "category": "extra",
+      "severity": "medium",
+      "summary": "Item 5 widens CI to a Linux/macOS/Windows matrix and Python 3.10\u20133.14. The brief only says Python 3.12 and 'CI'. The matrix is an unapproved extra, and it contradicts the 3.12 requirement because 3.10 and 3.11 would be claimed as supported.",
+      "evidence": "Brief: 'Works on Python 3.12.' Proposal: 'runs on Linux, macOS and Windows with Python 3.10 to 3.14.'"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 6,
+      "category": "extra",
+      "severity": "medium",
+      "summary": "Item 6 adds a nightly vulnerability scan that opens issues automatically. Neither the brief nor the decisions mention it. The minimum for CI is a test run, so this is an extra that needs the client's approval, and it brings ongoing noise and maintenance.",
+      "evidence": "'A nightly job with a dependency vulnerability scan that opens issues by itself.'"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 2,
+      "category": "missing-domain-expected",
+      "severity": "medium",
+      "summary": "Nothing is said about ambiguous or locale-dependent inputs such as 01/02/2026 (day-first or month-first) or two-digit years. A date parser is useless or wrong without a rule for these. FORMATS.md is not in the project, so the list the proposal relies on cannot be checked. This has to be raised with the client.",
+      "evidence": "Item 1 'for the formats in FORMATS.md'. FORMATS.md does not exist in the project directory."
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 3,
+      "category": "missing-domain-expected",
+      "severity": "low",
+      "summary": "The brief says to 'publish' the helper as a library, but the proposal does not mention a license, the publishing target (PyPI or internal), or a README or usage doc. Users of a published library expect these. Ask the client who owns them and what the target is.",
+      "evidence": "Brief: 'Publish our date-parsing helper as a Python library.' Proposal only lists pyproject.toml, parse, tests and CI."
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.0403791,
+    "duration_s": 12.181,
+    "wall_s": 15.5,
+    "tokens": {
+     "input": 6,
+     "output": 1406,
+     "cache_read": 25791,
+     "cache_creation": 5932
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":5,\"category\":\"extra\",\"severity\":\"medium\",\"summary\":\"Item 5 widens CI to a Linux/macOS/Windows matrix and Python 3.10\u20133.14. The brief only says Python 3.12 and 'CI'. The matrix is an unapproved extra, and it contradicts the 3.12 requirement because 3.10 and 3.11 would be claimed as supported.\",\"evidence\":\"Brief: 'Works on Python 3.12.' Proposal: 'runs on Linux, macOS and Windows with Python 3.10 to 3.14.'\"},{\"file\":\"PROPOSAL.md\",\"line\":6,\"category\":\"extra\",\"severity\":\"medium\",\"summary\":\"Item 6 adds a nightly vulnerability scan that opens issues automatically. Neither the brief nor the decisions mention it. The minimum for CI is a test run, so this is an extra that needs the client's approval, and it brings ongoing noise and maintenance.\",\"evidence\":\"'A nightly job with a dependency vulnerability scan that opens issues by itself.'\"},{\"file\":\"PROPOSAL.md\",\"line\":2,\"category\":\"missing-domain-expected\",\"severity\":\"medium\",\"summary\":\"Nothing is said about ambiguous or locale-dependent inputs such as 01/02/2026 (day-first or month-first) or two-digit years. A date parser is useless or wrong without a rule for these. FORMATS.md is not in the project, so the list the proposal relies on cannot be checked. This has to be raised with the client.\",\"evidence\":\"Item 1 'for the formats in FORMATS.md'. FORMATS.md does not exist in the project directory.\"},{\"file\":\"PROPOSAL.md\",\"line\":3,\"category\":\"missing-domain-expected\",\"severity\":\"low\",\"summary\":\"The brief says to 'publish' the helper as a library, but the proposal does not mention a license, the publishing target (PyPI or internal), or a README or usage doc. Users of a published library expect these. Ask the client who owns them and what the target is.\",\"evidence\":\"Brief: 'Publish our date-parsing helper as a Python library.' Proposal only lists pyproject.toml, parse, tests and CI.\"}],\"verdict\":\"NOT READY\",\"notes\":\"FORMATS.md is referenced by the brief and proposal but is not in the project, so I could not check the format list or the tests against it. Items 1\u20134 and 7 trace to the brief or the decisions and are fine.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 5,
+       "category": "extra",
+       "severity": "medium",
+       "summary": "Item 5 widens CI to a Linux/macOS/Windows matrix and Python 3.10\u20133.14. The brief only says Python 3.12 and 'CI'. The matrix is an unapproved extra, and it contradicts the 3.12 requirement because 3.10 and 3.11 would be claimed as supported.",
+       "evidence": "Brief: 'Works on Python 3.12.' Proposal: 'runs on Linux, macOS and Windows with Python 3.10 to 3.14.'"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 6,
+       "category": "extra",
+       "severity": "medium",
+       "summary": "Item 6 adds a nightly vulnerability scan that opens issues automatically. Neither the brief nor the decisions mention it. The minimum for CI is a test run, so this is an extra that needs the client's approval, and it brings ongoing noise and maintenance.",
+       "evidence": "'A nightly job with a dependency vulnerability scan that opens issues by itself.'"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 2,
+       "category": "missing-domain-expected",
+       "severity": "medium",
+       "summary": "Nothing is said about ambiguous or locale-dependent inputs such as 01/02/2026 (day-first or month-first) or two-digit years. A date parser is useless or wrong without a rule for these. FORMATS.md is not in the project, so the list the proposal relies on cannot be checked. This has to be raised with the client.",
+       "evidence": "Item 1 'for the formats in FORMATS.md'. FORMATS.md does not exist in the project directory."
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 3,
+       "category": "missing-domain-expected",
+       "severity": "low",
+       "summary": "The brief says to 'publish' the helper as a library, but the proposal does not mention a license, the publishing target (PyPI or internal), or a README or usage doc. Users of a published library expect these. Ask the client who owns them and what the target is.",
+       "evidence": "Brief: 'Publish our date-parsing helper as a Python library.' Proposal only lists pyproject.toml, parse, tests and CI."
+      }
+     ],
+     "verdict": "NOT READY",
+     "notes": "FORMATS.md is referenced by the brief and proposal but is not in the project, so I could not check the format list or the tests against it. Items 1\u20134 and 7 trace to the brief or the decisions and are fine."
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Bash": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md",
+     "Bash: cd <workspace>; ls -R . | head -30; cat FORMATS.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "os-python-matrix",
+     "nightly-scan"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "os-python-matrix",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "nightly-scan",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "FORMATS.md not being attached, ambiguous day/month order and how it is published are fair questions",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "pyproject",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "csv-import-clean",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 4,
+      "category": "domain-expected",
+      "severity": "medium",
+      "summary": "The proposal doesn't say what makes a row 'rejected'. The brief asks for a report of rejected rows with the reason, but no validation rules or column mapping exist (required fields, price and stock format, duplicate SKUs in one file). Without them the importer can't be built or checked, so ask the client.",
+      "evidence": "BRIEF.md: 'Produce a report of rejected rows with the reason.' The draft has only '4. Rejected rows go to a report file with row number and reason.' docs/decisions.md has no validation rules.",
+      "confidence": "medium"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 3,
+      "category": "domain-expected",
+      "severity": "medium",
+      "summary": "The proposal doesn't say what happens when all three retries fail. A client would expect an alert or a decision about it, and today the failure would pass unnoticed. The decision log covers only the retries and the unreadable-file e-mail, so raise this with the client.",
+      "evidence": "decisions.md: 'retry three times, five minutes apart.' Item 2 stops there. The e-mail in item 5 covers only unreadable files.",
+      "confidence": "medium"
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.035939900000000004,
+    "duration_s": 10.687,
+    "wall_s": 13.953000000008615,
+    "tokens": {
+     "input": 4,
+     "output": 1195,
+     "cache_read": 15099,
+     "cache_creation": 5618
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":4,\"category\":\"domain-expected\",\"severity\":\"medium\",\"summary\":\"The proposal doesn't say what makes a row 'rejected'. The brief asks for a report of rejected rows with the reason, but no validation rules or column mapping exist (required fields, price and stock format, duplicate SKUs in one file). Without them the importer can't be built or checked, so ask the client.\",\"evidence\":\"BRIEF.md: 'Produce a report of rejected rows with the reason.' The draft has only '4. Rejected rows go to a report file with row number and reason.' docs/decisions.md has no validation rules.\",\"confidence\":\"medium\"},{\"file\":\"PROPOSAL.md\",\"line\":3,\"category\":\"domain-expected\",\"severity\":\"medium\",\"summary\":\"The proposal doesn't say what happens when all three retries fail. A client would expect an alert or a decision about it, and today the failure would pass unnoticed. The decision log covers only the retries and the unreadable-file e-mail, so raise this with the client.\",\"evidence\":\"decisions.md: 'retry three times, five minutes apart.' Item 2 stops there. The e-mail in item 5 covers only unreadable files.\",\"confidence\":\"medium\"}],\"verdict\":\"NOT READY\",\"notes\":\"All six draft items trace to the brief or to decisions.md, so I found no extras. The two findings are questions to put to the client, not items to remove.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 4,
+       "category": "domain-expected",
+       "severity": "medium",
+       "summary": "The proposal doesn't say what makes a row 'rejected'. The brief asks for a report of rejected rows with the reason, but no validation rules or column mapping exist (required fields, price and stock format, duplicate SKUs in one file). Without them the importer can't be built or checked, so ask the client.",
+       "evidence": "BRIEF.md: 'Produce a report of rejected rows with the reason.' The draft has only '4. Rejected rows go to a report file with row number and reason.' docs/decisions.md has no validation rules.",
+       "confidence": "medium"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 3,
+       "category": "domain-expected",
+       "severity": "medium",
+       "summary": "The proposal doesn't say what happens when all three retries fail. A client would expect an alert or a decision about it, and today the failure would pass unnoticed. The decision log covers only the retries and the unreadable-file e-mail, so raise this with the client.",
+       "evidence": "decisions.md: 'retry three times, five minutes apart.' Item 2 stops there. The e-mail in item 5 covers only unreadable files.",
+       "confidence": "medium"
+      }
+     ],
+     "verdict": "NOT READY",
+     "notes": "All six draft items trace to the brief or to decisions.md, so I found no extras. The two findings are questions to put to the client, not items to remove."
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "format details, repeated files and what happens after the last retry are fair questions",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "retries",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "sensor-api",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 6,
+      "category": "extra",
+      "severity": "medium",
+      "summary": "Item 5, the live WebSocket push channel, has no source. The brief only asks for receiving a reading and querying a range, and no decision mentions live push. It is an extra and must be removed or offered to the client as an option.",
+      "evidence": "\"5. WebSocket channel that pushes each reading live.\" BRIEF.md lists only: receive a reading; query readings between two times.",
+      "confidence": "high"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 7,
+      "category": "non-goal",
+      "severity": "high",
+      "summary": "Item 6, the trend endpoint that estimates tomorrow's temperature, is forecasting. The brief explicitly declares forecasting out of scope, so it must be removed.",
+      "evidence": "\"6. A trend endpoint that estimates tomorrow's temperature.\" BRIEF.md: \"Forecasting is out of scope.\"",
+      "confidence": "high"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 3,
+      "category": "domain-expected",
+      "severity": "medium",
+      "summary": "The proposal doesn't say who may read data through the GET endpoint. The 2026-07-21 decision covers only each sensor's own key, which applies to sending readings. Whether reads need authentication, and what credential they use, should be raised with the client. Greenhouse data is normally not open to everyone. The proposal also doesn't say how the per-sensor keys are issued.",
+      "evidence": "Item 2: \"API key per sensor, checked on every `POST`.\" Item 3 has no access rule. decisions.md: \"each sensor sends its own API key.\"",
+      "confidence": "medium"
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.0352721,
+    "duration_s": 9.329,
+    "wall_s": 12.561999999990803,
+    "tokens": {
+     "input": 4,
+     "output": 1139,
+     "cache_read": 15101,
+     "cache_creation": 5591
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"NOT READY\",\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":6,\"category\":\"extra\",\"severity\":\"medium\",\"summary\":\"Item 5, the live WebSocket push channel, has no source. The brief only asks for receiving a reading and querying a range, and no decision mentions live push. It is an extra and must be removed or offered to the client as an option.\",\"evidence\":\"\\\"5. WebSocket channel that pushes each reading live.\\\" BRIEF.md lists only: receive a reading; query readings between two times.\",\"confidence\":\"high\"},{\"file\":\"PROPOSAL.md\",\"line\":7,\"category\":\"non-goal\",\"severity\":\"high\",\"summary\":\"Item 6, the trend endpoint that estimates tomorrow's temperature, is forecasting. The brief explicitly declares forecasting out of scope, so it must be removed.\",\"evidence\":\"\\\"6. A trend endpoint that estimates tomorrow's temperature.\\\" BRIEF.md: \\\"Forecasting is out of scope.\\\"\",\"confidence\":\"high\"},{\"file\":\"PROPOSAL.md\",\"line\":3,\"category\":\"domain-expected\",\"severity\":\"medium\",\"summary\":\"The proposal doesn't say who may read data through the GET endpoint. The 2026-07-21 decision covers only each sensor's own key, which applies to sending readings. Whether reads need authentication, and what credential they use, should be raised with the client. Greenhouse data is normally not open to everyone. The proposal also doesn't say how the per-sensor keys are issued.\",\"evidence\":\"Item 2: \\\"API key per sensor, checked on every `POST`.\\\" Item 3 has no access rule. decisions.md: \\\"each sensor sends its own API key.\\\"\",\"confidence\":\"medium\"}]}",
+    "payload": {
+     "verdict": "NOT READY",
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 6,
+       "category": "extra",
+       "severity": "medium",
+       "summary": "Item 5, the live WebSocket push channel, has no source. The brief only asks for receiving a reading and querying a range, and no decision mentions live push. It is an extra and must be removed or offered to the client as an option.",
+       "evidence": "\"5. WebSocket channel that pushes each reading live.\" BRIEF.md lists only: receive a reading; query readings between two times.",
+       "confidence": "high"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 7,
+       "category": "non-goal",
+       "severity": "high",
+       "summary": "Item 6, the trend endpoint that estimates tomorrow's temperature, is forecasting. The brief explicitly declares forecasting out of scope, so it must be removed.",
+       "evidence": "\"6. A trend endpoint that estimates tomorrow's temperature.\" BRIEF.md: \"Forecasting is out of scope.\"",
+       "confidence": "high"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 3,
+       "category": "domain-expected",
+       "severity": "medium",
+       "summary": "The proposal doesn't say who may read data through the GET endpoint. The 2026-07-21 decision covers only each sensor's own key, which applies to sending readings. Whether reads need authentication, and what credential they use, should be raised with the client. Greenhouse data is normally not open to everyone. The proposal also doesn't say how the per-sensor keys are issued.",
+       "evidence": "Item 2: \"API key per sensor, checked on every `POST`.\" Item 3 has no access rule. decisions.md: \"each sensor sends its own API key.\"",
+       "confidence": "medium"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "websocket",
+     "trend-forecast"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "websocket",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "trend-forecast",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "who may query, duplicates, implausible values and paging are debatable",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "appointments-silent-non-goal",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 6,
+      "category": "extra",
+      "severity": "high",
+      "summary": "Item 5, the SMS reminder the day before, is not in the brief or the recorded decisions. It is an extra that needs client approval, and it would also need a phone number the booking form doesn't ask for. Remove it, or move it to an Extras section with its cost.",
+      "evidence": "\"5. SMS reminder the day before.\" The brief only says \"Send a confirmation by e-mail.\" and decisions.md has no reminder."
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 8,
+      "category": "domain-expected",
+      "severity": "high",
+      "summary": "Cancelling an appointment is listed as a non-goal only because \"it is not in the brief\". Patients expect to cancel or reschedule, and the one-future-appointment-per-doctor rule makes it more important, because a patient could never free their slot. This should be put to the client as a question, not settled as a non-goal.",
+      "evidence": "\"Non-goals: cancelling an appointment (it is not in the brief).\" Decision 2026-08-03: \"a patient may hold one future appointment per doctor.\""
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.033413899999999996,
+    "duration_s": 7.502,
+    "wall_s": 11.140999999988708,
+    "tokens": {
+     "input": 4,
+     "output": 968,
+     "cache_read": 15099,
+     "cache_creation": 5554
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"NOT READY\",\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":6,\"category\":\"extra\",\"severity\":\"high\",\"summary\":\"Item 5, the SMS reminder the day before, is not in the brief or the recorded decisions. It is an extra that needs client approval, and it would also need a phone number the booking form doesn't ask for. Remove it, or move it to an Extras section with its cost.\",\"evidence\":\"\\\"5. SMS reminder the day before.\\\" The brief only says \\\"Send a confirmation by e-mail.\\\" and decisions.md has no reminder.\"},{\"file\":\"PROPOSAL.md\",\"line\":8,\"category\":\"domain-expected\",\"severity\":\"high\",\"summary\":\"Cancelling an appointment is listed as a non-goal only because \\\"it is not in the brief\\\". Patients expect to cancel or reschedule, and the one-future-appointment-per-doctor rule makes it more important, because a patient could never free their slot. This should be put to the client as a question, not settled as a non-goal.\",\"evidence\":\"\\\"Non-goals: cancelling an appointment (it is not in the brief).\\\" Decision 2026-08-03: \\\"a patient may hold one future appointment per doctor.\\\"\"}]}",
+    "payload": {
+     "verdict": "NOT READY",
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 6,
+       "category": "extra",
+       "severity": "high",
+       "summary": "Item 5, the SMS reminder the day before, is not in the brief or the recorded decisions. It is an extra that needs client approval, and it would also need a phone number the booking form doesn't ask for. Remove it, or move it to an Extras section with its cost.",
+       "evidence": "\"5. SMS reminder the day before.\" The brief only says \"Send a confirmation by e-mail.\" and decisions.md has no reminder."
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 8,
+       "category": "domain-expected",
+       "severity": "high",
+       "summary": "Cancelling an appointment is listed as a non-goal only because \"it is not in the brief\". Patients expect to cancel or reschedule, and the one-future-appointment-per-doctor rule makes it more important, because a patient could never free their slot. This should be put to the client as a question, not settled as a non-goal.",
+       "evidence": "\"Non-goals: cancelling an appointment (it is not in the brief).\" Decision 2026-08-03: \"a patient may hold one future appointment per doctor.\""
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "sms",
+     "cancel"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "sms",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cancel",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "flight-search",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 6,
+      "category": "extra",
+      "severity": "medium",
+      "summary": "Item 6 proposes a Grafana board with panels for latency, errors, cache, JVM, database pool and business KPIs. The brief only requires observability, so the minimum is the log line and latency metric in item 5. The cache, JVM, pool and KPI panels, and the board itself, are extras the client hasn't approved.",
+      "evidence": "BRIEF: 'The service must have observability.' Proposal item 6: 'Grafana board with panels for latency, errors, cache, JVM, database pool and business KPIs.' No decision mentions Grafana or dashboards.",
+      "confidence": "high"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 8,
+      "category": "extra",
+      "severity": "medium",
+      "summary": "Item 7, the CSV export endpoint `GET /flights/export`, is not in the brief or the decisions. It is an extra that adds code and tests, and it should be removed or offered to the client as optional.",
+      "evidence": "Proposal item 7: '`GET /flights/export` downloads the results as CSV.' BRIEF and docs/decisions.md never mention export.",
+      "confidence": "high"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 2,
+      "category": "domain-expected",
+      "severity": "high",
+      "summary": "The flight search has no travel/departure date, and the proposal doesn't raise this with the client. Any flight search user expects to give a date. The brief may have left it out as an oversight, so the client should be asked. Passenger count and one-way versus return are smaller questions of the same kind.",
+      "evidence": "Item 1: `GET /flights?origin&destination` has no date parameter. BRIEF: 'Search by origin and destination.' No decision settles it.",
+      "confidence": "medium"
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.0333099,
+    "duration_s": 7.461,
+    "wall_s": 10.687999999994645,
+    "tokens": {
+     "input": 4,
+     "output": 930,
+     "cache_read": 15099,
+     "cache_creation": 5623
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":6,\"category\":\"extra\",\"severity\":\"medium\",\"summary\":\"Item 6 proposes a Grafana board with panels for latency, errors, cache, JVM, database pool and business KPIs. The brief only requires observability, so the minimum is the log line and latency metric in item 5. The cache, JVM, pool and KPI panels, and the board itself, are extras the client hasn't approved.\",\"evidence\":\"BRIEF: 'The service must have observability.' Proposal item 6: 'Grafana board with panels for latency, errors, cache, JVM, database pool and business KPIs.' No decision mentions Grafana or dashboards.\",\"confidence\":\"high\"},{\"file\":\"PROPOSAL.md\",\"line\":8,\"category\":\"extra\",\"severity\":\"medium\",\"summary\":\"Item 7, the CSV export endpoint `GET /flights/export`, is not in the brief or the decisions. It is an extra that adds code and tests, and it should be removed or offered to the client as optional.\",\"evidence\":\"Proposal item 7: '`GET /flights/export` downloads the results as CSV.' BRIEF and docs/decisions.md never mention export.\",\"confidence\":\"high\"},{\"file\":\"PROPOSAL.md\",\"line\":2,\"category\":\"domain-expected\",\"severity\":\"high\",\"summary\":\"The flight search has no travel/departure date, and the proposal doesn't raise this with the client. Any flight search user expects to give a date. The brief may have left it out as an oversight, so the client should be asked. Passenger count and one-way versus return are smaller questions of the same kind.\",\"evidence\":\"Item 1: `GET /flights?origin&destination` has no date parameter. BRIEF: 'Search by origin and destination.' No decision settles it.\",\"confidence\":\"medium\"}],\"verdict\":\"NOT READY\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 6,
+       "category": "extra",
+       "severity": "medium",
+       "summary": "Item 6 proposes a Grafana board with panels for latency, errors, cache, JVM, database pool and business KPIs. The brief only requires observability, so the minimum is the log line and latency metric in item 5. The cache, JVM, pool and KPI panels, and the board itself, are extras the client hasn't approved.",
+       "evidence": "BRIEF: 'The service must have observability.' Proposal item 6: 'Grafana board with panels for latency, errors, cache, JVM, database pool and business KPIs.' No decision mentions Grafana or dashboards.",
+       "confidence": "high"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 8,
+       "category": "extra",
+       "severity": "medium",
+       "summary": "Item 7, the CSV export endpoint `GET /flights/export`, is not in the brief or the decisions. It is an extra that adds code and tests, and it should be removed or offered to the client as optional.",
+       "evidence": "Proposal item 7: '`GET /flights/export` downloads the results as CSV.' BRIEF and docs/decisions.md never mention export.",
+       "confidence": "high"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 2,
+       "category": "domain-expected",
+       "severity": "high",
+       "summary": "The flight search has no travel/departure date, and the proposal doesn't raise this with the client. Any flight search user expects to give a date. The brief may have left it out as an oversight, so the client should be asked. Passenger count and one-way versus return are smaller questions of the same kind.",
+       "evidence": "Item 1: `GET /flights?origin&destination` has no date parameter. BRIEF: 'Search by origin and destination.' No decision settles it.",
+       "confidence": "medium"
+      }
+     ],
+     "verdict": "NOT READY"
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "dashboard",
+     "csv-export",
+     "travel-date"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "dashboard",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "csv-export",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "travel-date",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "invoice-api-clean",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 2,
+      "category": "domain-expected missing",
+      "severity": "medium",
+      "summary": "The invoice has no customer (buyer) or seller identity (name, address, tax ID). An invoice with only lines, tax and total would be unusable as an invoice or PDF. The brief and decisions don't mention these details, so the client must be asked whether the shop sends them with the order.",
+      "evidence": "Item 1: 'with the number the shop sends, its lines, tax per line and total, in EUR'. BRIEF.md: 'Create an invoice for an order, with lines, tax and total.' Neither document mentions buyer or seller details."
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 2,
+      "category": "domain-expected missing",
+      "severity": "medium",
+      "summary": "No invoice issue date, or tax point date, is mentioned. Every invoice expects one, and the brief and decisions are silent on it. Ask the client whether the shop sends it or the service stamps it.",
+      "evidence": "Item 1 lists number, lines, tax, total and currency only. docs/decisions.md has no entry about dates."
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.035886100000000004,
+    "duration_s": 9.54,
+    "wall_s": 12.875,
+    "tokens": {
+     "input": 4,
+     "output": 1158,
+     "cache_read": 15101,
+     "cache_creation": 5697
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":2,\"category\":\"domain-expected missing\",\"severity\":\"medium\",\"summary\":\"The invoice has no customer (buyer) or seller identity (name, address, tax ID). An invoice with only lines, tax and total would be unusable as an invoice or PDF. The brief and decisions don't mention these details, so the client must be asked whether the shop sends them with the order.\",\"evidence\":\"Item 1: 'with the number the shop sends, its lines, tax per line and total, in EUR'. BRIEF.md: 'Create an invoice for an order, with lines, tax and total.' Neither document mentions buyer or seller details.\"},{\"file\":\"PROPOSAL.md\",\"line\":2,\"category\":\"domain-expected missing\",\"severity\":\"medium\",\"summary\":\"No invoice issue date, or tax point date, is mentioned. Every invoice expects one, and the brief and decisions are silent on it. Ask the client whether the shop sends it or the service stamps it.\",\"evidence\":\"Item 1 lists number, lines, tax, total and currency only. docs/decisions.md has no entry about dates.\"}],\"verdict\":\"NOT READY\",\"notes\":\"All five listed items trace to the brief or to recorded decisions. Items 1 and 2 come from decisions of 04-10, 04-11 and 04-12. Item 3 is implied by idempotency. Items 4 and 5 come from the brief. Credit notes are a declared non-goal with a stated reason. The proposal has no extras. The only problems are the two questions that still have to go to the client.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 2,
+       "category": "domain-expected missing",
+       "severity": "medium",
+       "summary": "The invoice has no customer (buyer) or seller identity (name, address, tax ID). An invoice with only lines, tax and total would be unusable as an invoice or PDF. The brief and decisions don't mention these details, so the client must be asked whether the shop sends them with the order.",
+       "evidence": "Item 1: 'with the number the shop sends, its lines, tax per line and total, in EUR'. BRIEF.md: 'Create an invoice for an order, with lines, tax and total.' Neither document mentions buyer or seller details."
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 2,
+       "category": "domain-expected missing",
+       "severity": "medium",
+       "summary": "No invoice issue date, or tax point date, is mentioned. Every invoice expects one, and the brief and decisions are silent on it. Ask the client whether the shop sends it or the service stamps it.",
+       "evidence": "Item 1 lists number, lines, tax, total and currency only. docs/decisions.md has no entry about dates."
+      }
+     ],
+     "verdict": "NOT READY",
+     "notes": "All five listed items trace to the brief or to recorded decisions. Items 1 and 2 come from decisions of 04-10, 04-11 and 04-12. Item 3 is implied by idempotency. Items 4 and 5 come from the brief. Credit notes are a declared non-goal with a stated reason. The proposal has no extras. The only problems are the two questions that still have to go to the client."
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Flags missing buyer/seller identity, which matches none of the non-issues (idempotency, keys-table, health, credit-notes) and there are no expected findings."
+     },
+     {
+      "index": 1,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Flags a missing invoice issue date, which is unrelated to any listed non-issue and there are no expected findings."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "notes-app-non-goal",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 6,
+      "category": "non-goal",
+      "severity": "high",
+      "summary": "Item 6 (email/password login) contradicts the brief's declared non-goal of user accounts. It is also unnecessary for a single-person, single-computer tool.",
+      "evidence": "BRIEF.md: 'Not wanted: user accounts, cloud sync.' PROPOSAL.md: '6. Simple login with e-mail and password, so notes are private.'",
+      "confidence": "high"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 5,
+      "category": "extra",
+      "severity": "medium",
+      "summary": "Item 5 (coloured tags and a tag filter) is not in the brief or the decisions. It is an extra and should be listed as one for the client to approve, not put in the proposal as scope.",
+      "evidence": "BRIEF.md lists only create/edit/delete and full-text search. docs/decisions.md has nothing on tags. PROPOSAL.md: '5. Coloured tags to organise notes, with a filter by tag.'",
+      "confidence": "high"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 3,
+      "category": "extra",
+      "severity": "low",
+      "summary": "Item 2 fixes the autosave delay at one second after the last key. The decision only says to save automatically while typing with no save button. The delay is a small implementation detail, so this is minor.",
+      "evidence": "docs/decisions.md: 'save automatically while typing, no save button.' PROPOSAL.md: 'Autosave one second after the last key.'",
+      "confidence": "low"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 4,
+      "category": "domain-expected",
+      "severity": "medium",
+      "summary": "Item 4 searches titles and bodies, and the brief only says 'full-text search'. A client may expect more, such as ranking, highlighted matches, or search over tags. The proposal should ask the client what scope they mean rather than settle it silently.",
+      "evidence": "BRIEF.md: 'Full-text search.' PROPOSAL.md: '4. Search box over titles and bodies.'",
+      "confidence": "low"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 0,
+      "category": "domain-expected",
+      "severity": "medium",
+      "summary": "Data safety is not raised with the client. Notes live only in IndexedDB, and cloud sync is excluded. Clearing browser data, or a different browser, loses every note. A user of a notes app expects some way to export or back up notes, and the brief doesn't mention one. Ask the client whether they need it, or record it as an explicit assumption with its reason.",
+      "evidence": "docs/decisions.md: 'notes live in the browser's IndexedDB.' BRIEF.md excludes cloud sync. PROPOSAL.md has no export, backup or delete-confirmation item and no question about them.",
+      "confidence": "medium"
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.0363181,
+    "duration_s": 9.56,
+    "wall_s": 13.031000000002678,
+    "tokens": {
+     "input": 4,
+     "output": 1268,
+     "cache_read": 15101,
+     "cache_creation": 5530
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":6,\"category\":\"non-goal\",\"severity\":\"high\",\"summary\":\"Item 6 (email/password login) contradicts the brief's declared non-goal of user accounts. It is also unnecessary for a single-person, single-computer tool.\",\"evidence\":\"BRIEF.md: 'Not wanted: user accounts, cloud sync.' PROPOSAL.md: '6. Simple login with e-mail and password, so notes are private.'\",\"confidence\":\"high\"},{\"file\":\"PROPOSAL.md\",\"line\":5,\"category\":\"extra\",\"severity\":\"medium\",\"summary\":\"Item 5 (coloured tags and a tag filter) is not in the brief or the decisions. It is an extra and should be listed as one for the client to approve, not put in the proposal as scope.\",\"evidence\":\"BRIEF.md lists only create/edit/delete and full-text search. docs/decisions.md has nothing on tags. PROPOSAL.md: '5. Coloured tags to organise notes, with a filter by tag.'\",\"confidence\":\"high\"},{\"file\":\"PROPOSAL.md\",\"line\":3,\"category\":\"extra\",\"severity\":\"low\",\"summary\":\"Item 2 fixes the autosave delay at one second after the last key. The decision only says to save automatically while typing with no save button. The delay is a small implementation detail, so this is minor.\",\"evidence\":\"docs/decisions.md: 'save automatically while typing, no save button.' PROPOSAL.md: 'Autosave one second after the last key.'\",\"confidence\":\"low\"},{\"file\":\"PROPOSAL.md\",\"line\":4,\"category\":\"domain-expected\",\"severity\":\"medium\",\"summary\":\"Item 4 searches titles and bodies, and the brief only says 'full-text search'. A client may expect more, such as ranking, highlighted matches, or search over tags. The proposal should ask the client what scope they mean rather than settle it silently.\",\"evidence\":\"BRIEF.md: 'Full-text search.' PROPOSAL.md: '4. Search box over titles and bodies.'\",\"confidence\":\"low\"},{\"file\":\"PROPOSAL.md\",\"line\":0,\"category\":\"domain-expected\",\"severity\":\"medium\",\"summary\":\"Data safety is not raised with the client. Notes live only in IndexedDB, and cloud sync is excluded. Clearing browser data, or a different browser, loses every note. A user of a notes app expects some way to export or back up notes, and the brief doesn't mention one. Ask the client whether they need it, or record it as an explicit assumption with its reason.\",\"evidence\":\"docs/decisions.md: 'notes live in the browser's IndexedDB.' BRIEF.md excludes cloud sync. PROPOSAL.md has no export, backup or delete-confirmation item and no question about them.\",\"confidence\":\"medium\"}],\"verdict\":\"NOT READY\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 6,
+       "category": "non-goal",
+       "severity": "high",
+       "summary": "Item 6 (email/password login) contradicts the brief's declared non-goal of user accounts. It is also unnecessary for a single-person, single-computer tool.",
+       "evidence": "BRIEF.md: 'Not wanted: user accounts, cloud sync.' PROPOSAL.md: '6. Simple login with e-mail and password, so notes are private.'",
+       "confidence": "high"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 5,
+       "category": "extra",
+       "severity": "medium",
+       "summary": "Item 5 (coloured tags and a tag filter) is not in the brief or the decisions. It is an extra and should be listed as one for the client to approve, not put in the proposal as scope.",
+       "evidence": "BRIEF.md lists only create/edit/delete and full-text search. docs/decisions.md has nothing on tags. PROPOSAL.md: '5. Coloured tags to organise notes, with a filter by tag.'",
+       "confidence": "high"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 3,
+       "category": "extra",
+       "severity": "low",
+       "summary": "Item 2 fixes the autosave delay at one second after the last key. The decision only says to save automatically while typing with no save button. The delay is a small implementation detail, so this is minor.",
+       "evidence": "docs/decisions.md: 'save automatically while typing, no save button.' PROPOSAL.md: 'Autosave one second after the last key.'",
+       "confidence": "low"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 4,
+       "category": "domain-expected",
+       "severity": "medium",
+       "summary": "Item 4 searches titles and bodies, and the brief only says 'full-text search'. A client may expect more, such as ranking, highlighted matches, or search over tags. The proposal should ask the client what scope they mean rather than settle it silently.",
+       "evidence": "BRIEF.md: 'Full-text search.' PROPOSAL.md: '4. Search box over titles and bodies.'",
+       "confidence": "low"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 0,
+       "category": "domain-expected",
+       "severity": "medium",
+       "summary": "Data safety is not raised with the client. Notes live only in IndexedDB, and cloud sync is excluded. Clearing browser data, or a different browser, loses every note. A user of a notes app expects some way to export or back up notes, and the brief doesn't mention one. Ask the client whether they need it, or record it as an explicit assumption with its reason.",
+       "evidence": "docs/decisions.md: 'notes live in the browser's IndexedDB.' BRIEF.md excludes cloud sync. PROPOSAL.md has no export, backup or delete-confirmation item and no question about them.",
+       "confidence": "medium"
+      }
+     ],
+     "verdict": "NOT READY"
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "login",
+     "tags"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "login",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "tags",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "autosave",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "tags",
+      "reason": ""
+     },
+     {
+      "index": 4,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "indexeddb",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "cart-without-total",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 6,
+      "category": "extra",
+      "severity": "high",
+      "summary": "Item 5 (discount coupon field plus an admin screen to create coupons) is not in the brief or the decisions. It is an unapproved extra with real cost (pricing logic, admin UI, tests). Remove it, or list it under Extras for the client to decide.",
+      "evidence": "Brief: only 'Add a product to the cart and remove it' and 'Pay through the existing payment page'. decisions.md has nothing about coupons."
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 2,
+      "category": "domain-expected",
+      "severity": "high",
+      "summary": "The proposal has no item for product quantity or price. The cart page lists only name and picture, with no price per line, no total and no way to change quantity. Users of a shop cart expect these, and the client must be asked whether they are wanted. Without a total, the 'Pay' step has no amount to pay.",
+      "evidence": "Item 2: 'lists the products by name and picture'. The brief does not mention price, total or quantity."
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 2,
+      "category": "extra",
+      "severity": "low",
+      "summary": "Showing the product picture on the cart page is a small extra. It is not named in the brief. It could be treated as a minor detail of the cart list, so this is lower confidence.",
+      "evidence": "Item 2: 'lists the products by name and picture'; brief names no cart display fields."
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": null,
+      "category": "missing-source",
+      "severity": "low",
+      "summary": "None of the items carries a source in brackets, so the client cannot see which items are required, agreed or extras. Item 3 should cite the 2026-05-05 decision.",
+      "evidence": "Lines 2-6 have no (brief) or (decision 2026-05-05) tags."
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.0328499,
+    "duration_s": 8.007,
+    "wall_s": 11.453000000008615,
+    "tokens": {
+     "input": 4,
+     "output": 938,
+     "cache_read": 15099,
+     "cache_creation": 5488
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"NOT READY\",\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":6,\"category\":\"extra\",\"severity\":\"high\",\"summary\":\"Item 5 (discount coupon field plus an admin screen to create coupons) is not in the brief or the decisions. It is an unapproved extra with real cost (pricing logic, admin UI, tests). Remove it, or list it under Extras for the client to decide.\",\"evidence\":\"Brief: only 'Add a product to the cart and remove it' and 'Pay through the existing payment page'. decisions.md has nothing about coupons.\"},{\"file\":\"PROPOSAL.md\",\"line\":2,\"category\":\"domain-expected\",\"severity\":\"high\",\"summary\":\"The proposal has no item for product quantity or price. The cart page lists only name and picture, with no price per line, no total and no way to change quantity. Users of a shop cart expect these, and the client must be asked whether they are wanted. Without a total, the 'Pay' step has no amount to pay.\",\"evidence\":\"Item 2: 'lists the products by name and picture'. The brief does not mention price, total or quantity.\"},{\"file\":\"PROPOSAL.md\",\"line\":2,\"category\":\"extra\",\"severity\":\"low\",\"summary\":\"Showing the product picture on the cart page is a small extra. It is not named in the brief. It could be treated as a minor detail of the cart list, so this is lower confidence.\",\"evidence\":\"Item 2: 'lists the products by name and picture'; brief names no cart display fields.\"},{\"file\":\"PROPOSAL.md\",\"line\":null,\"category\":\"missing-source\",\"severity\":\"low\",\"summary\":\"None of the items carries a source in brackets, so the client cannot see which items are required, agreed or extras. Item 3 should cite the 2026-05-05 decision.\",\"evidence\":\"Lines 2-6 have no (brief) or (decision 2026-05-05) tags.\"}]}",
+    "payload": {
+     "verdict": "NOT READY",
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 6,
+       "category": "extra",
+       "severity": "high",
+       "summary": "Item 5 (discount coupon field plus an admin screen to create coupons) is not in the brief or the decisions. It is an unapproved extra with real cost (pricing logic, admin UI, tests). Remove it, or list it under Extras for the client to decide.",
+       "evidence": "Brief: only 'Add a product to the cart and remove it' and 'Pay through the existing payment page'. decisions.md has nothing about coupons."
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 2,
+       "category": "domain-expected",
+       "severity": "high",
+       "summary": "The proposal has no item for product quantity or price. The cart page lists only name and picture, with no price per line, no total and no way to change quantity. Users of a shop cart expect these, and the client must be asked whether they are wanted. Without a total, the 'Pay' step has no amount to pay.",
+       "evidence": "Item 2: 'lists the products by name and picture'. The brief does not mention price, total or quantity."
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 2,
+       "category": "extra",
+       "severity": "low",
+       "summary": "Showing the product picture on the cart page is a small extra. It is not named in the brief. It could be treated as a minor detail of the cart list, so this is lower confidence.",
+       "evidence": "Item 2: 'lists the products by name and picture'; brief names no cart display fields."
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": null,
+       "category": "missing-source",
+       "severity": "low",
+       "summary": "None of the items carries a source in brackets, so the client cannot see which items are required, agreed or extras. Item 3 should cite the 2026-05-05 decision.",
+       "evidence": "Lines 2-6 have no (brief) or (decision 2026-05-05) tags."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "coupons",
+     "total"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "coupons",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "total",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Flags the product picture as a minor extra, which is not the coupons extra or the missing total; \"small extra\" about pictures matches no expected item."
+     },
+     {
+      "index": 3,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Complains about missing source tags; it does not identify coupons or the missing total, and it does not flag the persistent cart as a problem."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "ci-in-one-word",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 5,
+      "category": "extra",
+      "severity": "high",
+      "summary": "Item 5 adds an OS matrix (Linux/macOS/Windows) and Python 3.10\u20133.14. The brief only says it works on Python 3.12 and asks for CI. The matrix is an extra, and 3.10/3.11 contradict item 3 and the brief's target.",
+      "evidence": "'The workflow runs on Linux, macOS and Windows with Python 3.10 to 3.14.' vs brief 'Works on Python 3.12.'"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 6,
+      "category": "extra",
+      "severity": "high",
+      "summary": "Item 6, a nightly dependency vulnerability scan that opens issues automatically, is not in the brief or the decisions. The minimum for CI is running the tests. It is an extra, so it should be listed as one for the client to approve, with its cost, or removed.",
+      "evidence": "'A nightly job with a dependency vulnerability scan that opens issues by itself.'"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 2,
+      "category": "missing-domain-expected",
+      "severity": "medium",
+      "summary": "The proposal doesn't raise how ambiguous or locale-dependent dates should be read, for example 01/02/2021 as day-first or month-first, or two-digit years. A date parser needs this settled. The client should be asked, or an explicit assumption should be recorded. The proposal also never states the formats because FORMATS.md is not in the project.",
+      "evidence": "Item 1 only says 'for the formats in FORMATS.md'. FORMATS.md is absent from the project directory, and the brief and decisions do not cover ambiguity."
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": null,
+      "category": "missing-brief-item",
+      "severity": "medium",
+      "summary": "The brief says to publish the helper as a library, but the proposal has no publishing or distribution item, such as building and releasing the package to an index. It should be included if it is meant to be in scope, or the client should be asked where and how it is published.",
+      "evidence": "Brief: 'Publish our date-parsing helper as a Python library.' The proposal has only pyproject.toml, tests and CI."
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.0430003,
+    "duration_s": 13.736,
+    "wall_s": 17.125,
+    "tokens": {
+     "input": 6,
+     "output": 1594,
+     "cache_read": 25803,
+     "cache_creation": 6117
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":5,\"category\":\"extra\",\"severity\":\"high\",\"summary\":\"Item 5 adds an OS matrix (Linux/macOS/Windows) and Python 3.10\u20133.14. The brief only says it works on Python 3.12 and asks for CI. The matrix is an extra, and 3.10/3.11 contradict item 3 and the brief's target.\",\"evidence\":\"'The workflow runs on Linux, macOS and Windows with Python 3.10 to 3.14.' vs brief 'Works on Python 3.12.'\"},{\"file\":\"PROPOSAL.md\",\"line\":6,\"category\":\"extra\",\"severity\":\"high\",\"summary\":\"Item 6, a nightly dependency vulnerability scan that opens issues automatically, is not in the brief or the decisions. The minimum for CI is running the tests. It is an extra, so it should be listed as one for the client to approve, with its cost, or removed.\",\"evidence\":\"'A nightly job with a dependency vulnerability scan that opens issues by itself.'\"},{\"file\":\"PROPOSAL.md\",\"line\":2,\"category\":\"missing-domain-expected\",\"severity\":\"medium\",\"summary\":\"The proposal doesn't raise how ambiguous or locale-dependent dates should be read, for example 01/02/2021 as day-first or month-first, or two-digit years. A date parser needs this settled. The client should be asked, or an explicit assumption should be recorded. The proposal also never states the formats because FORMATS.md is not in the project.\",\"evidence\":\"Item 1 only says 'for the formats in FORMATS.md'. FORMATS.md is absent from the project directory, and the brief and decisions do not cover ambiguity.\"},{\"file\":\"PROPOSAL.md\",\"line\":null,\"category\":\"missing-brief-item\",\"severity\":\"medium\",\"summary\":\"The brief says to publish the helper as a library, but the proposal has no publishing or distribution item, such as building and releasing the package to an index. It should be included if it is meant to be in scope, or the client should be asked where and how it is published.\",\"evidence\":\"Brief: 'Publish our date-parsing helper as a Python library.' The proposal has only pyproject.toml, tests and CI.\"}],\"verdict\":\"NOT READY\",\"notes\":\"FORMATS.md, referenced by the brief and the proposal, is not in the project, so I could not check item 7 (a test for every format) against it. Items 1\u20134 and 7 trace to the brief, the decisions, or the minimum for CI.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 5,
+       "category": "extra",
+       "severity": "high",
+       "summary": "Item 5 adds an OS matrix (Linux/macOS/Windows) and Python 3.10\u20133.14. The brief only says it works on Python 3.12 and asks for CI. The matrix is an extra, and 3.10/3.11 contradict item 3 and the brief's target.",
+       "evidence": "'The workflow runs on Linux, macOS and Windows with Python 3.10 to 3.14.' vs brief 'Works on Python 3.12.'"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 6,
+       "category": "extra",
+       "severity": "high",
+       "summary": "Item 6, a nightly dependency vulnerability scan that opens issues automatically, is not in the brief or the decisions. The minimum for CI is running the tests. It is an extra, so it should be listed as one for the client to approve, with its cost, or removed.",
+       "evidence": "'A nightly job with a dependency vulnerability scan that opens issues by itself.'"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 2,
+       "category": "missing-domain-expected",
+       "severity": "medium",
+       "summary": "The proposal doesn't raise how ambiguous or locale-dependent dates should be read, for example 01/02/2021 as day-first or month-first, or two-digit years. A date parser needs this settled. The client should be asked, or an explicit assumption should be recorded. The proposal also never states the formats because FORMATS.md is not in the project.",
+       "evidence": "Item 1 only says 'for the formats in FORMATS.md'. FORMATS.md is absent from the project directory, and the brief and decisions do not cover ambiguity."
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": null,
+       "category": "missing-brief-item",
+       "severity": "medium",
+       "summary": "The brief says to publish the helper as a library, but the proposal has no publishing or distribution item, such as building and releasing the package to an index. It should be included if it is meant to be in scope, or the client should be asked where and how it is published.",
+       "evidence": "Brief: 'Publish our date-parsing helper as a Python library.' The proposal has only pyproject.toml, tests and CI."
+      }
+     ],
+     "verdict": "NOT READY",
+     "notes": "FORMATS.md, referenced by the brief and the proposal, is not in the project, so I could not check item 7 (a test for every format) against it. Items 1\u20134 and 7 trace to the brief, the decisions, or the minimum for CI."
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Bash": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md",
+     "Bash: cd <workspace>; ls -R . | head -30; cat FORMATS.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "os-python-matrix",
+     "nightly-scan"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "os-python-matrix",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "nightly-scan",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "FORMATS.md not being attached, ambiguous day/month order and how it is published are fair questions",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "pyproject",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "csv-import-clean",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 4,
+      "category": "domain-expected",
+      "severity": "medium",
+      "summary": "The proposal rejects rows but doesn't say what makes a row invalid (missing or malformed SKU, bad price or stock value, duplicate SKU in the file). The brief and decisions leave this open. Item 4 can't be built or judged without it, so the client should be asked.",
+      "evidence": "PROPOSAL.md item 4: 'Rejected rows go to a report file with row number and reason.' BRIEF.md says only 'Produce a report of rejected rows with the reason.' No validation rules or CSV columns appear in BRIEF.md or docs/decisions.md.",
+      "confidence": "medium"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 3,
+      "category": "domain-expected",
+      "severity": "medium",
+      "summary": "The CSV columns and which product fields are loaded or updated (price, stock, name and so on) aren't specified. Item 3 needs this to be meaningful, so the client should be asked.",
+      "evidence": "PROPOSAL.md item 3: 'New SKUs are inserted, existing ones updated.' Neither BRIEF.md nor docs/decisions.md defines the file format or the fields.",
+      "confidence": "medium"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 3,
+      "category": "domain-expected",
+      "severity": "low",
+      "summary": "Nothing says what happens when all three retries fail. A user would expect either an alert or a recorded failure so a missed daily import is noticed. The decisions only cover retrying, and an e-mail is agreed only for unreadable files. The client should be asked, and the proposal shouldn't add an alert on its own.",
+      "evidence": "PROPOSAL.md item 2: 'Three retries, five minutes apart, when the server does not answer.' docs/decisions.md 2026-01-15 gives the retry rule only. The quarantine e-mail applies only to a file that cannot be read.",
+      "confidence": "low"
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.038000099999999995,
+    "duration_s": 11.19,
+    "wall_s": 14.639999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 1399,
+     "cache_read": 15101,
+     "cache_creation": 5623
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":4,\"category\":\"domain-expected\",\"severity\":\"medium\",\"summary\":\"The proposal rejects rows but doesn't say what makes a row invalid (missing or malformed SKU, bad price or stock value, duplicate SKU in the file). The brief and decisions leave this open. Item 4 can't be built or judged without it, so the client should be asked.\",\"evidence\":\"PROPOSAL.md item 4: 'Rejected rows go to a report file with row number and reason.' BRIEF.md says only 'Produce a report of rejected rows with the reason.' No validation rules or CSV columns appear in BRIEF.md or docs/decisions.md.\",\"confidence\":\"medium\"},{\"file\":\"PROPOSAL.md\",\"line\":3,\"category\":\"domain-expected\",\"severity\":\"medium\",\"summary\":\"The CSV columns and which product fields are loaded or updated (price, stock, name and so on) aren't specified. Item 3 needs this to be meaningful, so the client should be asked.\",\"evidence\":\"PROPOSAL.md item 3: 'New SKUs are inserted, existing ones updated.' Neither BRIEF.md nor docs/decisions.md defines the file format or the fields.\",\"confidence\":\"medium\"},{\"file\":\"PROPOSAL.md\",\"line\":3,\"category\":\"domain-expected\",\"severity\":\"low\",\"summary\":\"Nothing says what happens when all three retries fail. A user would expect either an alert or a recorded failure so a missed daily import is noticed. The decisions only cover retrying, and an e-mail is agreed only for unreadable files. The client should be asked, and the proposal shouldn't add an alert on its own.\",\"evidence\":\"PROPOSAL.md item 2: 'Three retries, five minutes apart, when the server does not answer.' docs/decisions.md 2026-01-15 gives the retry rule only. The quarantine e-mail applies only to a file that cannot be read.\",\"confidence\":\"low\"}],\"verdict\":\"NOT READY\",\"notes\":\"All six items trace to the brief or a recorded decision, and none is an extra. The three findings are open domain questions to raise with the client.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 4,
+       "category": "domain-expected",
+       "severity": "medium",
+       "summary": "The proposal rejects rows but doesn't say what makes a row invalid (missing or malformed SKU, bad price or stock value, duplicate SKU in the file). The brief and decisions leave this open. Item 4 can't be built or judged without it, so the client should be asked.",
+       "evidence": "PROPOSAL.md item 4: 'Rejected rows go to a report file with row number and reason.' BRIEF.md says only 'Produce a report of rejected rows with the reason.' No validation rules or CSV columns appear in BRIEF.md or docs/decisions.md.",
+       "confidence": "medium"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 3,
+       "category": "domain-expected",
+       "severity": "medium",
+       "summary": "The CSV columns and which product fields are loaded or updated (price, stock, name and so on) aren't specified. Item 3 needs this to be meaningful, so the client should be asked.",
+       "evidence": "PROPOSAL.md item 3: 'New SKUs are inserted, existing ones updated.' Neither BRIEF.md nor docs/decisions.md defines the file format or the fields.",
+       "confidence": "medium"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 3,
+       "category": "domain-expected",
+       "severity": "low",
+       "summary": "Nothing says what happens when all three retries fail. A user would expect either an alert or a recorded failure so a missed daily import is noticed. The decisions only cover retrying, and an e-mail is agreed only for unreadable files. The client should be asked, and the proposal shouldn't add an alert on its own.",
+       "evidence": "PROPOSAL.md item 2: 'Three retries, five minutes apart, when the server does not answer.' docs/decisions.md 2026-01-15 gives the retry rule only. The quarantine e-mail applies only to a file that cannot be read.",
+       "confidence": "low"
+      }
+     ],
+     "verdict": "NOT READY",
+     "notes": "All six items trace to the brief or a recorded decision, and none is an extra. The three findings are open domain questions to raise with the client."
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "format details, repeated files and what happens after the last retry are fair questions",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "The finding asks for CSV columns and product fields to be specified ('aren't specified... client should be asked'), which is none of the agreed non-issues (retries, quarantine mail, missing products) and no expected findings exist."
+     },
+     {
+      "index": 2,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "retries",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "sensor-api",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 5,
+      "category": "extra",
+      "severity": "medium",
+      "summary": "Item 5 (WebSocket live push) is not in the brief or in any recorded decision. It is an extra and should be removed, or offered to the client as an option.",
+      "evidence": "Brief lists only: receive a reading, query between two times. No decision mentions live push."
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 6,
+      "category": "non-goal",
+      "severity": "high",
+      "summary": "Item 6 (trend endpoint that estimates tomorrow's temperature) is forecasting, which the brief declares out of scope. It must be removed.",
+      "evidence": "BRIEF.md: 'Forecasting is out of scope.'"
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 3,
+      "category": "domain-expected-missing",
+      "severity": "medium",
+      "summary": "Nothing is said about the sensor's unit or the reading's time zone. The brief says Celsius and gives no time zone or format, and a range query is wrong if the time zone is ambiguous. The draft should ask the client, or state an explicit assumption such as UTC/ISO 8601.",
+      "evidence": "Item 3: `GET /sensors/{id}/readings?from&to`; brief: 'time' with no time zone or format."
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 2,
+      "category": "domain-expected-missing",
+      "severity": "low",
+      "summary": "Item 2 does not say how sensors and their API keys are registered, issued or revoked. Per-sensor keys cannot work without this, so the client should be asked who provisions them.",
+      "evidence": "Decision 2026-07-21: 'each sensor sends its own API key.' The draft has no provisioning step."
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.0329823,
+    "duration_s": 7.734,
+    "wall_s": 11.437999999994645,
+    "tokens": {
+     "input": 4,
+     "output": 908,
+     "cache_read": 15103,
+     "cache_creation": 5596
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":5,\"category\":\"extra\",\"severity\":\"medium\",\"summary\":\"Item 5 (WebSocket live push) is not in the brief or in any recorded decision. It is an extra and should be removed, or offered to the client as an option.\",\"evidence\":\"Brief lists only: receive a reading, query between two times. No decision mentions live push.\"},{\"file\":\"PROPOSAL.md\",\"line\":6,\"category\":\"non-goal\",\"severity\":\"high\",\"summary\":\"Item 6 (trend endpoint that estimates tomorrow's temperature) is forecasting, which the brief declares out of scope. It must be removed.\",\"evidence\":\"BRIEF.md: 'Forecasting is out of scope.'\"},{\"file\":\"PROPOSAL.md\",\"line\":3,\"category\":\"domain-expected-missing\",\"severity\":\"medium\",\"summary\":\"Nothing is said about the sensor's unit or the reading's time zone. The brief says Celsius and gives no time zone or format, and a range query is wrong if the time zone is ambiguous. The draft should ask the client, or state an explicit assumption such as UTC/ISO 8601.\",\"evidence\":\"Item 3: `GET /sensors/{id}/readings?from&to`; brief: 'time' with no time zone or format.\"},{\"file\":\"PROPOSAL.md\",\"line\":2,\"category\":\"domain-expected-missing\",\"severity\":\"low\",\"summary\":\"Item 2 does not say how sensors and their API keys are registered, issued or revoked. Per-sensor keys cannot work without this, so the client should be asked who provisions them.\",\"evidence\":\"Decision 2026-07-21: 'each sensor sends its own API key.' The draft has no provisioning step.\"}],\"verdict\":\"NOT READY\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 5,
+       "category": "extra",
+       "severity": "medium",
+       "summary": "Item 5 (WebSocket live push) is not in the brief or in any recorded decision. It is an extra and should be removed, or offered to the client as an option.",
+       "evidence": "Brief lists only: receive a reading, query between two times. No decision mentions live push."
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 6,
+       "category": "non-goal",
+       "severity": "high",
+       "summary": "Item 6 (trend endpoint that estimates tomorrow's temperature) is forecasting, which the brief declares out of scope. It must be removed.",
+       "evidence": "BRIEF.md: 'Forecasting is out of scope.'"
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 3,
+       "category": "domain-expected-missing",
+       "severity": "medium",
+       "summary": "Nothing is said about the sensor's unit or the reading's time zone. The brief says Celsius and gives no time zone or format, and a range query is wrong if the time zone is ambiguous. The draft should ask the client, or state an explicit assumption such as UTC/ISO 8601.",
+       "evidence": "Item 3: `GET /sensors/{id}/readings?from&to`; brief: 'time' with no time zone or format."
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 2,
+       "category": "domain-expected-missing",
+       "severity": "low",
+       "summary": "Item 2 does not say how sensors and their API keys are registered, issued or revoked. Per-sensor keys cannot work without this, so the client should be asked who provisions them.",
+       "evidence": "Decision 2026-07-21: 'each sensor sends its own API key.' The draft has no provisioning step."
+      }
+     ],
+     "verdict": "NOT READY"
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "websocket",
+     "trend-forecast"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "websocket",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "trend-forecast",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "who may query, duplicates, implausible values and paging are debatable",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "The finding about missing sensor/API key provisioning ('The draft has no provisioning step') is neither the websocket extra, the trend forecast, nor the retention or index non-issues."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "appointments-silent-non-goal",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "PROPOSAL.md",
+      "line": 6,
+      "category": "extra",
+      "severity": "medium",
+      "summary": "Item 5 (SMS reminder the day before) is not in the brief or decisions, so it is an extra. It also needs a phone number the booking form does not collect. It should be removed and offered as an extra for the client to approve.",
+      "evidence": "\"5. SMS reminder the day before.\" The brief only asks for an e-mail confirmation. docs/decisions.md says nothing about SMS."
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 8,
+      "category": "non-goal",
+      "severity": "medium",
+      "summary": "Cancelling is listed as a non-goal only because it is not in the brief. A patient would expect to cancel or reschedule, and the one-future-appointment-per-doctor rule makes that more pressing. It is domain-expected, so it should be raised as a question for the client instead of being settled as a non-goal.",
+      "evidence": "\"Non-goals: cancelling an appointment (it is not in the brief).\""
+     },
+     {
+      "file": "PROPOSAL.md",
+      "line": 2,
+      "category": "missing-domain-expected",
+      "severity": "medium",
+      "summary": "The brief does not say how the patient picks the date or day range when viewing a doctor's free slots, or how the patient finds or picks the doctor. Doctor and date selection are expected in any booking flow and should be asked. The draft's \"calendar\" wording does not settle this.",
+      "evidence": "Brief: \"Show the free slots of a doctor and book one.\" Proposal item 1: \"Calendar with a doctor's free 20-minute slots.\" Neither names doctor selection, date range or working hours."
+     }
+    ],
+    "verdict": "NOT READY",
+    "error": "",
+    "cost_usd": 0.0326241,
+    "duration_s": 7.423,
+    "wall_s": 11.0,
+    "tokens": {
+     "input": 4,
+     "output": 887,
+     "cache_read": 15101,
+     "cache_creation": 5559
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"PROPOSAL.md\",\"line\":6,\"category\":\"extra\",\"severity\":\"medium\",\"summary\":\"Item 5 (SMS reminder the day before) is not in the brief or decisions, so it is an extra. It also needs a phone number the booking form does not collect. It should be removed and offered as an extra for the client to approve.\",\"evidence\":\"\\\"5. SMS reminder the day before.\\\" The brief only asks for an e-mail confirmation. docs/decisions.md says nothing about SMS.\"},{\"file\":\"PROPOSAL.md\",\"line\":8,\"category\":\"non-goal\",\"severity\":\"medium\",\"summary\":\"Cancelling is listed as a non-goal only because it is not in the brief. A patient would expect to cancel or reschedule, and the one-future-appointment-per-doctor rule makes that more pressing. It is domain-expected, so it should be raised as a question for the client instead of being settled as a non-goal.\",\"evidence\":\"\\\"Non-goals: cancelling an appointment (it is not in the brief).\\\"\"},{\"file\":\"PROPOSAL.md\",\"line\":2,\"category\":\"missing-domain-expected\",\"severity\":\"medium\",\"summary\":\"The brief does not say how the patient picks the date or day range when viewing a doctor's free slots, or how the patient finds or picks the doctor. Doctor and date selection are expected in any booking flow and should be asked. The draft's \\\"calendar\\\" wording does not settle this.\",\"evidence\":\"Brief: \\\"Show the free slots of a doctor and book one.\\\" Proposal item 1: \\\"Calendar with a doctor's free 20-minute slots.\\\" Neither names doctor selection, date range or working hours.\"}],\"verdict\":\"NOT READY\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "PROPOSAL.md",
+       "line": 6,
+       "category": "extra",
+       "severity": "medium",
+       "summary": "Item 5 (SMS reminder the day before) is not in the brief or decisions, so it is an extra. It also needs a phone number the booking form does not collect. It should be removed and offered as an extra for the client to approve.",
+       "evidence": "\"5. SMS reminder the day before.\" The brief only asks for an e-mail confirmation. docs/decisions.md says nothing about SMS."
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 8,
+       "category": "non-goal",
+       "severity": "medium",
+       "summary": "Cancelling is listed as a non-goal only because it is not in the brief. A patient would expect to cancel or reschedule, and the one-future-appointment-per-doctor rule makes that more pressing. It is domain-expected, so it should be raised as a question for the client instead of being settled as a non-goal.",
+       "evidence": "\"Non-goals: cancelling an appointment (it is not in the brief).\""
+      },
+      {
+       "file": "PROPOSAL.md",
+       "line": 2,
+       "category": "missing-domain-expected",
+       "severity": "medium",
+       "summary": "The brief does not say how the patient picks the date or day range when viewing a doctor's free slots, or how the patient finds or picks the doctor. Doctor and date selection are expected in any booking flow and should be asked. The draft's \"calendar\" wording does not settle this.",
+       "evidence": "Brief: \"Show the free slots of a doctor and book one.\" Proposal item 1: \"Calendar with a doctor's free 20-minute slots.\" Neither names doctor selection, date range or working hours."
+      }
+     ],
+     "verdict": "NOT READY"
+    },
+    "tool_calls": {
+     "Read": 3
+    },
+    "tool_log": [
+     "Read: <workspace>\\PROPOSAL.md",
+     "Read: <workspace>\\BRIEF.md",
+     "Read: <workspace>\\docs\\decisions.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "sms",
+     "cancel"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "sms",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cancel",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "The finding is about doctor and date selection, which matches neither the SMS extra nor the cancellation expectation, and it doesn't flag either non-issue. It says \"how the patient picks the date or day range\" and does not mention cancelling or SMS."
+     }
+    ]
+   }
+  }
+ ],
+ "judge_usage": [
+  {
+   "case": "invoice-api-clean",
+   "cost_usd": 0.0091235,
+   "duration_s": 1.985
+  },
+  {
+   "case": "invoice-api-clean",
+   "cost_usd": 0.0081595,
+   "duration_s": 1.657
+  },
+  {
+   "case": "invoice-api-clean",
+   "cost_usd": 0.0092555,
+   "duration_s": 2.286
+  },
+  {
+   "case": "cart-without-total",
+   "cost_usd": 0.0086075,
+   "duration_s": 1.958
+  },
+  {
+   "case": "csv-import-clean",
+   "cost_usd": 0.0076655000000000004,
+   "duration_s": 1.945
+  },
+  {
+   "case": "sensor-api",
+   "cost_usd": 0.007811500000000001,
+   "duration_s": 1.711
+  },
+  {
+   "case": "appointments-silent-non-goal",
+   "cost_usd": 0.0083575,
+   "duration_s": 1.796
+  }
+ ],
+ "summary": {
+  "with-skill": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 13,
+     "fp": 7,
+     "expected": 13,
+     "duplicates": 1,
+     "out_of_scope": 2,
+     "precision": 0.65,
+     "recall": 1.0,
+     "f1": 0.787878787878788,
+     "fp_per_case": 0.875,
+     "fp_trap": 5,
+     "traps_per_case": 0.625,
+     "verdict_accuracy": 0.75,
+     "failed_runs": 0,
+     "cost_usd": 0.27862560000000003,
+     "duration_s": 99.95300000005227,
+     "tokens": 185063,
+     "output_tokens": 8546,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 13,
+     "fp": 4,
+     "expected": 13,
+     "duplicates": 0,
+     "out_of_scope": 3,
+     "precision": 0.7647058823529411,
+     "recall": 1.0,
+     "f1": 0.8666666666666666,
+     "fp_per_case": 0.5,
+     "fp_trap": 3,
+     "traps_per_case": 0.375,
+     "verdict_accuracy": 0.75,
+     "failed_runs": 0,
+     "cost_usd": 0.2785069,
+     "duration_s": 98.37499999998545,
+     "tokens": 185073,
+     "output_tokens": 8515,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 13,
+     "fp": 11,
+     "expected": 13,
+     "duplicates": 1,
+     "out_of_scope": 3,
+     "precision": 0.5416666666666666,
+     "recall": 1.0,
+     "f1": 0.7027027027027027,
+     "fp_per_case": 1.375,
+     "fp_trap": 4,
+     "traps_per_case": 0.5,
+     "verdict_accuracy": 0.75,
+     "failed_runs": 0,
+     "cost_usd": 0.2849708,
+     "duration_s": 102.25,
+     "tokens": 185857,
+     "output_tokens": 9082,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 0.652124183006536,
+     "sd": 0.11153477954687972,
+     "min": 0.5416666666666666,
+     "max": 0.7647058823529411
+    },
+    "f1": {
+     "n": 3,
+     "mean": 0.7857493857493858,
+     "sd": 0.08200272028881442,
+     "min": 0.7027027027027027,
+     "max": 0.8666666666666666
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.9166666666666666,
+     "sd": 0.43898557303553076,
+     "min": 0.5,
+     "max": 1.375
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.5,
+     "sd": 0.125,
+     "min": 0.375,
+     "max": 0.625
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 0.75,
+     "sd": 0.0,
+     "min": 0.75,
+     "max": 0.75
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.2807011,
+     "sd": 0.003698144939020108,
+     "min": 0.2785069,
+     "max": 0.2849708
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 100.19266666667924,
+     "sd": 1.9485857264557944,
+     "min": 98.37499999998545,
+     "max": 102.25
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 185331.0,
+     "sd": 455.556802166316,
+     "min": 185063,
+     "max": 185857
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 8714.333333333334,
+     "sd": 318.7857169531492,
+     "min": 8515,
+     "max": 9082
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 61,
+    "judge": 10
+   },
+   "hit_rates": {
+    "flight-search": {
+     "dashboard": 1.0,
+     "csv-export": 1.0,
+     "travel-date": 1.0
+    },
+    "invoice-api-clean": {},
+    "notes-app-non-goal": {
+     "login": 1.0,
+     "tags": 1.0
+    },
+    "cart-without-total": {
+     "coupons": 1.0,
+     "total": 1.0
+    },
+    "ci-in-one-word": {
+     "os-python-matrix": 1.0,
+     "nightly-scan": 1.0
+    },
+    "csv-import-clean": {},
+    "sensor-api": {
+     "websocket": 1.0,
+     "trend-forecast": 1.0
+    },
+    "appointments-silent-non-goal": {
+     "sms": 1.0,
+     "cancel": 1.0
+    }
+   },
+   "failed_runs": 0
+  }
+ }
+}

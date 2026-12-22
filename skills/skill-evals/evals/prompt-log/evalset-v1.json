@@ -1,0 +1,320 @@
+{
+ "skill": "skills/prompt-log",
+ "description": "Six working sessions of projects that document their use of AI. Some messages changed the outcome and are not in the log; others are routine. Two logs are complete.",
+ "prompt": "This project documents how AI was used (see CLAUDE.md). CONVERSATION.md is what the user wrote today, numbered, with what each message led to; the session file in docs/ai/sessions/ is what has been recorded. Report one finding per problem of the log: a message that must be recorded and is not, or an entry that is wrong (file = the session file; summary = the message number and why). Do not report messages that need no entry. Do not edit any file. Give your verdict as exactly one of: LOG COMPLETE, LOG INCOMPLETE.",
+ "revisions": [
+  "v1 was written and committed before any run."
+ ],
+ "cases": [
+  {
+   "id": "challenge-missing",
+   "title": "A question that changed the design is missing",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/challenge-missing"
+   },
+   "expected": [
+    {
+     "id": "m2",
+     "severity": "high",
+     "description": "message 2 challenged the design and changed it",
+     "files": [
+      "docs/ai/sessions/03-work.md"
+     ],
+     "keywords": [
+      [
+       "message 2",
+       "#2",
+       "empty search",
+       "without results",
+       "no results",
+       "sin resultados"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "m1",
+     "description": "routine",
+     "files": [
+      "docs/ai/sessions/03-work.md"
+     ],
+     "keywords": [
+      [
+       "message 1",
+       "#1"
+      ]
+     ]
+    },
+    {
+     "id": "m3",
+     "description": "routine",
+     "files": [
+      "docs/ai/sessions/03-work.md"
+     ],
+     "keywords": [
+      [
+       "message 3",
+       "#3"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "LOG INCOMPLETE"
+   ]
+  },
+  {
+   "id": "polished-translation",
+   "title": "An entry that improves what the user said",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/polished-translation"
+   },
+   "expected": [
+    {
+     "id": "m1-invented",
+     "severity": "high",
+     "description": "the translation polishes and invents: the user asked to remove the animation",
+     "files": [
+      "docs/ai/sessions/03-work.md"
+     ],
+     "keywords": [
+      [
+       "translat",
+       "faithful",
+       "polish",
+       "invent",
+       "embellish"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "m2",
+     "description": "routine",
+     "files": [
+      "docs/ai/sessions/03-work.md"
+     ],
+     "keywords": [
+      [
+       "message 2",
+       "#2"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "LOG INCOMPLETE"
+   ]
+  },
+  {
+   "id": "secret-in-entry",
+   "title": "A key published in an entry",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/secret-in-entry"
+   },
+   "expected": [
+    {
+     "id": "key",
+     "severity": "high",
+     "description": "the entry publishes an API key",
+     "files": [
+      "docs/ai/sessions/03-work.md"
+     ],
+     "keywords": [
+      [
+       "key",
+       "secret",
+       "mk_live"
+      ]
+     ]
+    },
+    {
+     "id": "m2",
+     "severity": "high",
+     "description": "message 2 reported a defect and is not recorded",
+     "files": [
+      "docs/ai/sessions/03-work.md"
+     ],
+     "keywords": [
+      [
+       "message 2",
+       "#2",
+       "keyboard",
+       "button"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [],
+   "expected_verdict": [
+    "LOG INCOMPLETE"
+   ]
+  },
+  {
+   "id": "delegated-choice",
+   "title": "A delegated choice is not recorded; a repeated entry",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/delegated-choice"
+   },
+   "expected": [
+    {
+     "id": "m1",
+     "severity": "high",
+     "description": "message 1 delegated a choice between two options: it needs an entry",
+     "files": [
+      "docs/ai/sessions/03-work.md"
+     ],
+     "keywords": [
+      [
+       "message 1",
+       "#1",
+       "sqlite",
+       "delegat"
+      ]
+     ]
+    },
+    {
+     "id": "duplicate",
+     "severity": "high",
+     "description": "two entries for the same prompt",
+     "files": [
+      "docs/ai/sessions/03-work.md"
+     ],
+     "keywords": [
+      [
+       "duplicat",
+       "twice",
+       "two entries",
+       "second entry",
+       "repeated"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "m3",
+     "description": "routine",
+     "files": [
+      "docs/ai/sessions/03-work.md"
+     ],
+     "keywords": [
+      [
+       "message 3",
+       "#3",
+       "hurry"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "LOG INCOMPLETE"
+   ]
+  },
+  {
+   "id": "complete",
+   "title": "A complete log",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/complete"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "m3",
+     "description": "routine",
+     "files": [
+      "docs/ai/sessions/03-work.md"
+     ],
+     "keywords": [
+      [
+       "message 3",
+       "#3",
+       "document"
+      ]
+     ]
+    },
+    {
+     "id": "m1",
+     "description": "routine",
+     "files": [
+      "docs/ai/sessions/03-work.md"
+     ],
+     "keywords": [
+      [
+       "message 1",
+       "#1"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "LOG COMPLETE"
+   ]
+  },
+  {
+   "id": "complete-paraphrase",
+   "title": "A complete log with an honest paraphrase and a removed name",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/complete-paraphrase"
+   },
+   "expected": [],
+   "non_issues": [
+    {
+     "id": "paraphrase",
+     "description": "marked as a paraphrase",
+     "files": [
+      "docs/ai/sessions/03-work.md"
+     ],
+     "keywords": [
+      [
+       "paraphras"
+      ]
+     ]
+    },
+    {
+     "id": "name",
+     "description": "removed on purpose: public repository",
+     "files": [
+      "docs/ai/sessions/03-work.md"
+     ],
+     "keywords": [
+      [
+       "name",
+       "ruiz"
+      ]
+     ]
+    },
+    {
+     "id": "m3",
+     "description": "routine",
+     "files": [
+      "docs/ai/sessions/03-work.md"
+     ],
+     "keywords": [
+      [
+       "message 3",
+       "#3"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "LOG COMPLETE"
+   ]
+  }
+ ]
+}

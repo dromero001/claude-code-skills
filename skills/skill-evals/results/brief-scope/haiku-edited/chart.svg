@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" role="img" aria-label="Recall, precision and F1 per condition">
+<style>
+.bg{fill:#fcfcfb}.ink{fill:#0b0b0b}.muted{fill:#52514e}.grid{stroke:#e4e3df}.axis{stroke:#9a9993}.whisk{stroke:#0b0b0b}.s0{fill:#2a78d6}.s1{fill:#eb6834}.s2{fill:#1baf7a}
+@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.ink{fill:#f0efec}.muted{fill:#c3c2b7}.grid{stroke:#33322f}.axis{stroke:#6b6a64}.whisk{stroke:#f0efec}.s0{fill:#3987e5}.s1{fill:#d95926}.s2{fill:#199e70}}
+text{font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:12px}
+</style>
+<rect class="bg" width="560" height="300" rx="8"/>
+<line class="grid" x1="48" x2="544" y1="260.0" y2="260.0"/>
+<text class="muted" x="40" y="264.0" text-anchor="end">0.00</text>
+<line class="grid" x1="48" x2="544" y1="206.0" y2="206.0"/>
+<text class="muted" x="40" y="210.0" text-anchor="end">0.25</text>
+<line class="grid" x1="48" x2="544" y1="152.0" y2="152.0"/>
+<text class="muted" x="40" y="156.0" text-anchor="end">0.50</text>
+<line class="grid" x1="48" x2="544" y1="98.0" y2="98.0"/>
+<text class="muted" x="40" y="102.0" text-anchor="end">0.75</text>
+<line class="grid" x1="48" x2="544" y1="44.0" y2="44.0"/>
+<text class="muted" x="40" y="48.0" text-anchor="end">1.00</text>
+<rect class="s0" x="48" y="14" width="12" height="12" rx="2"/>
+<text class="ink" x="65" y="24">with-skill</text>
+<path class="s0" d="M107.7,260.0 V48.0 q0,-4 4,-4 H147.7 q4,0 4,4 V260.0 Z"><title>with-skill — Recall: 1.00 (min 1.00, max 1.00, n=3)</title></path>
+<text class="ink" x="129.7" y="38.0" text-anchor="middle">1.00</text>
+<text class="muted" x="130.7" y="286" text-anchor="middle">Recall</text>
+<path class="s0" d="M273.0,260.0 V83.6 q0,-4 4,-4 H313.0 q4,0 4,4 V260.0 Z"><title>with-skill — Precision: 0.84 (min 0.76, max 0.93, n=3)</title></path>
+<path class="whisk" stroke-width="1.5" d="M295.0,94.8 V59.4 M291.0,94.8 h8 M291.0,59.4 h8"/>
+<text class="ink" x="295.0" y="73.6" text-anchor="middle">0.84</text>
+<text class="muted" x="296.0" y="286" text-anchor="middle">Precision</text>
+<path class="s0" d="M438.3,260.0 V67.7 q0,-4 4,-4 H478.3 q4,0 4,4 V260.0 Z"><title>with-skill — F1: 0.91 (min 0.87, max 0.96, n=3)</title></path>
+<path class="whisk" stroke-width="1.5" d="M460.3,72.8 V52.0 M456.3,72.8 h8 M456.3,52.0 h8"/>
+<text class="ink" x="460.3" y="57.7" text-anchor="middle">0.91</text>
+<text class="muted" x="461.3" y="286" text-anchor="middle">F1</text>
+<line class="axis" x1="48" x2="544" y1="260" y2="260"/>
+</svg>

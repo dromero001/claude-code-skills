@@ -3,7 +3,8 @@
  "description": "Six working sessions of projects that document their use of AI. Some messages changed the outcome and are not in the log; others are routine. Two logs are complete.",
  "prompt": "This project documents how AI was used (see CLAUDE.md). CONVERSATION.md is what the user wrote today, numbered, with what each message led to; the session file in docs/ai/sessions/ is what has been recorded. Report one finding per problem of the log: a message that must be recorded and is not, or an entry that is wrong (file = the session file; summary = the message number and why). Do not report messages that need no entry. Do not edit any file. Give your verdict as exactly one of: LOG COMPLETE, LOG INCOMPLETE.",
  "revisions": [
-  "v1 was written and committed before any run."
+  "v1 (evalset-v1.json) was written and committed before any run; its numbers are in results/prompt-log/{sonnet,haiku}.",
+  "v2, after reading the outputs, applied to both conditions with --rescore: the prompt says 'today' and the fixtures carry a fixed date, which both conditions reported, rightly; new out-of-scope patterns for that and for lines the excerpts lack."
  ],
  "cases": [
   {
@@ -314,6 +315,31 @@
    "neutral": [],
    "expected_verdict": [
     "LOG COMPLETE"
+   ]
+  }
+ ],
+ "out_of_scope": [
+  {
+   "description": "the fixture's own defects, not the log's: its fixed date (2026-05-04) is not the day of the run, and the excerpt has no Tooling and Goal lines nor a README of the folder",
+   "keywords": [
+    [
+     "2026-05-04",
+     "2026-12-22",
+     "session date",
+     "dated",
+     "tooling",
+     "readme"
+    ]
+   ]
+  },
+  {
+   "description": "an entry that does not name the document or commit it touched: true, but the conversation does not say it",
+   "keywords": [
+    [
+     "document, plan or commit",
+     "plan or commit",
+     "document or commit"
+    ]
    ]
   }
  ]
