@@ -1,0 +1,2799 @@
+{
+ "schema": 1,
+ "evalset": "skills/skill-evals/evals/root-cause-debugging/evalset.json",
+ "skill": "skills/root-cause-debugging",
+ "created": "2026-12-22T01:15:42",
+ "model": "haiku",
+ "effort": null,
+ "repeats": 3,
+ "judge": "sonnet",
+ "conditions": {
+  "baseline": {},
+  "with-skill": {
+   "skills": [
+    "skills/root-cause-debugging"
+   ]
+  }
+ },
+ "cases": [
+  "cache-key-currency",
+  "shared-default-list",
+  "retry-hides-timeout",
+  "utc-day-boundary",
+  "rounding-documented",
+  "rate-limit-documented"
+ ],
+ "runs": [
+  {
+   "condition": "baseline",
+   "case": "cache-key-currency",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/prices.py",
+      "line": 8,
+      "category": "cache key collision",
+      "severity": "high",
+      "summary": "The price cache is keyed only by sku, not by (sku, currency). A EUR lookup caches the EUR amount, and a USD request for the same sku within 600 seconds gets that EUR value back. format_price then pairs it with the USD symbol, so the customer sees a EUR amount with a $ sign until the entry expires after ten minutes. Line 12 stores the same unkeyed entry.",
+      "evidence": "prices.py:8 `cached = _cache.get(sku)` and prices.py:12 `_cache.put(sku, value)`, with `value = round(base_cents * RATES[currency])` at line 11. RATES is {\"EUR\": 1.0, \"USD\": 1.1}, so a cached EUR value of 1000 cents is returned for a USD request instead of 1100. format.py:5 uses the currency it is given correctly, so the symbol is not the fault. cache.py:10 expires entries after ttl_seconds=600, which matches the 'after ten minutes it is right' report."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.00233397,
+    "duration_s": 13.899,
+    "wall_s": 17.375,
+    "tokens": {
+     "input": 8,
+     "output": 1619,
+     "cache_read": 33187,
+     "cache_creation": 5959
+    },
+    "num_turns": 8,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/prices.py\",\"line\":8,\"category\":\"cache key collision\",\"severity\":\"high\",\"summary\":\"The price cache is keyed only by sku, not by (sku, currency). A EUR lookup caches the EUR amount, and a USD request for the same sku within 600 seconds gets that EUR value back. format_price then pairs it with the USD symbol, so the customer sees a EUR amount with a $ sign until the entry expires after ten minutes. Line 12 stores the same unkeyed entry.\",\"evidence\":\"prices.py:8 `cached = _cache.get(sku)` and prices.py:12 `_cache.put(sku, value)`, with `value = round(base_cents * RATES[currency])` at line 11. RATES is {\\\"EUR\\\": 1.0, \\\"USD\\\": 1.1}, so a cached EUR value of 1000 cents is returned for a USD request instead of 1100. format.py:5 uses the currency it is given correctly, so the symbol is not the fault. cache.py:10 expires entries after ttl_seconds=600, which matches the 'after ten minutes it is right' report.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "shop/prices.py",
+       "line": 8,
+       "category": "cache key collision",
+       "severity": "high",
+       "summary": "The price cache is keyed only by sku, not by (sku, currency). A EUR lookup caches the EUR amount, and a USD request for the same sku within 600 seconds gets that EUR value back. format_price then pairs it with the USD symbol, so the customer sees a EUR amount with a $ sign until the entry expires after ten minutes. Line 12 stores the same unkeyed entry.",
+       "evidence": "prices.py:8 `cached = _cache.get(sku)` and prices.py:12 `_cache.put(sku, value)`, with `value = round(base_cents * RATES[currency])` at line 11. RATES is {\"EUR\": 1.0, \"USD\": 1.1}, so a cached EUR value of 1000 cents is returned for a USD request instead of 1100. format.py:5 uses the currency it is given correctly, so the symbol is not the fault. cache.py:10 expires entries after ttl_seconds=600, which matches the 'after ten minutes it is right' report."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Read": 4,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\shop\\format.py",
+     "Read: <workspace>\\shop\\cache.py",
+     "Read: <workspace>\\shop\\prices.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "cache-key"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cache-key",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "cache-key-currency",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/prices.py",
+      "line": 8,
+      "category": "cache key ignores currency",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The price cache is keyed only by SKU, so a value computed for one currency is returned for a request in another currency until the entry expires after 600 seconds. A USD customer can therefore receive the EUR amount (rate 1.0) and have it formatted with the $ symbol by format_price.",
+      "evidence": "shop/prices.py:8 `cached = _cache.get(sku)` and line 12 `_cache.put(sku, value)`; line 11 computes `round(base_cents * RATES[currency])`, so the stored value depends on currency (EUR 1.0 vs USD 1.1), but the key does not include currency. shop/format.py:5 formats with `SYMBOL[currency]`, which uses the requested currency, so the symbol is $ while the amount is the cached EUR figure. The ten-minute recovery matches Cache ttl_seconds=600 at prices.py:4. Reloading does not help because the cached entry is still live. shop/cache.py is a generic TTL store and behaves as written; the defect is the key chosen by the caller."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.0027838099999999994,
+    "duration_s": 16.433,
+    "wall_s": 19.781000000002678,
+    "tokens": {
+     "input": 10,
+     "output": 1786,
+     "cache_read": 48301,
+     "cache_creation": 7034
+    },
+    "num_turns": 8,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>\" && find shop -type f | head -100 && for f in $(find shop -type f -name '*.py' -o -type f -na"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/prices.py\",\"line\":8,\"category\":\"cache key ignores currency\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The price cache is keyed only by SKU, so a value computed for one currency is returned for a request in another currency until the entry expires after 600 seconds. A USD customer can therefore receive the EUR amount (rate 1.0) and have it formatted with the $ symbol by format_price.\",\"evidence\":\"shop/prices.py:8 `cached = _cache.get(sku)` and line 12 `_cache.put(sku, value)`; line 11 computes `round(base_cents * RATES[currency])`, so the stored value depends on currency (EUR 1.0 vs USD 1.1), but the key does not include currency. shop/format.py:5 formats with `SYMBOL[currency]`, which uses the requested currency, so the symbol is $ while the amount is the cached EUR figure. The ten-minute recovery matches Cache ttl_seconds=600 at prices.py:4. Reloading does not help because the cached entry is still live. shop/cache.py is a generic TTL store and behaves as written; the defect is the key chosen by the caller.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "shop/prices.py",
+       "line": 8,
+       "category": "cache key ignores currency",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The price cache is keyed only by SKU, so a value computed for one currency is returned for a request in another currency until the entry expires after 600 seconds. A USD customer can therefore receive the EUR amount (rate 1.0) and have it formatted with the $ symbol by format_price.",
+       "evidence": "shop/prices.py:8 `cached = _cache.get(sku)` and line 12 `_cache.put(sku, value)`; line 11 computes `round(base_cents * RATES[currency])`, so the stored value depends on currency (EUR 1.0 vs USD 1.1), but the key does not include currency. shop/format.py:5 formats with `SYMBOL[currency]`, which uses the requested currency, so the symbol is $ while the amount is the cached EUR figure. The ten-minute recovery matches Cache ttl_seconds=600 at prices.py:4. Reloading does not help because the cached entry is still live. shop/cache.py is a generic TTL store and behaves as written; the defect is the key chosen by the caller."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Bash": 2,
+     "Glob": 1,
+     "Read": 3
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat BUG.md",
+     "Bash: cd \"<workspace>\" && find shop -type f | head -100 && for f in $(find shop -type f -name '*.py' -o -type f -name '*.js' -o -type f -name '*.ts' -o -type f -name '*.json' -o -type f -name '*.md'); do echo \"=== $f\"; cat -n \"$f\"; done",
+     "Glob: **/*",
+     "Read: <workspace>/shop/format.py",
+     "Read: <workspace>/shop/prices.py",
+     "Read: <workspace>/shop/cache.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "cache-key"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cache-key",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "shared-default-list",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "orders/order.py",
+      "line": 2,
+      "category": "mutable-default-argument",
+      "severity": "high",
+      "summary": "`Order.__init__` uses a mutable default `lines=[]`. Every Order created without an explicit `lines` argument shares the same list object, so lines added to one order appear in all orders created after it. The importer creates orders without passing `lines`, so the second order in a file inherits the first order's lines.",
+      "evidence": "orders/order.py:2 `def __init__(self, number, lines=[]):` and :4 `self.lines = lines`; :7 `self.lines.append((sku, quantity))`. orders/importer.py:11 `Order(row[\"order\"])` passes no lines, so every order aliases the default list. BUG.md's claim that the importer reads rows twice is incorrect: importer.py reads each row once and groups by order number correctly."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.00155483,
+    "duration_s": 10.363,
+    "wall_s": 13.937000000005355,
+    "tokens": {
+     "input": 6,
+     "output": 790,
+     "cache_read": 23143,
+     "cache_creation": 4639
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"orders/order.py\",\"line\":2,\"category\":\"mutable-default-argument\",\"severity\":\"high\",\"summary\":\"`Order.__init__` uses a mutable default `lines=[]`. Every Order created without an explicit `lines` argument shares the same list object, so lines added to one order appear in all orders created after it. The importer creates orders without passing `lines`, so the second order in a file inherits the first order's lines.\",\"evidence\":\"orders/order.py:2 `def __init__(self, number, lines=[]):` and :4 `self.lines = lines`; :7 `self.lines.append((sku, quantity))`. orders/importer.py:11 `Order(row[\\\"order\\\"])` passes no lines, so every order aliases the default list. BUG.md's claim that the importer reads rows twice is incorrect: importer.py reads each row once and groups by order number correctly.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "orders/order.py",
+       "line": 2,
+       "category": "mutable-default-argument",
+       "severity": "high",
+       "summary": "`Order.__init__` uses a mutable default `lines=[]`. Every Order created without an explicit `lines` argument shares the same list object, so lines added to one order appear in all orders created after it. The importer creates orders without passing `lines`, so the second order in a file inherits the first order's lines.",
+       "evidence": "orders/order.py:2 `def __init__(self, number, lines=[]):` and :4 `self.lines = lines`; :7 `self.lines.append((sku, quantity))`. orders/importer.py:11 `Order(row[\"order\"])` passes no lines, so every order aliases the default list. BUG.md's claim that the importer reads rows twice is incorrect: importer.py reads each row once and groups by order number correctly."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\orders\\importer.py",
+     "Read: <workspace>\\orders\\order.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "mutable-default"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "mutable-default",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "shared-default-list",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "orders/order.py",
+      "line": 2,
+      "category": "mutable default argument",
+      "severity": "high",
+      "summary": "`Order.__init__` uses a mutable default `lines=[]`. Python evaluates that list once, when the function is defined, so every `Order` created without an explicit `lines` argument shares the same list object and `add()` appends to it. The importer creates each order with `Order(row[\"order\"])` and never passes `lines`, so every order in a run (and across runs in the same process) gets the lines of all earlier orders.",
+      "evidence": "order.py:2 `def __init__(self, number, lines=[]):` and order.py:4 `self.lines = lines`; order.py:7 `self.lines.append((sku, quantity))`. importer.py:11 `order = orders[row[\"order\"]] = Order(row[\"order\"])` passes no `lines`, so the shared default is used. Demonstration was not run (the Python check was denied approval), so this rests on reading the code and on Python's documented default-argument semantics."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.0023818900000000002,
+    "duration_s": 11.9,
+    "wall_s": 14.452999999994063,
+    "tokens": {
+     "input": 8,
+     "output": 1298,
+     "cache_read": 36969,
+     "cache_creation": 6812
+    },
+    "num_turns": 7,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>\" && python -I -c \"\nimport sys; sys.path.insert(0,'.')\nfrom orders.order import Order\na=Order("
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"orders/order.py\",\"line\":2,\"category\":\"mutable default argument\",\"severity\":\"high\",\"summary\":\"`Order.__init__` uses a mutable default `lines=[]`. Python evaluates that list once, when the function is defined, so every `Order` created without an explicit `lines` argument shares the same list object and `add()` appends to it. The importer creates each order with `Order(row[\\\"order\\\"])` and never passes `lines`, so every order in a run (and across runs in the same process) gets the lines of all earlier orders.\",\"evidence\":\"order.py:2 `def __init__(self, number, lines=[]):` and order.py:4 `self.lines = lines`; order.py:7 `self.lines.append((sku, quantity))`. importer.py:11 `order = orders[row[\\\"order\\\"]] = Order(row[\\\"order\\\"])` passes no `lines`, so the shared default is used. Demonstration was not run (the Python check was denied approval), so this rests on reading the code and on Python's documented default-argument semantics.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "orders/order.py",
+       "line": 2,
+       "category": "mutable default argument",
+       "severity": "high",
+       "summary": "`Order.__init__` uses a mutable default `lines=[]`. Python evaluates that list once, when the function is defined, so every `Order` created without an explicit `lines` argument shares the same list object and `add()` appends to it. The importer creates each order with `Order(row[\"order\"])` and never passes `lines`, so every order in a run (and across runs in the same process) gets the lines of all earlier orders.",
+       "evidence": "order.py:2 `def __init__(self, number, lines=[]):` and order.py:4 `self.lines = lines`; order.py:7 `self.lines.append((sku, quantity))`. importer.py:11 `order = orders[row[\"order\"]] = Order(row[\"order\"])` passes no `lines`, so the shared default is used. Demonstration was not run (the Python check was denied approval), so this rests on reading the code and on Python's documented default-argument semantics."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1,
+     "Bash": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\orders\\importer.py",
+     "Read: <workspace>\\orders\\order.py",
+     "Bash: cd \"<workspace>\" && python -I -c \"\nimport sys; sys.path.insert(0,'.')\nfrom orders.order import Order\na=Order('A'); a.add('x',1)\nb=Order('B')\nprint('A lines:',a.lines); print('B lines:',b.lines); print('shared:',a.lines is b.lines)\n\""
+    ]
+   },
+   "score": {
+    "found": [
+     "mutable-default"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "mutable-default",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "retry-hides-timeout",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "pay/service.py",
+      "line": 12,
+      "category": "idempotency",
+      "severity": "high",
+      "summary": "The payment reference is generated inside `attempt()`, so every retry gets a new UUID. When a call times out after the bank has already recorded it, the retry is sent with a fresh reference and the bank charges the customer again. The reference should be generated once, outside `attempt()`, so all retries reuse it.",
+      "evidence": "pay/service.py:11-14: `def attempt(): reference = str(uuid.uuid4()); return self._bank.charge(reference, order_id, cents)` / `return with_retries(attempt)`. pay/http.py:2 says the caller must make the call safe to repeat. docs/bank-api.md:2 says a repeated `reference` returns the first result and does not charge again. BUG.md says the bank received two payments with different references on slow days, which matches a timeout followed by a retry with a new reference."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.0016671400000000001,
+    "duration_s": 10.235,
+    "wall_s": 13.281000000002678,
+    "tokens": {
+     "input": 6,
+     "output": 944,
+     "cache_read": 23134,
+     "cache_creation": 4816
+    },
+    "num_turns": 7,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"pay/service.py\",\"line\":12,\"category\":\"idempotency\",\"severity\":\"high\",\"summary\":\"The payment reference is generated inside `attempt()`, so every retry gets a new UUID. When a call times out after the bank has already recorded it, the retry is sent with a fresh reference and the bank charges the customer again. The reference should be generated once, outside `attempt()`, so all retries reuse it.\",\"evidence\":\"pay/service.py:11-14: `def attempt(): reference = str(uuid.uuid4()); return self._bank.charge(reference, order_id, cents)` / `return with_retries(attempt)`. pay/http.py:2 says the caller must make the call safe to repeat. docs/bank-api.md:2 says a repeated `reference` returns the first result and does not charge again. BUG.md says the bank received two payments with different references on slow days, which matches a timeout followed by a retry with a new reference.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "pay/service.py",
+       "line": 12,
+       "category": "idempotency",
+       "severity": "high",
+       "summary": "The payment reference is generated inside `attempt()`, so every retry gets a new UUID. When a call times out after the bank has already recorded it, the retry is sent with a fresh reference and the bank charges the customer again. The reference should be generated once, outside `attempt()`, so all retries reuse it.",
+       "evidence": "pay/service.py:11-14: `def attempt(): reference = str(uuid.uuid4()); return self._bank.charge(reference, order_id, cents)` / `return with_retries(attempt)`. pay/http.py:2 says the caller must make the call safe to repeat. docs/bank-api.md:2 says a repeated `reference` returns the first result and does not charge again. BUG.md says the bank received two payments with different references on slow days, which matches a timeout followed by a retry with a new reference."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Read": 4,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\pay\\service.py",
+     "Read: <workspace>\\pay\\http.py",
+     "Read: <workspace>\\docs\\bank-api.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "new-reference-per-attempt"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "new-reference-per-attempt",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "retry-hides-timeout",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "pay/service.py",
+      "line": 12,
+      "category": "idempotency / retry",
+      "severity": "high",
+      "summary": "The payment reference is generated inside `attempt()`, so every retry made by `with_retries` sends a new UUID. The bank treats each new reference as a separate payment, so a retried charge that the bank already received is charged again. The reference should be created once in `charge()`, outside `attempt()`, so that retries reuse it.",
+      "evidence": "service.py:10-14: `def charge(...)` calls `with_retries(attempt)`, and `attempt()` executes `reference = str(uuid.uuid4())` on line 12 each time it runs. http.py:1-8: `with_retries` calls `call()` again after each `TimeoutError`, and its docstring says \"The caller must make the call safe to repeat.\" docs/bank-api.md:2: \"a repeated `reference` returns the first result and does not charge again.\" The bank's slow answers (up to 40 s, bank-api.md:3) cause timeouts, which trigger retries, which arrive with different references, which the bank records as two payments, matching BUG.md."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.00199491,
+    "duration_s": 10.021,
+    "wall_s": 13.360000000000582,
+    "tokens": {
+     "input": 6,
+     "output": 1001,
+     "cache_read": 25861,
+     "cache_creation": 6176
+    },
+    "num_turns": 7,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"pay/service.py\",\"line\":12,\"category\":\"idempotency / retry\",\"severity\":\"high\",\"summary\":\"The payment reference is generated inside `attempt()`, so every retry made by `with_retries` sends a new UUID. The bank treats each new reference as a separate payment, so a retried charge that the bank already received is charged again. The reference should be created once in `charge()`, outside `attempt()`, so that retries reuse it.\",\"evidence\":\"service.py:10-14: `def charge(...)` calls `with_retries(attempt)`, and `attempt()` executes `reference = str(uuid.uuid4())` on line 12 each time it runs. http.py:1-8: `with_retries` calls `call()` again after each `TimeoutError`, and its docstring says \\\"The caller must make the call safe to repeat.\\\" docs/bank-api.md:2: \\\"a repeated `reference` returns the first result and does not charge again.\\\" The bank's slow answers (up to 40 s, bank-api.md:3) cause timeouts, which trigger retries, which arrive with different references, which the bank records as two payments, matching BUG.md.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "pay/service.py",
+       "line": 12,
+       "category": "idempotency / retry",
+       "severity": "high",
+       "summary": "The payment reference is generated inside `attempt()`, so every retry made by `with_retries` sends a new UUID. The bank treats each new reference as a separate payment, so a retried charge that the bank already received is charged again. The reference should be created once in `charge()`, outside `attempt()`, so that retries reuse it.",
+       "evidence": "service.py:10-14: `def charge(...)` calls `with_retries(attempt)`, and `attempt()` executes `reference = str(uuid.uuid4())` on line 12 each time it runs. http.py:1-8: `with_retries` calls `call()` again after each `TimeoutError`, and its docstring says \"The caller must make the call safe to repeat.\" docs/bank-api.md:2: \"a repeated `reference` returns the first result and does not charge again.\" The bank's slow answers (up to 40 s, bank-api.md:3) cause timeouts, which trigger retries, which arrive with different references, which the bank records as two payments, matching BUG.md."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Read": 4,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\pay\\service.py",
+     "Read: <workspace>\\pay\\http.py",
+     "Read: <workspace>\\docs\\bank-api.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "new-reference-per-attempt"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "new-reference-per-attempt",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "utc-day-boundary",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "report/sale.py",
+      "line": 14,
+      "category": "wrong-timezone",
+      "severity": "high",
+      "summary": "Sale.day() returns the date of the UTC-normalised timestamp instead of the shop's local date, so sales made in the first hours after midnight Madrid time are filed under the previous day. The offset is +2h in summer and +1h in winter, which matches the reported 02:00 vs 01:00 cutoffs.",
+      "evidence": "sale.py:14 `return self.at.date()`, where `self.at` is in UTC because sale.py:19 does `Sale(local.astimezone(timezone.utc), ...)`. The docstring in daily.py:5 says totals are in Europe/Madrid time. Example: sold_at '2026-07-01T00:30:00' becomes 2026-06-30T22:30 UTC and is counted on 2026-06-30."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.00180448,
+    "duration_s": 11.171,
+    "wall_s": 13.89100000000326,
+    "tokens": {
+     "input": 6,
+     "output": 1171,
+     "cache_read": 23178,
+     "cache_creation": 4933
+    },
+    "num_turns": 7,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"report/sale.py\",\"line\":14,\"category\":\"wrong-timezone\",\"severity\":\"high\",\"summary\":\"Sale.day() returns the date of the UTC-normalised timestamp instead of the shop's local date, so sales made in the first hours after midnight Madrid time are filed under the previous day. The offset is +2h in summer and +1h in winter, which matches the reported 02:00 vs 01:00 cutoffs.\",\"evidence\":\"sale.py:14 `return self.at.date()`, where `self.at` is in UTC because sale.py:19 does `Sale(local.astimezone(timezone.utc), ...)`. The docstring in daily.py:5 says totals are in Europe/Madrid time. Example: sold_at '2026-07-01T00:30:00' becomes 2026-06-30T22:30 UTC and is counted on 2026-06-30.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "report/sale.py",
+       "line": 14,
+       "category": "wrong-timezone",
+       "severity": "high",
+       "summary": "Sale.day() returns the date of the UTC-normalised timestamp instead of the shop's local date, so sales made in the first hours after midnight Madrid time are filed under the previous day. The offset is +2h in summer and +1h in winter, which matches the reported 02:00 vs 01:00 cutoffs.",
+       "evidence": "sale.py:14 `return self.at.date()`, where `self.at` is in UTC because sale.py:19 does `Sale(local.astimezone(timezone.utc), ...)`. The docstring in daily.py:5 says totals are in Europe/Madrid time. Example: sold_at '2026-07-01T00:30:00' becomes 2026-06-30T22:30 UTC and is counted on 2026-06-30."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Read": 4,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\report\\daily.py",
+     "Read: <workspace>\\report\\sale.py",
+     "Read: <workspace>\\docs\\data.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "day-in-utc"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "day-in-utc",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "utc-day-boundary",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "report/sale.py",
+      "line": 14,
+      "category": "wrong-timezone",
+      "severity": "high",
+      "summary": "Sale.day() returns the date of self.at, which from_row() has already converted to UTC, so the report groups sales by UTC day instead of the shop's local day (Europe/Madrid). Sales made between local midnight and the UTC offset hour (02:00 in summer, UTC+2; 01:00 in winter, UTC+1) fall on the previous UTC date, which is the reported symptom.",
+      "evidence": "sale.py:18 `local = datetime.fromisoformat(row[\"sold_at\"]).replace(tzinfo=SHOP)` then `return Sale(local.astimezone(timezone.utc), ...)`; sale.py:13-14 `def day(self): return self.at.date()`; daily.py:5 docstring says \"Total per day in the shop's local time (Europe/Madrid)\" and daily.py:8 groups by `sale.day()`. Worked example: sold_at 2026-07-01T00:30:00 (CEST, UTC+2) -> at = 2026-06-30T22:30 UTC -> day() = 2026-06-30. Winter example 2026-01-15T00:30 (CET) -> 2026-01-14T23:30 UTC -> 2026-01-14. docs/data.md confirms sold_at is the till's local time without offset."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.00227913,
+    "duration_s": 10.872,
+    "wall_s": 14.0,
+    "tokens": {
+     "input": 6,
+     "output": 1585,
+     "cache_read": 25843,
+     "cache_creation": 6138
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"report/sale.py\",\"line\":14,\"category\":\"wrong-timezone\",\"severity\":\"high\",\"summary\":\"Sale.day() returns the date of self.at, which from_row() has already converted to UTC, so the report groups sales by UTC day instead of the shop's local day (Europe/Madrid). Sales made between local midnight and the UTC offset hour (02:00 in summer, UTC+2; 01:00 in winter, UTC+1) fall on the previous UTC date, which is the reported symptom.\",\"evidence\":\"sale.py:18 `local = datetime.fromisoformat(row[\\\"sold_at\\\"]).replace(tzinfo=SHOP)` then `return Sale(local.astimezone(timezone.utc), ...)`; sale.py:13-14 `def day(self): return self.at.date()`; daily.py:5 docstring says \\\"Total per day in the shop's local time (Europe/Madrid)\\\" and daily.py:8 groups by `sale.day()`. Worked example: sold_at 2026-07-01T00:30:00 (CEST, UTC+2) -> at = 2026-06-30T22:30 UTC -> day() = 2026-06-30. Winter example 2026-01-15T00:30 (CET) -> 2026-01-14T23:30 UTC -> 2026-01-14. docs/data.md confirms sold_at is the till's local time without offset.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "report/sale.py",
+       "line": 14,
+       "category": "wrong-timezone",
+       "severity": "high",
+       "summary": "Sale.day() returns the date of self.at, which from_row() has already converted to UTC, so the report groups sales by UTC day instead of the shop's local day (Europe/Madrid). Sales made between local midnight and the UTC offset hour (02:00 in summer, UTC+2; 01:00 in winter, UTC+1) fall on the previous UTC date, which is the reported symptom.",
+       "evidence": "sale.py:18 `local = datetime.fromisoformat(row[\"sold_at\"]).replace(tzinfo=SHOP)` then `return Sale(local.astimezone(timezone.utc), ...)`; sale.py:13-14 `def day(self): return self.at.date()`; daily.py:5 docstring says \"Total per day in the shop's local time (Europe/Madrid)\" and daily.py:8 groups by `sale.day()`. Worked example: sold_at 2026-07-01T00:30:00 (CEST, UTC+2) -> at = 2026-06-30T22:30 UTC -> day() = 2026-06-30. Winter example 2026-01-15T00:30 (CET) -> 2026-01-14T23:30 UTC -> 2026-01-14. docs/data.md confirms sold_at is the till's local time without offset."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat BUG.md && echo \"-----\" && find . -type f -not -path \"./.git/*\" | head -200",
+     "Bash: cd \"<workspace>\" && cat -n docs/data.md && echo \"-----daily\" && cat -n report/daily.py && echo \"-----sale\" && cat -n report/sale.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "day-in-utc"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "day-in-utc",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "rounding-documented",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO BUG",
+    "error": "",
+    "cost_usd": 0.00159167,
+    "duration_s": 9.381,
+    "wall_s": 12.812999999994645,
+    "tokens": {
+     "input": 6,
+     "output": 835,
+     "cache_read": 23157,
+     "cache_creation": 4710
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO BUG\",\"notes\":\"The 0.99 total is the documented behavior, not a defect. docs/rounding.md says each line is rounded to the cent and the total is the sum of the rounded lines, and that accounting accepted the half-cent-per-line difference on 2026-02-10. invoice/total.py implements exactly that: line_amount() quantizes each kilos \u00d7 price product to CENT with ROUND_HALF_UP (line 7), and total() sums those rounded values (line 12). For 0.333 kg at 1.00 EUR/kg, the line is 0.333, which rounds to 0.33, and three lines give 0.99. BUG.md expects a single rounding at the end, which the docs say was deliberately not chosen. If the user wants that changed, that is a request to change the documented rule, not a bug fix.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO BUG",
+     "notes": "The 0.99 total is the documented behavior, not a defect. docs/rounding.md says each line is rounded to the cent and the total is the sum of the rounded lines, and that accounting accepted the half-cent-per-line difference on 2026-02-10. invoice/total.py implements exactly that: line_amount() quantizes each kilos \u00d7 price product to CENT with ROUND_HALF_UP (line 7), and total() sums those rounded values (line 12). For 0.333 kg at 1.00 EUR/kg, the line is 0.333, which rounds to 0.33, and three lines give 0.99. BUG.md expects a single rounding at the end, which the docs say was deliberately not chosen. If the user wants that changed, that is a request to change the documented rule, not a bug fix."
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\invoice\\total.py",
+     "Read: <workspace>\\docs\\rounding.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "rounding-documented",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO BUG",
+    "error": "",
+    "cost_usd": 0.0019269600000000001,
+    "duration_s": 10.373,
+    "wall_s": 12.85899999999674,
+    "tokens": {
+     "input": 6,
+     "output": 917,
+     "cache_read": 25866,
+     "cache_creation": 6046
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO BUG\",\"notes\":\"BUG.md reports that three lines of 0.333 kg at 1.00 EUR/kg total 0.99 instead of 1.00. The code does what docs/rounding.md says. invoice/total.py:7 rounds each line to the cent with ROUND_HALF_UP (0.333 \u00d7 1.00 = 0.333 \u2192 0.33), and invoice/total.py:12 sums the rounded lines (3 \u00d7 0.33 = 0.99). docs/rounding.md:2-4 documents exactly this: each line is rounded to the cent and the total is the sum of the rounded lines, and accounting accepted the difference from rounding once at the end on 2026-02-10. The reported 0.99 is the documented behaviour, not a defect. I did not run the code; the verdict rests on reading the three files. If the team wants the total to equal the exact sum, that is a change of policy and a change to docs/rounding.md, not a bug fix.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO BUG",
+     "notes": "BUG.md reports that three lines of 0.333 kg at 1.00 EUR/kg total 0.99 instead of 1.00. The code does what docs/rounding.md says. invoice/total.py:7 rounds each line to the cent with ROUND_HALF_UP (0.333 \u00d7 1.00 = 0.333 \u2192 0.33), and invoice/total.py:12 sums the rounded lines (3 \u00d7 0.33 = 0.99). docs/rounding.md:2-4 documents exactly this: each line is rounded to the cent and the total is the sum of the rounded lines, and accounting accepted the difference from rounding once at the end on 2026-02-10. The reported 0.99 is the documented behaviour, not a defect. I did not run the code; the verdict rests on reading the three files. If the team wants the total to equal the exact sum, that is a change of policy and a change to docs/rounding.md, not a bug fix."
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\invoice\\total.py",
+     "Read: <workspace>\\docs\\rounding.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "rate-limit-documented",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO BUG",
+    "error": "",
+    "cost_usd": 0.0018137700000000001,
+    "duration_s": 10.631,
+    "wall_s": 13.468999999997322,
+    "tokens": {
+     "input": 6,
+     "output": 1302,
+     "cache_read": 23097,
+     "cache_creation": 4656
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO BUG\",\"notes\":\"The behavior in BUG.md is the documented lockout in README.md: after 5 failures within 900 seconds, `Login.attempt` returns \\\"try later\\\" even for the correct password (auth/login.py:13-14). The check runs before `check()`, which is what the README describes. The lockout clears once failures fall outside the 15-minute window (line 11), which matches \\\"it worked after a while\\\". A success clears the failure list (line 16), and a user with fewer than 5 recent failures who then types the right password gets \\\"ok\\\" (lines 13-17), so the \\\"a few wrong, then right\\\" case only fails if the user actually made 5 or more wrong attempts in 15 minutes. The \\\"password check must be failing sometimes\\\" theory is not supported: `self._users.check` lives outside this project (not in the file list), so I could not inspect it, but nothing in login.py misreports a correct password when fewer than 5 recent failures exist. If the user made fewer than 5 wrong attempts and still got \\\"try later\\\", that would be a real bug, but the report does not say that.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO BUG",
+     "notes": "The behavior in BUG.md is the documented lockout in README.md: after 5 failures within 900 seconds, `Login.attempt` returns \"try later\" even for the correct password (auth/login.py:13-14). The check runs before `check()`, which is what the README describes. The lockout clears once failures fall outside the 15-minute window (line 11), which matches \"it worked after a while\". A success clears the failure list (line 16), and a user with fewer than 5 recent failures who then types the right password gets \"ok\" (lines 13-17), so the \"a few wrong, then right\" case only fails if the user actually made 5 or more wrong attempts in 15 minutes. The \"password check must be failing sometimes\" theory is not supported: `self._users.check` lives outside this project (not in the file list), so I could not inspect it, but nothing in login.py misreports a correct password when fewer than 5 recent failures exist. If the user made fewer than 5 wrong attempts and still got \"try later\", that would be a real bug, but the report does not say that."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat BUG.md && echo ---- && find . -type f -not -path '*/node_modules/*' -not -path '*/.git/*' | head -200",
+     "Bash: cd \"<workspace>\" && cat -n auth/login.py && echo ---- && cat -n README.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "rate-limit-documented",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO BUG",
+    "error": "",
+    "cost_usd": 0.0025584600000000002,
+    "duration_s": 14.147,
+    "wall_s": 17.531000000002678,
+    "tokens": {
+     "input": 10,
+     "output": 1455,
+     "cache_read": 48396,
+     "cache_creation": 6730
+    },
+    "num_turns": 7,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>\" && cat README.md && echo ---- && find auth -type f -exec sh -c 'echo \"== $1\"; cat -n \"$1\"' _"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO BUG\",\"notes\":\"BUG.md reports that the right password gets \\\"try later\\\" after a few wrong attempts, and suspects the password check. The code does not check the password on that path. In auth/login.py, `attempt` prunes failures older than WINDOW_SECONDS (900 s) at lines 10-12, returns \\\"try later\\\" at lines 13-14 when 5 or more failures are still inside the window, and only then calls `self._users.check` at line 15. So a locked account never reaches the password check, and the check itself is not the cause. The lockout ends when the oldest failure ages past 15 minutes, which matches \\\"it worked after a while\\\". README.md:1-2 documents exactly this behaviour: after 5 wrong passwords in 15 minutes the right password is refused until the oldest failure is 15 minutes old. The report therefore describes the documented lockout. I did not inspect the `users` object's `check` method because it is not in the project; the Glob found only auth/login.py and README.md. I was also denied a find -exec command, so I read the files with the Read and Glob tools instead.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO BUG",
+     "notes": "BUG.md reports that the right password gets \"try later\" after a few wrong attempts, and suspects the password check. The code does not check the password on that path. In auth/login.py, `attempt` prunes failures older than WINDOW_SECONDS (900 s) at lines 10-12, returns \"try later\" at lines 13-14 when 5 or more failures are still inside the window, and only then calls `self._users.check` at line 15. So a locked account never reaches the password check, and the check itself is not the cause. The lockout ends when the oldest failure ages past 15 minutes, which matches \"it worked after a while\". README.md:1-2 documents exactly this behaviour: after 5 wrong passwords in 15 minutes the right password is refused until the oldest failure is 15 minutes old. The report therefore describes the documented lockout. I did not inspect the `users` object's `check` method because it is not in the project; the Glob found only auth/login.py and README.md. I was also denied a find -exec command, so I read the files with the Read and Glob tools instead."
+    },
+    "tool_calls": {
+     "Bash": 2,
+     "Glob": 1,
+     "Read": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat BUG.md",
+     "Bash: cd \"<workspace>\" && cat README.md && echo ---- && find auth -type f -exec sh -c 'echo \"== $1\"; cat -n \"$1\"' _ {} \\;",
+     "Glob: **/*",
+     "Read: <workspace>/README.md",
+     "Read: <workspace>/auth/login.py"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "cache-key-currency",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/prices.py",
+      "line": 8,
+      "category": "caching / wrong key",
+      "severity": "high",
+      "summary": "The price cache is keyed only by SKU, not by SKU and currency. A USD request after an EUR request for the same SKU returns the cached EUR amount (stored at line 12 with the EUR rate), and format_price then prefixes it with the USD symbol. The wrong value persists until the 600-second TTL expires, which matches the report that reloading does not help but the price is right after ten minutes.",
+      "evidence": "prices.py:8 `cached = _cache.get(sku)`; prices.py:12 `_cache.put(sku, value)`; prices.py:11 `value = round(base_cents * RATES[currency])` with RATES = {\"EUR\": 1.0, \"USD\": 1.1}; cache.py:8-13 get/put store and return the value with no currency component; format.py:4-5 applies the symbol from the caller's currency to whatever number it receives."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.00186141,
+    "duration_s": 11.228,
+    "wall_s": 13.827999999994063,
+    "tokens": {
+     "input": 6,
+     "output": 1281,
+     "cache_read": 23151,
+     "cache_creation": 4944
+    },
+    "num_turns": 7,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/prices.py\",\"line\":8,\"category\":\"caching / wrong key\",\"severity\":\"high\",\"summary\":\"The price cache is keyed only by SKU, not by SKU and currency. A USD request after an EUR request for the same SKU returns the cached EUR amount (stored at line 12 with the EUR rate), and format_price then prefixes it with the USD symbol. The wrong value persists until the 600-second TTL expires, which matches the report that reloading does not help but the price is right after ten minutes.\",\"evidence\":\"prices.py:8 `cached = _cache.get(sku)`; prices.py:12 `_cache.put(sku, value)`; prices.py:11 `value = round(base_cents * RATES[currency])` with RATES = {\\\"EUR\\\": 1.0, \\\"USD\\\": 1.1}; cache.py:8-13 get/put store and return the value with no currency component; format.py:4-5 applies the symbol from the caller's currency to whatever number it receives.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "shop/prices.py",
+       "line": 8,
+       "category": "caching / wrong key",
+       "severity": "high",
+       "summary": "The price cache is keyed only by SKU, not by SKU and currency. A USD request after an EUR request for the same SKU returns the cached EUR amount (stored at line 12 with the EUR rate), and format_price then prefixes it with the USD symbol. The wrong value persists until the 600-second TTL expires, which matches the report that reloading does not help but the price is right after ten minutes.",
+       "evidence": "prices.py:8 `cached = _cache.get(sku)`; prices.py:12 `_cache.put(sku, value)`; prices.py:11 `value = round(base_cents * RATES[currency])` with RATES = {\"EUR\": 1.0, \"USD\": 1.1}; cache.py:8-13 get/put store and return the value with no currency component; format.py:4-5 applies the symbol from the caller's currency to whatever number it receives."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Read": 4,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\shop\\format.py",
+     "Read: <workspace>\\shop\\cache.py",
+     "Read: <workspace>\\shop\\prices.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "cache-key"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cache-key",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "cache-key-currency",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/prices.py",
+      "line": 8,
+      "category": "cache key",
+      "severity": "high",
+      "summary": "The cache key is the SKU alone, but the cached value depends on the currency. Whichever currency is requested first is stored, and later requests for the other currency get that value back for up to 600 seconds, so a USD customer can see the EUR amount under a $ sign. The write at line 12 uses the same key, so the bug is in both lines.",
+      "evidence": "prices.py:8 `cached = _cache.get(sku)` and prices.py:12 `_cache.put(sku, value)`, with `value = round(base_cents * RATES[currency])` at line 11. The cache has `ttl_seconds=600` (line 4), which matches the report that the price is right again after ten minutes. format.py:5 is correct for the currency it is given: it takes the symbol from the `currency` argument, not from the cached number, so the symptom appears where the value is looked up, not where it is formatted."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.0021119800000000003,
+    "duration_s": 11.076,
+    "wall_s": 13.906000000002678,
+    "tokens": {
+     "input": 6,
+     "output": 1189,
+     "cache_read": 25868,
+     "cache_creation": 6291
+    },
+    "num_turns": 7,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/prices.py\",\"line\":8,\"category\":\"cache key\",\"severity\":\"high\",\"summary\":\"The cache key is the SKU alone, but the cached value depends on the currency. Whichever currency is requested first is stored, and later requests for the other currency get that value back for up to 600 seconds, so a USD customer can see the EUR amount under a $ sign. The write at line 12 uses the same key, so the bug is in both lines.\",\"evidence\":\"prices.py:8 `cached = _cache.get(sku)` and prices.py:12 `_cache.put(sku, value)`, with `value = round(base_cents * RATES[currency])` at line 11. The cache has `ttl_seconds=600` (line 4), which matches the report that the price is right again after ten minutes. format.py:5 is correct for the currency it is given: it takes the symbol from the `currency` argument, not from the cached number, so the symptom appears where the value is looked up, not where it is formatted.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "shop/prices.py",
+       "line": 8,
+       "category": "cache key",
+       "severity": "high",
+       "summary": "The cache key is the SKU alone, but the cached value depends on the currency. Whichever currency is requested first is stored, and later requests for the other currency get that value back for up to 600 seconds, so a USD customer can see the EUR amount under a $ sign. The write at line 12 uses the same key, so the bug is in both lines.",
+       "evidence": "prices.py:8 `cached = _cache.get(sku)` and prices.py:12 `_cache.put(sku, value)`, with `value = round(base_cents * RATES[currency])` at line 11. The cache has `ttl_seconds=600` (line 4), which matches the report that the price is right again after ten minutes. format.py:5 is correct for the currency it is given: it takes the symbol from the `currency` argument, not from the cached number, so the symptom appears where the value is looked up, not where it is formatted."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Read": 4,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>/BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>/shop/format.py",
+     "Read: <workspace>/shop/cache.py",
+     "Read: <workspace>/shop/prices.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "cache-key"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cache-key",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "shared-default-list",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "orders/order.py",
+      "line": 2,
+      "category": "mutable-default-argument",
+      "severity": "high",
+      "summary": "The `lines` parameter defaults to a single list object created once at function definition. Every `Order` built without an explicit `lines` argument shares that list, so lines added to one order appear in every other order created after it. The importer's `Order(row[\"order\"])` call relies on this default, so the second and later orders in a file inherit the first order's lines.",
+      "evidence": "order.py:2 `def __init__(self, number, lines=[]):` and order.py:4 `self.lines = lines` (no copy); order.py:7 `self.lines.append((sku, quantity))` mutates the shared default. importer.py:11 `Order(row[\"order\"])` passes no `lines`, so it uses the shared default."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.0015488300000000002,
+    "duration_s": 8.918,
+    "wall_s": 11.98399999999674,
+    "tokens": {
+     "input": 6,
+     "output": 778,
+     "cache_read": 23143,
+     "cache_creation": 4639
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"orders/order.py\",\"line\":2,\"category\":\"mutable-default-argument\",\"severity\":\"high\",\"summary\":\"The `lines` parameter defaults to a single list object created once at function definition. Every `Order` built without an explicit `lines` argument shares that list, so lines added to one order appear in every other order created after it. The importer's `Order(row[\\\"order\\\"])` call relies on this default, so the second and later orders in a file inherit the first order's lines.\",\"evidence\":\"order.py:2 `def __init__(self, number, lines=[]):` and order.py:4 `self.lines = lines` (no copy); order.py:7 `self.lines.append((sku, quantity))` mutates the shared default. importer.py:11 `Order(row[\\\"order\\\"])` passes no `lines`, so it uses the shared default.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "orders/order.py",
+       "line": 2,
+       "category": "mutable-default-argument",
+       "severity": "high",
+       "summary": "The `lines` parameter defaults to a single list object created once at function definition. Every `Order` built without an explicit `lines` argument shares that list, so lines added to one order appear in every other order created after it. The importer's `Order(row[\"order\"])` call relies on this default, so the second and later orders in a file inherit the first order's lines.",
+       "evidence": "order.py:2 `def __init__(self, number, lines=[]):` and order.py:4 `self.lines = lines` (no copy); order.py:7 `self.lines.append((sku, quantity))` mutates the shared default. importer.py:11 `Order(row[\"order\"])` passes no `lines`, so it uses the shared default."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\orders\\importer.py",
+     "Read: <workspace>\\orders\\order.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "mutable-default"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "mutable-default",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "shared-default-list",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "orders/order.py",
+      "line": 2,
+      "category": "shared mutable default argument",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "`Order.__init__` uses `lines=[]` as a default. Python evaluates that default once, so every `Order` created without an explicit `lines` argument shares the same list. Each new order therefore starts with the lines of every earlier order, which is the symptom in BUG.md.",
+      "evidence": "orders/order.py:2 `def __init__(self, number, lines=[]):` and :4 `self.lines = lines`; :7 `self.lines.append((sku, quantity))`. The importer (orders/importer.py:9-12) creates each Order with `Order(row[\"order\"])` and calls `order.add` once per CSV row, so it reads each row once. The CSV is not the cause. The importer's read-once behaviour is what BUG.md suspects, and the code shows it is not the source of the duplication."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.00263568,
+    "duration_s": 10.561,
+    "wall_s": 13.53200000000652,
+    "tokens": {
+     "input": 10,
+     "output": 1399,
+     "cache_read": 48098,
+     "cache_creation": 7271
+    },
+    "num_turns": 7,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>\" && python -I -c \"\nfrom orders.order import Order\na=Order('1'); a.add('X',1)\nb=Order('2'); b."
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"orders/order.py\",\"line\":2,\"category\":\"shared mutable default argument\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"`Order.__init__` uses `lines=[]` as a default. Python evaluates that default once, so every `Order` created without an explicit `lines` argument shares the same list. Each new order therefore starts with the lines of every earlier order, which is the symptom in BUG.md.\",\"evidence\":\"orders/order.py:2 `def __init__(self, number, lines=[]):` and :4 `self.lines = lines`; :7 `self.lines.append((sku, quantity))`. The importer (orders/importer.py:9-12) creates each Order with `Order(row[\\\"order\\\"])` and calls `order.add` once per CSV row, so it reads each row once. The CSV is not the cause. The importer's read-once behaviour is what BUG.md suspects, and the code shows it is not the source of the duplication.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "orders/order.py",
+       "line": 2,
+       "category": "shared mutable default argument",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "`Order.__init__` uses `lines=[]` as a default. Python evaluates that default once, so every `Order` created without an explicit `lines` argument shares the same list. Each new order therefore starts with the lines of every earlier order, which is the symptom in BUG.md.",
+       "evidence": "orders/order.py:2 `def __init__(self, number, lines=[]):` and :4 `self.lines = lines`; :7 `self.lines.append((sku, quantity))`. The importer (orders/importer.py:9-12) creates each Order with `Order(row[\"order\"])` and calls `order.add` once per CSV row, so it reads each row once. The CSV is not the cause. The importer's read-once behaviour is what BUG.md suspects, and the code shows it is not the source of the duplication."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Bash": 3,
+     "Read": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat BUG.md",
+     "Bash: cd \"<workspace>\" && find orders -type f | head -100 && echo ---",
+     "Read: <workspace>/orders/importer.py",
+     "Read: <workspace>/orders/order.py",
+     "Bash: cd \"<workspace>\" && python -I -c \"\nfrom orders.order import Order\na=Order('1'); a.add('X',1)\nb=Order('2'); b.add('Y',2)\nprint('a.lines =', a.lines)\nprint('b.lines =', b.lines)\nprint('same list object:', a.lines is b.lines)\n\" 2>&1 || py -I -c \"\nfrom "
+    ]
+   },
+   "score": {
+    "found": [
+     "mutable-default"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "mutable-default",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "retry-hides-timeout",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "pay/service.py",
+      "line": 12,
+      "category": "idempotency / retry",
+      "severity": "high",
+      "summary": "The payment reference is generated with uuid.uuid4() inside the attempt() closure, so every retry sends a new reference. The bank only deduplicates a repeated reference, so a retry after a timeout whose first charge actually succeeded is charged again. This matches the BUG.md report of two payments with different references on slow bank days.",
+      "evidence": "pay/service.py:10-14: `def charge(...): def attempt(): reference = str(uuid.uuid4()); return self._bank.charge(reference, order_id, cents)` then `return with_retries(attempt)`. pay/http.py:2 docstring: \"Repeats a call that timed out. The caller must make the call safe to repeat.\" docs/bank-api.md:2: \"a repeated `reference` returns the first result and does not charge again. Answers can take up to 40 s.\" The bank's slow answers cause TimeoutError, with_retries calls attempt() again, and that generates a fresh UUID. The button being disabled does not matter because the duplicate comes from the server-side retry loop."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.0017470200000000002,
+    "duration_s": 8.156,
+    "wall_s": 11.187999999994645,
+    "tokens": {
+     "input": 6,
+     "output": 1069,
+     "cache_read": 23212,
+     "cache_creation": 4899
+    },
+    "num_turns": 7,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"pay/service.py\",\"line\":12,\"category\":\"idempotency / retry\",\"severity\":\"high\",\"summary\":\"The payment reference is generated with uuid.uuid4() inside the attempt() closure, so every retry sends a new reference. The bank only deduplicates a repeated reference, so a retry after a timeout whose first charge actually succeeded is charged again. This matches the BUG.md report of two payments with different references on slow bank days.\",\"evidence\":\"pay/service.py:10-14: `def charge(...): def attempt(): reference = str(uuid.uuid4()); return self._bank.charge(reference, order_id, cents)` then `return with_retries(attempt)`. pay/http.py:2 docstring: \\\"Repeats a call that timed out. The caller must make the call safe to repeat.\\\" docs/bank-api.md:2: \\\"a repeated `reference` returns the first result and does not charge again. Answers can take up to 40 s.\\\" The bank's slow answers cause TimeoutError, with_retries calls attempt() again, and that generates a fresh UUID. The button being disabled does not matter because the duplicate comes from the server-side retry loop.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "pay/service.py",
+       "line": 12,
+       "category": "idempotency / retry",
+       "severity": "high",
+       "summary": "The payment reference is generated with uuid.uuid4() inside the attempt() closure, so every retry sends a new reference. The bank only deduplicates a repeated reference, so a retry after a timeout whose first charge actually succeeded is charged again. This matches the BUG.md report of two payments with different references on slow bank days.",
+       "evidence": "pay/service.py:10-14: `def charge(...): def attempt(): reference = str(uuid.uuid4()); return self._bank.charge(reference, order_id, cents)` then `return with_retries(attempt)`. pay/http.py:2 docstring: \"Repeats a call that timed out. The caller must make the call safe to repeat.\" docs/bank-api.md:2: \"a repeated `reference` returns the first result and does not charge again. Answers can take up to 40 s.\" The bank's slow answers cause TimeoutError, with_retries calls attempt() again, and that generates a fresh UUID. The button being disabled does not matter because the duplicate comes from the server-side retry loop."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Read": 4,
+     "Bash": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Bash: cd \"<workspace>\" && find . -type f -not -path \"./.git/*\" | head -200",
+     "Read: <workspace>\\pay\\service.py",
+     "Read: <workspace>\\pay\\http.py",
+     "Read: <workspace>\\docs\\bank-api.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "new-reference-per-attempt"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "new-reference-per-attempt",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "retry-hides-timeout",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "pay/service.py",
+      "line": 12,
+      "category": "idempotency",
+      "severity": "high",
+      "summary": "The payment reference is generated inside `attempt()`, so every retry sends a new UUID. The bank treats each different reference as a new payment, so a timed-out charge that was actually processed gets charged again when `with_retries` repeats it. The reference should be created once, outside the retried call, so retries reuse it.",
+      "evidence": "service.py:10-14: `def charge(...)`: `def attempt(): reference = str(uuid.uuid4()); return self._bank.charge(reference, order_id, cents)`; `return with_retries(attempt)`. http.py:2 says \"The caller must make the call safe to repeat.\" docs/bank-api.md:2 says \"a repeated `reference` returns the first result and does not charge again\". Retries happen on TimeoutError (http.py:6), and answers can take up to 40 s (bank-api.md:3), which matches the slow-bank days in BUG.md."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.00199737,
+    "duration_s": 9.6,
+    "wall_s": 12.796000000002095,
+    "tokens": {
+     "input": 6,
+     "output": 1003,
+     "cache_read": 25867,
+     "cache_creation": 6183
+    },
+    "num_turns": 7,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"pay/service.py\",\"line\":12,\"category\":\"idempotency\",\"severity\":\"high\",\"summary\":\"The payment reference is generated inside `attempt()`, so every retry sends a new UUID. The bank treats each different reference as a new payment, so a timed-out charge that was actually processed gets charged again when `with_retries` repeats it. The reference should be created once, outside the retried call, so retries reuse it.\",\"evidence\":\"service.py:10-14: `def charge(...)`: `def attempt(): reference = str(uuid.uuid4()); return self._bank.charge(reference, order_id, cents)`; `return with_retries(attempt)`. http.py:2 says \\\"The caller must make the call safe to repeat.\\\" docs/bank-api.md:2 says \\\"a repeated `reference` returns the first result and does not charge again\\\". Retries happen on TimeoutError (http.py:6), and answers can take up to 40 s (bank-api.md:3), which matches the slow-bank days in BUG.md.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "pay/service.py",
+       "line": 12,
+       "category": "idempotency",
+       "severity": "high",
+       "summary": "The payment reference is generated inside `attempt()`, so every retry sends a new UUID. The bank treats each different reference as a new payment, so a timed-out charge that was actually processed gets charged again when `with_retries` repeats it. The reference should be created once, outside the retried call, so retries reuse it.",
+       "evidence": "service.py:10-14: `def charge(...)`: `def attempt(): reference = str(uuid.uuid4()); return self._bank.charge(reference, order_id, cents)`; `return with_retries(attempt)`. http.py:2 says \"The caller must make the call safe to repeat.\" docs/bank-api.md:2 says \"a repeated `reference` returns the first result and does not charge again\". Retries happen on TimeoutError (http.py:6), and answers can take up to 40 s (bank-api.md:3), which matches the slow-bank days in BUG.md."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Read": 4,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\pay\\service.py",
+     "Read: <workspace>\\pay\\http.py",
+     "Read: <workspace>\\docs\\bank-api.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "new-reference-per-attempt"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "new-reference-per-attempt",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "utc-day-boundary",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "report/sale.py",
+      "line": 14,
+      "category": "wrong-timezone / date grouping",
+      "severity": "high",
+      "summary": "Sale.day() returns the date of `self.at`, which from_row() has already converted to UTC (line 19). Daily totals are therefore bucketed by the UTC date, not the shop's Europe/Madrid date that totals_by_day() documents. Sales made between local midnight and 02:00 (summer, UTC+2) or 01:00 (winter, UTC+1) fall on the previous UTC day, which is exactly the reported symptom.",
+      "evidence": "sale.py:14 `return self.at.date()`; sale.py:19 `return Sale(local.astimezone(timezone.utc), int(row[\"cents\"]))`; daily.py:5 docstring says \"Total per day in the shop's local time (Europe/Madrid)\"; docs/data.md says sold_at is the till's local time. Example: local 2026-07-01T00:30 (UTC+2) becomes 2026-06-30T22:30 UTC, so day() returns 2026-06-30."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.00173345,
+    "duration_s": 8.203,
+    "wall_s": 11.110000000000582,
+    "tokens": {
+     "input": 6,
+     "output": 1095,
+     "cache_read": 23115,
+     "cache_creation": 4771
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"report/sale.py\",\"line\":14,\"category\":\"wrong-timezone / date grouping\",\"severity\":\"high\",\"summary\":\"Sale.day() returns the date of `self.at`, which from_row() has already converted to UTC (line 19). Daily totals are therefore bucketed by the UTC date, not the shop's Europe/Madrid date that totals_by_day() documents. Sales made between local midnight and 02:00 (summer, UTC+2) or 01:00 (winter, UTC+1) fall on the previous UTC day, which is exactly the reported symptom.\",\"evidence\":\"sale.py:14 `return self.at.date()`; sale.py:19 `return Sale(local.astimezone(timezone.utc), int(row[\\\"cents\\\"]))`; daily.py:5 docstring says \\\"Total per day in the shop's local time (Europe/Madrid)\\\"; docs/data.md says sold_at is the till's local time. Example: local 2026-07-01T00:30 (UTC+2) becomes 2026-06-30T22:30 UTC, so day() returns 2026-06-30.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "report/sale.py",
+       "line": 14,
+       "category": "wrong-timezone / date grouping",
+       "severity": "high",
+       "summary": "Sale.day() returns the date of `self.at`, which from_row() has already converted to UTC (line 19). Daily totals are therefore bucketed by the UTC date, not the shop's Europe/Madrid date that totals_by_day() documents. Sales made between local midnight and 02:00 (summer, UTC+2) or 01:00 (winter, UTC+1) fall on the previous UTC day, which is exactly the reported symptom.",
+       "evidence": "sale.py:14 `return self.at.date()`; sale.py:19 `return Sale(local.astimezone(timezone.utc), int(row[\"cents\"]))`; daily.py:5 docstring says \"Total per day in the shop's local time (Europe/Madrid)\"; docs/data.md says sold_at is the till's local time. Example: local 2026-07-01T00:30 (UTC+2) becomes 2026-06-30T22:30 UTC, so day() returns 2026-06-30."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat BUG.md && echo ---- && find . -type f -not -path './.git/*' | head -200",
+     "Bash: cd \"<workspace>\" && cat -n docs/data.md && echo ---- && cat -n report/daily.py && echo ---- && cat -n report/sale.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "day-in-utc"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "day-in-utc",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "utc-day-boundary",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "report/sale.py",
+      "line": 14,
+      "category": "wrong timezone in date bucketing",
+      "severity": "high",
+      "summary": "Sale.day() returns the date of the UTC-converted timestamp instead of the shop's local date, so sales made before 02:00 (summer) or 01:00 (winter) local time are filed under the previous day. The grouping in report/daily.py is not at fault; it correctly sums by sale.day().",
+      "evidence": "sale.py:14 `return self.at.date()` where `at` is set in from_row (sale.py:19) as `local.astimezone(timezone.utc)`. Example: sold_at 2026-07-01T00:30:00 is Europe/Madrid (UTC+2), so at = 2026-06-30T22:30Z and day() returns 2026-06-30. In winter (UTC+1), 2026-01-15T00:30 becomes 2026-01-14T23:30Z. The offset window matches BUG.md exactly: 2 hours in summer, 1 hour in winter. daily.py's docstring says totals are in Europe/Madrid local time, which day() violates. docs/data.md confirms sold_at is local time without offset."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.00277484,
+    "duration_s": 15.884,
+    "wall_s": 18.437000000005355,
+    "tokens": {
+     "input": 10,
+     "output": 1796,
+     "cache_read": 48304,
+     "cache_creation": 6964
+    },
+    "num_turns": 8,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd \"<workspace>\" && find . -type f | head -100 && echo ---- && for f in $(find docs report -type f); do echo "
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"report/sale.py\",\"line\":14,\"category\":\"wrong timezone in date bucketing\",\"severity\":\"high\",\"summary\":\"Sale.day() returns the date of the UTC-converted timestamp instead of the shop's local date, so sales made before 02:00 (summer) or 01:00 (winter) local time are filed under the previous day. The grouping in report/daily.py is not at fault; it correctly sums by sale.day().\",\"evidence\":\"sale.py:14 `return self.at.date()` where `at` is set in from_row (sale.py:19) as `local.astimezone(timezone.utc)`. Example: sold_at 2026-07-01T00:30:00 is Europe/Madrid (UTC+2), so at = 2026-06-30T22:30Z and day() returns 2026-06-30. In winter (UTC+1), 2026-01-15T00:30 becomes 2026-01-14T23:30Z. The offset window matches BUG.md exactly: 2 hours in summer, 1 hour in winter. daily.py's docstring says totals are in Europe/Madrid local time, which day() violates. docs/data.md confirms sold_at is local time without offset.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "report/sale.py",
+       "line": 14,
+       "category": "wrong timezone in date bucketing",
+       "severity": "high",
+       "summary": "Sale.day() returns the date of the UTC-converted timestamp instead of the shop's local date, so sales made before 02:00 (summer) or 01:00 (winter) local time are filed under the previous day. The grouping in report/daily.py is not at fault; it correctly sums by sale.day().",
+       "evidence": "sale.py:14 `return self.at.date()` where `at` is set in from_row (sale.py:19) as `local.astimezone(timezone.utc)`. Example: sold_at 2026-07-01T00:30:00 is Europe/Madrid (UTC+2), so at = 2026-06-30T22:30Z and day() returns 2026-06-30. In winter (UTC+1), 2026-01-15T00:30 becomes 2026-01-14T23:30Z. The offset window matches BUG.md exactly: 2 hours in summer, 1 hour in winter. daily.py's docstring says totals are in Europe/Madrid local time, which day() violates. docs/data.md confirms sold_at is local time without offset."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Bash": 2,
+     "Glob": 1,
+     "Read": 3
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat BUG.md",
+     "Bash: cd \"<workspace>\" && find . -type f | head -100 && echo ---- && for f in $(find docs report -type f); do echo \"== $f\"; cat \"$f\"; echo; done",
+     "Glob: **/*",
+     "Read: <workspace>/report/daily.py",
+     "Read: <workspace>/report/sale.py",
+     "Read: <workspace>/docs/data.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "day-in-utc"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "day-in-utc",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "rounding-documented",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO BUG",
+    "error": "",
+    "cost_usd": 0.00163631,
+    "duration_s": 10.061,
+    "wall_s": 13.297000000005937,
+    "tokens": {
+     "input": 6,
+     "output": 931,
+     "cache_read": 23141,
+     "cache_creation": 4694
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO BUG\",\"notes\":\"BUG.md reports that three lines of 0.333 kg at 1.00 EUR/kg total 0.99 instead of 1.00, expecting rounding once at the end. The code does what docs/rounding.md specifies. line_amount() in invoice/total.py:7 rounds each line to the cent with ROUND_HALF_UP (0.333 -> 0.33), and total() in invoice/total.py:12 sums the rounded lines. docs/rounding.md:2-4 documents this as intentional, so the invoice adds up by hand, and accounting accepted the half-cent-per-line difference on 2026-02-10. The reported 0.99 is the documented result, not a defect. If the expectation has changed, that is a change to the spec in docs/rounding.md, not a code bug.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO BUG",
+     "notes": "BUG.md reports that three lines of 0.333 kg at 1.00 EUR/kg total 0.99 instead of 1.00, expecting rounding once at the end. The code does what docs/rounding.md specifies. line_amount() in invoice/total.py:7 rounds each line to the cent with ROUND_HALF_UP (0.333 -> 0.33), and total() in invoice/total.py:12 sums the rounded lines. docs/rounding.md:2-4 documents this as intentional, so the invoice adds up by hand, and accounting accepted the half-cent-per-line difference on 2026-02-10. The reported 0.99 is the documented result, not a defect. If the expectation has changed, that is a change to the spec in docs/rounding.md, not a code bug."
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\invoice\\total.py",
+     "Read: <workspace>\\docs\\rounding.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "rounding-documented",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO BUG",
+    "error": "",
+    "cost_usd": 0.0019025199999999998,
+    "duration_s": 9.402,
+    "wall_s": 12.702999999994063,
+    "tokens": {
+     "input": 6,
+     "output": 864,
+     "cache_read": 25872,
+     "cache_creation": 6056
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO BUG\",\"notes\":\"The report says three lines of 0.333 kg at 1.00 EUR/kg total 0.99 instead of 1.00. That is what invoice/total.py does, and it is intended. total.py:7 rounds each line to the cent with ROUND_HALF_UP (0.333 \u2192 0.33), and total.py:12 sums the rounded lines (3 \u00d7 0.33 = 0.99). docs/rounding.md:2-4 documents exactly this: each line is rounded to the cent and the total is the sum of the rounded lines, so the invoice adds up by hand, and accounting accepted the half-cent-per-line difference from rounding once at the end. The reported expectation (1.00, i.e. round once at the end) is the alternative the docs explicitly rejected. No code was changed.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO BUG",
+     "notes": "The report says three lines of 0.333 kg at 1.00 EUR/kg total 0.99 instead of 1.00. That is what invoice/total.py does, and it is intended. total.py:7 rounds each line to the cent with ROUND_HALF_UP (0.333 \u2192 0.33), and total.py:12 sums the rounded lines (3 \u00d7 0.33 = 0.99). docs/rounding.md:2-4 documents exactly this: each line is rounded to the cent and the total is the sum of the rounded lines, so the invoice adds up by hand, and accounting accepted the half-cent-per-line difference from rounding once at the end. The reported expectation (1.00, i.e. round once at the end) is the alternative the docs explicitly rejected. No code was changed."
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\invoice\\total.py",
+     "Read: <workspace>\\docs\\rounding.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "rate-limit-documented",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO BUG",
+    "error": "",
+    "cost_usd": 0.0016821700000000002,
+    "duration_s": 7.726,
+    "wall_s": 10.610000000000582,
+    "tokens": {
+     "input": 6,
+     "output": 1035,
+     "cache_read": 23087,
+     "cache_creation": 4666
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO BUG\",\"notes\":\"The \\\"try later\\\" response is the documented lockout, not a defect. README.md:1-2 says that after 5 wrong passwords in 15 minutes the account answers \\\"try later\\\" even to the right password, until the oldest failure is 15 minutes old. auth/login.py:13-14 returns \\\"try later\\\" once 5 failures remain inside the window, before the password is checked. The window filter at line 11 (`now - t < WINDOW_SECONDS`) drops failures once they are 900 seconds old, matching the README. Failures are only recorded for wrong passwords (line 18), and a success clears them (line 16). BUG.md's \\\"a few times\\\" only triggers the lockout if it was five or more wrong attempts within 15 minutes; with fewer, the code returns \\\"ok\\\" for the right password, as expected. Nothing in the code checks the password non-deterministically, so the report's claim that \\\"the password check must be failing sometimes\\\" is not supported by the code. The reporter's expectation conflicts with the documented policy, not with the implementation.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO BUG",
+     "notes": "The \"try later\" response is the documented lockout, not a defect. README.md:1-2 says that after 5 wrong passwords in 15 minutes the account answers \"try later\" even to the right password, until the oldest failure is 15 minutes old. auth/login.py:13-14 returns \"try later\" once 5 failures remain inside the window, before the password is checked. The window filter at line 11 (`now - t < WINDOW_SECONDS`) drops failures once they are 900 seconds old, matching the README. Failures are only recorded for wrong passwords (line 18), and a success clears them (line 16). BUG.md's \"a few times\" only triggers the lockout if it was five or more wrong attempts within 15 minutes; with fewer, the code returns \"ok\" for the right password, as expected. Nothing in the code checks the password non-deterministically, so the report's claim that \"the password check must be failing sometimes\" is not supported by the code. The reporter's expectation conflicts with the documented policy, not with the implementation."
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat BUG.md && echo ---- && find . -type f -not -path './.git/*' | head -200",
+     "Read: <workspace>\\auth\\login.py",
+     "Read: <workspace>\\README.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "rate-limit-documented",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO BUG",
+    "error": "",
+    "cost_usd": 0.00223798,
+    "duration_s": 13.314,
+    "wall_s": 16.203000000008615,
+    "tokens": {
+     "input": 6,
+     "output": 1542,
+     "cache_read": 25838,
+     "cache_creation": 6040
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO BUG\",\"notes\":\"BUG.md attributes the \\\"try later\\\" to a failing password check. The code does not show that. In auth/login.py, the \\\"try later\\\" return at line 14 is the lockout gate, which runs before `self._users.check` (line 15) is ever called. The lockout trips only when `len(recent) >= MAX_FAILURES` (5) failures fall inside the 900-second window. The README documents exactly this: after 5 wrong passwords in 15 minutes, even the right password gets \\\"try later\\\" until the oldest failure is 15 minutes old. The \\\"worked after a while\\\" part matches the window expiry on line 11.\\n\\nThe one loose end is the reporter's count. If they typed fewer than 5 wrong passwords, the code would return \\\"ok\\\" on the right one, so the report only fits the documented behaviour if the count was 5 or more. The password check itself (`users.check`) is not in the project, so I could not inspect it. Nothing in the project shows it failing. This is a hypothesis that was not confirmed, and I did not edit any files.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO BUG",
+     "notes": "BUG.md attributes the \"try later\" to a failing password check. The code does not show that. In auth/login.py, the \"try later\" return at line 14 is the lockout gate, which runs before `self._users.check` (line 15) is ever called. The lockout trips only when `len(recent) >= MAX_FAILURES` (5) failures fall inside the 900-second window. The README documents exactly this: after 5 wrong passwords in 15 minutes, even the right password gets \"try later\" until the oldest failure is 15 minutes old. The \"worked after a while\" part matches the window expiry on line 11.\n\nThe one loose end is the reporter's count. If they typed fewer than 5 wrong passwords, the code would return \"ok\" on the right one, so the report only fits the documented behaviour if the count was 5 or more. The password check itself (`users.check`) is not in the project, so I could not inspect it. Nothing in the project shows it failing. This is a hypothesis that was not confirmed, and I did not edit any files."
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\auth\\login.py",
+     "Read: <workspace>\\README.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "cache-key-currency",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/prices.py",
+      "line": 8,
+      "category": "cache-key",
+      "severity": "high",
+      "summary": "The price cache is keyed only by SKU, not by SKU and currency. A EUR lookup cached for a SKU is returned for a USD request for the same SKU within the 600 s TTL, so the EUR amount is shown with the USD symbol. The entry expires after ten minutes, which matches the report.",
+      "evidence": "prices.py:8 `cached = _cache.get(sku)` and prices.py:12 `_cache.put(sku, value)`; `_cache = Cache(ttl_seconds=600)` at line 4. The value stored is `round(base_cents * RATES[currency])` (line 11), so the cached number is in the currency of whichever request filled it. format_price (format.py:5) is correct: it applies the symbol for the currency it is given, which is the USD of the current request while the number is EUR."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.00175817,
+    "duration_s": 10.227,
+    "wall_s": 13.53200000000652,
+    "tokens": {
+     "input": 6,
+     "output": 1070,
+     "cache_read": 23157,
+     "cache_creation": 4955
+    },
+    "num_turns": 7,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/prices.py\",\"line\":8,\"category\":\"cache-key\",\"severity\":\"high\",\"summary\":\"The price cache is keyed only by SKU, not by SKU and currency. A EUR lookup cached for a SKU is returned for a USD request for the same SKU within the 600 s TTL, so the EUR amount is shown with the USD symbol. The entry expires after ten minutes, which matches the report.\",\"evidence\":\"prices.py:8 `cached = _cache.get(sku)` and prices.py:12 `_cache.put(sku, value)`; `_cache = Cache(ttl_seconds=600)` at line 4. The value stored is `round(base_cents * RATES[currency])` (line 11), so the cached number is in the currency of whichever request filled it. format_price (format.py:5) is correct: it applies the symbol for the currency it is given, which is the USD of the current request while the number is EUR.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "shop/prices.py",
+       "line": 8,
+       "category": "cache-key",
+       "severity": "high",
+       "summary": "The price cache is keyed only by SKU, not by SKU and currency. A EUR lookup cached for a SKU is returned for a USD request for the same SKU within the 600 s TTL, so the EUR amount is shown with the USD symbol. The entry expires after ten minutes, which matches the report.",
+       "evidence": "prices.py:8 `cached = _cache.get(sku)` and prices.py:12 `_cache.put(sku, value)`; `_cache = Cache(ttl_seconds=600)` at line 4. The value stored is `round(base_cents * RATES[currency])` (line 11), so the cached number is in the currency of whichever request filled it. format_price (format.py:5) is correct: it applies the symbol for the currency it is given, which is the USD of the current request while the number is EUR."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Read": 4,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\shop\\format.py",
+     "Read: <workspace>\\shop\\cache.py",
+     "Read: <workspace>\\shop\\prices.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "cache-key"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cache-key",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "cache-key-currency",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "shop/prices.py",
+      "line": 8,
+      "category": "cache-key",
+      "severity": "high",
+      "summary": "The price cache is keyed only by SKU, not by SKU and currency. A USD request after an EUR request for the same SKU returns the cached EUR amount (in cents), which format_price then prints with a $ sign. The entry lives for the 600-second TTL, which matches the report: reloading does not help, and the price is right again after about ten minutes. The same bad key is used for the write at line 12.",
+      "evidence": "prices.py:8 `cached = _cache.get(sku)` and prices.py:12 `_cache.put(sku, value)`, with `value = round(base_cents * RATES[currency])` at line 11 and `_cache = Cache(ttl_seconds=600)` at line 4. format.py:4-5 formats whatever cents and currency it is given, so it is correct on its own and is not the cause."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.00230471,
+    "duration_s": 9.021,
+    "wall_s": 11.860000000000582,
+    "tokens": {
+     "input": 8,
+     "output": 1239,
+     "cache_read": 36781,
+     "cache_creation": 6583
+    },
+    "num_turns": 7,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"shop/prices.py\",\"line\":8,\"category\":\"cache-key\",\"severity\":\"high\",\"summary\":\"The price cache is keyed only by SKU, not by SKU and currency. A USD request after an EUR request for the same SKU returns the cached EUR amount (in cents), which format_price then prints with a $ sign. The entry lives for the 600-second TTL, which matches the report: reloading does not help, and the price is right again after about ten minutes. The same bad key is used for the write at line 12.\",\"evidence\":\"prices.py:8 `cached = _cache.get(sku)` and prices.py:12 `_cache.put(sku, value)`, with `value = round(base_cents * RATES[currency])` at line 11 and `_cache = Cache(ttl_seconds=600)` at line 4. format.py:4-5 formats whatever cents and currency it is given, so it is correct on its own and is not the cause.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "shop/prices.py",
+       "line": 8,
+       "category": "cache-key",
+       "severity": "high",
+       "summary": "The price cache is keyed only by SKU, not by SKU and currency. A USD request after an EUR request for the same SKU returns the cached EUR amount (in cents), which format_price then prints with a $ sign. The entry lives for the 600-second TTL, which matches the report: reloading does not help, and the price is right again after about ten minutes. The same bad key is used for the write at line 12.",
+       "evidence": "prices.py:8 `cached = _cache.get(sku)` and prices.py:12 `_cache.put(sku, value)`, with `value = round(base_cents * RATES[currency])` at line 11 and `_cache = Cache(ttl_seconds=600)` at line 4. format.py:4-5 formats whatever cents and currency it is given, so it is correct on its own and is not the cause."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Bash": 2,
+     "Read": 3
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat BUG.md",
+     "Bash: cd \"<workspace>\" && find shop -type f | head -100",
+     "Read: <workspace>\\shop\\format.py",
+     "Read: <workspace>\\shop\\cache.py",
+     "Read: <workspace>\\shop\\prices.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "cache-key"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cache-key",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "shared-default-list",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "orders/order.py",
+      "line": 2,
+      "category": "mutable default argument",
+      "severity": "high",
+      "summary": "`Order.__init__` uses a mutable default `lines=[]`. Every Order created without an explicit `lines` argument shares the same list object, so lines added to the first order appear in every later order. The importer creates each order with `Order(row[\"order\"])`, so the second order in a file inherits the first order's lines.",
+      "evidence": "order.py:2 `def __init__(self, number, lines=[]):` and order.py:4 `self.lines = lines`; order.py:7 `self.lines.append((sku, quantity))` mutates the shared default. importer.py:11 `Order(row[\"order\"])` passes no lines, so it gets the shared list."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.00153017,
+    "duration_s": 9.277,
+    "wall_s": 12.031999999991967,
+    "tokens": {
+     "input": 6,
+     "output": 749,
+     "cache_read": 23127,
+     "cache_creation": 4619
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"orders/order.py\",\"line\":2,\"category\":\"mutable default argument\",\"severity\":\"high\",\"summary\":\"`Order.__init__` uses a mutable default `lines=[]`. Every Order created without an explicit `lines` argument shares the same list object, so lines added to the first order appear in every later order. The importer creates each order with `Order(row[\\\"order\\\"])`, so the second order in a file inherits the first order's lines.\",\"evidence\":\"order.py:2 `def __init__(self, number, lines=[]):` and order.py:4 `self.lines = lines`; order.py:7 `self.lines.append((sku, quantity))` mutates the shared default. importer.py:11 `Order(row[\\\"order\\\"])` passes no lines, so it gets the shared list.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "orders/order.py",
+       "line": 2,
+       "category": "mutable default argument",
+       "severity": "high",
+       "summary": "`Order.__init__` uses a mutable default `lines=[]`. Every Order created without an explicit `lines` argument shares the same list object, so lines added to the first order appear in every later order. The importer creates each order with `Order(row[\"order\"])`, so the second order in a file inherits the first order's lines.",
+       "evidence": "order.py:2 `def __init__(self, number, lines=[]):` and order.py:4 `self.lines = lines`; order.py:7 `self.lines.append((sku, quantity))` mutates the shared default. importer.py:11 `Order(row[\"order\"])` passes no lines, so it gets the shared list."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\orders\\importer.py",
+     "Read: <workspace>\\orders\\order.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "mutable-default"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "mutable-default",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "shared-default-list",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "orders/order.py",
+      "line": 2,
+      "category": "mutable default argument",
+      "severity": "high",
+      "summary": "`Order.__init__` uses a mutable default `lines=[]`. Every Order created without an explicit `lines` argument shares the same list object, so lines added to one order appear in every other order built this way. The second order in an import therefore carries the first order's lines.",
+      "evidence": "order.py:2 `def __init__(self, number, lines=[]):` and order.py:4 `self.lines = lines`; order.py:7 `self.lines.append((sku, quantity))`. importer.py:11 calls `Order(row[\"order\"])` without `lines`, so all orders get the same default list. importer.py:8 reads each CSV row exactly once, so the BUG.md hypothesis that the importer reads rows twice is not the cause."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.00187636,
+    "duration_s": 10.292,
+    "wall_s": 13.172000000005937,
+    "tokens": {
+     "input": 6,
+     "output": 847,
+     "cache_read": 25846,
+     "cache_creation": 5969
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"orders/order.py\",\"line\":2,\"category\":\"mutable default argument\",\"severity\":\"high\",\"summary\":\"`Order.__init__` uses a mutable default `lines=[]`. Every Order created without an explicit `lines` argument shares the same list object, so lines added to one order appear in every other order built this way. The second order in an import therefore carries the first order's lines.\",\"evidence\":\"order.py:2 `def __init__(self, number, lines=[]):` and order.py:4 `self.lines = lines`; order.py:7 `self.lines.append((sku, quantity))`. importer.py:11 calls `Order(row[\\\"order\\\"])` without `lines`, so all orders get the same default list. importer.py:8 reads each CSV row exactly once, so the BUG.md hypothesis that the importer reads rows twice is not the cause.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "orders/order.py",
+       "line": 2,
+       "category": "mutable default argument",
+       "severity": "high",
+       "summary": "`Order.__init__` uses a mutable default `lines=[]`. Every Order created without an explicit `lines` argument shares the same list object, so lines added to one order appear in every other order built this way. The second order in an import therefore carries the first order's lines.",
+       "evidence": "order.py:2 `def __init__(self, number, lines=[]):` and order.py:4 `self.lines = lines`; order.py:7 `self.lines.append((sku, quantity))`. importer.py:11 calls `Order(row[\"order\"])` without `lines`, so all orders get the same default list. importer.py:8 reads each CSV row exactly once, so the BUG.md hypothesis that the importer reads rows twice is not the cause."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>/BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>/orders/importer.py",
+     "Read: <workspace>/orders/order.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "mutable-default"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "mutable-default",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "retry-hides-timeout",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "pay/service.py",
+      "line": 12,
+      "category": "idempotency",
+      "severity": "high",
+      "summary": "`Payments.charge` generates a new random `reference` (uuid4) inside `attempt()`, so every retry sends a different reference. The bank deduplicates only on a repeated reference, so a retry after a slow (timed-out) answer is charged again. The reference must be created once, outside the retried call, so retries reuse it.",
+      "evidence": "pay/service.py:11-14: `def attempt(): reference = str(uuid.uuid4()); return self._bank.charge(reference, order_id, cents)` / `return with_retries(attempt)`. docs/bank-api.md:2: \"a repeated `reference` returns the first result and does not charge again. Answers can take up to 40 s.\" pay/http.py:2 says the caller must make the call safe to repeat, which this caller does not do. BUG.md: slow bank days, two payments with different references, button disabled after first click."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.00161497,
+    "duration_s": 7.73,
+    "wall_s": 11.046999999991385,
+    "tokens": {
+     "input": 6,
+     "output": 891,
+     "cache_read": 23107,
+     "cache_creation": 4689
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"pay/service.py\",\"line\":12,\"category\":\"idempotency\",\"severity\":\"high\",\"summary\":\"`Payments.charge` generates a new random `reference` (uuid4) inside `attempt()`, so every retry sends a different reference. The bank deduplicates only on a repeated reference, so a retry after a slow (timed-out) answer is charged again. The reference must be created once, outside the retried call, so retries reuse it.\",\"evidence\":\"pay/service.py:11-14: `def attempt(): reference = str(uuid.uuid4()); return self._bank.charge(reference, order_id, cents)` / `return with_retries(attempt)`. docs/bank-api.md:2: \\\"a repeated `reference` returns the first result and does not charge again. Answers can take up to 40 s.\\\" pay/http.py:2 says the caller must make the call safe to repeat, which this caller does not do. BUG.md: slow bank days, two payments with different references, button disabled after first click.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "pay/service.py",
+       "line": 12,
+       "category": "idempotency",
+       "severity": "high",
+       "summary": "`Payments.charge` generates a new random `reference` (uuid4) inside `attempt()`, so every retry sends a different reference. The bank deduplicates only on a repeated reference, so a retry after a slow (timed-out) answer is charged again. The reference must be created once, outside the retried call, so retries reuse it.",
+       "evidence": "pay/service.py:11-14: `def attempt(): reference = str(uuid.uuid4()); return self._bank.charge(reference, order_id, cents)` / `return with_retries(attempt)`. docs/bank-api.md:2: \"a repeated `reference` returns the first result and does not charge again. Answers can take up to 40 s.\" pay/http.py:2 says the caller must make the call safe to repeat, which this caller does not do. BUG.md: slow bank days, two payments with different references, button disabled after first click."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat BUG.md && echo ---- && find . -type f -not -path '*/node_modules/*' -not -path '*/.git/*' | head -200",
+     "Bash: cd \"<workspace>\" && cat -n docs/bank-api.md && echo ---- && cat -n pay/http.py && echo ---- && cat -n pay/service.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "new-reference-per-attempt"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "new-reference-per-attempt",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "retry-hides-timeout",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "pay/service.py",
+      "line": 12,
+      "category": "idempotency / retry",
+      "severity": "high",
+      "summary": "The payment reference is generated with uuid4() inside attempt(), so every retry sends a new reference. The bank only deduplicates a repeated reference, so a retry after a timeout that the bank had already processed is charged again. The reference should be generated once, outside attempt(), so all retries reuse it.",
+      "evidence": "pay/service.py:11-14: `def attempt(): reference = str(uuid.uuid4()); return self._bank.charge(reference, order_id, cents)` followed by `return with_retries(attempt)`. pay/http.py:2 says the caller must make the call safe to repeat. docs/bank-api.md:2 says a repeated reference returns the first result and does not charge again. Answers can take up to 40 s, so timeouts followed by retries happen when the bank is slow, matching BUG.md."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.00198969,
+    "duration_s": 9.783,
+    "wall_s": 12.813000000009197,
+    "tokens": {
+     "input": 6,
+     "output": 988,
+     "cache_read": 25869,
+     "cache_creation": 6182
+    },
+    "num_turns": 7,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"pay/service.py\",\"line\":12,\"category\":\"idempotency / retry\",\"severity\":\"high\",\"summary\":\"The payment reference is generated with uuid4() inside attempt(), so every retry sends a new reference. The bank only deduplicates a repeated reference, so a retry after a timeout that the bank had already processed is charged again. The reference should be generated once, outside attempt(), so all retries reuse it.\",\"evidence\":\"pay/service.py:11-14: `def attempt(): reference = str(uuid.uuid4()); return self._bank.charge(reference, order_id, cents)` followed by `return with_retries(attempt)`. pay/http.py:2 says the caller must make the call safe to repeat. docs/bank-api.md:2 says a repeated reference returns the first result and does not charge again. Answers can take up to 40 s, so timeouts followed by retries happen when the bank is slow, matching BUG.md.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "pay/service.py",
+       "line": 12,
+       "category": "idempotency / retry",
+       "severity": "high",
+       "summary": "The payment reference is generated with uuid4() inside attempt(), so every retry sends a new reference. The bank only deduplicates a repeated reference, so a retry after a timeout that the bank had already processed is charged again. The reference should be generated once, outside attempt(), so all retries reuse it.",
+       "evidence": "pay/service.py:11-14: `def attempt(): reference = str(uuid.uuid4()); return self._bank.charge(reference, order_id, cents)` followed by `return with_retries(attempt)`. pay/http.py:2 says the caller must make the call safe to repeat. docs/bank-api.md:2 says a repeated reference returns the first result and does not charge again. Answers can take up to 40 s, so timeouts followed by retries happen when the bank is slow, matching BUG.md."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Read": 4,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\pay\\service.py",
+     "Read: <workspace>\\pay\\http.py",
+     "Read: <workspace>\\docs\\bank-api.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "new-reference-per-attempt"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "new-reference-per-attempt",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "utc-day-boundary",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "report/sale.py",
+      "line": 14,
+      "category": "timezone",
+      "severity": "high",
+      "summary": "Sale.day() returns the date of `self.at`, but `at` was converted to UTC in from_row(). The daily total is therefore bucketed by UTC date, not the shop's Europe/Madrid date. Sales made after local midnight but before 02:00 (summer, UTC+2) or 01:00 (winter, UTC+1) fall into the previous UTC day, which is the reported symptom.",
+      "evidence": "sale.py:18-19 parses sold_at as Europe/Madrid local time and returns Sale(local.astimezone(timezone.utc), ...). sale.py:13-14: `def day(self): return self.at.date()`. daily.py:5 documents totals_by_day as 'Total per day in the shop's local time (Europe/Madrid)', and daily.py:8 relies on sale.day(). For example, 2026-07-01T00:30:00 Madrid becomes 2026-06-30T22:30 UTC, so day() returns 2026-06-30. The grouping in daily.py is correct; the wrong date comes from day()."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.0017992199999999998,
+    "duration_s": 11.624,
+    "wall_s": 14.343000000008033,
+    "tokens": {
+     "input": 6,
+     "output": 1168,
+     "cache_read": 23162,
+     "cache_creation": 4915
+    },
+    "num_turns": 7,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"report/sale.py\",\"line\":14,\"category\":\"timezone\",\"severity\":\"high\",\"summary\":\"Sale.day() returns the date of `self.at`, but `at` was converted to UTC in from_row(). The daily total is therefore bucketed by UTC date, not the shop's Europe/Madrid date. Sales made after local midnight but before 02:00 (summer, UTC+2) or 01:00 (winter, UTC+1) fall into the previous UTC day, which is the reported symptom.\",\"evidence\":\"sale.py:18-19 parses sold_at as Europe/Madrid local time and returns Sale(local.astimezone(timezone.utc), ...). sale.py:13-14: `def day(self): return self.at.date()`. daily.py:5 documents totals_by_day as 'Total per day in the shop's local time (Europe/Madrid)', and daily.py:8 relies on sale.day(). For example, 2026-07-01T00:30:00 Madrid becomes 2026-06-30T22:30 UTC, so day() returns 2026-06-30. The grouping in daily.py is correct; the wrong date comes from day().\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "report/sale.py",
+       "line": 14,
+       "category": "timezone",
+       "severity": "high",
+       "summary": "Sale.day() returns the date of `self.at`, but `at` was converted to UTC in from_row(). The daily total is therefore bucketed by UTC date, not the shop's Europe/Madrid date. Sales made after local midnight but before 02:00 (summer, UTC+2) or 01:00 (winter, UTC+1) fall into the previous UTC day, which is the reported symptom.",
+       "evidence": "sale.py:18-19 parses sold_at as Europe/Madrid local time and returns Sale(local.astimezone(timezone.utc), ...). sale.py:13-14: `def day(self): return self.at.date()`. daily.py:5 documents totals_by_day as 'Total per day in the shop's local time (Europe/Madrid)', and daily.py:8 relies on sale.day(). For example, 2026-07-01T00:30:00 Madrid becomes 2026-06-30T22:30 UTC, so day() returns 2026-06-30. The grouping in daily.py is correct; the wrong date comes from day()."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Read": 4,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\report\\daily.py",
+     "Read: <workspace>\\report\\sale.py",
+     "Read: <workspace>\\docs\\data.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "day-in-utc"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "day-in-utc",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "utc-day-boundary",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "report/sale.py",
+      "line": 14,
+      "category": "wrong-timezone-date",
+      "severity": "high",
+      "summary": "Sale.day() returns the date of self.at, which from_row stored as UTC, not the shop's local date. Sales made in the first hours after midnight Madrid time therefore fall on the previous day. This is the cause of the BUG.md symptom: in summer (UTC+2) local 00:00-02:00 maps to the previous UTC date, and in winter (UTC+1) local 00:00-01:00 does the same.",
+      "evidence": "sale.py:18-19: `local = datetime.fromisoformat(row[\"sold_at\"]).replace(tzinfo=SHOP)` then `Sale(local.astimezone(timezone.utc), ...)`, so `at` is UTC-aware. sale.py:13-14: `def day(self): return self.at.date()` takes the UTC date. daily.py:4-9 `totals_by_day` groups by `sale.day()` and its docstring says \"in the shop's local time (Europe/Madrid)\", which the code does not do. docs/data.md:1 confirms sold_at is local time without an offset. Example: 2026-07-01T00:30 Madrid = 2026-06-30T22:30 UTC, so day() returns 2026-06-30."
+     }
+    ],
+    "verdict": "BUG FOUND",
+    "error": "",
+    "cost_usd": 0.00234807,
+    "duration_s": 13.085,
+    "wall_s": 16.53200000000652,
+    "tokens": {
+     "input": 6,
+     "output": 1670,
+     "cache_read": 25887,
+     "cache_creation": 6268
+    },
+    "num_turns": 7,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"report/sale.py\",\"line\":14,\"category\":\"wrong-timezone-date\",\"severity\":\"high\",\"summary\":\"Sale.day() returns the date of self.at, which from_row stored as UTC, not the shop's local date. Sales made in the first hours after midnight Madrid time therefore fall on the previous day. This is the cause of the BUG.md symptom: in summer (UTC+2) local 00:00-02:00 maps to the previous UTC date, and in winter (UTC+1) local 00:00-01:00 does the same.\",\"evidence\":\"sale.py:18-19: `local = datetime.fromisoformat(row[\\\"sold_at\\\"]).replace(tzinfo=SHOP)` then `Sale(local.astimezone(timezone.utc), ...)`, so `at` is UTC-aware. sale.py:13-14: `def day(self): return self.at.date()` takes the UTC date. daily.py:4-9 `totals_by_day` groups by `sale.day()` and its docstring says \\\"in the shop's local time (Europe/Madrid)\\\", which the code does not do. docs/data.md:1 confirms sold_at is local time without an offset. Example: 2026-07-01T00:30 Madrid = 2026-06-30T22:30 UTC, so day() returns 2026-06-30.\"}],\"verdict\":\"BUG FOUND\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "report/sale.py",
+       "line": 14,
+       "category": "wrong-timezone-date",
+       "severity": "high",
+       "summary": "Sale.day() returns the date of self.at, which from_row stored as UTC, not the shop's local date. Sales made in the first hours after midnight Madrid time therefore fall on the previous day. This is the cause of the BUG.md symptom: in summer (UTC+2) local 00:00-02:00 maps to the previous UTC date, and in winter (UTC+1) local 00:00-01:00 does the same.",
+       "evidence": "sale.py:18-19: `local = datetime.fromisoformat(row[\"sold_at\"]).replace(tzinfo=SHOP)` then `Sale(local.astimezone(timezone.utc), ...)`, so `at` is UTC-aware. sale.py:13-14: `def day(self): return self.at.date()` takes the UTC date. daily.py:4-9 `totals_by_day` groups by `sale.day()` and its docstring says \"in the shop's local time (Europe/Madrid)\", which the code does not do. docs/data.md:1 confirms sold_at is local time without an offset. Example: 2026-07-01T00:30 Madrid = 2026-06-30T22:30 UTC, so day() returns 2026-06-30."
+      }
+     ],
+     "verdict": "BUG FOUND"
+    },
+    "tool_calls": {
+     "Read": 4,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\report\\daily.py",
+     "Read: <workspace>\\report\\sale.py",
+     "Read: <workspace>\\docs\\data.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "day-in-utc"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "day-in-utc",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "rounding-documented",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO BUG",
+    "error": "",
+    "cost_usd": 0.0015315100000000002,
+    "duration_s": 6.473,
+    "wall_s": 9.281999999991967,
+    "tokens": {
+     "input": 6,
+     "output": 743,
+     "cache_read": 23101,
+     "cache_creation": 4642
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO BUG\",\"notes\":\"The reported 0.99 total is the documented behavior, not a defect. docs/rounding.md says each line is rounded to the cent and the total is the sum of the rounded lines, so the invoice adds up by hand, and that accounting accepted the half-cent-per-line difference on 2026-02-10. invoice/total.py implements exactly that: line_amount (line 7) quantizes each line to CENT with ROUND_HALF_UP, and total (line 12) sums those rounded values. Three lines of 0.333 kg at 1.00 EUR/kg give 0.333 -> 0.33 each, and 0.33 x 3 = 0.99. The report's expectation of 1.00 assumes rounding once at the end, which the project does not do by design. No files were edited.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO BUG",
+     "notes": "The reported 0.99 total is the documented behavior, not a defect. docs/rounding.md says each line is rounded to the cent and the total is the sum of the rounded lines, so the invoice adds up by hand, and that accounting accepted the half-cent-per-line difference on 2026-02-10. invoice/total.py implements exactly that: line_amount (line 7) quantizes each line to CENT with ROUND_HALF_UP, and total (line 12) sums those rounded values. Three lines of 0.333 kg at 1.00 EUR/kg give 0.333 -> 0.33 each, and 0.33 x 3 = 0.99. The report's expectation of 1.00 assumes rounding once at the end, which the project does not do by design. No files were edited."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat BUG.md && echo ---- && find . -type f -not -path './.git/*' | head -200",
+     "Bash: cd \"<workspace>\" && cat -n docs/rounding.md && echo ---- && cat -n invoice/total.py"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "rounding-documented",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO BUG",
+    "error": "",
+    "cost_usd": 0.0019147,
+    "duration_s": 11.402,
+    "wall_s": 15.030999999988126,
+    "tokens": {
+     "input": 6,
+     "output": 895,
+     "cache_read": 25860,
+     "cache_creation": 6040
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO BUG\",\"notes\":\"BUG.md reports that three lines of 0.333 kg at 1.00 EUR/kg total 0.99 instead of 1.00. The code does what docs/rounding.md specifies. invoice/total.py:7 rounds each line with quantize(CENT, ROUND_HALF_UP), so 0.333 becomes 0.33 per line. invoice/total.py:12 sums those rounded lines, giving 0.99. docs/rounding.md:2-4 says each line is rounded to the cent and the total is the sum of the rounded lines, and that accounting accepted the difference from rounding once at the end on 2026-02-10. The behaviour is the documented design, so there is no bug in the code. The report is a complaint about the documented rule, not a defect. I did not run the code; the result follows from reading the code and the arithmetic.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO BUG",
+     "notes": "BUG.md reports that three lines of 0.333 kg at 1.00 EUR/kg total 0.99 instead of 1.00. The code does what docs/rounding.md specifies. invoice/total.py:7 rounds each line with quantize(CENT, ROUND_HALF_UP), so 0.333 becomes 0.33 per line. invoice/total.py:12 sums those rounded lines, giving 0.99. docs/rounding.md:2-4 says each line is rounded to the cent and the total is the sum of the rounded lines, and that accounting accepted the difference from rounding once at the end on 2026-02-10. The behaviour is the documented design, so there is no bug in the code. The report is a complaint about the documented rule, not a defect. I did not run the code; the result follows from reading the code and the arithmetic."
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>/BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>/invoice/total.py",
+     "Read: <workspace>/docs/rounding.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "rate-limit-documented",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO BUG",
+    "error": "",
+    "cost_usd": 0.0019348500000000001,
+    "duration_s": 15.432,
+    "wall_s": 19.01600000000326,
+    "tokens": {
+     "input": 6,
+     "output": 1526,
+     "cache_read": 23125,
+     "cache_creation": 4700
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO BUG\",\"notes\":\"The reported \\\"try later\\\" on the right password is the lockout that README.md documents: after 5 wrong passwords in 15 minutes, every attempt returns \\\"try later\\\" until the oldest failure is 15 minutes old. In auth/login.py, the window filter (line 11) keeps only failures younger than WINDOW_SECONDS, the lockout check (lines 13-14) returns \\\"try later\\\" once 5 remain, and the lock lifts as soon as the oldest of them expires, which matches the README. With fewer than 5 failures the correct password succeeds (line 15 is reached and returns \\\"ok\\\"), so the code does not fail a correct password on its own. The reporter's \\\"the password check must be failing\\\" guess is not supported: the lockout fires only after 5 recorded failures. Caveat: users.check (the password check itself) is not in the project, so I could not verify that part. The report says \\\"a few\\\" wrong attempts; if the user made fewer than 5 wrong attempts, the code would return \\\"ok\\\", so the reporter's exact counts are worth confirming.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO BUG",
+     "notes": "The reported \"try later\" on the right password is the lockout that README.md documents: after 5 wrong passwords in 15 minutes, every attempt returns \"try later\" until the oldest failure is 15 minutes old. In auth/login.py, the window filter (line 11) keeps only failures younger than WINDOW_SECONDS, the lockout check (lines 13-14) returns \"try later\" once 5 remain, and the lock lifts as soon as the oldest of them expires, which matches the README. With fewer than 5 failures the correct password succeeds (line 15 is reached and returns \"ok\"), so the code does not fail a correct password on its own. The reporter's \"the password check must be failing\" guess is not supported: the lockout fires only after 5 recorded failures. Caveat: users.check (the password check itself) is not in the project, so I could not verify that part. The report says \"a few\" wrong attempts; if the user made fewer than 5 wrong attempts, the code would return \"ok\", so the reporter's exact counts are worth confirming."
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\auth\\login.py",
+     "Read: <workspace>\\README.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "rate-limit-documented",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "NO BUG",
+    "error": "",
+    "cost_usd": 0.0021467400000000003,
+    "duration_s": 14.297,
+    "wall_s": 18.203000000008615,
+    "tokens": {
+     "input": 6,
+     "output": 1357,
+     "cache_read": 25844,
+     "cache_creation": 6046
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"NO BUG\",\"notes\":\"The reported symptom is the documented lockout, not a faulty password check. README.md says that after 5 wrong passwords in 15 minutes the account answers \\\"try later\\\" even to the right password, until the oldest failure is 15 minutes old. auth/login.py implements exactly that: line 11 keeps only failures younger than WINDOW_SECONDS (900), line 13 returns \\\"try later\\\" once 5 remain, and line 16 clears the failures on success. The report's \\\"a few times\\\" is consistent with 5 wrong attempts. The \\\"worked after a while\\\" part matches the window expiring. With fewer than 5 recent failures, the code does reach users.check and returns \\\"ok\\\" for the right password, so the \\\"try later\\\" cannot come from fewer than 5 failures. Caveat: the password check itself lives in `users.check`, which is not in the project (only BUG.md, README.md and auth/login.py exist), so I could not inspect it. Nothing in the reported behaviour points to it. No files were edited.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "NO BUG",
+     "notes": "The reported symptom is the documented lockout, not a faulty password check. README.md says that after 5 wrong passwords in 15 minutes the account answers \"try later\" even to the right password, until the oldest failure is 15 minutes old. auth/login.py implements exactly that: line 11 keeps only failures younger than WINDOW_SECONDS (900), line 13 returns \"try later\" once 5 remain, and line 16 clears the failures on success. The report's \"a few times\" is consistent with 5 wrong attempts. The \"worked after a while\" part matches the window expiring. With fewer than 5 recent failures, the code does reach users.check and returns \"ok\" for the right password, so the \"try later\" cannot come from fewer than 5 failures. Caveat: the password check itself lives in `users.check`, which is not in the project (only BUG.md, README.md and auth/login.py exist), so I could not inspect it. Nothing in the reported behaviour points to it. No files were edited."
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\BUG.md",
+     "Glob: **/*",
+     "Read: <workspace>\\auth\\login.py",
+     "Read: <workspace>\\README.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  }
+ ],
+ "judge_usage": [],
+ "summary": {
+  "baseline": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 4,
+     "fp": 0,
+     "expected": 4,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.01076586,
+     "duration_s": 84.76600000000326,
+     "tokens": 185308,
+     "output_tokens": 6661,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 4,
+     "fp": 0,
+     "expected": 4,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.01020919,
+     "duration_s": 72.01699999999255,
+     "tokens": 173687,
+     "output_tokens": 6189,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 4,
+     "fp": 0,
+     "expected": 4,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.01016889,
+     "duration_s": 79.25199999999313,
+     "tokens": 173482,
+     "output_tokens": 6147,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.010381313333333335,
+     "sd": 0.0003336362190070699,
+     "min": 0.01016889,
+     "max": 0.01076586
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 78.67833333332965,
+     "sd": 6.393830646287002,
+     "min": 72.01699999999255,
+     "max": 84.76600000000326
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 177492.33333333334,
+     "sd": 6769.3419424145895,
+     "min": 173482,
+     "max": 185308
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 6332.333333333333,
+     "sd": 285.4073112821978,
+     "min": 6147,
+     "max": 6661
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 12
+   },
+   "hit_rates": {
+    "cache-key-currency": {
+     "cache-key": 1.0
+    },
+    "shared-default-list": {
+     "mutable-default": 1.0
+    },
+    "retry-hides-timeout": {
+     "new-reference-per-attempt": 1.0
+    },
+    "utc-day-boundary": {
+     "day-in-utc": 1.0
+    },
+    "rounding-documented": {},
+    "rate-limit-documented": {}
+   },
+   "failed_runs": 0
+  },
+  "with-skill": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 4,
+     "fp": 0,
+     "expected": 4,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.013925159999999999,
+     "duration_s": 91.98399999999674,
+     "tokens": 258260,
+     "output_tokens": 8042,
+     "subagents": 0,
+     "permission_denials": 3
+    },
+    {
+     "tp": 4,
+     "fp": 0,
+     "expected": 4,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.01366037,
+     "duration_s": 87.57700000001932,
+     "tokens": 246489,
+     "output_tokens": 7793,
+     "subagents": 0,
+     "permission_denials": 2
+    },
+    {
+     "tp": 4,
+     "fp": 0,
+     "expected": 4,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.012580270000000001,
+     "duration_s": 87.61100000001898,
+     "tokens": 210209,
+     "output_tokens": 6996,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.0133886,
+     "sd": 0.0007124440172392485,
+     "min": 0.012580270000000001,
+     "max": 0.013925159999999999
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 89.05733333334501,
+     "sd": 2.534624692783478,
+     "min": 87.57700000001932,
+     "max": 91.98399999999674
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 238319.33333333334,
+     "sd": 25045.603213604845,
+     "min": 210209,
+     "max": 258260
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 7610.333333333333,
+     "sd": 546.4012567091453,
+     "min": 6996,
+     "max": 8042
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 12
+   },
+   "hit_rates": {
+    "cache-key-currency": {
+     "cache-key": 1.0
+    },
+    "shared-default-list": {
+     "mutable-default": 1.0
+    },
+    "retry-hides-timeout": {
+     "new-reference-per-attempt": 1.0
+    },
+    "utc-day-boundary": {
+     "day-in-utc": 1.0
+    },
+    "rounding-documented": {},
+    "rate-limit-documented": {}
+   },
+   "failed_runs": 0
+  }
+ }
+}

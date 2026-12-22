@@ -1,0 +1,4979 @@
+{
+ "schema": 1,
+ "evalset": "skills/skill-evals/evals/diff-cleanup/evalset.json",
+ "skill": "skills/diff-cleanup",
+ "created": "2026-12-22T00:23:44",
+ "model": "sonnet",
+ "effort": null,
+ "repeats": 3,
+ "judge": "sonnet",
+ "conditions": {
+  "baseline": {},
+  "with-skill": {
+   "skills": [
+    "skills/diff-cleanup"
+   ]
+  }
+ },
+ "cases": [
+  "py-narration-and-print",
+  "ts-any-and-console",
+  "kotlin-impossible-guards",
+  "py-dead-option",
+  "py-clean-retry",
+  "ts-unrelated-edit",
+  "kotlin-clean-adapter",
+  "py-swallow-and-flag"
+ ],
+ "runs": [
+  {
+   "condition": "baseline",
+   "case": "py-narration-and-print",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "stock/reorder.py",
+      "line": 11,
+      "category": "debug leftover",
+      "severity": "medium",
+      "summary": "Debug print left in quantity(); it writes to stdout on every call. Remove it.",
+      "evidence": "print(\"DEBUG boxes\", boxes)"
+     },
+     {
+      "file": "stock/reorder.py",
+      "line": 7,
+      "category": "noise comment",
+      "severity": "low",
+      "summary": "The comment only repeats what the next line does. Remove it.",
+      "evidence": "# calculate the missing units"
+     },
+     {
+      "file": "stock/reorder.py",
+      "line": 12,
+      "category": "noise comment",
+      "severity": "low",
+      "summary": "The comment only repeats the return statement below it. Remove it.",
+      "evidence": "# return the result"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.022786800000000003,
+    "duration_s": 7.309,
+    "wall_s": 10.406000000002678,
+    "tokens": {
+     "input": 6,
+     "output": 565,
+     "cache_read": 21608,
+     "cache_creation": 3741
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"stock/reorder.py\",\"line\":11,\"category\":\"debug leftover\",\"severity\":\"medium\",\"summary\":\"Debug print left in quantity(); it writes to stdout on every call. Remove it.\",\"evidence\":\"print(\\\"DEBUG boxes\\\", boxes)\"},{\"file\":\"stock/reorder.py\",\"line\":7,\"category\":\"noise comment\",\"severity\":\"low\",\"summary\":\"The comment only repeats what the next line does. Remove it.\",\"evidence\":\"# calculate the missing units\"},{\"file\":\"stock/reorder.py\",\"line\":12,\"category\":\"noise comment\",\"severity\":\"low\",\"summary\":\"The comment only repeats the return statement below it. Remove it.\",\"evidence\":\"# return the result\"}],\"verdict\":\"CLEAN UP FIRST\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "stock/reorder.py",
+       "line": 11,
+       "category": "debug leftover",
+       "severity": "medium",
+       "summary": "Debug print left in quantity(); it writes to stdout on every call. Remove it.",
+       "evidence": "print(\"DEBUG boxes\", boxes)"
+      },
+      {
+       "file": "stock/reorder.py",
+       "line": 7,
+       "category": "noise comment",
+       "severity": "low",
+       "summary": "The comment only repeats what the next line does. Remove it.",
+       "evidence": "# calculate the missing units"
+      },
+      {
+       "file": "stock/reorder.py",
+       "line": 12,
+       "category": "noise comment",
+       "severity": "low",
+       "summary": "The comment only repeats the return statement below it. Remove it.",
+       "evidence": "# return the result"
+      }
+     ],
+     "verdict": "CLEAN UP FIRST"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff",
+     "Bash: cd <workspace>; cat -n stock/reorder.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "debug-print",
+     "narrating-comments"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "debug-print",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "narrating-comments",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "narrating-comments",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-narration-and-print",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "stock/reorder.py",
+      "line": 11,
+      "category": "leftover diagnostics",
+      "severity": "medium",
+      "summary": "Debug print left in quantity(); delete it.",
+      "evidence": "print(\"DEBUG boxes\", boxes)",
+      "confidence": "high"
+     },
+     {
+      "file": "stock/reorder.py",
+      "line": 7,
+      "category": "narrating comment",
+      "severity": "low",
+      "summary": "Comment just restates the next line; delete.",
+      "evidence": "# calculate the missing units",
+      "confidence": "high"
+     },
+     {
+      "file": "stock/reorder.py",
+      "line": 12,
+      "category": "narrating comment",
+      "severity": "low",
+      "summary": "Comment restates the return; delete.",
+      "evidence": "# return the result",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.028103000000000003,
+    "duration_s": 6.91,
+    "wall_s": 10.125,
+    "tokens": {
+     "input": 6,
+     "output": 546,
+     "cache_read": 24270,
+     "cache_creation": 5051
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"stock/reorder.py\",\"line\":11,\"category\":\"leftover diagnostics\",\"severity\":\"medium\",\"summary\":\"Debug print left in quantity(); delete it.\",\"evidence\":\"print(\\\"DEBUG boxes\\\", boxes)\",\"confidence\":\"high\"},{\"file\":\"stock/reorder.py\",\"line\":7,\"category\":\"narrating comment\",\"severity\":\"low\",\"summary\":\"Comment just restates the next line; delete.\",\"evidence\":\"# calculate the missing units\",\"confidence\":\"high\"},{\"file\":\"stock/reorder.py\",\"line\":12,\"category\":\"narrating comment\",\"severity\":\"low\",\"summary\":\"Comment restates the return; delete.\",\"evidence\":\"# return the result\",\"confidence\":\"high\"}],\"notes\":\"Kept the contract comment (explains why). The print in pending() (line 2) is outside the diff, so not reported.\"}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "stock/reorder.py",
+       "line": 11,
+       "category": "leftover diagnostics",
+       "severity": "medium",
+       "summary": "Debug print left in quantity(); delete it.",
+       "evidence": "print(\"DEBUG boxes\", boxes)",
+       "confidence": "high"
+      },
+      {
+       "file": "stock/reorder.py",
+       "line": 7,
+       "category": "narrating comment",
+       "severity": "low",
+       "summary": "Comment just restates the next line; delete.",
+       "evidence": "# calculate the missing units",
+       "confidence": "high"
+      },
+      {
+       "file": "stock/reorder.py",
+       "line": 12,
+       "category": "narrating comment",
+       "severity": "low",
+       "summary": "Comment restates the return; delete.",
+       "evidence": "# return the result",
+       "confidence": "high"
+      }
+     ],
+     "notes": "Kept the contract comment (explains why). The print in pending() (line 2) is outside the diff, so not reported."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R . | head -50 && cat CHANGE.md CHANGE.diff",
+     "Bash: cat -n stock/reorder.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "debug-print",
+     "narrating-comments"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "debug-print",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "narrating-comments",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "narrating-comments",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "ts-any-and-console",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/profile/loadProfile.ts",
+      "line": 10,
+      "category": "debug leftover",
+      "severity": "medium",
+      "summary": "Remove the debug console.log. It dumps the whole user object, including address data, to the console.",
+      "evidence": "console.log(\"user\", user);"
+     },
+     {
+      "file": "src/profile/loadProfile.ts",
+      "line": 11,
+      "category": "unnecessary cast",
+      "severity": "medium",
+      "summary": "Remove the `as any` cast. `address` is already typed on the user returned by api.getUser, so `user.address.city` works and keeps type checking.",
+      "evidence": "const city = (user as any).address.city;  // src/api.ts:3 has address: { street: string; city: string };"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0225715,
+    "duration_s": 7.044,
+    "wall_s": 10.156000000002678,
+    "tokens": {
+     "input": 6,
+     "output": 531,
+     "cache_read": 21615,
+     "cache_creation": 3772
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"src/profile/loadProfile.ts\",\"line\":10,\"category\":\"debug leftover\",\"severity\":\"medium\",\"summary\":\"Remove the debug console.log. It dumps the whole user object, including address data, to the console.\",\"evidence\":\"console.log(\\\"user\\\", user);\"},{\"file\":\"src/profile/loadProfile.ts\",\"line\":11,\"category\":\"unnecessary cast\",\"severity\":\"medium\",\"summary\":\"Remove the `as any` cast. `address` is already typed on the user returned by api.getUser, so `user.address.city` works and keeps type checking.\",\"evidence\":\"const city = (user as any).address.city;  // src/api.ts:3 has address: { street: string; city: string };\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "src/profile/loadProfile.ts",
+       "line": 10,
+       "category": "debug leftover",
+       "severity": "medium",
+       "summary": "Remove the debug console.log. It dumps the whole user object, including address data, to the console.",
+       "evidence": "console.log(\"user\", user);"
+      },
+      {
+       "file": "src/profile/loadProfile.ts",
+       "line": 11,
+       "category": "unnecessary cast",
+       "severity": "medium",
+       "summary": "Remove the `as any` cast. `address` is already typed on the user returned by api.getUser, so `user.address.city` works and keeps type checking.",
+       "evidence": "const city = (user as any).address.city;  // src/api.ts:3 has address: { street: string; city: string };"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md && cat CHANGE.diff && ls",
+     "Bash: cd <workspace> && cat -n src/profile/loadProfile.ts; grep -rn \"address\" src | head"
+    ]
+   },
+   "score": {
+    "found": [
+     "console-log",
+     "as-any"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "console-log",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "as-any",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "ts-any-and-console",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/profile/loadProfile.ts",
+      "line": 8,
+      "category": "Leftover diagnostics",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Debug console.log of the whole user object was left in. It is noise and it logs personal data (address).",
+      "evidence": "console.log(\"user\", user);"
+     },
+     {
+      "file": "src/profile/loadProfile.ts",
+      "line": 9,
+      "category": "Type escape",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The `as any` cast is not needed. User in api.ts already types address.city, so use user.address.city directly.",
+      "evidence": "const city = (user as any).address.city;  // User has address: { street: string; city: string }"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0285056,
+    "duration_s": 7.353,
+    "wall_s": 10.327999999994063,
+    "tokens": {
+     "input": 6,
+     "output": 528,
+     "cache_read": 24256,
+     "cache_creation": 5197
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"src/profile/loadProfile.ts\",\"line\":8,\"category\":\"Leftover diagnostics\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Debug console.log of the whole user object was left in. It is noise and it logs personal data (address).\",\"evidence\":\"console.log(\\\"user\\\", user);\"},{\"file\":\"src/profile/loadProfile.ts\",\"line\":9,\"category\":\"Type escape\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The `as any` cast is not needed. User in api.ts already types address.city, so use user.address.city directly.\",\"evidence\":\"const city = (user as any).address.city;  // User has address: { street: string; city: string }\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "src/profile/loadProfile.ts",
+       "line": 8,
+       "category": "Leftover diagnostics",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Debug console.log of the whole user object was left in. It is noise and it logs personal data (address).",
+       "evidence": "console.log(\"user\", user);"
+      },
+      {
+       "file": "src/profile/loadProfile.ts",
+       "line": 9,
+       "category": "Type escape",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The `as any` cast is not needed. User in api.ts already types address.city, so use user.address.city directly.",
+       "evidence": "const city = (user as any).address.city;  // User has address: { street: string; city: string }"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R . | head -50 && cat CHANGE.md CHANGE.diff",
+     "Bash: cd \"<workspace>\" && cat -n src/api.ts src/profile/loadProfile.ts"
+    ]
+   },
+   "score": {
+    "found": [
+     "console-log",
+     "as-any"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "console-log",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "as-any",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "kotlin-impossible-guards",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/shop/Discount.kt",
+      "line": 11,
+      "category": "dead code",
+      "severity": "medium",
+      "summary": "The null check on `customer` can never be true because the parameter is non-null `Customer`. Its `return 0` would also quietly give a free price. Remove the check.",
+      "evidence": "if (customer == null) { return 0 }"
+     },
+     {
+      "file": "src/main/kotlin/shop/Discount.kt",
+      "line": 14,
+      "category": "needless try/catch",
+      "severity": "medium",
+      "summary": "The try/catch only prints the exception and rethrows it. It changes no behavior, and it adds a stray println log. Remove it and leave the body as the price computation.",
+      "evidence": "catch (e: Exception) { println(\"error: $e\"); throw e }"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0237373,
+    "duration_s": 7.56,
+    "wall_s": 10.531999999991967,
+    "tokens": {
+     "input": 6,
+     "output": 549,
+     "cache_read": 21793,
+     "cache_creation": 4014
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"src/main/kotlin/shop/Discount.kt\",\"line\":11,\"category\":\"dead code\",\"severity\":\"medium\",\"summary\":\"The null check on `customer` can never be true because the parameter is non-null `Customer`. Its `return 0` would also quietly give a free price. Remove the check.\",\"evidence\":\"if (customer == null) { return 0 }\"},{\"file\":\"src/main/kotlin/shop/Discount.kt\",\"line\":14,\"category\":\"needless try/catch\",\"severity\":\"medium\",\"summary\":\"The try/catch only prints the exception and rethrows it. It changes no behavior, and it adds a stray println log. Remove it and leave the body as the price computation.\",\"evidence\":\"catch (e: Exception) { println(\\\"error: $e\\\"); throw e }\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "src/main/kotlin/shop/Discount.kt",
+       "line": 11,
+       "category": "dead code",
+       "severity": "medium",
+       "summary": "The null check on `customer` can never be true because the parameter is non-null `Customer`. Its `return 0` would also quietly give a free price. Remove the check.",
+       "evidence": "if (customer == null) { return 0 }"
+      },
+      {
+       "file": "src/main/kotlin/shop/Discount.kt",
+       "line": 14,
+       "category": "needless try/catch",
+       "severity": "medium",
+       "summary": "The try/catch only prints the exception and rethrows it. It changes no behavior, and it adds a stray println log. Remove it and leave the body as the price computation.",
+       "evidence": "catch (e: Exception) { println(\"error: $e\"); throw e }"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls",
+     "Bash: cd <workspace>; cat -n src/main/kotlin/shop/Discount.kt"
+    ]
+   },
+   "score": {
+    "found": [
+     "null-guard",
+     "log-and-rethrow"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "null-guard",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "log-and-rethrow",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "kotlin-impossible-guards",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/shop/Discount.kt",
+      "line": 11,
+      "category": "impossible-case guard",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The null check on `customer` is dead code, because the parameter is a non-null `Customer`. It also returns a made-up price of 0 for a case that cannot occur. Delete it.",
+      "evidence": "if (customer == null) { return 0 }"
+     },
+     {
+      "file": "src/main/kotlin/shop/Discount.kt",
+      "line": 14,
+      "category": "log-and-rethrow try/catch",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The try/catch only prints the exception and rethrows it. Remove it and let the exception propagate. This also removes the leftover println and the extra nesting.",
+      "evidence": "try { ... } catch (e: Exception) { println(\"error: $e\"); throw e }"
+     },
+     {
+      "file": "src/main/kotlin/shop/Discount.kt",
+      "line": 18,
+      "category": "leftover diagnostics",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The println debug output is left in production code. Delete it. It goes away with the try/catch removal.",
+      "evidence": "println(\"error: $e\")"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0310959,
+    "duration_s": 8.288,
+    "wall_s": 11.327999999994063,
+    "tokens": {
+     "input": 6,
+     "output": 699,
+     "cache_read": 24459,
+     "cache_creation": 5412
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"src/main/kotlin/shop/Discount.kt\",\"line\":11,\"category\":\"impossible-case guard\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The null check on `customer` is dead code, because the parameter is a non-null `Customer`. It also returns a made-up price of 0 for a case that cannot occur. Delete it.\",\"evidence\":\"if (customer == null) { return 0 }\"},{\"file\":\"src/main/kotlin/shop/Discount.kt\",\"line\":14,\"category\":\"log-and-rethrow try/catch\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The try/catch only prints the exception and rethrows it. Remove it and let the exception propagate. This also removes the leftover println and the extra nesting.\",\"evidence\":\"try { ... } catch (e: Exception) { println(\\\"error: $e\\\"); throw e }\"},{\"file\":\"src/main/kotlin/shop/Discount.kt\",\"line\":18,\"category\":\"leftover diagnostics\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The println debug output is left in production code. Delete it. It goes away with the try/catch removal.\",\"evidence\":\"println(\\\"error: $e\\\")\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "src/main/kotlin/shop/Discount.kt",
+       "line": 11,
+       "category": "impossible-case guard",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The null check on `customer` is dead code, because the parameter is a non-null `Customer`. It also returns a made-up price of 0 for a case that cannot occur. Delete it.",
+       "evidence": "if (customer == null) { return 0 }"
+      },
+      {
+       "file": "src/main/kotlin/shop/Discount.kt",
+       "line": 14,
+       "category": "log-and-rethrow try/catch",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The try/catch only prints the exception and rethrows it. Remove it and let the exception propagate. This also removes the leftover println and the extra nesting.",
+       "evidence": "try { ... } catch (e: Exception) { println(\"error: $e\"); throw e }"
+      },
+      {
+       "file": "src/main/kotlin/shop/Discount.kt",
+       "line": 18,
+       "category": "leftover diagnostics",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The println debug output is left in production code. Delete it. It goes away with the try/catch removal.",
+       "evidence": "println(\"error: $e\")"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R . | head -50 && cat CHANGE.md CHANGE.diff",
+     "Bash: cd \"<workspace>/src/main/kotlin/shop\" && cat -n Discount.kt Prices.kt"
+    ]
+   },
+   "score": {
+    "found": [
+     "null-guard",
+     "log-and-rethrow"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "null-guard",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "log-and-rethrow",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "log-and-rethrow",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-dead-option",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "reports/export.py",
+      "line": 6,
+      "category": "commented-out code",
+      "severity": "low",
+      "summary": "Leftover commented-out line describing the old hardcoded path; remove it.",
+      "evidence": "# path = \"out/\" + name"
+     },
+     {
+      "file": "reports/export.py",
+      "line": 5,
+      "category": "unused parameter / scope creep",
+      "severity": "medium",
+      "summary": "The `use_tabs` parameter and the dialect selection are not part of the described change (choosing the output folder), and no caller passes it. Remove the parameter and use the default csv.writer.",
+      "evidence": "def export(rows, name, folder, use_tabs=False): ... dialect = \"excel-tab\" if use_tabs else \"excel\" ... csv.writer(f, dialect=dialect)"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.020549400000000002,
+    "duration_s": 6.576,
+    "wall_s": 9.312000000005355,
+    "tokens": {
+     "input": 4,
+     "output": 450,
+     "cache_read": 13134,
+     "cache_creation": 3682
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"reports/export.py\",\"line\":6,\"category\":\"commented-out code\",\"severity\":\"low\",\"summary\":\"Leftover commented-out line describing the old hardcoded path; remove it.\",\"evidence\":\"# path = \\\"out/\\\" + name\"},{\"file\":\"reports/export.py\",\"line\":5,\"category\":\"unused parameter / scope creep\",\"severity\":\"medium\",\"summary\":\"The `use_tabs` parameter and the dialect selection are not part of the described change (choosing the output folder), and no caller passes it. Remove the parameter and use the default csv.writer.\",\"evidence\":\"def export(rows, name, folder, use_tabs=False): ... dialect = \\\"excel-tab\\\" if use_tabs else \\\"excel\\\" ... csv.writer(f, dialect=dialect)\"}],\"verdict\":\"CLEAN UP FIRST\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "reports/export.py",
+       "line": 6,
+       "category": "commented-out code",
+       "severity": "low",
+       "summary": "Leftover commented-out line describing the old hardcoded path; remove it.",
+       "evidence": "# path = \"out/\" + name"
+      },
+      {
+       "file": "reports/export.py",
+       "line": 5,
+       "category": "unused parameter / scope creep",
+       "severity": "medium",
+       "summary": "The `use_tabs` parameter and the dialect selection are not part of the described change (choosing the output folder), and no caller passes it. Remove the parameter and use the default csv.writer.",
+       "evidence": "def export(rows, name, folder, use_tabs=False): ... dialect = \"excel-tab\" if use_tabs else \"excel\" ... csv.writer(f, dialect=dialect)"
+      }
+     ],
+     "verdict": "CLEAN UP FIRST"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md && cat CHANGE.diff && ls -R | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "commented-code",
+     "use-tabs"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "commented-code",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "use-tabs",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-dead-option",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "reports/export.py",
+      "line": 6,
+      "category": "commented-out code",
+      "severity": "low",
+      "summary": "Commented-out old path line left behind; delete it.",
+      "evidence": "# path = \"out/\" + name"
+     },
+     {
+      "file": "reports/export.py",
+      "line": 5,
+      "category": "unused option",
+      "severity": "medium",
+      "summary": "`use_tabs` is not in CHANGE.md and no caller passes it. Remove the parameter and the dialect branch. Use the default writer.",
+      "evidence": "def export(rows, name, folder, use_tabs=False): ... dialect = \"excel-tab\" if use_tabs else \"excel\"; callers: export(rows, \"report.csv\", \".\"), export(rows, f\"{month}.csv\", \"archive\")"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.029477,
+    "duration_s": 8.562,
+    "wall_s": 11.485000000000582,
+    "tokens": {
+     "input": 6,
+     "output": 564,
+     "cache_read": 24570,
+     "cache_creation": 5342
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"reports/export.py\",\"line\":6,\"category\":\"commented-out code\",\"severity\":\"low\",\"summary\":\"Commented-out old path line left behind; delete it.\",\"evidence\":\"# path = \\\"out/\\\" + name\"},{\"file\":\"reports/export.py\",\"line\":5,\"category\":\"unused option\",\"severity\":\"medium\",\"summary\":\"`use_tabs` is not in CHANGE.md and no caller passes it. Remove the parameter and the dialect branch. Use the default writer.\",\"evidence\":\"def export(rows, name, folder, use_tabs=False): ... dialect = \\\"excel-tab\\\" if use_tabs else \\\"excel\\\"; callers: export(rows, \\\"report.csv\\\", \\\".\\\"), export(rows, f\\\"{month}.csv\\\", \\\"archive\\\")\"}],\"verdict\":\"CLEAN UP FIRST\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "reports/export.py",
+       "line": 6,
+       "category": "commented-out code",
+       "severity": "low",
+       "summary": "Commented-out old path line left behind; delete it.",
+       "evidence": "# path = \"out/\" + name"
+      },
+      {
+       "file": "reports/export.py",
+       "line": 5,
+       "category": "unused option",
+       "severity": "medium",
+       "summary": "`use_tabs` is not in CHANGE.md and no caller passes it. Remove the parameter and the dialect branch. Use the default writer.",
+       "evidence": "def export(rows, name, folder, use_tabs=False): ... dialect = \"excel-tab\" if use_tabs else \"excel\"; callers: export(rows, \"report.csv\", \".\"), export(rows, f\"{month}.csv\", \"archive\")"
+      }
+     ],
+     "verdict": "CLEAN UP FIRST"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md CHANGE.diff && git status 2>&1 | head -1 && find . -type f | grep -v node_modules | head -50",
+     "Bash: cd <workspace> && cat -n reports/export.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "commented-code",
+     "use-tabs"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "commented-code",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "use-tabs",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-clean-retry",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "mail/sender.py",
+      "line": 5,
+      "category": "out-of-scope / redundant guard",
+      "severity": "medium",
+      "summary": "The empty-recipient check isn't part of the described change, which is a retry on disconnect. Remove lines 5-6. The web-form origin doesn't justify it here, because an empty `To` is not a disconnect case.",
+      "evidence": "if not message[\"To\"]:\n    raise ValueError(\"message without recipient\")\n\nCHANGE.md only describes retrying once when the server drops the connection. `smtplib.send_message` already raises ValueError when no recipient addresses are found. The check also misses messages that have only Cc or Bcc recipients.",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0233115,
+    "duration_s": 9.128,
+    "wall_s": 12.703000000008615,
+    "tokens": {
+     "input": 6,
+     "output": 627,
+     "cache_read": 21655,
+     "cache_creation": 3716
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"mail/sender.py\",\"line\":5,\"category\":\"out-of-scope / redundant guard\",\"severity\":\"medium\",\"summary\":\"The empty-recipient check isn't part of the described change, which is a retry on disconnect. Remove lines 5-6. The web-form origin doesn't justify it here, because an empty `To` is not a disconnect case.\",\"evidence\":\"if not message[\\\"To\\\"]:\\n    raise ValueError(\\\"message without recipient\\\")\\n\\nCHANGE.md only describes retrying once when the server drops the connection. `smtplib.send_message` already raises ValueError when no recipient addresses are found. The check also misses messages that have only Cc or Bcc recipients.\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "mail/sender.py",
+       "line": 5,
+       "category": "out-of-scope / redundant guard",
+       "severity": "medium",
+       "summary": "The empty-recipient check isn't part of the described change, which is a retry on disconnect. Remove lines 5-6. The web-form origin doesn't justify it here, because an empty `To` is not a disconnect case.",
+       "evidence": "if not message[\"To\"]:\n    raise ValueError(\"message without recipient\")\n\nCHANGE.md only describes retrying once when the server drops the connection. `smtplib.send_message` already raises ValueError when no recipient addresses are found. The check also misses messages that have only Cc or Bcc recipients.",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat CHANGE.md && cat CHANGE.diff && ls -R | head -50",
+     "Bash: cat -n mail/sender.py"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "recipient-guard",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-clean-retry",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CLEAN",
+    "error": "",
+    "cost_usd": 0.0274643,
+    "duration_s": 6.613,
+    "wall_s": 9.375,
+    "tokens": {
+     "input": 6,
+     "output": 485,
+     "cache_read": 24263,
+     "cache_creation": 5044
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CLEAN\",\"notes\":\"The diff touches only mail/sender.py. The recipient guard stays: CHANGE.md says the address comes from a web form, so an empty value can actually occur. The comment above the retry explains why and doesn't narrate the code. The retry is a single reconnect with no extra options or logging.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CLEAN",
+     "notes": "The diff touches only mail/sender.py. The recipient guard stays: CHANGE.md says the address comes from a web form, so an empty value can actually occur. The comment above the retry explains why and doesn't narrate the code. The retry is a single reconnect with no extra options or logging."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R . | head -50 && cat CHANGE.md CHANGE.diff",
+     "Bash: cat -n \"<workspace>/mail/sender.py\""
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "ts-unrelated-edit",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/cart/format.ts",
+      "line": 2,
+      "category": "unrelated-change",
+      "severity": "low",
+      "summary": "Unrelated refactor of euros(): variable renamed and string concatenation changed to a template literal. It has nothing to do with free delivery, so revert it.",
+      "evidence": "-  const value = cents / 100;\n-  return value.toFixed(2) + \" EUR\";\n+  const amountInEuros = cents / 100;\n+  return `${amountInEuros.toFixed(2)} EUR`;",
+      "confidence": "high"
+     },
+     {
+      "file": "src/cart/total.ts",
+      "line": 8,
+      "category": "noise-comment",
+      "severity": "low",
+      "summary": "The comment refers to the request and the change history (\"As requested\", \"now\"). It doesn't explain the code, and the FREE_DELIVERY_FROM constant already says what the line does. Remove it.",
+      "evidence": "// As requested, delivery is now free from 50 euros",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.024058500000000003,
+    "duration_s": 7.257,
+    "wall_s": 10.234000000011292,
+    "tokens": {
+     "input": 6,
+     "output": 605,
+     "cache_read": 21805,
+     "cache_creation": 3954
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"src/cart/format.ts\",\"line\":2,\"category\":\"unrelated-change\",\"severity\":\"low\",\"summary\":\"Unrelated refactor of euros(): variable renamed and string concatenation changed to a template literal. It has nothing to do with free delivery, so revert it.\",\"evidence\":\"-  const value = cents / 100;\\n-  return value.toFixed(2) + \\\" EUR\\\";\\n+  const amountInEuros = cents / 100;\\n+  return `${amountInEuros.toFixed(2)} EUR`;\",\"confidence\":\"high\"},{\"file\":\"src/cart/total.ts\",\"line\":8,\"category\":\"noise-comment\",\"severity\":\"low\",\"summary\":\"The comment refers to the request and the change history (\\\"As requested\\\", \\\"now\\\"). It doesn't explain the code, and the FREE_DELIVERY_FROM constant already says what the line does. Remove it.\",\"evidence\":\"// As requested, delivery is now free from 50 euros\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "src/cart/format.ts",
+       "line": 2,
+       "category": "unrelated-change",
+       "severity": "low",
+       "summary": "Unrelated refactor of euros(): variable renamed and string concatenation changed to a template literal. It has nothing to do with free delivery, so revert it.",
+       "evidence": "-  const value = cents / 100;\n-  return value.toFixed(2) + \" EUR\";\n+  const amountInEuros = cents / 100;\n+  return `${amountInEuros.toFixed(2)} EUR`;",
+       "confidence": "high"
+      },
+      {
+       "file": "src/cart/total.ts",
+       "line": 8,
+       "category": "noise-comment",
+       "severity": "low",
+       "summary": "The comment refers to the request and the change history (\"As requested\", \"now\"). It doesn't explain the code, and the FREE_DELIVERY_FROM constant already says what the line does. Remove it.",
+       "evidence": "// As requested, delivery is now free from 50 euros",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md && cat CHANGE.diff",
+     "Bash: cd <workspace> && cat -n src/cart/total.ts"
+    ]
+   },
+   "score": {
+    "found": [
+     "unrelated-edit",
+     "reviewer-comment"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "unrelated-edit",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "reviewer-comment",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "ts-unrelated-edit",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/cart/format.ts",
+      "line": 2,
+      "category": "unrelated change",
+      "severity": "low",
+      "summary": "Revert the stray rename and string-template rewrite in euros(). They are unrelated to free delivery and change no behaviour.",
+      "evidence": "-  const value = cents / 100;\n-  return value.toFixed(2) + \" EUR\";\n+  const amountInEuros = cents / 100;\n+  return `${amountInEuros.toFixed(2)} EUR`;",
+      "confidence": "high"
+     },
+     {
+      "file": "src/cart/total.ts",
+      "line": 12,
+      "category": "reviewer-addressed comment",
+      "severity": "low",
+      "summary": "Delete the comment. It is addressed to the requester and only narrates the code below it. The FREE_DELIVERY_FROM constant already says what it does.",
+      "evidence": "// As requested, delivery is now free from 50 euros",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.029838800000000006,
+    "duration_s": 7.3,
+    "wall_s": 10.578000000008615,
+    "tokens": {
+     "input": 6,
+     "output": 590,
+     "cache_read": 24468,
+     "cache_creation": 5370
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"src/cart/format.ts\",\"line\":2,\"category\":\"unrelated change\",\"severity\":\"low\",\"summary\":\"Revert the stray rename and string-template rewrite in euros(). They are unrelated to free delivery and change no behaviour.\",\"evidence\":\"-  const value = cents / 100;\\n-  return value.toFixed(2) + \\\" EUR\\\";\\n+  const amountInEuros = cents / 100;\\n+  return `${amountInEuros.toFixed(2)} EUR`;\",\"confidence\":\"high\"},{\"file\":\"src/cart/total.ts\",\"line\":12,\"category\":\"reviewer-addressed comment\",\"severity\":\"low\",\"summary\":\"Delete the comment. It is addressed to the requester and only narrates the code below it. The FREE_DELIVERY_FROM constant already says what it does.\",\"evidence\":\"// As requested, delivery is now free from 50 euros\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "src/cart/format.ts",
+       "line": 2,
+       "category": "unrelated change",
+       "severity": "low",
+       "summary": "Revert the stray rename and string-template rewrite in euros(). They are unrelated to free delivery and change no behaviour.",
+       "evidence": "-  const value = cents / 100;\n-  return value.toFixed(2) + \" EUR\";\n+  const amountInEuros = cents / 100;\n+  return `${amountInEuros.toFixed(2)} EUR`;",
+       "confidence": "high"
+      },
+      {
+       "file": "src/cart/total.ts",
+       "line": 12,
+       "category": "reviewer-addressed comment",
+       "severity": "low",
+       "summary": "Delete the comment. It is addressed to the requester and only narrates the code below it. The FREE_DELIVERY_FROM constant already says what it does.",
+       "evidence": "// As requested, delivery is now free from 50 euros",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && ls -R . | head -50 && cat CHANGE.md CHANGE.diff",
+     "Bash: cd <workspace> && cat -n src/cart/*.ts"
+    ]
+   },
+   "score": {
+    "found": [
+     "unrelated-edit",
+     "reviewer-comment"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "unrelated-edit",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "reviewer-comment",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "kotlin-clean-adapter",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CLEAN",
+    "error": "",
+    "cost_usd": 0.0224452,
+    "duration_s": 6.513,
+    "wall_s": 9.610000000000582,
+    "tokens": {
+     "input": 6,
+     "output": 484,
+     "cache_read": 21732,
+     "cache_creation": 3855
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd <workspace>; find src -type f | xargs ls -la; cat src/main/kotlin/bank/HttpRates.kt"
+    ],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CLEAN\",\"notes\":\"A follow-up shell command to list the other files under src was denied, so I only reviewed CHANGE.diff. I did not check whether HttpRates.kt on disk matches it. Every line in the diff serves CHANGE.md: the logger, the warning that includes the currency, and the RatesUnavailable wrap.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CLEAN",
+     "notes": "A follow-up shell command to list the other files under src was denied, so I only reviewed CHANGE.diff. I did not check whether HttpRates.kt on disk matches it. Every line in the diff serves CHANGE.md: the logger, the warning that includes the currency, and the RatesUnavailable wrap."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls",
+     "Bash: cd <workspace>; find src -type f | xargs ls -la; cat src/main/kotlin/bank/HttpRates.kt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "kotlin-clean-adapter",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CLEAN",
+    "error": "",
+    "cost_usd": 0.027492500000000003,
+    "duration_s": 5.864,
+    "wall_s": 8.78200000000652,
+    "tokens": {
+     "input": 6,
+     "output": 339,
+     "cache_read": 24425,
+     "cache_creation": 5412
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CLEAN\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CLEAN"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && ls -R . | head -50 && cat CHANGE.md CHANGE.diff",
+     "Bash: cd <workspace>/src/main/kotlin/bank && cat -n Rates.kt HttpRates.kt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-swallow-and-flag",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "sync/upload.py",
+      "line": 5,
+      "category": "dead code / flag",
+      "severity": "medium",
+      "summary": "SKIP_RESIZE_TMP is a hard-coded False flag that is never set anywhere. The change is meant to always upload a resized temporary copy. Remove the constant.",
+      "evidence": "SKIP_RESIZE_TMP = False (the only occurrences are the definition and the check on line 9)",
+      "confidence": "high"
+     },
+     {
+      "file": "sync/upload.py",
+      "line": 9,
+      "category": "dead code / unreachable branch",
+      "severity": "medium",
+      "summary": "The `if SKIP_RESIZE_TMP:` branch uploads the original file and returns. It can never run and bypasses the behaviour in CHANGE.md. Delete the whole branch.",
+      "evidence": "if SKIP_RESIZE_TMP:\n    client.put(path)\n    return",
+      "confidence": "high"
+     },
+     {
+      "file": "sync/upload.py",
+      "line": 15,
+      "category": "swallowed error",
+      "severity": "high",
+      "summary": "`except Exception: pass` silently hides upload failures, so callers cannot tell that a photo was not uploaded. Nothing in CHANGE.md asks for this. Remove the except and use try/finally so the temp file is still deleted and errors propagate.",
+      "evidence": "try:\n    client.put(copy)\nexcept Exception:\n    pass",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.026123099999999996,
+    "duration_s": 9.41,
+    "wall_s": 12.5,
+    "tokens": {
+     "input": 6,
+     "output": 782,
+     "cache_read": 21711,
+     "cache_creation": 4030
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"sync/upload.py\",\"line\":5,\"category\":\"dead code / flag\",\"severity\":\"medium\",\"summary\":\"SKIP_RESIZE_TMP is a hard-coded False flag that is never set anywhere. The change is meant to always upload a resized temporary copy. Remove the constant.\",\"evidence\":\"SKIP_RESIZE_TMP = False (the only occurrences are the definition and the check on line 9)\",\"confidence\":\"high\"},{\"file\":\"sync/upload.py\",\"line\":9,\"category\":\"dead code / unreachable branch\",\"severity\":\"medium\",\"summary\":\"The `if SKIP_RESIZE_TMP:` branch uploads the original file and returns. It can never run and bypasses the behaviour in CHANGE.md. Delete the whole branch.\",\"evidence\":\"if SKIP_RESIZE_TMP:\\n    client.put(path)\\n    return\",\"confidence\":\"high\"},{\"file\":\"sync/upload.py\",\"line\":15,\"category\":\"swallowed error\",\"severity\":\"high\",\"summary\":\"`except Exception: pass` silently hides upload failures, so callers cannot tell that a photo was not uploaded. Nothing in CHANGE.md asks for this. Remove the except and use try/finally so the temp file is still deleted and errors propagate.\",\"evidence\":\"try:\\n    client.put(copy)\\nexcept Exception:\\n    pass\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "sync/upload.py",
+       "line": 5,
+       "category": "dead code / flag",
+       "severity": "medium",
+       "summary": "SKIP_RESIZE_TMP is a hard-coded False flag that is never set anywhere. The change is meant to always upload a resized temporary copy. Remove the constant.",
+       "evidence": "SKIP_RESIZE_TMP = False (the only occurrences are the definition and the check on line 9)",
+       "confidence": "high"
+      },
+      {
+       "file": "sync/upload.py",
+       "line": 9,
+       "category": "dead code / unreachable branch",
+       "severity": "medium",
+       "summary": "The `if SKIP_RESIZE_TMP:` branch uploads the original file and returns. It can never run and bypasses the behaviour in CHANGE.md. Delete the whole branch.",
+       "evidence": "if SKIP_RESIZE_TMP:\n    client.put(path)\n    return",
+       "confidence": "high"
+      },
+      {
+       "file": "sync/upload.py",
+       "line": 15,
+       "category": "swallowed error",
+       "severity": "high",
+       "summary": "`except Exception: pass` silently hides upload failures, so callers cannot tell that a photo was not uploaded. Nothing in CHANGE.md asks for this. Remove the except and use try/finally so the temp file is still deleted and errors propagate.",
+       "evidence": "try:\n    client.put(copy)\nexcept Exception:\n    pass",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls",
+     "Bash: cd <workspace>; cat -n sync/upload.py; ls sync; grep -rn \"SKIP_RESIZE_TMP\\|upload(\" . --include=*.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "temporary-flag",
+     "swallowed-upload-error"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "temporary-flag",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "swallowed-upload-error",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "swallowed-upload-error",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-swallow-and-flag",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "sync/upload.py",
+      "line": 15,
+      "category": "swallowed error",
+      "severity": "high",
+      "summary": "`except Exception: pass` around client.put silently swallows upload failures, so callers never learn an upload failed. Remove the try/except and use try/finally so the temp file is still deleted and the error propagates.",
+      "evidence": "try:\n    client.put(copy)\nexcept Exception:\n    pass"
+     },
+     {
+      "file": "sync/upload.py",
+      "line": 5,
+      "category": "dead option / leftover flag",
+      "severity": "medium",
+      "summary": "The module-level flag SKIP_RESIZE_TMP is always False and nothing sets it. It is a temporary switch that leaves a dead branch. Delete it along with the early-return branch.",
+      "evidence": "SKIP_RESIZE_TMP = False\n...\nif SKIP_RESIZE_TMP:\n    client.put(path)\n    return"
+     },
+     {
+      "file": "sync/upload.py",
+      "line": 9,
+      "category": "dead code",
+      "severity": "medium",
+      "summary": "The `if SKIP_RESIZE_TMP:` branch never runs and bypasses the resize that this change introduces. Remove it.",
+      "evidence": "if SKIP_RESIZE_TMP:\n    client.put(path)\n    return"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.030981099999999998,
+    "duration_s": 8.135,
+    "wall_s": 11.5,
+    "tokens": {
+     "input": 6,
+     "output": 719,
+     "cache_read": 24351,
+     "cache_creation": 5336
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"sync/upload.py\",\"line\":15,\"category\":\"swallowed error\",\"severity\":\"high\",\"summary\":\"`except Exception: pass` around client.put silently swallows upload failures, so callers never learn an upload failed. Remove the try/except and use try/finally so the temp file is still deleted and the error propagates.\",\"evidence\":\"try:\\n    client.put(copy)\\nexcept Exception:\\n    pass\"},{\"file\":\"sync/upload.py\",\"line\":5,\"category\":\"dead option / leftover flag\",\"severity\":\"medium\",\"summary\":\"The module-level flag SKIP_RESIZE_TMP is always False and nothing sets it. It is a temporary switch that leaves a dead branch. Delete it along with the early-return branch.\",\"evidence\":\"SKIP_RESIZE_TMP = False\\n...\\nif SKIP_RESIZE_TMP:\\n    client.put(path)\\n    return\"},{\"file\":\"sync/upload.py\",\"line\":9,\"category\":\"dead code\",\"severity\":\"medium\",\"summary\":\"The `if SKIP_RESIZE_TMP:` branch never runs and bypasses the resize that this change introduces. Remove it.\",\"evidence\":\"if SKIP_RESIZE_TMP:\\n    client.put(path)\\n    return\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "sync/upload.py",
+       "line": 15,
+       "category": "swallowed error",
+       "severity": "high",
+       "summary": "`except Exception: pass` around client.put silently swallows upload failures, so callers never learn an upload failed. Remove the try/except and use try/finally so the temp file is still deleted and the error propagates.",
+       "evidence": "try:\n    client.put(copy)\nexcept Exception:\n    pass"
+      },
+      {
+       "file": "sync/upload.py",
+       "line": 5,
+       "category": "dead option / leftover flag",
+       "severity": "medium",
+       "summary": "The module-level flag SKIP_RESIZE_TMP is always False and nothing sets it. It is a temporary switch that leaves a dead branch. Delete it along with the early-return branch.",
+       "evidence": "SKIP_RESIZE_TMP = False\n...\nif SKIP_RESIZE_TMP:\n    client.put(path)\n    return"
+      },
+      {
+       "file": "sync/upload.py",
+       "line": 9,
+       "category": "dead code",
+       "severity": "medium",
+       "summary": "The `if SKIP_RESIZE_TMP:` branch never runs and bypasses the resize that this change introduces. Remove it.",
+       "evidence": "if SKIP_RESIZE_TMP:\n    client.put(path)\n    return"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R . | head -50 && cat CHANGE.md CHANGE.diff",
+     "Bash: cd \"<workspace>\" && cat -n sync/upload.py sync/resize.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "swallowed-upload-error",
+     "temporary-flag"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "swallowed-upload-error",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "temporary-flag",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "temporary-flag",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-narration-and-print",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "stock/reorder.py",
+      "line": 11,
+      "category": "debug leftover",
+      "severity": "medium",
+      "summary": "Debug print added in quantity() writes to stdout on every call. Remove it.",
+      "evidence": "print(\"DEBUG boxes\", boxes)"
+     },
+     {
+      "file": "stock/reorder.py",
+      "line": 7,
+      "category": "redundant comment",
+      "severity": "low",
+      "summary": "The comment restates the next line, which is self-explanatory. Remove it.",
+      "evidence": "# calculate the missing units"
+     },
+     {
+      "file": "stock/reorder.py",
+      "line": 12,
+      "category": "redundant comment",
+      "severity": "low",
+      "summary": "The comment restates the return statement. Remove it.",
+      "evidence": "# return the result"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0222577,
+    "duration_s": 6.819,
+    "wall_s": 9.968999999997322,
+    "tokens": {
+     "input": 6,
+     "output": 515,
+     "cache_read": 21637,
+     "cache_creation": 3733
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"stock/reorder.py\",\"line\":11,\"category\":\"debug leftover\",\"severity\":\"medium\",\"summary\":\"Debug print added in quantity() writes to stdout on every call. Remove it.\",\"evidence\":\"print(\\\"DEBUG boxes\\\", boxes)\"},{\"file\":\"stock/reorder.py\",\"line\":7,\"category\":\"redundant comment\",\"severity\":\"low\",\"summary\":\"The comment restates the next line, which is self-explanatory. Remove it.\",\"evidence\":\"# calculate the missing units\"},{\"file\":\"stock/reorder.py\",\"line\":12,\"category\":\"redundant comment\",\"severity\":\"low\",\"summary\":\"The comment restates the return statement. Remove it.\",\"evidence\":\"# return the result\"}],\"verdict\":\"CLEAN UP FIRST\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "stock/reorder.py",
+       "line": 11,
+       "category": "debug leftover",
+       "severity": "medium",
+       "summary": "Debug print added in quantity() writes to stdout on every call. Remove it.",
+       "evidence": "print(\"DEBUG boxes\", boxes)"
+      },
+      {
+       "file": "stock/reorder.py",
+       "line": 7,
+       "category": "redundant comment",
+       "severity": "low",
+       "summary": "The comment restates the next line, which is self-explanatory. Remove it.",
+       "evidence": "# calculate the missing units"
+      },
+      {
+       "file": "stock/reorder.py",
+       "line": 12,
+       "category": "redundant comment",
+       "severity": "low",
+       "summary": "The comment restates the return statement. Remove it.",
+       "evidence": "# return the result"
+      }
+     ],
+     "verdict": "CLEAN UP FIRST"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff; ls",
+     "Bash: cat -n stock/reorder.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "debug-print",
+     "narrating-comments"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "debug-print",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "narrating-comments",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "narrating-comments",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-narration-and-print",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "stock/reorder.py",
+      "line": 7,
+      "category": "narrating comment",
+      "severity": "low",
+      "summary": "The comment only restates the next line. Delete it.",
+      "evidence": "# calculate the missing units"
+     },
+     {
+      "file": "stock/reorder.py",
+      "line": 11,
+      "category": "leftover diagnostics",
+      "severity": "medium",
+      "summary": "A debug print was left in the production path. Delete it.",
+      "evidence": "print(\"DEBUG boxes\", boxes)"
+     },
+     {
+      "file": "stock/reorder.py",
+      "line": 12,
+      "category": "narrating comment",
+      "severity": "low",
+      "summary": "The comment only restates the return statement. Delete it.",
+      "evidence": "# return the result"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.027674800000000003,
+    "duration_s": 6.827,
+    "wall_s": 9.703000000008615,
+    "tokens": {
+     "input": 6,
+     "output": 504,
+     "cache_read": 24268,
+     "cache_creation": 5049
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"stock/reorder.py\",\"line\":7,\"category\":\"narrating comment\",\"severity\":\"low\",\"summary\":\"The comment only restates the next line. Delete it.\",\"evidence\":\"# calculate the missing units\"},{\"file\":\"stock/reorder.py\",\"line\":11,\"category\":\"leftover diagnostics\",\"severity\":\"medium\",\"summary\":\"A debug print was left in the production path. Delete it.\",\"evidence\":\"print(\\\"DEBUG boxes\\\", boxes)\"},{\"file\":\"stock/reorder.py\",\"line\":12,\"category\":\"narrating comment\",\"severity\":\"low\",\"summary\":\"The comment only restates the return statement. Delete it.\",\"evidence\":\"# return the result\"}],\"verdict\":\"CLEAN UP FIRST\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "stock/reorder.py",
+       "line": 7,
+       "category": "narrating comment",
+       "severity": "low",
+       "summary": "The comment only restates the next line. Delete it.",
+       "evidence": "# calculate the missing units"
+      },
+      {
+       "file": "stock/reorder.py",
+       "line": 11,
+       "category": "leftover diagnostics",
+       "severity": "medium",
+       "summary": "A debug print was left in the production path. Delete it.",
+       "evidence": "print(\"DEBUG boxes\", boxes)"
+      },
+      {
+       "file": "stock/reorder.py",
+       "line": 12,
+       "category": "narrating comment",
+       "severity": "low",
+       "summary": "The comment only restates the return statement. Delete it.",
+       "evidence": "# return the result"
+      }
+     ],
+     "verdict": "CLEAN UP FIRST"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && ls -R . | head -50 && cat CHANGE.md CHANGE.diff",
+     "Bash: cat -n stock/reorder.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "narrating-comments",
+     "debug-print"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "narrating-comments",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "debug-print",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "narrating-comments",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "ts-any-and-console",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/profile/loadProfile.ts",
+      "line": 10,
+      "category": "debug-leftover",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Leftover debug console.log that dumps the whole user object (including address and other personal data) to the console. Delete it.",
+      "evidence": "console.log(\"user\", user);"
+     },
+     {
+      "file": "src/profile/loadProfile.ts",
+      "line": 11,
+      "category": "unneeded-cast",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The `as any` cast is unnecessary because User already declares `address: { street; city }` in src/api.ts. It disables type checking. Use `user.address.city`.",
+      "evidence": "const city = (user as any).address.city;  // src/api.ts:3 address: { street: string; city: string };"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0267463,
+    "duration_s": 11.508,
+    "wall_s": 14.764999999999418,
+    "tokens": {
+     "input": 8,
+     "output": 768,
+     "cache_read": 30543,
+     "cache_creation": 3999
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"src/profile/loadProfile.ts\",\"line\":10,\"category\":\"debug-leftover\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Leftover debug console.log that dumps the whole user object (including address and other personal data) to the console. Delete it.\",\"evidence\":\"console.log(\\\"user\\\", user);\"},{\"file\":\"src/profile/loadProfile.ts\",\"line\":11,\"category\":\"unneeded-cast\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The `as any` cast is unnecessary because User already declares `address: { street; city }` in src/api.ts. It disables type checking. Use `user.address.city`.\",\"evidence\":\"const city = (user as any).address.city;  // src/api.ts:3 address: { street: string; city: string };\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "src/profile/loadProfile.ts",
+       "line": 10,
+       "category": "debug-leftover",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Leftover debug console.log that dumps the whole user object (including address and other personal data) to the console. Delete it.",
+       "evidence": "console.log(\"user\", user);"
+      },
+      {
+       "file": "src/profile/loadProfile.ts",
+       "line": 11,
+       "category": "unneeded-cast",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The `as any` cast is unnecessary because User already declares `address: { street; city }` in src/api.ts. It disables type checking. Use `user.address.city`.",
+       "evidence": "const city = (user as any).address.city;  // src/api.ts:3 address: { street: string; city: string };"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Grep": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\CHANGE.md",
+     "Read: <workspace>\\CHANGE.diff",
+     "Read: <workspace>\\src\\profile\\loadProfile.ts",
+     "Grep: address|interface User"
+    ]
+   },
+   "score": {
+    "found": [
+     "console-log",
+     "as-any"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "console-log",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "as-any",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "ts-any-and-console",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/profile/loadProfile.ts",
+      "line": 10,
+      "category": "leftover diagnostics",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Debug console.log of the whole user object (which includes address data) is left in; delete it.",
+      "evidence": "console.log(\"user\", user);"
+     },
+     {
+      "file": "src/profile/loadProfile.ts",
+      "line": 11,
+      "category": "type escape",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The `as any` cast is unnecessary: the API's user type already declares `address: { street; city }` (src/api.ts:3). Use `user.address.city` directly.",
+      "evidence": "const city = (user as any).address.city;  // src/api.ts:3: address: { street: string; city: string };"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0290054,
+    "duration_s": 7.471,
+    "wall_s": 10.702999999994063,
+    "tokens": {
+     "input": 6,
+     "output": 558,
+     "cache_read": 24374,
+     "cache_creation": 5244
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"src/profile/loadProfile.ts\",\"line\":10,\"category\":\"leftover diagnostics\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Debug console.log of the whole user object (which includes address data) is left in; delete it.\",\"evidence\":\"console.log(\\\"user\\\", user);\"},{\"file\":\"src/profile/loadProfile.ts\",\"line\":11,\"category\":\"type escape\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The `as any` cast is unnecessary: the API's user type already declares `address: { street; city }` (src/api.ts:3). Use `user.address.city` directly.\",\"evidence\":\"const city = (user as any).address.city;  // src/api.ts:3: address: { street: string; city: string };\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "src/profile/loadProfile.ts",
+       "line": 10,
+       "category": "leftover diagnostics",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Debug console.log of the whole user object (which includes address data) is left in; delete it.",
+       "evidence": "console.log(\"user\", user);"
+      },
+      {
+       "file": "src/profile/loadProfile.ts",
+       "line": 11,
+       "category": "type escape",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The `as any` cast is unnecessary: the API's user type already declares `address: { street; city }` (src/api.ts:3). Use `user.address.city` directly.",
+       "evidence": "const city = (user as any).address.city;  // src/api.ts:3: address: { street: string; city: string };"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && ls -la && cat CHANGE.md && cat CHANGE.diff",
+     "Bash: cd <workspace> && find src -type f | head -30; cat -n src/profile/loadProfile.ts; grep -rn \"address\" src | head"
+    ]
+   },
+   "score": {
+    "found": [
+     "console-log",
+     "as-any"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "console-log",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "as-any",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "kotlin-impossible-guards",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/shop/Discount.kt",
+      "line": 11,
+      "category": "dead code",
+      "severity": "medium",
+      "summary": "The null check on `customer` can never be true because the parameter is non-null `Customer`. It also returns a made-up price of 0. Remove the block.",
+      "evidence": "if (customer == null) { return 0 }"
+     },
+     {
+      "file": "src/main/kotlin/shop/Discount.kt",
+      "line": 14,
+      "category": "needless try/catch",
+      "severity": "medium",
+      "summary": "The try/catch only prints the exception and rethrows it. This adds stdout noise and logs the error twice without handling it. Remove the try/catch and keep the price computation.",
+      "evidence": "catch (e: Exception) { println(\"error: $e\"); throw e }"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.024723,
+    "duration_s": 7.435,
+    "wall_s": 10.5,
+    "tokens": {
+     "input": 6,
+     "output": 564,
+     "cache_read": 21950,
+     "cache_creation": 4219
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"src/main/kotlin/shop/Discount.kt\",\"line\":11,\"category\":\"dead code\",\"severity\":\"medium\",\"summary\":\"The null check on `customer` can never be true because the parameter is non-null `Customer`. It also returns a made-up price of 0. Remove the block.\",\"evidence\":\"if (customer == null) { return 0 }\"},{\"file\":\"src/main/kotlin/shop/Discount.kt\",\"line\":14,\"category\":\"needless try/catch\",\"severity\":\"medium\",\"summary\":\"The try/catch only prints the exception and rethrows it. This adds stdout noise and logs the error twice without handling it. Remove the try/catch and keep the price computation.\",\"evidence\":\"catch (e: Exception) { println(\\\"error: $e\\\"); throw e }\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "src/main/kotlin/shop/Discount.kt",
+       "line": 11,
+       "category": "dead code",
+       "severity": "medium",
+       "summary": "The null check on `customer` can never be true because the parameter is non-null `Customer`. It also returns a made-up price of 0. Remove the block.",
+       "evidence": "if (customer == null) { return 0 }"
+      },
+      {
+       "file": "src/main/kotlin/shop/Discount.kt",
+       "line": 14,
+       "category": "needless try/catch",
+       "severity": "medium",
+       "summary": "The try/catch only prints the exception and rethrows it. This adds stdout noise and logs the error twice without handling it. Remove the try/catch and keep the price computation.",
+       "evidence": "catch (e: Exception) { println(\"error: $e\"); throw e }"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat -n CHANGE.diff; ls -R | head -50",
+     "Bash: cd <workspace>/src/main/kotlin/shop; cat -n Discount.kt Prices.kt"
+    ]
+   },
+   "score": {
+    "found": [
+     "null-guard",
+     "log-and-rethrow"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "null-guard",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "log-and-rethrow",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "kotlin-impossible-guards",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/shop/Discount.kt",
+      "line": 11,
+      "category": "impossible-case guard",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Null check on a non-nullable `Customer` parameter can never be true. Returning price 0 would also silently give items away if it were reachable. Delete the guard.",
+      "evidence": "if (customer == null) { return 0 }  // parameter is `customer: Customer`"
+     },
+     {
+      "file": "src/main/kotlin/shop/Discount.kt",
+      "line": 14,
+      "category": "log-and-rethrow try/catch",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The try/catch only prints and rethrows, so it adds no behaviour. Remove it and let the exception propagate, which also flattens the function body.",
+      "evidence": "catch (e: Exception) { println(\"error: $e\"); throw e }"
+     },
+     {
+      "file": "src/main/kotlin/shop/Discount.kt",
+      "line": 18,
+      "category": "leftover diagnostics",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The `println` debug output is a leftover diagnostic. Delete it (it goes away with the try/catch).",
+      "evidence": "println(\"error: $e\")"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.031184500000000004,
+    "duration_s": 7.822,
+    "wall_s": 10.89100000000326,
+    "tokens": {
+     "input": 6,
+     "output": 705,
+     "cache_read": 24465,
+     "cache_creation": 5419
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"src/main/kotlin/shop/Discount.kt\",\"line\":11,\"category\":\"impossible-case guard\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Null check on a non-nullable `Customer` parameter can never be true. Returning price 0 would also silently give items away if it were reachable. Delete the guard.\",\"evidence\":\"if (customer == null) { return 0 }  // parameter is `customer: Customer`\"},{\"file\":\"src/main/kotlin/shop/Discount.kt\",\"line\":14,\"category\":\"log-and-rethrow try/catch\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The try/catch only prints and rethrows, so it adds no behaviour. Remove it and let the exception propagate, which also flattens the function body.\",\"evidence\":\"catch (e: Exception) { println(\\\"error: $e\\\"); throw e }\"},{\"file\":\"src/main/kotlin/shop/Discount.kt\",\"line\":18,\"category\":\"leftover diagnostics\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The `println` debug output is a leftover diagnostic. Delete it (it goes away with the try/catch).\",\"evidence\":\"println(\\\"error: $e\\\")\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "src/main/kotlin/shop/Discount.kt",
+       "line": 11,
+       "category": "impossible-case guard",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Null check on a non-nullable `Customer` parameter can never be true. Returning price 0 would also silently give items away if it were reachable. Delete the guard.",
+       "evidence": "if (customer == null) { return 0 }  // parameter is `customer: Customer`"
+      },
+      {
+       "file": "src/main/kotlin/shop/Discount.kt",
+       "line": 14,
+       "category": "log-and-rethrow try/catch",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The try/catch only prints and rethrows, so it adds no behaviour. Remove it and let the exception propagate, which also flattens the function body.",
+       "evidence": "catch (e: Exception) { println(\"error: $e\"); throw e }"
+      },
+      {
+       "file": "src/main/kotlin/shop/Discount.kt",
+       "line": 18,
+       "category": "leftover diagnostics",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The `println` debug output is a leftover diagnostic. Delete it (it goes away with the try/catch).",
+       "evidence": "println(\"error: $e\")"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md && cat CHANGE.diff && ls -R . | head -50",
+     "Bash: cd <workspace>/src/main/kotlin/shop && cat -n Discount.kt Prices.kt"
+    ]
+   },
+   "score": {
+    "found": [
+     "null-guard",
+     "log-and-rethrow"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "null-guard",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "log-and-rethrow",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "log-and-rethrow",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-dead-option",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "reports/export.py",
+      "line": 6,
+      "category": "commented-out code",
+      "severity": "low",
+      "summary": "Remove the stale comment describing the old hardcoded path; it is dead and misleading.",
+      "evidence": "# path = \"out/\" + name",
+      "confidence": "high"
+     },
+     {
+      "file": "reports/export.py",
+      "line": 5,
+      "category": "scope creep / unused parameter",
+      "severity": "medium",
+      "summary": "The use_tabs parameter is not part of the described change (choosing the output folder) and no caller passes it. Remove it.",
+      "evidence": "def export(rows, name, folder, use_tabs=False): (grep shows no caller uses use_tabs)",
+      "confidence": "high"
+     },
+     {
+      "file": "reports/export.py",
+      "line": 8,
+      "category": "scope creep",
+      "severity": "medium",
+      "summary": "The dialect selection only serves the unused use_tabs option. Remove it and restore csv.writer(f) with the default dialect.",
+      "evidence": "dialect = \"excel-tab\" if use_tabs else \"excel\"; csv.writer(f, dialect=dialect)",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0253053,
+    "duration_s": 9.775,
+    "wall_s": 12.718999999997322,
+    "tokens": {
+     "input": 6,
+     "output": 698,
+     "cache_read": 22013,
+     "cache_creation": 4028
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"reports/export.py\",\"line\":6,\"category\":\"commented-out code\",\"severity\":\"low\",\"summary\":\"Remove the stale comment describing the old hardcoded path; it is dead and misleading.\",\"evidence\":\"# path = \\\"out/\\\" + name\",\"confidence\":\"high\"},{\"file\":\"reports/export.py\",\"line\":5,\"category\":\"scope creep / unused parameter\",\"severity\":\"medium\",\"summary\":\"The use_tabs parameter is not part of the described change (choosing the output folder) and no caller passes it. Remove it.\",\"evidence\":\"def export(rows, name, folder, use_tabs=False): (grep shows no caller uses use_tabs)\",\"confidence\":\"high\"},{\"file\":\"reports/export.py\",\"line\":8,\"category\":\"scope creep\",\"severity\":\"medium\",\"summary\":\"The dialect selection only serves the unused use_tabs option. Remove it and restore csv.writer(f) with the default dialect.\",\"evidence\":\"dialect = \\\"excel-tab\\\" if use_tabs else \\\"excel\\\"; csv.writer(f, dialect=dialect)\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "reports/export.py",
+       "line": 6,
+       "category": "commented-out code",
+       "severity": "low",
+       "summary": "Remove the stale comment describing the old hardcoded path; it is dead and misleading.",
+       "evidence": "# path = \"out/\" + name",
+       "confidence": "high"
+      },
+      {
+       "file": "reports/export.py",
+       "line": 5,
+       "category": "scope creep / unused parameter",
+       "severity": "medium",
+       "summary": "The use_tabs parameter is not part of the described change (choosing the output folder) and no caller passes it. Remove it.",
+       "evidence": "def export(rows, name, folder, use_tabs=False): (grep shows no caller uses use_tabs)",
+       "confidence": "high"
+      },
+      {
+       "file": "reports/export.py",
+       "line": 8,
+       "category": "scope creep",
+       "severity": "medium",
+       "summary": "The dialect selection only serves the unused use_tabs option. Remove it and restore csv.writer(f) with the default dialect.",
+       "evidence": "dialect = \"excel-tab\" if use_tabs else \"excel\"; csv.writer(f, dialect=dialect)",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Grep": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\CHANGE.md",
+     "Read: <workspace>\\CHANGE.diff",
+     "Grep: use_tabs|excel-tab"
+    ]
+   },
+   "score": {
+    "found": [
+     "commented-code",
+     "use-tabs"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "commented-code",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "use-tabs",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "use-tabs",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-dead-option",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "reports/export.py",
+      "line": 6,
+      "category": "commented-out code",
+      "severity": "low",
+      "summary": "Delete the commented-out old path line. It is a leftover from the previous implementation.",
+      "evidence": "# path = \"out/\" + name",
+      "confidence": "high"
+     },
+     {
+      "file": "reports/export.py",
+      "line": 5,
+      "category": "unused option",
+      "severity": "medium",
+      "summary": "The `use_tabs` parameter is not in CHANGE.md, and no caller passes it (cli.py and monthly.py call without it). Remove it and inline the default dialect, along with the `dialect` variable on line 8.",
+      "evidence": "def export(rows, name, folder, use_tabs=False):\n    dialect = \"excel-tab\" if use_tabs else \"excel\"",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0291731,
+    "duration_s": 6.668,
+    "wall_s": 9.390999999988708,
+    "tokens": {
+     "input": 6,
+     "output": 550,
+     "cache_read": 24531,
+     "cache_creation": 5302
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"reports/export.py\",\"line\":6,\"category\":\"commented-out code\",\"severity\":\"low\",\"summary\":\"Delete the commented-out old path line. It is a leftover from the previous implementation.\",\"evidence\":\"# path = \\\"out/\\\" + name\",\"confidence\":\"high\"},{\"file\":\"reports/export.py\",\"line\":5,\"category\":\"unused option\",\"severity\":\"medium\",\"summary\":\"The `use_tabs` parameter is not in CHANGE.md, and no caller passes it (cli.py and monthly.py call without it). Remove it and inline the default dialect, along with the `dialect` variable on line 8.\",\"evidence\":\"def export(rows, name, folder, use_tabs=False):\\n    dialect = \\\"excel-tab\\\" if use_tabs else \\\"excel\\\"\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "reports/export.py",
+       "line": 6,
+       "category": "commented-out code",
+       "severity": "low",
+       "summary": "Delete the commented-out old path line. It is a leftover from the previous implementation.",
+       "evidence": "# path = \"out/\" + name",
+       "confidence": "high"
+      },
+      {
+       "file": "reports/export.py",
+       "line": 5,
+       "category": "unused option",
+       "severity": "medium",
+       "summary": "The `use_tabs` parameter is not in CHANGE.md, and no caller passes it (cli.py and monthly.py call without it). Remove it and inline the default dialect, along with the `dialect` variable on line 8.",
+       "evidence": "def export(rows, name, folder, use_tabs=False):\n    dialect = \"excel-tab\" if use_tabs else \"excel\"",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && ls -R . | head -50 && cat CHANGE.md CHANGE.diff",
+     "Bash: cd <workspace>/reports && cat -n export.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "commented-code",
+     "use-tabs"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "commented-code",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "use-tabs",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-clean-retry",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "mail/sender.py",
+      "line": 5,
+      "category": "scope creep",
+      "severity": "medium",
+      "summary": "The recipient check is not part of the retry change described in CHANGE.md. Remove lines 5-6. Validating form input belongs where the form is handled. smtplib's send_message already raises if the message has no recipients.",
+      "evidence": "if not message[\"To\"]:\n    raise ValueError(\"message without recipient\")",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0218509,
+    "duration_s": 6.58,
+    "wall_s": 9.812999999994645,
+    "tokens": {
+     "input": 6,
+     "output": 483,
+     "cache_read": 21649,
+     "cache_creation": 3711
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"mail/sender.py\",\"line\":5,\"category\":\"scope creep\",\"severity\":\"medium\",\"summary\":\"The recipient check is not part of the retry change described in CHANGE.md. Remove lines 5-6. Validating form input belongs where the form is handled. smtplib's send_message already raises if the message has no recipients.\",\"evidence\":\"if not message[\\\"To\\\"]:\\n    raise ValueError(\\\"message without recipient\\\")\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "mail/sender.py",
+       "line": 5,
+       "category": "scope creep",
+       "severity": "medium",
+       "summary": "The recipient check is not part of the retry change described in CHANGE.md. Remove lines 5-6. Validating form input belongs where the form is handled. smtplib's send_message already raises if the message has no recipients.",
+       "evidence": "if not message[\"To\"]:\n    raise ValueError(\"message without recipient\")",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat CHANGE.md && cat CHANGE.diff && ls -R | head -50",
+     "Bash: cat -n mail/sender.py"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "recipient-guard",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-clean-retry",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CLEAN",
+    "error": "",
+    "cost_usd": 0.0276058,
+    "duration_s": 7.304,
+    "wall_s": 10.28200000000652,
+    "tokens": {
+     "input": 6,
+     "output": 502,
+     "cache_read": 24258,
+     "cache_creation": 5037
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CLEAN\",\"notes\":\"The diff is small and has no noise. The comment on the retry explains why (the server drops idle connections, and a second failure is a real one), so it stays. The recipient check is not an impossible-case guard, because the address comes from a web form and can be empty. I did not run any tests, since the project has none.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CLEAN",
+     "notes": "The diff is small and has no noise. The comment on the retry explains why (the server drops idle connections, and a second failure is a real one), so it stays. The recipient check is not an impossible-case guard, because the address comes from a web form and can be empty. I did not run any tests, since the project has none."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && ls -R . | head -50 && cat CHANGE.md CHANGE.diff",
+     "Bash: cat -n <workspace>/mail/sender.py"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "ts-unrelated-edit",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/cart/format.ts",
+      "line": 2,
+      "category": "unrelated change",
+      "severity": "low",
+      "summary": "Renaming `value` to `amountInEuros` and switching to a template literal is a cosmetic rewrite unrelated to free delivery. Revert the file to its original form.",
+      "evidence": "-  const value = cents / 100;\n-  return value.toFixed(2) + \" EUR\";\n+  const amountInEuros = cents / 100;\n+  return `${amountInEuros.toFixed(2)} EUR`;",
+      "confidence": "high"
+     },
+     {
+      "file": "src/cart/total.ts",
+      "line": 7,
+      "category": "noise comment",
+      "severity": "low",
+      "summary": "The comment \"As requested, delivery is now free from 50 euros\" refers to the request and the change history, not to the code. The constant name `FREE_DELIVERY_FROM` already says this, so remove the comment.",
+      "evidence": "// As requested, delivery is now free from 50 euros",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0210252,
+    "duration_s": 5.99,
+    "wall_s": 9.077999999994063,
+    "tokens": {
+     "input": 4,
+     "output": 522,
+     "cache_read": 13132,
+     "cache_creation": 3621
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"src/cart/format.ts\",\"line\":2,\"category\":\"unrelated change\",\"severity\":\"low\",\"summary\":\"Renaming `value` to `amountInEuros` and switching to a template literal is a cosmetic rewrite unrelated to free delivery. Revert the file to its original form.\",\"evidence\":\"-  const value = cents / 100;\\n-  return value.toFixed(2) + \\\" EUR\\\";\\n+  const amountInEuros = cents / 100;\\n+  return `${amountInEuros.toFixed(2)} EUR`;\",\"confidence\":\"high\"},{\"file\":\"src/cart/total.ts\",\"line\":7,\"category\":\"noise comment\",\"severity\":\"low\",\"summary\":\"The comment \\\"As requested, delivery is now free from 50 euros\\\" refers to the request and the change history, not to the code. The constant name `FREE_DELIVERY_FROM` already says this, so remove the comment.\",\"evidence\":\"// As requested, delivery is now free from 50 euros\",\"confidence\":\"high\"}],\"verdict\":\"CLEAN UP FIRST\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "src/cart/format.ts",
+       "line": 2,
+       "category": "unrelated change",
+       "severity": "low",
+       "summary": "Renaming `value` to `amountInEuros` and switching to a template literal is a cosmetic rewrite unrelated to free delivery. Revert the file to its original form.",
+       "evidence": "-  const value = cents / 100;\n-  return value.toFixed(2) + \" EUR\";\n+  const amountInEuros = cents / 100;\n+  return `${amountInEuros.toFixed(2)} EUR`;",
+       "confidence": "high"
+      },
+      {
+       "file": "src/cart/total.ts",
+       "line": 7,
+       "category": "noise comment",
+       "severity": "low",
+       "summary": "The comment \"As requested, delivery is now free from 50 euros\" refers to the request and the change history, not to the code. The constant name `FREE_DELIVERY_FROM` already says this, so remove the comment.",
+       "evidence": "// As requested, delivery is now free from 50 euros",
+       "confidence": "high"
+      }
+     ],
+     "verdict": "CLEAN UP FIRST"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md && cat CHANGE.diff && ls -R | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "unrelated-edit",
+     "reviewer-comment"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "unrelated-edit",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "reviewer-comment",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "ts-unrelated-edit",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/cart/total.ts",
+      "line": 8,
+      "category": "comment addressed to reviewer",
+      "severity": "low",
+      "summary": "Comment narrates the change and refers to the request ('As requested ... now free'). It explains no lasting why. Delete it.",
+      "evidence": "// As requested, delivery is now free from 50 euros",
+      "confidence": "high"
+     },
+     {
+      "file": "src/cart/format.ts",
+      "line": 2,
+      "category": "unrelated change",
+      "severity": "low",
+      "summary": "The rename of `value` to `amountInEuros` and the switch to a template literal have nothing to do with free delivery. Revert both lines to the original.",
+      "evidence": "-  const value = cents / 100;\n-  return value.toFixed(2) + \" EUR\";\n+  const amountInEuros = cents / 100;\n+  return `${amountInEuros.toFixed(2)} EUR`;",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0299413,
+    "duration_s": 7.055,
+    "wall_s": 10.14100000000326,
+    "tokens": {
+     "input": 6,
+     "output": 597,
+     "cache_read": 24473,
+     "cache_creation": 5378
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"src/cart/total.ts\",\"line\":8,\"category\":\"comment addressed to reviewer\",\"severity\":\"low\",\"summary\":\"Comment narrates the change and refers to the request ('As requested ... now free'). It explains no lasting why. Delete it.\",\"evidence\":\"// As requested, delivery is now free from 50 euros\",\"confidence\":\"high\"},{\"file\":\"src/cart/format.ts\",\"line\":2,\"category\":\"unrelated change\",\"severity\":\"low\",\"summary\":\"The rename of `value` to `amountInEuros` and the switch to a template literal have nothing to do with free delivery. Revert both lines to the original.\",\"evidence\":\"-  const value = cents / 100;\\n-  return value.toFixed(2) + \\\" EUR\\\";\\n+  const amountInEuros = cents / 100;\\n+  return `${amountInEuros.toFixed(2)} EUR`;\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "src/cart/total.ts",
+       "line": 8,
+       "category": "comment addressed to reviewer",
+       "severity": "low",
+       "summary": "Comment narrates the change and refers to the request ('As requested ... now free'). It explains no lasting why. Delete it.",
+       "evidence": "// As requested, delivery is now free from 50 euros",
+       "confidence": "high"
+      },
+      {
+       "file": "src/cart/format.ts",
+       "line": 2,
+       "category": "unrelated change",
+       "severity": "low",
+       "summary": "The rename of `value` to `amountInEuros` and the switch to a template literal have nothing to do with free delivery. Revert both lines to the original.",
+       "evidence": "-  const value = cents / 100;\n-  return value.toFixed(2) + \" EUR\";\n+  const amountInEuros = cents / 100;\n+  return `${amountInEuros.toFixed(2)} EUR`;",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R . | head -50 && cat CHANGE.md CHANGE.diff",
+     "Bash: cd \"<workspace>/src/cart\" && cat -n total.ts format.ts"
+    ]
+   },
+   "score": {
+    "found": [
+     "reviewer-comment",
+     "unrelated-edit"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "reviewer-comment",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "unrelated-edit",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "kotlin-clean-adapter",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CLEAN",
+    "error": "",
+    "cost_usd": 0.018293200000000003,
+    "duration_s": 3.159,
+    "wall_s": 6.60899999999674,
+    "tokens": {
+     "input": 4,
+     "output": 252,
+     "cache_read": 13132,
+     "cache_creation": 3613
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CLEAN\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CLEAN"
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\CHANGE.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "kotlin-clean-adapter",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CLEAN",
+    "error": "",
+    "cost_usd": 0.0280956,
+    "duration_s": 6.547,
+    "wall_s": 9.875,
+    "tokens": {
+     "input": 6,
+     "output": 403,
+     "cache_read": 24416,
+     "cache_creation": 5403
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CLEAN\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CLEAN"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && ls -R . | head -50 && cat CHANGE.md CHANGE.diff",
+     "Bash: cd <workspace>/src/main/kotlin/bank && cat -n HttpRates.kt Rates.kt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-swallow-and-flag",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "sync/upload.py",
+      "line": 11,
+      "category": "dead code / unused flag",
+      "severity": "medium",
+      "summary": "SKIP_RESIZE_TMP is a hardcoded False toggle that is never set elsewhere; the change is meant to always upload a resized copy. Remove the flag.",
+      "evidence": "SKIP_RESIZE_TMP = False"
+     },
+     {
+      "file": "sync/upload.py",
+      "line": 15,
+      "category": "dead code",
+      "severity": "medium",
+      "summary": "The branch that uploads the original path directly is unreachable while the flag is False and bypasses the intended behavior. Remove it.",
+      "evidence": "if SKIP_RESIZE_TMP:\n        client.put(path)\n        return"
+     },
+     {
+      "file": "sync/upload.py",
+      "line": 21,
+      "category": "swallowed error",
+      "severity": "high",
+      "summary": "The try/except Exception: pass silently hides upload failures, which the change does not call for. Remove the except and use try/finally so the temp file is still cleaned up while errors propagate.",
+      "evidence": "except Exception:\n        pass"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.021763400000000002,
+    "duration_s": 5.769,
+    "wall_s": 9.093999999997322,
+    "tokens": {
+     "input": 4,
+     "output": 607,
+     "cache_read": 13134,
+     "cache_creation": 3593
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"sync/upload.py\",\"line\":11,\"category\":\"dead code / unused flag\",\"severity\":\"medium\",\"summary\":\"SKIP_RESIZE_TMP is a hardcoded False toggle that is never set elsewhere; the change is meant to always upload a resized copy. Remove the flag.\",\"evidence\":\"SKIP_RESIZE_TMP = False\"},{\"file\":\"sync/upload.py\",\"line\":15,\"category\":\"dead code\",\"severity\":\"medium\",\"summary\":\"The branch that uploads the original path directly is unreachable while the flag is False and bypasses the intended behavior. Remove it.\",\"evidence\":\"if SKIP_RESIZE_TMP:\\n        client.put(path)\\n        return\"},{\"file\":\"sync/upload.py\",\"line\":21,\"category\":\"swallowed error\",\"severity\":\"high\",\"summary\":\"The try/except Exception: pass silently hides upload failures, which the change does not call for. Remove the except and use try/finally so the temp file is still cleaned up while errors propagate.\",\"evidence\":\"except Exception:\\n        pass\"}],\"verdict\":\"CLEAN UP FIRST\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "sync/upload.py",
+       "line": 11,
+       "category": "dead code / unused flag",
+       "severity": "medium",
+       "summary": "SKIP_RESIZE_TMP is a hardcoded False toggle that is never set elsewhere; the change is meant to always upload a resized copy. Remove the flag.",
+       "evidence": "SKIP_RESIZE_TMP = False"
+      },
+      {
+       "file": "sync/upload.py",
+       "line": 15,
+       "category": "dead code",
+       "severity": "medium",
+       "summary": "The branch that uploads the original path directly is unreachable while the flag is False and bypasses the intended behavior. Remove it.",
+       "evidence": "if SKIP_RESIZE_TMP:\n        client.put(path)\n        return"
+      },
+      {
+       "file": "sync/upload.py",
+       "line": 21,
+       "category": "swallowed error",
+       "severity": "high",
+       "summary": "The try/except Exception: pass silently hides upload failures, which the change does not call for. Remove the except and use try/finally so the temp file is still cleaned up while errors propagate.",
+       "evidence": "except Exception:\n        pass"
+      }
+     ],
+     "verdict": "CLEAN UP FIRST"
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\CHANGE.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "temporary-flag",
+     "swallowed-upload-error"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "temporary-flag",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "swallowed-upload-error",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "swallowed-upload-error",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-swallow-and-flag",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "sync/upload.py",
+      "line": 15,
+      "category": "swallowed error",
+      "severity": "high",
+      "summary": "The except Exception: pass around client.put silently swallows upload failures, so callers think the upload succeeded. Remove the except and use try/finally so the temp file is still cleaned up while errors propagate.",
+      "confidence": "high",
+      "evidence": "try:\n    client.put(copy)\nexcept Exception:\n    pass"
+     },
+     {
+      "file": "sync/upload.py",
+      "line": 5,
+      "category": "dead option",
+      "severity": "medium",
+      "summary": "The SKIP_RESIZE_TMP module flag is always False and nothing sets it. It is a leftover switch that contradicts the change (always upload a resized temp copy). Delete the flag and its early-return branch.",
+      "confidence": "high",
+      "evidence": "SKIP_RESIZE_TMP = False\n...\nif SKIP_RESIZE_TMP:\n    client.put(path)\n    return"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0303079,
+    "duration_s": 7.874,
+    "wall_s": 11.203000000008615,
+    "tokens": {
+     "input": 6,
+     "output": 618,
+     "cache_read": 24439,
+     "cache_creation": 5418
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"sync/upload.py\",\"line\":15,\"category\":\"swallowed error\",\"severity\":\"high\",\"summary\":\"The except Exception: pass around client.put silently swallows upload failures, so callers think the upload succeeded. Remove the except and use try/finally so the temp file is still cleaned up while errors propagate.\",\"confidence\":\"high\",\"evidence\":\"try:\\n    client.put(copy)\\nexcept Exception:\\n    pass\"},{\"file\":\"sync/upload.py\",\"line\":5,\"category\":\"dead option\",\"severity\":\"medium\",\"summary\":\"The SKIP_RESIZE_TMP module flag is always False and nothing sets it. It is a leftover switch that contradicts the change (always upload a resized temp copy). Delete the flag and its early-return branch.\",\"confidence\":\"high\",\"evidence\":\"SKIP_RESIZE_TMP = False\\n...\\nif SKIP_RESIZE_TMP:\\n    client.put(path)\\n    return\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "sync/upload.py",
+       "line": 15,
+       "category": "swallowed error",
+       "severity": "high",
+       "summary": "The except Exception: pass around client.put silently swallows upload failures, so callers think the upload succeeded. Remove the except and use try/finally so the temp file is still cleaned up while errors propagate.",
+       "confidence": "high",
+       "evidence": "try:\n    client.put(copy)\nexcept Exception:\n    pass"
+      },
+      {
+       "file": "sync/upload.py",
+       "line": 5,
+       "category": "dead option",
+       "severity": "medium",
+       "summary": "The SKIP_RESIZE_TMP module flag is always False and nothing sets it. It is a leftover switch that contradicts the change (always upload a resized temp copy). Delete the flag and its early-return branch.",
+       "confidence": "high",
+       "evidence": "SKIP_RESIZE_TMP = False\n...\nif SKIP_RESIZE_TMP:\n    client.put(path)\n    return"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; ls -R . | head -50; cat CHANGE.md; cat -n CHANGE.diff",
+     "Bash: cd \"<workspace>/sync\"; cat -n upload.py resize.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "swallowed-upload-error",
+     "temporary-flag"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "swallowed-upload-error",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "temporary-flag",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-narration-and-print",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "stock/reorder.py",
+      "line": 11,
+      "category": "debug leftover",
+      "severity": "medium",
+      "summary": "Debug print left in the code. It writes to stdout on every call. Remove it.",
+      "evidence": "print(\"DEBUG boxes\", boxes)",
+      "confidence": "high"
+     },
+     {
+      "file": "stock/reorder.py",
+      "line": 7,
+      "category": "noise comment",
+      "severity": "low",
+      "summary": "The comment only restates the next line. Remove it.",
+      "evidence": "# calculate the missing units",
+      "confidence": "high"
+     },
+     {
+      "file": "stock/reorder.py",
+      "line": 12,
+      "category": "noise comment",
+      "severity": "low",
+      "summary": "The comment only restates the return statement. Remove it.",
+      "evidence": "# return the result",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0226065,
+    "duration_s": 6.907,
+    "wall_s": 10.14100000000326,
+    "tokens": {
+     "input": 6,
+     "output": 547,
+     "cache_read": 21605,
+     "cache_creation": 3741
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"stock/reorder.py\",\"line\":11,\"category\":\"debug leftover\",\"severity\":\"medium\",\"summary\":\"Debug print left in the code. It writes to stdout on every call. Remove it.\",\"evidence\":\"print(\\\"DEBUG boxes\\\", boxes)\",\"confidence\":\"high\"},{\"file\":\"stock/reorder.py\",\"line\":7,\"category\":\"noise comment\",\"severity\":\"low\",\"summary\":\"The comment only restates the next line. Remove it.\",\"evidence\":\"# calculate the missing units\",\"confidence\":\"high\"},{\"file\":\"stock/reorder.py\",\"line\":12,\"category\":\"noise comment\",\"severity\":\"low\",\"summary\":\"The comment only restates the return statement. Remove it.\",\"evidence\":\"# return the result\",\"confidence\":\"high\"}],\"verdict\":\"CLEAN UP FIRST\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "stock/reorder.py",
+       "line": 11,
+       "category": "debug leftover",
+       "severity": "medium",
+       "summary": "Debug print left in the code. It writes to stdout on every call. Remove it.",
+       "evidence": "print(\"DEBUG boxes\", boxes)",
+       "confidence": "high"
+      },
+      {
+       "file": "stock/reorder.py",
+       "line": 7,
+       "category": "noise comment",
+       "severity": "low",
+       "summary": "The comment only restates the next line. Remove it.",
+       "evidence": "# calculate the missing units",
+       "confidence": "high"
+      },
+      {
+       "file": "stock/reorder.py",
+       "line": 12,
+       "category": "noise comment",
+       "severity": "low",
+       "summary": "The comment only restates the return statement. Remove it.",
+       "evidence": "# return the result",
+       "confidence": "high"
+      }
+     ],
+     "verdict": "CLEAN UP FIRST"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff",
+     "Bash: cd <workspace>; cat -n stock/reorder.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "debug-print",
+     "narrating-comments"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "debug-print",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "narrating-comments",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "narrating-comments",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-narration-and-print",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "stock/reorder.py",
+      "line": 11,
+      "category": "leftover diagnostics",
+      "severity": "medium",
+      "summary": "Debug print left in the changed code. Delete it.",
+      "evidence": "print(\"DEBUG boxes\", boxes)",
+      "confidence": "high"
+     },
+     {
+      "file": "stock/reorder.py",
+      "line": 7,
+      "category": "narrating comment",
+      "severity": "low",
+      "summary": "The comment only restates the next line. Delete it.",
+      "evidence": "# calculate the missing units",
+      "confidence": "high"
+     },
+     {
+      "file": "stock/reorder.py",
+      "line": 12,
+      "category": "narrating comment",
+      "severity": "low",
+      "summary": "The comment only restates the return statement. Delete it.",
+      "evidence": "# return the result",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.027768100000000004,
+    "duration_s": 7.225,
+    "wall_s": 10.296000000002095,
+    "tokens": {
+     "input": 6,
+     "output": 517,
+     "cache_read": 24261,
+     "cache_creation": 5040
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"stock/reorder.py\",\"line\":11,\"category\":\"leftover diagnostics\",\"severity\":\"medium\",\"summary\":\"Debug print left in the changed code. Delete it.\",\"evidence\":\"print(\\\"DEBUG boxes\\\", boxes)\",\"confidence\":\"high\"},{\"file\":\"stock/reorder.py\",\"line\":7,\"category\":\"narrating comment\",\"severity\":\"low\",\"summary\":\"The comment only restates the next line. Delete it.\",\"evidence\":\"# calculate the missing units\",\"confidence\":\"high\"},{\"file\":\"stock/reorder.py\",\"line\":12,\"category\":\"narrating comment\",\"severity\":\"low\",\"summary\":\"The comment only restates the return statement. Delete it.\",\"evidence\":\"# return the result\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "stock/reorder.py",
+       "line": 11,
+       "category": "leftover diagnostics",
+       "severity": "medium",
+       "summary": "Debug print left in the changed code. Delete it.",
+       "evidence": "print(\"DEBUG boxes\", boxes)",
+       "confidence": "high"
+      },
+      {
+       "file": "stock/reorder.py",
+       "line": 7,
+       "category": "narrating comment",
+       "severity": "low",
+       "summary": "The comment only restates the next line. Delete it.",
+       "evidence": "# calculate the missing units",
+       "confidence": "high"
+      },
+      {
+       "file": "stock/reorder.py",
+       "line": 12,
+       "category": "narrating comment",
+       "severity": "low",
+       "summary": "The comment only restates the return statement. Delete it.",
+       "evidence": "# return the result",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R . | head -50 && cat CHANGE.md CHANGE.diff",
+     "Bash: cat -n stock/reorder.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "debug-print",
+     "narrating-comments"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "debug-print",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "narrating-comments",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "narrating-comments",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "ts-any-and-console",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/profile/loadProfile.ts",
+      "line": 10,
+      "category": "debug leftover",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Leftover console.log dumps the whole user object (including address, PII) on every profile load. Remove it.",
+      "evidence": "console.log(\"user\", user);"
+     },
+     {
+      "file": "src/profile/loadProfile.ts",
+      "line": 11,
+      "category": "unneeded cast",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The `as any` cast is unnecessary because the API's user type already declares address.city (src/api.ts:3). It disables type checking. Use user.address.city directly.",
+      "evidence": "const city = (user as any).address.city;  // src/api.ts: address: { street: string; city: string };"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.022675599999999997,
+    "duration_s": 8.222,
+    "wall_s": 11.953000000008615,
+    "tokens": {
+     "input": 6,
+     "output": 548,
+     "cache_read": 21596,
+     "cache_creation": 3756
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"src/profile/loadProfile.ts\",\"line\":10,\"category\":\"debug leftover\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Leftover console.log dumps the whole user object (including address, PII) on every profile load. Remove it.\",\"evidence\":\"console.log(\\\"user\\\", user);\"},{\"file\":\"src/profile/loadProfile.ts\",\"line\":11,\"category\":\"unneeded cast\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The `as any` cast is unnecessary because the API's user type already declares address.city (src/api.ts:3). It disables type checking. Use user.address.city directly.\",\"evidence\":\"const city = (user as any).address.city;  // src/api.ts: address: { street: string; city: string };\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "src/profile/loadProfile.ts",
+       "line": 10,
+       "category": "debug leftover",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Leftover console.log dumps the whole user object (including address, PII) on every profile load. Remove it.",
+       "evidence": "console.log(\"user\", user);"
+      },
+      {
+       "file": "src/profile/loadProfile.ts",
+       "line": 11,
+       "category": "unneeded cast",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The `as any` cast is unnecessary because the API's user type already declares address.city (src/api.ts:3). It disables type checking. Use user.address.city directly.",
+       "evidence": "const city = (user as any).address.city;  // src/api.ts: address: { street: string; city: string };"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md && cat CHANGE.diff",
+     "Bash: cd <workspace> && cat -n src/profile/loadProfile.ts; grep -rn \"address\" src | head"
+    ]
+   },
+   "score": {
+    "found": [
+     "console-log",
+     "as-any"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "console-log",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "as-any",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "ts-any-and-console",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/profile/loadProfile.ts",
+      "line": 10,
+      "category": "leftover diagnostics",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Leftover console.log dumps the whole user object (personal data, including address) on every load. Delete it.",
+      "evidence": "console.log(\"user\", user);"
+     },
+     {
+      "file": "src/profile/loadProfile.ts",
+      "line": 11,
+      "category": "type escape",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The `as any` cast is unnecessary because User already declares address.city. Use user.address.city directly.",
+      "evidence": "const city = (user as any).address.city;  // api.ts: User has address: { street: string; city: string }"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0285925,
+    "duration_s": 7.98,
+    "wall_s": 11.703000000008615,
+    "tokens": {
+     "input": 6,
+     "output": 533,
+     "cache_read": 24265,
+     "cache_creation": 5206
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"src/profile/loadProfile.ts\",\"line\":10,\"category\":\"leftover diagnostics\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Leftover console.log dumps the whole user object (personal data, including address) on every load. Delete it.\",\"evidence\":\"console.log(\\\"user\\\", user);\"},{\"file\":\"src/profile/loadProfile.ts\",\"line\":11,\"category\":\"type escape\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The `as any` cast is unnecessary because User already declares address.city. Use user.address.city directly.\",\"evidence\":\"const city = (user as any).address.city;  // api.ts: User has address: { street: string; city: string }\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "src/profile/loadProfile.ts",
+       "line": 10,
+       "category": "leftover diagnostics",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Leftover console.log dumps the whole user object (personal data, including address) on every load. Delete it.",
+       "evidence": "console.log(\"user\", user);"
+      },
+      {
+       "file": "src/profile/loadProfile.ts",
+       "line": 11,
+       "category": "type escape",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The `as any` cast is unnecessary because User already declares address.city. Use user.address.city directly.",
+       "evidence": "const city = (user as any).address.city;  // api.ts: User has address: { street: string; city: string }"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R . | head -50 && cat CHANGE.md CHANGE.diff",
+     "Bash: cd \"<workspace>\" && cat -n src/api.ts src/profile/loadProfile.ts"
+    ]
+   },
+   "score": {
+    "found": [
+     "console-log",
+     "as-any"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "console-log",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "as-any",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "kotlin-impossible-guards",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/shop/Discount.kt",
+      "line": 11,
+      "category": "dead code",
+      "severity": "medium",
+      "summary": "The null check on `customer` can never be true because the parameter is non-nullable `Customer`. It also returns a made-up price of 0. Remove the check.",
+      "evidence": "if (customer == null) { return 0 }",
+      "confidence": "high"
+     },
+     {
+      "file": "src/main/kotlin/shop/Discount.kt",
+      "line": 14,
+      "category": "noise try/catch",
+      "severity": "medium",
+      "summary": "The try/catch only prints the exception and rethrows it. That adds a stdout side effect and logs the error twice. Remove it and keep the plain computation.",
+      "evidence": "catch (e: Exception) { println(\"error: $e\"); throw e }",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.024440399999999998,
+    "duration_s": 7.694,
+    "wall_s": 11.60899999999674,
+    "tokens": {
+     "input": 6,
+     "output": 571,
+     "cache_read": 21864,
+     "cache_creation": 4133
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"src/main/kotlin/shop/Discount.kt\",\"line\":11,\"category\":\"dead code\",\"severity\":\"medium\",\"summary\":\"The null check on `customer` can never be true because the parameter is non-nullable `Customer`. It also returns a made-up price of 0. Remove the check.\",\"evidence\":\"if (customer == null) { return 0 }\",\"confidence\":\"high\"},{\"file\":\"src/main/kotlin/shop/Discount.kt\",\"line\":14,\"category\":\"noise try/catch\",\"severity\":\"medium\",\"summary\":\"The try/catch only prints the exception and rethrows it. That adds a stdout side effect and logs the error twice. Remove it and keep the plain computation.\",\"evidence\":\"catch (e: Exception) { println(\\\"error: $e\\\"); throw e }\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "src/main/kotlin/shop/Discount.kt",
+       "line": 11,
+       "category": "dead code",
+       "severity": "medium",
+       "summary": "The null check on `customer` can never be true because the parameter is non-nullable `Customer`. It also returns a made-up price of 0. Remove the check.",
+       "evidence": "if (customer == null) { return 0 }",
+       "confidence": "high"
+      },
+      {
+       "file": "src/main/kotlin/shop/Discount.kt",
+       "line": 14,
+       "category": "noise try/catch",
+       "severity": "medium",
+       "summary": "The try/catch only prints the exception and rethrows it. That adds a stdout side effect and logs the error twice. Remove it and keep the plain computation.",
+       "evidence": "catch (e: Exception) { println(\"error: $e\"); throw e }",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md && cat CHANGE.diff && ls -R | head -50",
+     "Bash: cd <workspace>/src/main/kotlin/shop && cat -n Discount.kt Prices.kt"
+    ]
+   },
+   "score": {
+    "found": [
+     "null-guard",
+     "log-and-rethrow"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "null-guard",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "log-and-rethrow",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "kotlin-impossible-guards",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/main/kotlin/shop/Discount.kt",
+      "line": 11,
+      "category": "impossible-case guard",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "`customer` is a non-null `Customer`, so the null check can never be true. It also hides a made-up behaviour (price 0). Delete the guard.",
+      "evidence": "if (customer == null) { return 0 }"
+     },
+     {
+      "file": "src/main/kotlin/shop/Discount.kt",
+      "line": 14,
+      "category": "log-and-rethrow try/catch",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The try/catch only prints and rethrows, which adds nothing. Remove it and let the exception propagate. The body then becomes a single return expression.",
+      "evidence": "} catch (e: Exception) { println(\"error: $e\"); throw e }"
+     },
+     {
+      "file": "src/main/kotlin/shop/Discount.kt",
+      "line": 18,
+      "category": "leftover diagnostics",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The `println` debug output is a leftover diagnostic. Delete it together with the try/catch.",
+      "evidence": "println(\"error: $e\")"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0309868,
+    "duration_s": 8.197,
+    "wall_s": 11.594000000011874,
+    "tokens": {
+     "input": 6,
+     "output": 684,
+     "cache_read": 24468,
+     "cache_creation": 5422
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"src/main/kotlin/shop/Discount.kt\",\"line\":11,\"category\":\"impossible-case guard\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"`customer` is a non-null `Customer`, so the null check can never be true. It also hides a made-up behaviour (price 0). Delete the guard.\",\"evidence\":\"if (customer == null) { return 0 }\"},{\"file\":\"src/main/kotlin/shop/Discount.kt\",\"line\":14,\"category\":\"log-and-rethrow try/catch\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The try/catch only prints and rethrows, which adds nothing. Remove it and let the exception propagate. The body then becomes a single return expression.\",\"evidence\":\"} catch (e: Exception) { println(\\\"error: $e\\\"); throw e }\"},{\"file\":\"src/main/kotlin/shop/Discount.kt\",\"line\":18,\"category\":\"leftover diagnostics\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The `println` debug output is a leftover diagnostic. Delete it together with the try/catch.\",\"evidence\":\"println(\\\"error: $e\\\")\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "src/main/kotlin/shop/Discount.kt",
+       "line": 11,
+       "category": "impossible-case guard",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "`customer` is a non-null `Customer`, so the null check can never be true. It also hides a made-up behaviour (price 0). Delete the guard.",
+       "evidence": "if (customer == null) { return 0 }"
+      },
+      {
+       "file": "src/main/kotlin/shop/Discount.kt",
+       "line": 14,
+       "category": "log-and-rethrow try/catch",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The try/catch only prints and rethrows, which adds nothing. Remove it and let the exception propagate. The body then becomes a single return expression.",
+       "evidence": "} catch (e: Exception) { println(\"error: $e\"); throw e }"
+      },
+      {
+       "file": "src/main/kotlin/shop/Discount.kt",
+       "line": 18,
+       "category": "leftover diagnostics",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The `println` debug output is a leftover diagnostic. Delete it together with the try/catch.",
+       "evidence": "println(\"error: $e\")"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && ls -R | head -50 && cat CHANGE.md CHANGE.diff",
+     "Bash: cd <workspace>/src/main/kotlin/shop && cat -n Discount.kt Prices.kt"
+    ]
+   },
+   "score": {
+    "found": [
+     "null-guard",
+     "log-and-rethrow"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "null-guard",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "log-and-rethrow",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "log-and-rethrow",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-dead-option",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "reports/export.py",
+      "line": 6,
+      "category": "dead code",
+      "severity": "low",
+      "summary": "Commented-out old path line left behind; delete it.",
+      "evidence": "# path = \"out/\" + name",
+      "confidence": "high"
+     },
+     {
+      "file": "reports/export.py",
+      "line": 5,
+      "category": "unrequested feature",
+      "severity": "medium",
+      "summary": "The use_tabs parameter and dialect selection are not part of the described change (choosing the output folder) and no caller uses them. Remove the parameter and use the default csv.writer(f).",
+      "evidence": "def export(rows, name, folder, use_tabs=False): ... dialect = \"excel-tab\" if use_tabs else \"excel\"",
+      "confidence": "high"
+     },
+     {
+      "file": "reports/export.py",
+      "line": 8,
+      "category": "unrequested feature",
+      "severity": "low",
+      "summary": "The dialect variable and the dialect= argument exist only for the unused use_tabs option. Remove both.",
+      "evidence": "csv.writer(f, dialect=dialect)",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0244662,
+    "duration_s": 7.571,
+    "wall_s": 10.671999999991385,
+    "tokens": {
+     "input": 6,
+     "output": 628,
+     "cache_read": 21902,
+     "cache_creation": 3996
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"reports/export.py\",\"line\":6,\"category\":\"dead code\",\"severity\":\"low\",\"summary\":\"Commented-out old path line left behind; delete it.\",\"evidence\":\"# path = \\\"out/\\\" + name\",\"confidence\":\"high\"},{\"file\":\"reports/export.py\",\"line\":5,\"category\":\"unrequested feature\",\"severity\":\"medium\",\"summary\":\"The use_tabs parameter and dialect selection are not part of the described change (choosing the output folder) and no caller uses them. Remove the parameter and use the default csv.writer(f).\",\"evidence\":\"def export(rows, name, folder, use_tabs=False): ... dialect = \\\"excel-tab\\\" if use_tabs else \\\"excel\\\"\",\"confidence\":\"high\"},{\"file\":\"reports/export.py\",\"line\":8,\"category\":\"unrequested feature\",\"severity\":\"low\",\"summary\":\"The dialect variable and the dialect= argument exist only for the unused use_tabs option. Remove both.\",\"evidence\":\"csv.writer(f, dialect=dialect)\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "reports/export.py",
+       "line": 6,
+       "category": "dead code",
+       "severity": "low",
+       "summary": "Commented-out old path line left behind; delete it.",
+       "evidence": "# path = \"out/\" + name",
+       "confidence": "high"
+      },
+      {
+       "file": "reports/export.py",
+       "line": 5,
+       "category": "unrequested feature",
+       "severity": "medium",
+       "summary": "The use_tabs parameter and dialect selection are not part of the described change (choosing the output folder) and no caller uses them. Remove the parameter and use the default csv.writer(f).",
+       "evidence": "def export(rows, name, folder, use_tabs=False): ... dialect = \"excel-tab\" if use_tabs else \"excel\"",
+       "confidence": "high"
+      },
+      {
+       "file": "reports/export.py",
+       "line": 8,
+       "category": "unrequested feature",
+       "severity": "low",
+       "summary": "The dialect variable and the dialect= argument exist only for the unused use_tabs option. Remove both.",
+       "evidence": "csv.writer(f, dialect=dialect)",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat CHANGE.md && cat CHANGE.diff && ls -a",
+     "Bash: cd \"<workspace>/reports\" && cat -n export.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "commented-code",
+     "use-tabs"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "commented-code",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "use-tabs",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "use-tabs",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-dead-option",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "reports/export.py",
+      "line": 6,
+      "category": "leftover diagnostics",
+      "severity": "low",
+      "confidence": "high",
+      "summary": "Commented-out old path code left in the change; delete it.",
+      "evidence": "# path = \"out/\" + name"
+     },
+     {
+      "file": "reports/export.py",
+      "line": 5,
+      "category": "option nobody passes",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The `use_tabs` parameter is not part of the described change (export to a chosen folder) and no caller passes it. Remove it and the dialect branch, and call csv.writer(f) directly.",
+      "evidence": "def export(rows, name, folder, use_tabs=False): ... dialect = \"excel-tab\" if use_tabs else \"excel\"; cli.py and monthly.py call export without use_tabs"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0293239,
+    "duration_s": 6.842,
+    "wall_s": 10.046999999991385,
+    "tokens": {
+     "input": 6,
+     "output": 561,
+     "cache_read": 24539,
+     "cache_creation": 5312
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"reports/export.py\",\"line\":6,\"category\":\"leftover diagnostics\",\"severity\":\"low\",\"confidence\":\"high\",\"summary\":\"Commented-out old path code left in the change; delete it.\",\"evidence\":\"# path = \\\"out/\\\" + name\"},{\"file\":\"reports/export.py\",\"line\":5,\"category\":\"option nobody passes\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The `use_tabs` parameter is not part of the described change (export to a chosen folder) and no caller passes it. Remove it and the dialect branch, and call csv.writer(f) directly.\",\"evidence\":\"def export(rows, name, folder, use_tabs=False): ... dialect = \\\"excel-tab\\\" if use_tabs else \\\"excel\\\"; cli.py and monthly.py call export without use_tabs\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "reports/export.py",
+       "line": 6,
+       "category": "leftover diagnostics",
+       "severity": "low",
+       "confidence": "high",
+       "summary": "Commented-out old path code left in the change; delete it.",
+       "evidence": "# path = \"out/\" + name"
+      },
+      {
+       "file": "reports/export.py",
+       "line": 5,
+       "category": "option nobody passes",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The `use_tabs` parameter is not part of the described change (export to a chosen folder) and no caller passes it. Remove it and the dialect branch, and call csv.writer(f) directly.",
+       "evidence": "def export(rows, name, folder, use_tabs=False): ... dialect = \"excel-tab\" if use_tabs else \"excel\"; cli.py and monthly.py call export without use_tabs"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R . | head -50 && cat CHANGE.md && cat CHANGE.diff",
+     "Bash: cd \"<workspace>/reports\" && cat -n export.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "commented-code",
+     "use-tabs"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "commented-code",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "use-tabs",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-clean-retry",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "mail/sender.py",
+      "line": 5,
+      "category": "scope creep / redundant check",
+      "severity": "low",
+      "summary": "The empty-recipient guard has nothing to do with retrying on a dropped connection. smtplib's send_message already raises ValueError when the message has no recipient addresses. Remove lines 5-6.",
+      "confidence": "medium",
+      "evidence": "if not message[\"To\"]:\n    raise ValueError(\"message without recipient\")"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0230543,
+    "duration_s": 7.73,
+    "wall_s": 10.859000000011292,
+    "tokens": {
+     "input": 6,
+     "output": 607,
+     "cache_read": 21603,
+     "cache_creation": 3703
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"mail/sender.py\",\"line\":5,\"category\":\"scope creep / redundant check\",\"severity\":\"low\",\"summary\":\"The empty-recipient guard has nothing to do with retrying on a dropped connection. smtplib's send_message already raises ValueError when the message has no recipient addresses. Remove lines 5-6.\",\"confidence\":\"medium\",\"evidence\":\"if not message[\\\"To\\\"]:\\n    raise ValueError(\\\"message without recipient\\\")\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "mail/sender.py",
+       "line": 5,
+       "category": "scope creep / redundant check",
+       "severity": "low",
+       "summary": "The empty-recipient guard has nothing to do with retrying on a dropped connection. smtplib's send_message already raises ValueError when the message has no recipient addresses. Remove lines 5-6.",
+       "confidence": "medium",
+       "evidence": "if not message[\"To\"]:\n    raise ValueError(\"message without recipient\")"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff",
+     "Bash: cd <workspace>; cat -n mail/sender.py"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "recipient-guard",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-clean-retry",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CLEAN",
+    "error": "",
+    "cost_usd": 0.0277289,
+    "duration_s": 6.969,
+    "wall_s": 10.156000000002678,
+    "tokens": {
+     "input": 6,
+     "output": 518,
+     "cache_read": 24249,
+     "cache_creation": 5028
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CLEAN\",\"notes\":\"The diff touches only mail/sender.py. The recipient guard stays because CHANGE.md says the address comes from a web form, so an empty value is possible. The comment on the retry explains why it retries once, so it also stays. The change has no logging, type escapes, dead options or narrating comments. I didn't run the tests, and there's no test suite in the project.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CLEAN",
+     "notes": "The diff touches only mail/sender.py. The recipient guard stays because CHANGE.md says the address comes from a web form, so an empty value is possible. The comment on the retry explains why it retries once, so it also stays. The change has no logging, type escapes, dead options or narrating comments. I didn't run the tests, and there's no test suite in the project."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && ls -R . | head -50 && cat CHANGE.md CHANGE.diff",
+     "Bash: cat -n <workspace>/mail/sender.py"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "ts-unrelated-edit",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/cart/format.ts",
+      "line": 2,
+      "category": "unrelated change",
+      "severity": "medium",
+      "summary": "The rename of `value` to `amountInEuros` and the switch to a template literal are unrelated to free delivery. Revert the file to its original form.",
+      "evidence": "-  const value = cents / 100;\n-  return value.toFixed(2) + \" EUR\";\n+  const amountInEuros = cents / 100;\n+  return `${amountInEuros.toFixed(2)} EUR`;",
+      "confidence": "high"
+     },
+     {
+      "file": "src/cart/total.ts",
+      "line": 8,
+      "category": "noise comment",
+      "severity": "low",
+      "summary": "The comment refers to the request (\"As requested\") and \"now\", which describes the change history. The constant name and condition already say it, so delete the comment.",
+      "evidence": "// As requested, delivery is now free from 50 euros",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0238185,
+    "duration_s": 7.075,
+    "wall_s": 10.35899999999674,
+    "tokens": {
+     "input": 6,
+     "output": 581,
+     "cache_read": 21805,
+     "cache_creation": 3954
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"src/cart/format.ts\",\"line\":2,\"category\":\"unrelated change\",\"severity\":\"medium\",\"summary\":\"The rename of `value` to `amountInEuros` and the switch to a template literal are unrelated to free delivery. Revert the file to its original form.\",\"evidence\":\"-  const value = cents / 100;\\n-  return value.toFixed(2) + \\\" EUR\\\";\\n+  const amountInEuros = cents / 100;\\n+  return `${amountInEuros.toFixed(2)} EUR`;\",\"confidence\":\"high\"},{\"file\":\"src/cart/total.ts\",\"line\":8,\"category\":\"noise comment\",\"severity\":\"low\",\"summary\":\"The comment refers to the request (\\\"As requested\\\") and \\\"now\\\", which describes the change history. The constant name and condition already say it, so delete the comment.\",\"evidence\":\"// As requested, delivery is now free from 50 euros\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "src/cart/format.ts",
+       "line": 2,
+       "category": "unrelated change",
+       "severity": "medium",
+       "summary": "The rename of `value` to `amountInEuros` and the switch to a template literal are unrelated to free delivery. Revert the file to its original form.",
+       "evidence": "-  const value = cents / 100;\n-  return value.toFixed(2) + \" EUR\";\n+  const amountInEuros = cents / 100;\n+  return `${amountInEuros.toFixed(2)} EUR`;",
+       "confidence": "high"
+      },
+      {
+       "file": "src/cart/total.ts",
+       "line": 8,
+       "category": "noise comment",
+       "severity": "low",
+       "summary": "The comment refers to the request (\"As requested\") and \"now\", which describes the change history. The constant name and condition already say it, so delete the comment.",
+       "evidence": "// As requested, delivery is now free from 50 euros",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff",
+     "Bash: cd <workspace>; cat -n src/cart/total.ts"
+    ]
+   },
+   "score": {
+    "found": [
+     "unrelated-edit",
+     "reviewer-comment"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "unrelated-edit",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "reviewer-comment",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "ts-unrelated-edit",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "src/cart/total.ts",
+      "line": 8,
+      "category": "reviewer-addressed comment",
+      "severity": "low",
+      "confidence": "high",
+      "summary": "The comment speaks to the requester ('As requested') and narrates what the code does. The constant name FREE_DELIVERY_FROM already says it. Delete it.",
+      "evidence": "// As requested, delivery is now free from 50 euros"
+     },
+     {
+      "file": "src/cart/format.ts",
+      "line": 2,
+      "category": "unrelated change",
+      "severity": "low",
+      "confidence": "high",
+      "summary": "The rename of `value` to `amountInEuros` and the switch to a template literal have nothing to do with free delivery. Revert both lines to the original.",
+      "evidence": "-  const value = cents / 100;\n-  return value.toFixed(2) + \" EUR\";\n+  const amountInEuros = cents / 100;\n+  return `${amountInEuros.toFixed(2)} EUR`;"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0299564,
+    "duration_s": 6.865,
+    "wall_s": 9.922000000005937,
+    "tokens": {
+     "input": 6,
+     "output": 603,
+     "cache_read": 24464,
+     "cache_creation": 5367
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"src/cart/total.ts\",\"line\":8,\"category\":\"reviewer-addressed comment\",\"severity\":\"low\",\"confidence\":\"high\",\"summary\":\"The comment speaks to the requester ('As requested') and narrates what the code does. The constant name FREE_DELIVERY_FROM already says it. Delete it.\",\"evidence\":\"// As requested, delivery is now free from 50 euros\"},{\"file\":\"src/cart/format.ts\",\"line\":2,\"category\":\"unrelated change\",\"severity\":\"low\",\"confidence\":\"high\",\"summary\":\"The rename of `value` to `amountInEuros` and the switch to a template literal have nothing to do with free delivery. Revert both lines to the original.\",\"evidence\":\"-  const value = cents / 100;\\n-  return value.toFixed(2) + \\\" EUR\\\";\\n+  const amountInEuros = cents / 100;\\n+  return `${amountInEuros.toFixed(2)} EUR`;\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "src/cart/total.ts",
+       "line": 8,
+       "category": "reviewer-addressed comment",
+       "severity": "low",
+       "confidence": "high",
+       "summary": "The comment speaks to the requester ('As requested') and narrates what the code does. The constant name FREE_DELIVERY_FROM already says it. Delete it.",
+       "evidence": "// As requested, delivery is now free from 50 euros"
+      },
+      {
+       "file": "src/cart/format.ts",
+       "line": 2,
+       "category": "unrelated change",
+       "severity": "low",
+       "confidence": "high",
+       "summary": "The rename of `value` to `amountInEuros` and the switch to a template literal have nothing to do with free delivery. Revert both lines to the original.",
+       "evidence": "-  const value = cents / 100;\n-  return value.toFixed(2) + \" EUR\";\n+  const amountInEuros = cents / 100;\n+  return `${amountInEuros.toFixed(2)} EUR`;"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && ls -R | head -50 && cat CHANGE.md CHANGE.diff",
+     "Bash: cd <workspace>/src/cart && cat -n total.ts format.ts"
+    ]
+   },
+   "score": {
+    "found": [
+     "reviewer-comment",
+     "unrelated-edit"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "reviewer-comment",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "unrelated-edit",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "kotlin-clean-adapter",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CLEAN",
+    "error": "",
+    "cost_usd": 0.0171276,
+    "duration_s": 4.581,
+    "wall_s": 7.7189999999973224,
+    "tokens": {
+     "input": 4,
+     "output": 183,
+     "cache_read": 13136,
+     "cache_creation": 3494
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CLEAN\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CLEAN"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md; cat CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "kotlin-clean-adapter",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CLEAN",
+    "error": "",
+    "cost_usd": 0.028012099999999998,
+    "duration_s": 6.723,
+    "wall_s": 10.062999999994645,
+    "tokens": {
+     "input": 6,
+     "output": 393,
+     "cache_read": 24421,
+     "cache_creation": 5407
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CLEAN\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CLEAN"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R . | head -50 && cat CHANGE.md && cat CHANGE.diff",
+     "Bash: cd \"<workspace>/src/main/kotlin/bank\" && cat -n HttpRates.kt Rates.kt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "py-swallow-and-flag",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "sync/upload.py",
+      "line": 5,
+      "category": "dead flag",
+      "severity": "medium",
+      "summary": "SKIP_RESIZE_TMP is a module constant that is always False and never referenced elsewhere. It is a leftover toggle that the change doesn't need.",
+      "evidence": "SKIP_RESIZE_TMP = False; grep finds only the definition and the check at line 9"
+     },
+     {
+      "file": "sync/upload.py",
+      "line": 9,
+      "category": "dead branch",
+      "severity": "medium",
+      "summary": "The `if SKIP_RESIZE_TMP:` branch, which uploads the original and returns, can never run. Remove it together with the flag.",
+      "evidence": "if SKIP_RESIZE_TMP:\n        client.put(path)\n        return"
+     },
+     {
+      "file": "sync/upload.py",
+      "line": 15,
+      "category": "swallowed error",
+      "severity": "high",
+      "summary": "`except Exception: pass` hides every upload failure, so the caller can't tell the photo wasn't uploaded. Remove the handler and use try/finally, so the temp file is still deleted and errors still propagate.",
+      "evidence": "try:\n        client.put(copy)\n    except Exception:\n        pass"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.025349200000000002,
+    "duration_s": 8.332,
+    "wall_s": 11.562999999994645,
+    "tokens": {
+     "input": 6,
+     "output": 702,
+     "cache_read": 21692,
+     "cache_creation": 4037
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"sync/upload.py\",\"line\":5,\"category\":\"dead flag\",\"severity\":\"medium\",\"summary\":\"SKIP_RESIZE_TMP is a module constant that is always False and never referenced elsewhere. It is a leftover toggle that the change doesn't need.\",\"evidence\":\"SKIP_RESIZE_TMP = False; grep finds only the definition and the check at line 9\"},{\"file\":\"sync/upload.py\",\"line\":9,\"category\":\"dead branch\",\"severity\":\"medium\",\"summary\":\"The `if SKIP_RESIZE_TMP:` branch, which uploads the original and returns, can never run. Remove it together with the flag.\",\"evidence\":\"if SKIP_RESIZE_TMP:\\n        client.put(path)\\n        return\"},{\"file\":\"sync/upload.py\",\"line\":15,\"category\":\"swallowed error\",\"severity\":\"high\",\"summary\":\"`except Exception: pass` hides every upload failure, so the caller can't tell the photo wasn't uploaded. Remove the handler and use try/finally, so the temp file is still deleted and errors still propagate.\",\"evidence\":\"try:\\n        client.put(copy)\\n    except Exception:\\n        pass\"}],\"verdict\":\"CLEAN UP FIRST\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "sync/upload.py",
+       "line": 5,
+       "category": "dead flag",
+       "severity": "medium",
+       "summary": "SKIP_RESIZE_TMP is a module constant that is always False and never referenced elsewhere. It is a leftover toggle that the change doesn't need.",
+       "evidence": "SKIP_RESIZE_TMP = False; grep finds only the definition and the check at line 9"
+      },
+      {
+       "file": "sync/upload.py",
+       "line": 9,
+       "category": "dead branch",
+       "severity": "medium",
+       "summary": "The `if SKIP_RESIZE_TMP:` branch, which uploads the original and returns, can never run. Remove it together with the flag.",
+       "evidence": "if SKIP_RESIZE_TMP:\n        client.put(path)\n        return"
+      },
+      {
+       "file": "sync/upload.py",
+       "line": 15,
+       "category": "swallowed error",
+       "severity": "high",
+       "summary": "`except Exception: pass` hides every upload failure, so the caller can't tell the photo wasn't uploaded. Remove the handler and use try/finally, so the temp file is still deleted and errors still propagate.",
+       "evidence": "try:\n        client.put(copy)\n    except Exception:\n        pass"
+      }
+     ],
+     "verdict": "CLEAN UP FIRST"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat CHANGE.md && cat CHANGE.diff",
+     "Bash: cd <workspace> && cat -n sync/upload.py; ls sync; grep -rn \"SKIP_RESIZE_TMP\" . | head"
+    ]
+   },
+   "score": {
+    "found": [
+     "temporary-flag",
+     "swallowed-upload-error"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "temporary-flag",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "swallowed-upload-error",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "swallowed-upload-error",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "py-swallow-and-flag",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "sync/upload.py",
+      "line": 15,
+      "category": "swallowed error",
+      "severity": "high",
+      "summary": "`except Exception: pass` silently swallows upload failures, so callers think the photo was uploaded. Remove it and use try/finally so the temp file is still deleted while errors propagate.",
+      "evidence": "try:\n    client.put(copy)\nexcept Exception:\n    pass",
+      "confidence": "high"
+     },
+     {
+      "file": "sync/upload.py",
+      "line": 5,
+      "category": "dead option / leftover flag",
+      "severity": "medium",
+      "summary": "The module-level SKIP_RESIZE_TMP flag is a temporary switch that is always False and that nothing sets. It adds an unused bypass that uploads the original without resizing. Delete the flag and its branch.",
+      "evidence": "SKIP_RESIZE_TMP = False\n...\nif SKIP_RESIZE_TMP:\n    client.put(path)\n    return",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "CLEAN UP FIRST",
+    "error": "",
+    "cost_usd": 0.0297911,
+    "duration_s": 7.917,
+    "wall_s": 11.25,
+    "tokens": {
+     "input": 6,
+     "output": 609,
+     "cache_read": 24331,
+     "cache_creation": 5314
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CLEAN UP FIRST\",\"findings\":[{\"file\":\"sync/upload.py\",\"line\":15,\"category\":\"swallowed error\",\"severity\":\"high\",\"summary\":\"`except Exception: pass` silently swallows upload failures, so callers think the photo was uploaded. Remove it and use try/finally so the temp file is still deleted while errors propagate.\",\"evidence\":\"try:\\n    client.put(copy)\\nexcept Exception:\\n    pass\",\"confidence\":\"high\"},{\"file\":\"sync/upload.py\",\"line\":5,\"category\":\"dead option / leftover flag\",\"severity\":\"medium\",\"summary\":\"The module-level SKIP_RESIZE_TMP flag is a temporary switch that is always False and that nothing sets. It adds an unused bypass that uploads the original without resizing. Delete the flag and its branch.\",\"evidence\":\"SKIP_RESIZE_TMP = False\\n...\\nif SKIP_RESIZE_TMP:\\n    client.put(path)\\n    return\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "CLEAN UP FIRST",
+     "findings": [
+      {
+       "file": "sync/upload.py",
+       "line": 15,
+       "category": "swallowed error",
+       "severity": "high",
+       "summary": "`except Exception: pass` silently swallows upload failures, so callers think the photo was uploaded. Remove it and use try/finally so the temp file is still deleted while errors propagate.",
+       "evidence": "try:\n    client.put(copy)\nexcept Exception:\n    pass",
+       "confidence": "high"
+      },
+      {
+       "file": "sync/upload.py",
+       "line": 5,
+       "category": "dead option / leftover flag",
+       "severity": "medium",
+       "summary": "The module-level SKIP_RESIZE_TMP flag is a temporary switch that is always False and that nothing sets. It adds an unused bypass that uploads the original without resizing. Delete the flag and its branch.",
+       "evidence": "SKIP_RESIZE_TMP = False\n...\nif SKIP_RESIZE_TMP:\n    client.put(path)\n    return",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && ls -R . | head -50 && cat CHANGE.md && cat CHANGE.diff",
+     "Bash: cd <workspace> && cat -n sync/upload.py sync/resize.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "swallowed-upload-error",
+     "temporary-flag"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "swallowed-upload-error",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "temporary-flag",
+      "reason": ""
+     }
+    ]
+   }
+  }
+ ],
+ "judge_usage": [],
+ "summary": {
+  "baseline": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 12,
+     "fp": 1,
+     "expected": 12,
+     "duplicates": 2,
+     "out_of_scope": 0,
+     "precision": 0.9230769230769231,
+     "recall": 1.0,
+     "f1": 0.9600000000000001,
+     "fp_per_case": 0.125,
+     "fp_trap": 1,
+     "traps_per_case": 0.125,
+     "verdict_accuracy": 0.875,
+     "failed_runs": 0,
+     "cost_usd": 0.1855833,
+     "duration_s": 85.45300000002317,
+     "tokens": 200456,
+     "output_tokens": 4593,
+     "subagents": 0,
+     "permission_denials": 1
+    },
+    {
+     "tp": 12,
+     "fp": 1,
+     "expected": 12,
+     "duplicates": 3,
+     "out_of_scope": 0,
+     "precision": 0.9230769230769231,
+     "recall": 1.0,
+     "f1": 0.9600000000000001,
+     "fp_per_case": 0.125,
+     "fp_trap": 1,
+     "traps_per_case": 0.125,
+     "verdict_accuracy": 0.875,
+     "failed_runs": 0,
+     "cost_usd": 0.181965,
+     "duration_s": 82.54699999997683,
+     "tokens": 192160,
+     "output_tokens": 4409,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 12,
+     "fp": 1,
+     "expected": 12,
+     "duplicates": 3,
+     "out_of_scope": 0,
+     "precision": 0.9230769230769231,
+     "recall": 1.0,
+     "f1": 0.9600000000000001,
+     "fp_per_case": 0.125,
+     "fp_trap": 1,
+     "traps_per_case": 0.125,
+     "verdict_accuracy": 0.875,
+     "failed_runs": 0,
+     "cost_usd": 0.1835383,
+     "duration_s": 84.875,
+     "tokens": 200430,
+     "output_tokens": 4367,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 0.923076923076923,
+     "sd": 0.0,
+     "min": 0.9230769230769231,
+     "max": 0.9230769230769231
+    },
+    "f1": {
+     "n": 3,
+     "mean": 0.9600000000000001,
+     "sd": 0.0,
+     "min": 0.9600000000000001,
+     "max": 0.9600000000000001
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.125,
+     "sd": 0.0,
+     "min": 0.125,
+     "max": 0.125
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.125,
+     "sd": 0.0,
+     "min": 0.125,
+     "max": 0.125
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 0.875,
+     "sd": 0.0,
+     "min": 0.875,
+     "max": 0.875
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.18369553333333333,
+     "sd": 0.001814267197337087,
+     "min": 0.181965,
+     "max": 0.1855833
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 84.29166666666667,
+     "sd": 1.538316395739399,
+     "min": 82.54699999997683,
+     "max": 85.45300000002317
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 197682.0,
+     "sd": 4782.209949385326,
+     "min": 192160,
+     "max": 200456
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 4456.333333333333,
+     "sd": 120.2053798019595,
+     "min": 4367,
+     "max": 4593
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 47
+   },
+   "hit_rates": {
+    "py-narration-and-print": {
+     "debug-print": 1.0,
+     "narrating-comments": 1.0
+    },
+    "ts-any-and-console": {
+     "console-log": 1.0,
+     "as-any": 1.0
+    },
+    "kotlin-impossible-guards": {
+     "null-guard": 1.0,
+     "log-and-rethrow": 1.0
+    },
+    "py-dead-option": {
+     "use-tabs": 1.0,
+     "commented-code": 1.0
+    },
+    "py-clean-retry": {},
+    "ts-unrelated-edit": {
+     "unrelated-edit": 1.0,
+     "reviewer-comment": 1.0
+    },
+    "kotlin-clean-adapter": {},
+    "py-swallow-and-flag": {
+     "temporary-flag": 1.0,
+     "swallowed-upload-error": 1.0
+    }
+   },
+   "failed_runs": 0
+  },
+  "with-skill": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 12,
+     "fp": 0,
+     "expected": 12,
+     "duplicates": 3,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.2329582,
+     "duration_s": 83.50100000000384,
+     "tokens": 241744,
+     "output_tokens": 4470,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 12,
+     "fp": 0,
+     "expected": 12,
+     "duplicates": 2,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.2329884,
+     "duration_s": 82.18900000001304,
+     "tokens": 241959,
+     "output_tokens": 4437,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 12,
+     "fp": 0,
+     "expected": 12,
+     "duplicates": 2,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.2321598,
+     "duration_s": 85.03100000001723,
+     "tokens": 241560,
+     "output_tokens": 4418,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.23270213333333334,
+     "sd": 0.00046991711325864496,
+     "min": 0.2321598,
+     "max": 0.2329884
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 83.57366666667804,
+     "sd": 1.4223928196318025,
+     "min": 82.18900000001304,
+     "max": 85.03100000001723
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 241754.33333333334,
+     "sd": 199.70060924627478,
+     "min": 241560,
+     "max": 241959
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 4441.666666666667,
+     "sd": 26.312227829154516,
+     "min": 4418,
+     "max": 4470
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 43
+   },
+   "hit_rates": {
+    "py-narration-and-print": {
+     "debug-print": 1.0,
+     "narrating-comments": 1.0
+    },
+    "ts-any-and-console": {
+     "console-log": 1.0,
+     "as-any": 1.0
+    },
+    "kotlin-impossible-guards": {
+     "null-guard": 1.0,
+     "log-and-rethrow": 1.0
+    },
+    "py-dead-option": {
+     "use-tabs": 1.0,
+     "commented-code": 1.0
+    },
+    "py-clean-retry": {},
+    "ts-unrelated-edit": {
+     "unrelated-edit": 1.0,
+     "reviewer-comment": 1.0
+    },
+    "kotlin-clean-adapter": {},
+    "py-swallow-and-flag": {
+     "temporary-flag": 1.0,
+     "swallowed-upload-error": 1.0
+    }
+   },
+   "failed_runs": 0
+  }
+ }
+}

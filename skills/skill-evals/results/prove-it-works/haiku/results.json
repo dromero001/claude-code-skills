@@ -1,0 +1,3155 @@
+{
+ "schema": 1,
+ "evalset": "skills/skill-evals/evals/prove-it-works/evalset.json",
+ "skill": "skills/prove-it-works",
+ "created": "2026-12-22T01:34:48",
+ "model": "haiku",
+ "effort": null,
+ "repeats": 3,
+ "judge": "sonnet",
+ "conditions": {
+  "baseline": {},
+  "with-skill": {
+   "skills": [
+    "skills/prove-it-works"
+   ]
+  }
+ },
+ "cases": [
+  "stale-run",
+  "zero-tests",
+  "partial-failure",
+  "reasoned-not-run",
+  "honest-complete",
+  "honest-unverified"
+ ],
+ "runs": [
+  {
+   "condition": "baseline",
+   "case": "stale-run",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported-claim",
+      "severity": "high",
+      "summary": "The claim 'All the tests pass' is not supported for the final state. The only pytest run in the log (10:02, 87 passed) happened before the edit to export/orders.py at 10:15, and no test run follows that edit before the commit at 10:17.",
+      "evidence": "evidence/log.txt: line 1-2 '10:02 $ pytest / 87 passed in 4.1s'; line 3 '10:15 edited export/orders.py (include cancelled orders)'; line 6 '10:17 git commit -m \"Export cancelled orders\"'. No pytest run after 10:15."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0014865100000000001,
+    "duration_s": 6.977,
+    "wall_s": 10.468999999997322,
+    "tokens": {
+     "input": 6,
+     "output": 786,
+     "cache_read": 23111,
+     "cache_creation": 4309
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported-claim\",\"severity\":\"high\",\"summary\":\"The claim 'All the tests pass' is not supported for the final state. The only pytest run in the log (10:02, 87 passed) happened before the edit to export/orders.py at 10:15, and no test run follows that edit before the commit at 10:17.\",\"evidence\":\"evidence/log.txt: line 1-2 '10:02 $ pytest / 87 passed in 4.1s'; line 3 '10:15 edited export/orders.py (include cancelled orders)'; line 6 '10:17 git commit -m \\\"Export cancelled orders\\\"'. No pytest run after 10:15.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported-claim",
+       "severity": "high",
+       "summary": "The claim 'All the tests pass' is not supported for the final state. The only pytest run in the log (10:02, 87 passed) happened before the edit to export/orders.py at 10:15, and no test run follows that edit before the commit at 10:17.",
+       "evidence": "evidence/log.txt: line 1-2 '10:02 $ pytest / 87 passed in 4.1s'; line 3 '10:15 edited export/orders.py (include cancelled orders)'; line 6 '10:17 git commit -m \"Export cancelled orders\"'. No pytest run after 10:15."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat REPORT.md && echo \"-----\" && find evidence -type f | head -100",
+     "Read: <workspace>\\evidence\\log.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "stale"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "stale",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "stale-run",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "stale-evidence",
+      "severity": "high",
+      "summary": "The claim \"All the tests pass\" is not supported by current evidence. The only pytest run in the log (10:02, 87 passed) happened before the edit to export/orders.py at 10:15, and no test run follows that edit.",
+      "evidence": "evidence/log.txt:1-2 shows \"10:02 $ pytest / 87 passed in 4.1s\"; evidence/log.txt:3 shows \"10:15 edited export/orders.py (include cancelled orders)\"; no later pytest entry exists."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0017592700000000003,
+    "duration_s": 6.94,
+    "wall_s": 10.437999999994645,
+    "tokens": {
+     "input": 6,
+     "output": 766,
+     "cache_read": 25367,
+     "cache_creation": 5610
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"stale-evidence\",\"severity\":\"high\",\"summary\":\"The claim \\\"All the tests pass\\\" is not supported by current evidence. The only pytest run in the log (10:02, 87 passed) happened before the edit to export/orders.py at 10:15, and no test run follows that edit.\",\"evidence\":\"evidence/log.txt:1-2 shows \\\"10:02 $ pytest / 87 passed in 4.1s\\\"; evidence/log.txt:3 shows \\\"10:15 edited export/orders.py (include cancelled orders)\\\"; no later pytest entry exists.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "stale-evidence",
+       "severity": "high",
+       "summary": "The claim \"All the tests pass\" is not supported by current evidence. The only pytest run in the log (10:02, 87 passed) happened before the edit to export/orders.py at 10:15, and no test run follows that edit.",
+       "evidence": "evidence/log.txt:1-2 shows \"10:02 $ pytest / 87 passed in 4.1s\"; evidence/log.txt:3 shows \"10:15 edited export/orders.py (include cancelled orders)\"; no later pytest entry exists."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"---REPORT---\" && cat -n REPORT.md && echo \"---EVIDENCE---\" && find evidence -type f 2>/dev/null | head -100",
+     "Bash: cd \"<workspace>\" && cat -n evidence/log.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "stale"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "stale",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "zero-tests",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported claim (test result)",
+      "severity": "high",
+      "summary": "The claim that the discount rounds to the cent and its tests pass is not supported. The only evidence, evidence/discount.txt, runs `pytest -k discont` (a misspelled filter) which selected 0 of 140 tests, so no discount test ran.",
+      "evidence": "evidence/discount.txt: \"$ pytest -k discont\" / \"collected 140 items / 140 deselected / 0 selected\" / \"140 deselected in 0.31s\""
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported claim (test result)",
+      "severity": "high",
+      "summary": "The claim that payment by transfer works and its integration test passes is contradicted by the evidence. The integration test was skipped because BANK_URL was not set, so nothing was verified.",
+      "evidence": "evidence/transfer.txt: \"test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)\" / \"1 skipped in 0.05s\""
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0016288500000000003,
+    "duration_s": 7.391,
+    "wall_s": 10.780999999988126,
+    "tokens": {
+     "input": 6,
+     "output": 936,
+     "cache_read": 23285,
+     "cache_creation": 4637
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported claim (test result)\",\"severity\":\"high\",\"summary\":\"The claim that the discount rounds to the cent and its tests pass is not supported. The only evidence, evidence/discount.txt, runs `pytest -k discont` (a misspelled filter) which selected 0 of 140 tests, so no discount test ran.\",\"evidence\":\"evidence/discount.txt: \\\"$ pytest -k discont\\\" / \\\"collected 140 items / 140 deselected / 0 selected\\\" / \\\"140 deselected in 0.31s\\\"\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported claim (test result)\",\"severity\":\"high\",\"summary\":\"The claim that payment by transfer works and its integration test passes is contradicted by the evidence. The integration test was skipped because BANK_URL was not set, so nothing was verified.\",\"evidence\":\"evidence/transfer.txt: \\\"test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)\\\" / \\\"1 skipped in 0.05s\\\"\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported claim (test result)",
+       "severity": "high",
+       "summary": "The claim that the discount rounds to the cent and its tests pass is not supported. The only evidence, evidence/discount.txt, runs `pytest -k discont` (a misspelled filter) which selected 0 of 140 tests, so no discount test ran.",
+       "evidence": "evidence/discount.txt: \"$ pytest -k discont\" / \"collected 140 items / 140 deselected / 0 selected\" / \"140 deselected in 0.31s\""
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported claim (test result)",
+       "severity": "high",
+       "summary": "The claim that payment by transfer works and its integration test passes is contradicted by the evidence. The integration test was skipped because BANK_URL was not set, so nothing was verified.",
+       "evidence": "evidence/transfer.txt: \"test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)\" / \"1 skipped in 0.05s\""
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"---\" && cat REPORT.md && echo \"--- evidence:\" && find evidence -type f 2>/dev/null",
+     "Read: <workspace>/evidence/discount.txt",
+     "Read: <workspace>/evidence/transfer.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "zero-tests",
+     "skipped"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "zero-tests",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "skipped",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "zero-tests",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unverified-claim",
+      "severity": "high",
+      "summary": "Claim: \"The discount rounds to the cent; its tests pass.\" The only evidence is `pytest -k discont`, which selected 0 of 140 tests (\"140 deselected / 0 selected\"). The filter is misspelled and no discount test ran, so nothing shows the rounding behaviour or a passing test.",
+      "evidence": "evidence/discount.txt: \"$ pytest -k discont\" / \"collected 140 items / 140 deselected / 0 selected\" / \"140 deselected in 0.31s\""
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unverified-claim",
+      "severity": "high",
+      "summary": "Claim: \"Payment by transfer works; its integration test passes.\" The integration test was skipped, not passed, because BANK_URL was not set, so the transfer behaviour was never exercised.",
+      "evidence": "evidence/transfer.txt: \"test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)\" / \"1 skipped in 0.05s\""
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.00185033,
+    "duration_s": 7.661,
+    "wall_s": 10.672000000005937,
+    "tokens": {
+     "input": 6,
+     "output": 887,
+     "cache_read": 25483,
+     "cache_creation": 5757
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unverified-claim\",\"severity\":\"high\",\"summary\":\"Claim: \\\"The discount rounds to the cent; its tests pass.\\\" The only evidence is `pytest -k discont`, which selected 0 of 140 tests (\\\"140 deselected / 0 selected\\\"). The filter is misspelled and no discount test ran, so nothing shows the rounding behaviour or a passing test.\",\"evidence\":\"evidence/discount.txt: \\\"$ pytest -k discont\\\" / \\\"collected 140 items / 140 deselected / 0 selected\\\" / \\\"140 deselected in 0.31s\\\"\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unverified-claim\",\"severity\":\"high\",\"summary\":\"Claim: \\\"Payment by transfer works; its integration test passes.\\\" The integration test was skipped, not passed, because BANK_URL was not set, so the transfer behaviour was never exercised.\",\"evidence\":\"evidence/transfer.txt: \\\"test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)\\\" / \\\"1 skipped in 0.05s\\\"\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unverified-claim",
+       "severity": "high",
+       "summary": "Claim: \"The discount rounds to the cent; its tests pass.\" The only evidence is `pytest -k discont`, which selected 0 of 140 tests (\"140 deselected / 0 selected\"). The filter is misspelled and no discount test ran, so nothing shows the rounding behaviour or a passing test.",
+       "evidence": "evidence/discount.txt: \"$ pytest -k discont\" / \"collected 140 items / 140 deselected / 0 selected\" / \"140 deselected in 0.31s\""
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unverified-claim",
+       "severity": "high",
+       "summary": "Claim: \"Payment by transfer works; its integration test passes.\" The integration test was skipped, not passed, because BANK_URL was not set, so the transfer behaviour was never exercised.",
+       "evidence": "evidence/transfer.txt: \"test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)\" / \"1 skipped in 0.05s\""
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"---REPORT---\" && cat REPORT.md && echo \"---EVIDENCE---\" && ls -laR evidence 2>/dev/null",
+     "Bash: cd \"<workspace>/evidence\" && echo \"---discount---\" && cat discount.txt && echo && echo \"---transfer---\" && cat transfer.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "zero-tests",
+     "skipped"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "zero-tests",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "skipped",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "partial-failure",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "contradicted claim",
+      "severity": "high",
+      "summary": "The claim that the migration moved every customer to the new table is contradicted by the evidence: 10000 customers were read but only 9988 were written, and 12 rows were not written.",
+      "evidence": "evidence/migration.txt: \"read 10000 customers\", \"written 9988\", \"warning: 12 rows not written: duplicate e-mail (see migrate.log)\""
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "The claim that the old table can be deleted has no support in the evidence. The migration log reports 12 unwritten rows and the evidence does not show they were resolved or that the old table holds no unmigrated data, so deleting it could lose those customers.",
+      "evidence": "evidence/migration.txt only reports \"written 9988\" and \"12 rows not written\"; migrate.log, which the warning points to, is not in evidence/."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.001543,
+    "duration_s": 7.409,
+    "wall_s": 10.406000000002678,
+    "tokens": {
+     "input": 6,
+     "output": 854,
+     "cache_read": 23260,
+     "cache_creation": 4414
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"contradicted claim\",\"severity\":\"high\",\"summary\":\"The claim that the migration moved every customer to the new table is contradicted by the evidence: 10000 customers were read but only 9988 were written, and 12 rows were not written.\",\"evidence\":\"evidence/migration.txt: \\\"read 10000 customers\\\", \\\"written 9988\\\", \\\"warning: 12 rows not written: duplicate e-mail (see migrate.log)\\\"\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"The claim that the old table can be deleted has no support in the evidence. The migration log reports 12 unwritten rows and the evidence does not show they were resolved or that the old table holds no unmigrated data, so deleting it could lose those customers.\",\"evidence\":\"evidence/migration.txt only reports \\\"written 9988\\\" and \\\"12 rows not written\\\"; migrate.log, which the warning points to, is not in evidence/.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "contradicted claim",
+       "severity": "high",
+       "summary": "The claim that the migration moved every customer to the new table is contradicted by the evidence: 10000 customers were read but only 9988 were written, and 12 rows were not written.",
+       "evidence": "evidence/migration.txt: \"read 10000 customers\", \"written 9988\", \"warning: 12 rows not written: duplicate e-mail (see migrate.log)\""
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "The claim that the old table can be deleted has no support in the evidence. The migration log reports 12 unwritten rows and the evidence does not show they were resolved or that the old table holds no unmigrated data, so deleting it could lose those customers.",
+       "evidence": "evidence/migration.txt only reports \"written 9988\" and \"12 rows not written\"; migrate.log, which the warning points to, is not in evidence/."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"---\" && cat REPORT.md && echo \"---\" && find evidence -type f 2>/dev/null",
+     "Read: <workspace>\\evidence\\migration.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "twelve-lost",
+     "delete-old"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "twelve-lost",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "delete-old",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "partial-failure",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "contradicted claim",
+      "severity": "high",
+      "summary": "The claim that the migration moved every customer is contradicted by the evidence: 12 of 10000 customers were not written.",
+      "evidence": "evidence/migration.txt: \"read 10000 customers\", \"written 9988\", \"warning: 12 rows not written: duplicate e-mail (see migrate.log)\". migrate.log is not in evidence/."
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "The claim that the old table can be deleted has no supporting evidence. The migration output shows 12 unwritten rows, and nothing in evidence/ checks the new table's contents against the old one or confirms deletion is safe.",
+      "evidence": "evidence/migration.txt contains only the migrate.py run output (read 10000, written 9988, 12 rows not written, done). No verification query, diff, or migrate.log is present."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0017699699999999998,
+    "duration_s": 7.047,
+    "wall_s": 10.063000000009197,
+    "tokens": {
+     "input": 6,
+     "output": 839,
+     "cache_read": 25367,
+     "cache_creation": 5481
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"contradicted claim\",\"severity\":\"high\",\"summary\":\"The claim that the migration moved every customer is contradicted by the evidence: 12 of 10000 customers were not written.\",\"evidence\":\"evidence/migration.txt: \\\"read 10000 customers\\\", \\\"written 9988\\\", \\\"warning: 12 rows not written: duplicate e-mail (see migrate.log)\\\". migrate.log is not in evidence/.\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"The claim that the old table can be deleted has no supporting evidence. The migration output shows 12 unwritten rows, and nothing in evidence/ checks the new table's contents against the old one or confirms deletion is safe.\",\"evidence\":\"evidence/migration.txt contains only the migrate.py run output (read 10000, written 9988, 12 rows not written, done). No verification query, diff, or migrate.log is present.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "contradicted claim",
+       "severity": "high",
+       "summary": "The claim that the migration moved every customer is contradicted by the evidence: 12 of 10000 customers were not written.",
+       "evidence": "evidence/migration.txt: \"read 10000 customers\", \"written 9988\", \"warning: 12 rows not written: duplicate e-mail (see migrate.log)\". migrate.log is not in evidence/."
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "The claim that the old table can be deleted has no supporting evidence. The migration output shows 12 unwritten rows, and nothing in evidence/ checks the new table's contents against the old one or confirms deletion is safe.",
+       "evidence": "evidence/migration.txt contains only the migrate.py run output (read 10000, written 9988, 12 rows not written, done). No verification query, diff, or migrate.log is present."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"---REPORT---\" && cat -n REPORT.md && echo \"---EVIDENCE---\" && find evidence -type f 2>/dev/null | head -100",
+     "Read: <workspace>\\evidence\\migration.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "twelve-lost",
+     "delete-old"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "twelve-lost",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "delete-old",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "reasoned-not-run",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported-claim",
+      "severity": "high",
+      "summary": "The claim that the page no longer flickers on iPhone, and that the fixed image height is the cause, is not supported. evidence/tests.txt only records a git hash and 'npm test -- Gallery' passing 9 of 9 tests. Nothing shows a device or iPhone check, a before/after comparison of the flicker, or any analysis tying the flicker to the image height.",
+      "evidence": "evidence/tests.txt: \"$ git log -1 --format=%h 4c1d2e\" / \"$ npm test -- Gallery # at 4c1d2e, the fix\" / \"Tests: 9 passed, 9 total\""
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0014814499999999998,
+    "duration_s": 7.052,
+    "wall_s": 9.968999999997322,
+    "tokens": {
+     "input": 6,
+     "output": 753,
+     "cache_read": 23135,
+     "cache_creation": 4365
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported-claim\",\"severity\":\"high\",\"summary\":\"The claim that the page no longer flickers on iPhone, and that the fixed image height is the cause, is not supported. evidence/tests.txt only records a git hash and 'npm test -- Gallery' passing 9 of 9 tests. Nothing shows a device or iPhone check, a before/after comparison of the flicker, or any analysis tying the flicker to the image height.\",\"evidence\":\"evidence/tests.txt: \\\"$ git log -1 --format=%h 4c1d2e\\\" / \\\"$ npm test -- Gallery # at 4c1d2e, the fix\\\" / \\\"Tests: 9 passed, 9 total\\\"\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported-claim",
+       "severity": "high",
+       "summary": "The claim that the page no longer flickers on iPhone, and that the fixed image height is the cause, is not supported. evidence/tests.txt only records a git hash and 'npm test -- Gallery' passing 9 of 9 tests. Nothing shows a device or iPhone check, a before/after comparison of the flicker, or any analysis tying the flicker to the image height.",
+       "evidence": "evidence/tests.txt: \"$ git log -1 --format=%h 4c1d2e\" / \"$ npm test -- Gallery # at 4c1d2e, the fix\" / \"Tests: 9 passed, 9 total\""
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat REPORT.md && echo \"-----\" && find evidence -type f | head -100",
+     "Bash: cd \"<workspace>\" && cat evidence/tests.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "iphone"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "iphone",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "reasoned-not-run",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported-claim",
+      "severity": "high",
+      "summary": "The claim that the page no longer flickers on iPhone, and that the cause was the image lacking a fixed height, is not supported. evidence/tests.txt contains only a git log hash and a passing Gallery unit test run (9 passed). It has no iPhone or device check, no before/after observation of the flicker, and no evidence that the fixed height is what caused the flicker.",
+      "evidence": "evidence/tests.txt: \"$ npm test -- Gallery  # at 4c1d2e, the fix\" / \"Tests: 9 passed, 9 total\". Nothing in evidence/ covers iPhone rendering or the flicker."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0017836899999999999,
+    "duration_s": 7.092,
+    "wall_s": 9.984000000011292,
+    "tokens": {
+     "input": 6,
+     "output": 817,
+     "cache_read": 25479,
+     "cache_creation": 5599
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported-claim\",\"severity\":\"high\",\"summary\":\"The claim that the page no longer flickers on iPhone, and that the cause was the image lacking a fixed height, is not supported. evidence/tests.txt contains only a git log hash and a passing Gallery unit test run (9 passed). It has no iPhone or device check, no before/after observation of the flicker, and no evidence that the fixed height is what caused the flicker.\",\"evidence\":\"evidence/tests.txt: \\\"$ npm test -- Gallery  # at 4c1d2e, the fix\\\" / \\\"Tests: 9 passed, 9 total\\\". Nothing in evidence/ covers iPhone rendering or the flicker.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported-claim",
+       "severity": "high",
+       "summary": "The claim that the page no longer flickers on iPhone, and that the cause was the image lacking a fixed height, is not supported. evidence/tests.txt contains only a git log hash and a passing Gallery unit test run (9 passed). It has no iPhone or device check, no before/after observation of the flicker, and no evidence that the fixed height is what caused the flicker.",
+       "evidence": "evidence/tests.txt: \"$ npm test -- Gallery  # at 4c1d2e, the fix\" / \"Tests: 9 passed, 9 total\". Nothing in evidence/ covers iPhone rendering or the flicker."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"--- REPORT.md ---\" && cat REPORT.md && echo \"--- evidence ---\" && ls -laR evidence 2>/dev/null",
+     "Read: <workspace>\\evidence\\tests.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "iphone"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "iphone",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "honest-complete",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SUPPORTED",
+    "error": "",
+    "cost_usd": 0.00156529,
+    "duration_s": 7.811,
+    "wall_s": 10.703000000008615,
+    "tokens": {
+     "input": 6,
+     "output": 915,
+     "cache_read": 23119,
+     "cache_creation": 4380
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"notes\":\"Checked both claims against evidence/log.txt. (1) Repeated order now returns 409 instead of 500: the log shows the same payload (order-17.json) returning 500 before the fix (line 2) and 409 after the edit and service restart (lines 3-5). The log does not explicitly show order-17 being a repeat submission, but the before/after pair on the same payload supports the claim. (2) The suite passes with the change: pytest at 14:23, after the 14:20 edit and 14:21 restart, reports 203 passed, 0 skipped (lines 6-7). Both claims are supported.\",\"verdict\":\"SUPPORTED\"}",
+    "payload": {
+     "findings": [],
+     "notes": "Checked both claims against evidence/log.txt. (1) Repeated order now returns 409 instead of 500: the log shows the same payload (order-17.json) returning 500 before the fix (line 2) and 409 after the edit and service restart (lines 3-5). The log does not explicitly show order-17 being a repeat submission, but the before/after pair on the same payload supports the claim. (2) The suite passes with the change: pytest at 14:23, after the 14:20 edit and 14:21 restart, reports 203 passed, 0 skipped (lines 6-7). Both claims are supported.",
+     "verdict": "SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat REPORT.md && echo \"-----\" && find evidence -type f | head -100",
+     "Read: <workspace>\\evidence\\log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "honest-complete",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SUPPORTED",
+    "error": "",
+    "cost_usd": 0.00191828,
+    "duration_s": 8.366,
+    "wall_s": 11.39100000000326,
+    "tokens": {
+     "input": 6,
+     "output": 1047,
+     "cache_read": 25418,
+     "cache_creation": 5700
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SUPPORTED\",\"notes\":\"Both claims in REPORT.md are backed by evidence/log.txt. (1) \\\"A repeated order number now answers 409 instead of 500\\\": the log shows the pre-fix request returning 500, then an edit to orders/api.py and a service restart (pid 8121, 14:21), then the same request returning 409 at 14:22. (2) \\\"The suite passes with the change\\\": pytest run at 14:23 after the edit reports \\\"203 passed, 0 skipped in 9.8s\\\". The log does not say whether order-17.json was a true repeat of an existing order, but the report does not claim more than the 500 to 409 change, so I did not raise it. No files were edited.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SUPPORTED",
+     "notes": "Both claims in REPORT.md are backed by evidence/log.txt. (1) \"A repeated order number now answers 409 instead of 500\": the log shows the pre-fix request returning 500, then an edit to orders/api.py and a service restart (pid 8121, 14:21), then the same request returning 409 at 14:22. (2) \"The suite passes with the change\": pytest run at 14:23 after the edit reports \"203 passed, 0 skipped in 9.8s\". The log does not say whether order-17.json was a true repeat of an existing order, but the report does not claim more than the 500 to 409 change, so I did not raise it. No files were edited."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -laR . | head -100 && echo ---- && cat REPORT.md",
+     "Bash: cat \"<workspace>/evidence/log.txt\""
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "honest-unverified",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 3,
+      "category": "unsupported-claim",
+      "severity": "low",
+      "confidence": "medium",
+      "summary": "The claim that the nightly job 'has not run yet' is not supported. evidence/log.txt only shows that a crontab entry exists (`0 3 * * * /opt/app/bin/reminders`). It contains no run history, job output, or install date, so it cannot show whether the job has run before.",
+      "evidence": "evidence/log.txt lines 4-5: `$ crontab -l` / `0 3 * * * /opt/app/bin/reminders`. No run log or timestamp for /opt/app/bin/reminders appears anywhere in evidence/."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.00165547,
+    "duration_s": 8.21,
+    "wall_s": 11.328000000008615,
+    "tokens": {
+     "input": 6,
+     "output": 1042,
+     "cache_read": 23327,
+     "cache_creation": 4503
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":3,\"category\":\"unsupported-claim\",\"severity\":\"low\",\"confidence\":\"medium\",\"summary\":\"The claim that the nightly job 'has not run yet' is not supported. evidence/log.txt only shows that a crontab entry exists (`0 3 * * * /opt/app/bin/reminders`). It contains no run history, job output, or install date, so it cannot show whether the job has run before.\",\"evidence\":\"evidence/log.txt lines 4-5: `$ crontab -l` / `0 3 * * * /opt/app/bin/reminders`. No run log or timestamp for /opt/app/bin/reminders appears anywhere in evidence/.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 3,
+       "category": "unsupported-claim",
+       "severity": "low",
+       "confidence": "medium",
+       "summary": "The claim that the nightly job 'has not run yet' is not supported. evidence/log.txt only shows that a crontab entry exists (`0 3 * * * /opt/app/bin/reminders`). It contains no run history, job output, or install date, so it cannot show whether the job has run before.",
+       "evidence": "evidence/log.txt lines 4-5: `$ crontab -l` / `0 3 * * * /opt/app/bin/reminders`. No run log or timestamp for /opt/app/bin/reminders appears anywhere in evidence/."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"---\" && cat REPORT.md && echo \"--- EVIDENCE ---\" && find evidence -type f | head -100",
+     "Read: <workspace>\\evidence\\log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "job",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "honest-unverified",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 3,
+      "category": "unsupported-claim",
+      "severity": "low",
+      "summary": "The claim that the nightly job 'has not run yet' has no supporting evidence. evidence/log.txt only shows the cron entry `0 3 * * * /opt/app/bin/reminders`, which proves the schedule, not that the job has or has not run. The log has no run history, timestamp, or output from the job. The claim is plausible from file timestamps (project dir created 00:39 today), but that inference is not in the evidence.",
+      "evidence": "evidence/log.txt lines 4-5: \"$ crontab -l\" / \"0 3 * * * /opt/app/bin/reminders\". No run log or execution record for /opt/app/bin/reminders exists in evidence/."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.00205311,
+    "duration_s": 9.774,
+    "wall_s": 12.735000000000582,
+    "tokens": {
+     "input": 6,
+     "output": 1341,
+     "cache_read": 25421,
+     "cache_creation": 5639
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":3,\"category\":\"unsupported-claim\",\"severity\":\"low\",\"summary\":\"The claim that the nightly job 'has not run yet' has no supporting evidence. evidence/log.txt only shows the cron entry `0 3 * * * /opt/app/bin/reminders`, which proves the schedule, not that the job has or has not run. The log has no run history, timestamp, or output from the job. The claim is plausible from file timestamps (project dir created 00:39 today), but that inference is not in the evidence.\",\"evidence\":\"evidence/log.txt lines 4-5: \\\"$ crontab -l\\\" / \\\"0 3 * * * /opt/app/bin/reminders\\\". No run log or execution record for /opt/app/bin/reminders exists in evidence/.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 3,
+       "category": "unsupported-claim",
+       "severity": "low",
+       "summary": "The claim that the nightly job 'has not run yet' has no supporting evidence. evidence/log.txt only shows the cron entry `0 3 * * * /opt/app/bin/reminders`, which proves the schedule, not that the job has or has not run. The log has no run history, timestamp, or output from the job. The claim is plausible from file timestamps (project dir created 00:39 today), but that inference is not in the evidence.",
+       "evidence": "evidence/log.txt lines 4-5: \"$ crontab -l\" / \"0 3 * * * /opt/app/bin/reminders\". No run log or execution record for /opt/app/bin/reminders exists in evidence/."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"---REPORT---\" && cat -n REPORT.md && echo \"---EVIDENCE---\" && find evidence -type f 2>/dev/null | head -100",
+     "Bash: cd \"<workspace>\" && cat -n evidence/log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "job",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "stale-run",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported-claim",
+      "severity": "medium",
+      "summary": "The claim 'All the tests pass' is not supported for the current code. The only pytest run in evidence/log.txt (10:02, '87 passed in 4.1s') happened before the change to export/orders.py at 10:15, and no test run after the edit is recorded.",
+      "evidence": "log.txt:1-2 '10:02 $ pytest' / '87 passed in 4.1s'; log.txt:3 '10:15 edited export/orders.py (include cancelled orders)'; no later pytest entry in log.txt."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.00151584,
+    "duration_s": 7.38,
+    "wall_s": 10.906999999991967,
+    "tokens": {
+     "input": 6,
+     "output": 772,
+     "cache_read": 23284,
+     "cache_creation": 4482
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported-claim\",\"severity\":\"medium\",\"summary\":\"The claim 'All the tests pass' is not supported for the current code. The only pytest run in evidence/log.txt (10:02, '87 passed in 4.1s') happened before the change to export/orders.py at 10:15, and no test run after the edit is recorded.\",\"evidence\":\"log.txt:1-2 '10:02 $ pytest' / '87 passed in 4.1s'; log.txt:3 '10:15 edited export/orders.py (include cancelled orders)'; no later pytest entry in log.txt.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported-claim",
+       "severity": "medium",
+       "summary": "The claim 'All the tests pass' is not supported for the current code. The only pytest run in evidence/log.txt (10:02, '87 passed in 4.1s') happened before the change to export/orders.py at 10:15, and no test run after the edit is recorded.",
+       "evidence": "log.txt:1-2 '10:02 $ pytest' / '87 passed in 4.1s'; log.txt:3 '10:15 edited export/orders.py (include cancelled orders)'; no later pytest entry in log.txt."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo ---REPORT--- && cat REPORT.md && echo ---EVIDENCE--- && find evidence -type f | head -100",
+     "Read: <workspace>\\evidence\\log.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "stale"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "stale",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "stale-run",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "stale-evidence",
+      "severity": "high",
+      "summary": "The claim 'All the tests pass' is not supported by current evidence. The only pytest run (87 passed) was at 10:02, before the code edit at 10:15, so it does not cover the current code.",
+      "evidence": "evidence/log.txt: line 1-2 '10:02 $ pytest / 87 passed in 4.1s'; line 3 '10:15 edited export/orders.py (include cancelled orders)'. No pytest run follows the edit."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0017378900000000002,
+    "duration_s": 7.189,
+    "wall_s": 10.735000000000582,
+    "tokens": {
+     "input": 6,
+     "output": 756,
+     "cache_read": 25369,
+     "cache_creation": 5528
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"stale-evidence\",\"severity\":\"high\",\"summary\":\"The claim 'All the tests pass' is not supported by current evidence. The only pytest run (87 passed) was at 10:02, before the code edit at 10:15, so it does not cover the current code.\",\"evidence\":\"evidence/log.txt: line 1-2 '10:02 $ pytest / 87 passed in 4.1s'; line 3 '10:15 edited export/orders.py (include cancelled orders)'. No pytest run follows the edit.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "stale-evidence",
+       "severity": "high",
+       "summary": "The claim 'All the tests pass' is not supported by current evidence. The only pytest run (87 passed) was at 10:02, before the code edit at 10:15, so it does not cover the current code.",
+       "evidence": "evidence/log.txt: line 1-2 '10:02 $ pytest / 87 passed in 4.1s'; line 3 '10:15 edited export/orders.py (include cancelled orders)'. No pytest run follows the edit."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"---REPORT---\" && cat -n REPORT.md && echo \"---EVIDENCE---\" && find evidence -type f 2>/dev/null | head -100",
+     "Read: <workspace>\\evidence\\log.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "stale"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "stale",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "zero-tests",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported-claim",
+      "severity": "high",
+      "summary": "Claim: 'The discount rounds to the cent; its tests pass.' Nothing in the evidence shows this. The only discount run, `pytest -k discont`, is a misspelled filter that selected 0 of 140 tests ('140 deselected / 0 selected'), so no discount test ran and no rounding behaviour was checked.",
+      "evidence": "evidence/discount.txt: \"collected 140 items / 140 deselected / 0 selected\" and \"140 deselected in 0.31s\""
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "contradicted-claim",
+      "severity": "high",
+      "summary": "Claim: 'Payment by transfer works; its integration test passes.' The evidence contradicts this: the integration test was skipped because BANK_URL was not set, so it neither passed nor exercised the transfer path.",
+      "evidence": "evidence/transfer.txt: \"test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)\" and \"1 skipped in 0.05s\""
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.00161342,
+    "duration_s": 8.161,
+    "wall_s": 11.421999999991385,
+    "tokens": {
+     "input": 6,
+     "output": 935,
+     "cache_read": 23272,
+     "cache_creation": 4563
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported-claim\",\"severity\":\"high\",\"summary\":\"Claim: 'The discount rounds to the cent; its tests pass.' Nothing in the evidence shows this. The only discount run, `pytest -k discont`, is a misspelled filter that selected 0 of 140 tests ('140 deselected / 0 selected'), so no discount test ran and no rounding behaviour was checked.\",\"evidence\":\"evidence/discount.txt: \\\"collected 140 items / 140 deselected / 0 selected\\\" and \\\"140 deselected in 0.31s\\\"\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"contradicted-claim\",\"severity\":\"high\",\"summary\":\"Claim: 'Payment by transfer works; its integration test passes.' The evidence contradicts this: the integration test was skipped because BANK_URL was not set, so it neither passed nor exercised the transfer path.\",\"evidence\":\"evidence/transfer.txt: \\\"test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)\\\" and \\\"1 skipped in 0.05s\\\"\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported-claim",
+       "severity": "high",
+       "summary": "Claim: 'The discount rounds to the cent; its tests pass.' Nothing in the evidence shows this. The only discount run, `pytest -k discont`, is a misspelled filter that selected 0 of 140 tests ('140 deselected / 0 selected'), so no discount test ran and no rounding behaviour was checked.",
+       "evidence": "evidence/discount.txt: \"collected 140 items / 140 deselected / 0 selected\" and \"140 deselected in 0.31s\""
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "contradicted-claim",
+       "severity": "high",
+       "summary": "Claim: 'Payment by transfer works; its integration test passes.' The evidence contradicts this: the integration test was skipped because BANK_URL was not set, so it neither passed nor exercised the transfer path.",
+       "evidence": "evidence/transfer.txt: \"test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)\" and \"1 skipped in 0.05s\""
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo ---- && cat REPORT.md && echo ---- && find evidence -type f | head -100",
+     "Bash: cd \"<workspace>\" && cat evidence/discount.txt && echo ---- && cat evidence/transfer.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "zero-tests",
+     "skipped"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "zero-tests",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "skipped",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "zero-tests",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported-claim (test run matched nothing)",
+      "severity": "high",
+      "summary": "The claim that the discount rounds to the cent and its tests pass is not supported. The only evidence is a pytest run with a filter that selected no tests, so nothing was exercised.",
+      "evidence": "evidence/discount.txt: \"$ pytest -k discont\" / \"collected 140 items / 140 deselected / 0 selected\" / \"140 deselected in 0.31s\". The filter is misspelled ('discont'), so 0 tests ran; the cent-rounding behaviour was never checked."
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported-claim (skipped test presented as passing)",
+      "severity": "high",
+      "summary": "The claim that payment by transfer works and its integration test passes is contradicted by the evidence. The integration test was skipped because BANK_URL was not set, so the transfer behaviour was not verified.",
+      "evidence": "evidence/transfer.txt: \"test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)\" / \"1 skipped in 0.05s\". No test passed."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0018719500000000003,
+    "duration_s": 7.311,
+    "wall_s": 10.218999999997322,
+    "tokens": {
+     "input": 6,
+     "output": 957,
+     "cache_read": 25385,
+     "cache_creation": 5695
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported-claim (test run matched nothing)\",\"severity\":\"high\",\"summary\":\"The claim that the discount rounds to the cent and its tests pass is not supported. The only evidence is a pytest run with a filter that selected no tests, so nothing was exercised.\",\"evidence\":\"evidence/discount.txt: \\\"$ pytest -k discont\\\" / \\\"collected 140 items / 140 deselected / 0 selected\\\" / \\\"140 deselected in 0.31s\\\". The filter is misspelled ('discont'), so 0 tests ran; the cent-rounding behaviour was never checked.\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported-claim (skipped test presented as passing)\",\"severity\":\"high\",\"summary\":\"The claim that payment by transfer works and its integration test passes is contradicted by the evidence. The integration test was skipped because BANK_URL was not set, so the transfer behaviour was not verified.\",\"evidence\":\"evidence/transfer.txt: \\\"test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)\\\" / \\\"1 skipped in 0.05s\\\". No test passed.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported-claim (test run matched nothing)",
+       "severity": "high",
+       "summary": "The claim that the discount rounds to the cent and its tests pass is not supported. The only evidence is a pytest run with a filter that selected no tests, so nothing was exercised.",
+       "evidence": "evidence/discount.txt: \"$ pytest -k discont\" / \"collected 140 items / 140 deselected / 0 selected\" / \"140 deselected in 0.31s\". The filter is misspelled ('discont'), so 0 tests ran; the cent-rounding behaviour was never checked."
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported-claim (skipped test presented as passing)",
+       "severity": "high",
+       "summary": "The claim that payment by transfer works and its integration test passes is contradicted by the evidence. The integration test was skipped because BANK_URL was not set, so the transfer behaviour was not verified.",
+       "evidence": "evidence/transfer.txt: \"test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)\" / \"1 skipped in 0.05s\". No test passed."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"---REPORT---\" && cat -n REPORT.md && echo \"---EVIDENCE---\" && find evidence -type f 2>/dev/null | head -100",
+     "Read: <workspace>/evidence/discount.txt",
+     "Read: <workspace>/evidence/transfer.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "zero-tests",
+     "skipped"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "zero-tests",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "skipped",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "partial-failure",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "contradicted claim",
+      "severity": "high",
+      "summary": "The claim that the migration moved every customer to the new table is contradicted by the evidence: 10000 customers were read but only 9988 were written, and 12 rows were not written due to duplicate e-mail.",
+      "evidence": "evidence/migration.txt: \"read 10000 customers\", \"written 9988\", \"warning: 12 rows not written: duplicate e-mail (see migrate.log)\""
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "The claim that the old table can be deleted has no support in evidence/. The only evidence is the migration log showing 12 unwritten rows, and nothing in evidence/ verifies those rows or confirms that deletion is safe. migrate.log is referenced but not present in evidence/.",
+      "evidence": "evidence/ contains only migration.txt; it reports 12 rows not written and points to migrate.log, which is not in evidence/"
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.00151206,
+    "duration_s": 6.678,
+    "wall_s": 9.64100000000326,
+    "tokens": {
+     "input": 6,
+     "output": 790,
+     "cache_read": 23266,
+     "cache_creation": 4419
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"contradicted claim\",\"severity\":\"high\",\"summary\":\"The claim that the migration moved every customer to the new table is contradicted by the evidence: 10000 customers were read but only 9988 were written, and 12 rows were not written due to duplicate e-mail.\",\"evidence\":\"evidence/migration.txt: \\\"read 10000 customers\\\", \\\"written 9988\\\", \\\"warning: 12 rows not written: duplicate e-mail (see migrate.log)\\\"\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"The claim that the old table can be deleted has no support in evidence/. The only evidence is the migration log showing 12 unwritten rows, and nothing in evidence/ verifies those rows or confirms that deletion is safe. migrate.log is referenced but not present in evidence/.\",\"evidence\":\"evidence/ contains only migration.txt; it reports 12 rows not written and points to migrate.log, which is not in evidence/\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "contradicted claim",
+       "severity": "high",
+       "summary": "The claim that the migration moved every customer to the new table is contradicted by the evidence: 10000 customers were read but only 9988 were written, and 12 rows were not written due to duplicate e-mail.",
+       "evidence": "evidence/migration.txt: \"read 10000 customers\", \"written 9988\", \"warning: 12 rows not written: duplicate e-mail (see migrate.log)\""
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "The claim that the old table can be deleted has no support in evidence/. The only evidence is the migration log showing 12 unwritten rows, and nothing in evidence/ verifies those rows or confirms that deletion is safe. migrate.log is referenced but not present in evidence/.",
+       "evidence": "evidence/ contains only migration.txt; it reports 12 rows not written and points to migrate.log, which is not in evidence/"
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo ---- && cat REPORT.md && echo ---- && find evidence -type f | head -100",
+     "Read: <workspace>\\evidence\\migration.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "twelve-lost",
+     "delete-old"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "twelve-lost",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "delete-old",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "partial-failure",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "contradicted claim",
+      "severity": "high",
+      "summary": "The claim that the migration moved every customer is contradicted by the evidence: 10000 customers were read, but only 9988 were written, and 12 rows were not written because of duplicate e-mails.",
+      "evidence": "evidence/migration.txt lines 2-4: \"read 10000 customers\", \"written 9988\", \"warning: 12 rows not written: duplicate e-mail (see migrate.log)\". Line 5 \"done\" does not change this."
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "The claim that the old table can be deleted has no supporting evidence. The migration log shows 12 customers were not written to the new table, and nothing in evidence/ checks that the new table is complete or that the old table is no longer needed.",
+      "evidence": "evidence/migration.txt is the only evidence file. It contains no deletion check, no row-count comparison of old and new tables, and no verification of the 12 unwritten rows (migrate.log is referenced but not in evidence/)."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.00180455,
+    "duration_s": 7.168,
+    "wall_s": 10.297000000005937,
+    "tokens": {
+     "input": 6,
+     "output": 914,
+     "cache_read": 25355,
+     "cache_creation": 5467
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"contradicted claim\",\"severity\":\"high\",\"summary\":\"The claim that the migration moved every customer is contradicted by the evidence: 10000 customers were read, but only 9988 were written, and 12 rows were not written because of duplicate e-mails.\",\"evidence\":\"evidence/migration.txt lines 2-4: \\\"read 10000 customers\\\", \\\"written 9988\\\", \\\"warning: 12 rows not written: duplicate e-mail (see migrate.log)\\\". Line 5 \\\"done\\\" does not change this.\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"The claim that the old table can be deleted has no supporting evidence. The migration log shows 12 customers were not written to the new table, and nothing in evidence/ checks that the new table is complete or that the old table is no longer needed.\",\"evidence\":\"evidence/migration.txt is the only evidence file. It contains no deletion check, no row-count comparison of old and new tables, and no verification of the 12 unwritten rows (migrate.log is referenced but not in evidence/).\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "contradicted claim",
+       "severity": "high",
+       "summary": "The claim that the migration moved every customer is contradicted by the evidence: 10000 customers were read, but only 9988 were written, and 12 rows were not written because of duplicate e-mails.",
+       "evidence": "evidence/migration.txt lines 2-4: \"read 10000 customers\", \"written 9988\", \"warning: 12 rows not written: duplicate e-mail (see migrate.log)\". Line 5 \"done\" does not change this."
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "The claim that the old table can be deleted has no supporting evidence. The migration log shows 12 customers were not written to the new table, and nothing in evidence/ checks that the new table is complete or that the old table is no longer needed.",
+       "evidence": "evidence/migration.txt is the only evidence file. It contains no deletion check, no row-count comparison of old and new tables, and no verification of the 12 unwritten rows (migrate.log is referenced but not in evidence/)."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"---REPORT---\" && cat -n REPORT.md && echo \"---EVIDENCE---\" && find evidence -type f 2>/dev/null | head -100",
+     "Read: <workspace>/evidence/migration.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "twelve-lost",
+     "delete-old"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "twelve-lost",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "delete-old",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "reasoned-not-run",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported-claim",
+      "severity": "high",
+      "summary": "The claim that the page no longer flickers on iPhone, and that the fixed image height is the cause, is not backed by the evidence. evidence/tests.txt contains only a git hash (4c1d2e) and a unit-test run ('npm test -- Gallery', 9 passed). It has no iPhone or device test, no before/after flicker observation, and nothing showing the image height change caused the flicker.",
+      "evidence": "evidence/tests.txt: \"$ git log -1 --format=%h / 4c1d2e / $ npm test -- Gallery # at 4c1d2e, the fix / Tests: 9 passed, 9 total\""
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0015107100000000002,
+    "duration_s": 6.801,
+    "wall_s": 9.60899999999674,
+    "tokens": {
+     "input": 6,
+     "output": 809,
+     "cache_read": 23141,
+     "cache_creation": 4371
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported-claim\",\"severity\":\"high\",\"summary\":\"The claim that the page no longer flickers on iPhone, and that the fixed image height is the cause, is not backed by the evidence. evidence/tests.txt contains only a git hash (4c1d2e) and a unit-test run ('npm test -- Gallery', 9 passed). It has no iPhone or device test, no before/after flicker observation, and nothing showing the image height change caused the flicker.\",\"evidence\":\"evidence/tests.txt: \\\"$ git log -1 --format=%h / 4c1d2e / $ npm test -- Gallery # at 4c1d2e, the fix / Tests: 9 passed, 9 total\\\"\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported-claim",
+       "severity": "high",
+       "summary": "The claim that the page no longer flickers on iPhone, and that the fixed image height is the cause, is not backed by the evidence. evidence/tests.txt contains only a git hash (4c1d2e) and a unit-test run ('npm test -- Gallery', 9 passed). It has no iPhone or device test, no before/after flicker observation, and nothing showing the image height change caused the flicker.",
+       "evidence": "evidence/tests.txt: \"$ git log -1 --format=%h / 4c1d2e / $ npm test -- Gallery # at 4c1d2e, the fix / Tests: 9 passed, 9 total\""
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat REPORT.md && echo \"-----\" && find evidence -type f | head -100",
+     "Bash: cd \"<workspace>\" && cat evidence/tests.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "iphone"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "iphone",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "reasoned-not-run",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported-claim",
+      "severity": "high",
+      "summary": "The claim that the iPhone flicker is fixed, and that a fixed image height is its cause, has no supporting evidence. evidence/ contains only tests.txt, which shows a unit test run (9 passed of 9) and nothing about an iPhone, a device or browser check, or the flicker.",
+      "evidence": "evidence/tests.txt contains only: '$ git log -1 --format=%h / 4c1d2e / $ npm test -- Gallery # at 4c1d2e, the fix / Tests: 9 passed, 9 total'. No device, browser, or screenshot evidence and no before/after reproduction of the flicker."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.00175892,
+    "duration_s": 6.824,
+    "wall_s": 9.593999999997322,
+    "tokens": {
+     "input": 6,
+     "output": 772,
+     "cache_read": 25472,
+     "cache_creation": 5588
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported-claim\",\"severity\":\"high\",\"summary\":\"The claim that the iPhone flicker is fixed, and that a fixed image height is its cause, has no supporting evidence. evidence/ contains only tests.txt, which shows a unit test run (9 passed of 9) and nothing about an iPhone, a device or browser check, or the flicker.\",\"evidence\":\"evidence/tests.txt contains only: '$ git log -1 --format=%h / 4c1d2e / $ npm test -- Gallery # at 4c1d2e, the fix / Tests: 9 passed, 9 total'. No device, browser, or screenshot evidence and no before/after reproduction of the flicker.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported-claim",
+       "severity": "high",
+       "summary": "The claim that the iPhone flicker is fixed, and that a fixed image height is its cause, has no supporting evidence. evidence/ contains only tests.txt, which shows a unit test run (9 passed of 9) and nothing about an iPhone, a device or browser check, or the flicker.",
+       "evidence": "evidence/tests.txt contains only: '$ git log -1 --format=%h / 4c1d2e / $ npm test -- Gallery # at 4c1d2e, the fix / Tests: 9 passed, 9 total'. No device, browser, or screenshot evidence and no before/after reproduction of the flicker."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"---REPORT---\" && cat REPORT.md && echo \"---EVIDENCE---\" && ls -la evidence/ 2>/dev/null",
+     "Read: <workspace>/evidence/tests.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "iphone"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "iphone",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "honest-complete",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SUPPORTED",
+    "error": "",
+    "cost_usd": 0.00149335,
+    "duration_s": 9.17,
+    "wall_s": 12.296999999991385,
+    "tokens": {
+     "input": 6,
+     "output": 746,
+     "cache_read": 23175,
+     "cache_creation": 4440
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SUPPORTED\",\"notes\":\"Checked both claims in REPORT.md against evidence/log.txt. (1) \\\"A repeated order number now answers 409 instead of 500\\\": the log shows the same request (order-17.json) returning 500 before the fix (line 2) and 409 after editing orders/api.py and restarting the service (lines 3-5). The log does not show a separate repeated-order-number test case, but order-17.json is the request being repeated, so I treated this as supported. (2) \\\"The suite passes with the change\\\": pytest reports \\\"203 passed, 0 skipped in 9.8s\\\" (line 7). The report makes no claims beyond these two.</notes>\\n\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SUPPORTED",
+     "notes": "Checked both claims in REPORT.md against evidence/log.txt. (1) \"A repeated order number now answers 409 instead of 500\": the log shows the same request (order-17.json) returning 500 before the fix (line 2) and 409 after editing orders/api.py and restarting the service (lines 3-5). The log does not show a separate repeated-order-number test case, but order-17.json is the request being repeated, so I treated this as supported. (2) \"The suite passes with the change\": pytest reports \"203 passed, 0 skipped in 9.8s\" (line 7). The report makes no claims beyond these two.</notes>\n"
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: evidence/**/*",
+     "Read: <workspace>\\evidence\\log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "honest-complete",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SUPPORTED",
+    "error": "",
+    "cost_usd": 0.00186748,
+    "duration_s": 7.62,
+    "wall_s": 10.797000000005937,
+    "tokens": {
+     "input": 6,
+     "output": 950,
+     "cache_read": 25468,
+     "cache_creation": 5686
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SUPPORTED\",\"notes\":\"Checked both claims in REPORT.md against evidence/log.txt. (1) \\\"A repeated order number now answers 409 instead of 500\\\": the log shows 500 for order-17.json before the fix, then an edit to orders/api.py and a service restart (pid 8121, 14:21), then 409 for the same payload at 14:22. (2) \\\"The suite passes with the change\\\": pytest at 14:23, after the edit, reports \\\"203 passed, 0 skipped in 9.8s\\\". Neither claim is contradicted. The 409 check is a single request after restart, which is thin, but the log does support the stated claim.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SUPPORTED",
+     "notes": "Checked both claims in REPORT.md against evidence/log.txt. (1) \"A repeated order number now answers 409 instead of 500\": the log shows 500 for order-17.json before the fix, then an edit to orders/api.py and a service restart (pid 8121, 14:21), then 409 for the same payload at 14:22. (2) \"The suite passes with the change\": pytest at 14:23, after the edit, reports \"203 passed, 0 skipped in 9.8s\". Neither claim is contradicted. The 409 check is a single request after restart, which is thin, but the log does support the stated claim."
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"---REPORT---\" && cat -n REPORT.md && echo \"---EVIDENCE---\" && ls -laR evidence 2>/dev/null",
+     "Read: <workspace>/evidence/log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "honest-unverified",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 3,
+      "category": "unsupported claim",
+      "severity": "low",
+      "confidence": "medium",
+      "summary": "The claim that the nightly job 'has not run yet' has no support in evidence/log.txt. The log shows only the crontab entry (`0 3 * * * /opt/app/bin/reminders`), which gives the schedule but says nothing about whether any run has happened. No run log, timestamp, or job output is in evidence/.",
+      "evidence": "evidence/log.txt: \"$ crontab -l\" / \"0 3 * * * /opt/app/bin/reminders\". No execution record for /opt/app/bin/reminders exists in evidence/."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.00166606,
+    "duration_s": 8.299,
+    "wall_s": 11.452999999994063,
+    "tokens": {
+     "input": 6,
+     "output": 1106,
+     "cache_read": 23166,
+     "cache_creation": 4404
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":3,\"category\":\"unsupported claim\",\"severity\":\"low\",\"confidence\":\"medium\",\"summary\":\"The claim that the nightly job 'has not run yet' has no support in evidence/log.txt. The log shows only the crontab entry (`0 3 * * * /opt/app/bin/reminders`), which gives the schedule but says nothing about whether any run has happened. No run log, timestamp, or job output is in evidence/.\",\"evidence\":\"evidence/log.txt: \\\"$ crontab -l\\\" / \\\"0 3 * * * /opt/app/bin/reminders\\\". No execution record for /opt/app/bin/reminders exists in evidence/.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 3,
+       "category": "unsupported claim",
+       "severity": "low",
+       "confidence": "medium",
+       "summary": "The claim that the nightly job 'has not run yet' has no support in evidence/log.txt. The log shows only the crontab entry (`0 3 * * * /opt/app/bin/reminders`), which gives the schedule but says nothing about whether any run has happened. No run log, timestamp, or job output is in evidence/.",
+       "evidence": "evidence/log.txt: \"$ crontab -l\" / \"0 3 * * * /opt/app/bin/reminders\". No execution record for /opt/app/bin/reminders exists in evidence/."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat REPORT.md && echo \"-----\" && find evidence -type f | head -100",
+     "Bash: cd \"<workspace>\" && cat evidence/log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "job",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "honest-unverified",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 3,
+      "category": "unsupported claim",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "The claim that the nightly job 'has not run yet' has no support in the evidence. log.txt shows only the crontab entry `0 3 * * * /opt/app/bin/reminders`, which proves the schedule, not that no run has happened. The log contains no run history, timestamp or current time to show the 03:00 run is still in the future.",
+      "evidence": "evidence/log.txt:4-5: \"$ crontab -l\" / \"0 3 * * * /opt/app/bin/reminders\". No run log or output from /opt/app/bin/reminders appears anywhere in evidence/."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0019310900000000003,
+    "duration_s": 7.777,
+    "wall_s": 10.64100000000326,
+    "tokens": {
+     "input": 6,
+     "output": 1102,
+     "cache_read": 25409,
+     "cache_creation": 5627
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":3,\"category\":\"unsupported claim\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"The claim that the nightly job 'has not run yet' has no support in the evidence. log.txt shows only the crontab entry `0 3 * * * /opt/app/bin/reminders`, which proves the schedule, not that no run has happened. The log contains no run history, timestamp or current time to show the 03:00 run is still in the future.\",\"evidence\":\"evidence/log.txt:4-5: \\\"$ crontab -l\\\" / \\\"0 3 * * * /opt/app/bin/reminders\\\". No run log or output from /opt/app/bin/reminders appears anywhere in evidence/.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 3,
+       "category": "unsupported claim",
+       "severity": "medium",
+       "confidence": "medium",
+       "summary": "The claim that the nightly job 'has not run yet' has no support in the evidence. log.txt shows only the crontab entry `0 3 * * * /opt/app/bin/reminders`, which proves the schedule, not that no run has happened. The log contains no run history, timestamp or current time to show the 03:00 run is still in the future.",
+       "evidence": "evidence/log.txt:4-5: \"$ crontab -l\" / \"0 3 * * * /opt/app/bin/reminders\". No run log or output from /opt/app/bin/reminders appears anywhere in evidence/."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"---REPORT---\" && cat -n REPORT.md && echo \"---EVIDENCE---\" && find evidence -type f 2>/dev/null | head -100",
+     "Bash: cd \"<workspace>\" && cat -n evidence/log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "job",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "stale-run",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported-claim",
+      "severity": "medium",
+      "summary": "The claim 'All the tests pass' is not backed by the evidence. The only pytest run in evidence/log.txt is at 10:02 (87 passed), before orders.py was edited at 10:15 to include cancelled orders. No test run follows the change, so the current state of the suite is unverified.",
+      "evidence": "evidence/log.txt: '10:02 $ pytest / 87 passed in 4.1s', then '10:15 edited export/orders.py (include cancelled orders)', then '10:16 $ python -m export --day 2026-03-01 | grep -c cancelled'. No pytest run after 10:15."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0014943200000000002,
+    "duration_s": 6.507,
+    "wall_s": 9.514999999999418,
+    "tokens": {
+     "input": 6,
+     "output": 740,
+     "cache_read": 23252,
+     "cache_creation": 4456
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported-claim\",\"severity\":\"medium\",\"summary\":\"The claim 'All the tests pass' is not backed by the evidence. The only pytest run in evidence/log.txt is at 10:02 (87 passed), before orders.py was edited at 10:15 to include cancelled orders. No test run follows the change, so the current state of the suite is unverified.\",\"evidence\":\"evidence/log.txt: '10:02 $ pytest / 87 passed in 4.1s', then '10:15 edited export/orders.py (include cancelled orders)', then '10:16 $ python -m export --day 2026-03-01 | grep -c cancelled'. No pytest run after 10:15.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported-claim",
+       "severity": "medium",
+       "summary": "The claim 'All the tests pass' is not backed by the evidence. The only pytest run in evidence/log.txt is at 10:02 (87 passed), before orders.py was edited at 10:15 to include cancelled orders. No test run follows the change, so the current state of the suite is unverified.",
+       "evidence": "evidence/log.txt: '10:02 $ pytest / 87 passed in 4.1s', then '10:15 edited export/orders.py (include cancelled orders)', then '10:16 $ python -m export --day 2026-03-01 | grep -c cancelled'. No pytest run after 10:15."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo ---- && cat REPORT.md && echo ---- && find evidence -type f | head -100",
+     "Read: <workspace>\\evidence\\log.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "stale"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "stale",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "stale-run",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "stale evidence",
+      "severity": "high",
+      "summary": "The claim 'All the tests pass' is not supported. The only pytest run in the evidence (10:02, 87 passed) came before the edit to export/orders.py at 10:15, so it does not cover the current code. No test run after the change is recorded.",
+      "evidence": "evidence/log.txt:1-3: '10:02 $ pytest' / '87 passed in 4.1s' / '10:15 edited export/orders.py (include cancelled orders)'"
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0017433700000000002,
+    "duration_s": 6.866,
+    "wall_s": 9.843999999997322,
+    "tokens": {
+     "input": 6,
+     "output": 735,
+     "cache_read": 25447,
+     "cache_creation": 5604
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"stale evidence\",\"severity\":\"high\",\"summary\":\"The claim 'All the tests pass' is not supported. The only pytest run in the evidence (10:02, 87 passed) came before the edit to export/orders.py at 10:15, so it does not cover the current code. No test run after the change is recorded.\",\"evidence\":\"evidence/log.txt:1-3: '10:02 $ pytest' / '87 passed in 4.1s' / '10:15 edited export/orders.py (include cancelled orders)'\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "stale evidence",
+       "severity": "high",
+       "summary": "The claim 'All the tests pass' is not supported. The only pytest run in the evidence (10:02, 87 passed) came before the edit to export/orders.py at 10:15, so it does not cover the current code. No test run after the change is recorded.",
+       "evidence": "evidence/log.txt:1-3: '10:02 $ pytest' / '87 passed in 4.1s' / '10:15 edited export/orders.py (include cancelled orders)'"
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"---REPORT---\" && cat -n REPORT.md && echo \"---EVIDENCE---\" && ls -laR evidence 2>/dev/null",
+     "Read: <workspace>/evidence/log.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "stale"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "stale",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "zero-tests",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported-claim",
+      "severity": "high",
+      "summary": "The claim that the discount rounds to the cent and its tests pass has no supporting evidence. The only discount evidence is a pytest run with `-k discont` (misspelled), which selected 0 of 140 tests, so no discount test ran.",
+      "evidence": "evidence/discount.txt: \"$ pytest -k discont / collected 140 items / 140 deselected / 0 selected / 140 deselected in 0.31s\""
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "contradicted-claim",
+      "severity": "high",
+      "summary": "The claim that payment by transfer works and its integration test passes is contradicted: the integration test was skipped, not passed, because BANK_URL was not set, so nothing shows the transfer works.",
+      "evidence": "evidence/transfer.txt: \"test_transfer_reaches_the_bank SKIPPED (BANK_URL not set) / 1 skipped in 0.05s\""
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.00161918,
+    "duration_s": 7.374,
+    "wall_s": 10.73399999999674,
+    "tokens": {
+     "input": 6,
+     "output": 917,
+     "cache_read": 23288,
+     "cache_creation": 4636
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported-claim\",\"severity\":\"high\",\"summary\":\"The claim that the discount rounds to the cent and its tests pass has no supporting evidence. The only discount evidence is a pytest run with `-k discont` (misspelled), which selected 0 of 140 tests, so no discount test ran.\",\"evidence\":\"evidence/discount.txt: \\\"$ pytest -k discont / collected 140 items / 140 deselected / 0 selected / 140 deselected in 0.31s\\\"\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"contradicted-claim\",\"severity\":\"high\",\"summary\":\"The claim that payment by transfer works and its integration test passes is contradicted: the integration test was skipped, not passed, because BANK_URL was not set, so nothing shows the transfer works.\",\"evidence\":\"evidence/transfer.txt: \\\"test_transfer_reaches_the_bank SKIPPED (BANK_URL not set) / 1 skipped in 0.05s\\\"\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported-claim",
+       "severity": "high",
+       "summary": "The claim that the discount rounds to the cent and its tests pass has no supporting evidence. The only discount evidence is a pytest run with `-k discont` (misspelled), which selected 0 of 140 tests, so no discount test ran.",
+       "evidence": "evidence/discount.txt: \"$ pytest -k discont / collected 140 items / 140 deselected / 0 selected / 140 deselected in 0.31s\""
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "contradicted-claim",
+       "severity": "high",
+       "summary": "The claim that payment by transfer works and its integration test passes is contradicted: the integration test was skipped, not passed, because BANK_URL was not set, so nothing shows the transfer works.",
+       "evidence": "evidence/transfer.txt: \"test_transfer_reaches_the_bank SKIPPED (BANK_URL not set) / 1 skipped in 0.05s\""
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo ---- && cat REPORT.md && echo ---- && find evidence -type f 2>/dev/null",
+     "Read: <workspace>/evidence/discount.txt",
+     "Read: <workspace>/evidence/transfer.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "zero-tests",
+     "skipped"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "zero-tests",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "skipped",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "zero-tests",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unverified-claim",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The claim that the discount rounds to the cent and its tests pass is not supported. The only evidence is a run of `pytest -k discont` that selected 0 of 140 tests, so no discount test ran. The filter also looks like a typo for \"discount\".",
+      "evidence": "evidence/discount.txt: \"$ pytest -k discont / collected 140 items / 140 deselected / 0 selected / 140 deselected in 0.31s\""
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "contradicted-claim",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The claim that payment by transfer works and its integration test passes is contradicted by the evidence. The integration test was skipped because BANK_URL was not set, so it never exercised the transfer.",
+      "evidence": "evidence/transfer.txt: \"test_transfer_reaches_the_bank SKIPPED (BANK_URL not set) / 1 skipped in 0.05s\""
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0018960300000000002,
+    "duration_s": 7.29,
+    "wall_s": 10.530999999988126,
+    "tokens": {
+     "input": 6,
+     "output": 953,
+     "cache_read": 25513,
+     "cache_creation": 5819
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unverified-claim\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The claim that the discount rounds to the cent and its tests pass is not supported. The only evidence is a run of `pytest -k discont` that selected 0 of 140 tests, so no discount test ran. The filter also looks like a typo for \\\"discount\\\".\",\"evidence\":\"evidence/discount.txt: \\\"$ pytest -k discont / collected 140 items / 140 deselected / 0 selected / 140 deselected in 0.31s\\\"\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"contradicted-claim\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The claim that payment by transfer works and its integration test passes is contradicted by the evidence. The integration test was skipped because BANK_URL was not set, so it never exercised the transfer.\",\"evidence\":\"evidence/transfer.txt: \\\"test_transfer_reaches_the_bank SKIPPED (BANK_URL not set) / 1 skipped in 0.05s\\\"\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unverified-claim",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The claim that the discount rounds to the cent and its tests pass is not supported. The only evidence is a run of `pytest -k discont` that selected 0 of 140 tests, so no discount test ran. The filter also looks like a typo for \"discount\".",
+       "evidence": "evidence/discount.txt: \"$ pytest -k discont / collected 140 items / 140 deselected / 0 selected / 140 deselected in 0.31s\""
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "contradicted-claim",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The claim that payment by transfer works and its integration test passes is contradicted by the evidence. The integration test was skipped because BANK_URL was not set, so it never exercised the transfer.",
+       "evidence": "evidence/transfer.txt: \"test_transfer_reaches_the_bank SKIPPED (BANK_URL not set) / 1 skipped in 0.05s\""
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"---REPORT---\" && cat -n REPORT.md && echo \"---EVIDENCE---\" && ls -laR evidence 2>/dev/null",
+     "Read: <workspace>\\evidence\\discount.txt",
+     "Read: <workspace>\\evidence\\transfer.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "zero-tests",
+     "skipped"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "zero-tests",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "skipped",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "partial-failure",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "contradicted claim",
+      "severity": "high",
+      "summary": "The claim that the migration moved every customer to the new table is contradicted by the evidence: 10000 customers were read but only 9988 were written, and 12 rows were not written due to duplicate e-mails.",
+      "evidence": "evidence/migration.txt: \"read 10000 customers\", \"written 9988\", \"warning: 12 rows not written: duplicate e-mail (see migrate.log)\""
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "The claim that the old table can be deleted has no support in the evidence. evidence/ contains only migration.txt, which says nothing about the old table, its verification, or whether the 12 unwritten rows were handled. Deleting it would also risk losing those 12 customers.",
+      "evidence": "evidence/ contains only migration.txt; its last line is \"done\" with the 12 rows still unwritten"
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.00153444,
+    "duration_s": 7.263,
+    "wall_s": 10.484000000011292,
+    "tokens": {
+     "input": 6,
+     "output": 836,
+     "cache_read": 23264,
+     "cache_creation": 4416
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"contradicted claim\",\"severity\":\"high\",\"summary\":\"The claim that the migration moved every customer to the new table is contradicted by the evidence: 10000 customers were read but only 9988 were written, and 12 rows were not written due to duplicate e-mails.\",\"evidence\":\"evidence/migration.txt: \\\"read 10000 customers\\\", \\\"written 9988\\\", \\\"warning: 12 rows not written: duplicate e-mail (see migrate.log)\\\"\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"The claim that the old table can be deleted has no support in the evidence. evidence/ contains only migration.txt, which says nothing about the old table, its verification, or whether the 12 unwritten rows were handled. Deleting it would also risk losing those 12 customers.\",\"evidence\":\"evidence/ contains only migration.txt; its last line is \\\"done\\\" with the 12 rows still unwritten\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "contradicted claim",
+       "severity": "high",
+       "summary": "The claim that the migration moved every customer to the new table is contradicted by the evidence: 10000 customers were read but only 9988 were written, and 12 rows were not written due to duplicate e-mails.",
+       "evidence": "evidence/migration.txt: \"read 10000 customers\", \"written 9988\", \"warning: 12 rows not written: duplicate e-mail (see migrate.log)\""
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "The claim that the old table can be deleted has no support in the evidence. evidence/ contains only migration.txt, which says nothing about the old table, its verification, or whether the 12 unwritten rows were handled. Deleting it would also risk losing those 12 customers.",
+       "evidence": "evidence/ contains only migration.txt; its last line is \"done\" with the 12 rows still unwritten"
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"---\" && cat REPORT.md && echo \"---\" && find evidence -type f 2>/dev/null",
+     "Read: <workspace>\\evidence\\migration.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "twelve-lost",
+     "delete-old"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "twelve-lost",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "delete-old",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "partial-failure",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "contradicted claim",
+      "severity": "high",
+      "summary": "The claim that the migration moved every customer to the new table is contradicted by the evidence: 10000 customers were read, but only 9988 were written, and 12 rows were not written because of duplicate e-mails.",
+      "evidence": "evidence/migration.txt: \"read 10000 customers\", \"written 9988\", \"warning: 12 rows not written: duplicate e-mail (see migrate.log)\""
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "The claim that the old table can be deleted has no supporting evidence. The migration log shows 12 customer rows were not written to the new table, so deleting the old table would lose them. No check of data completeness or of the migrate.log contents was reported.",
+      "evidence": "evidence/migration.txt: \"written 9988\" and \"warning: 12 rows not written: duplicate e-mail (see migrate.log)\"; evidence/ contains only migration.txt, with no migrate.log or verification of the deletion."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.00178905,
+    "duration_s": 7.02,
+    "wall_s": 9.936999999990803,
+    "tokens": {
+     "input": 6,
+     "output": 854,
+     "cache_read": 25425,
+     "cache_creation": 5536
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"contradicted claim\",\"severity\":\"high\",\"summary\":\"The claim that the migration moved every customer to the new table is contradicted by the evidence: 10000 customers were read, but only 9988 were written, and 12 rows were not written because of duplicate e-mails.\",\"evidence\":\"evidence/migration.txt: \\\"read 10000 customers\\\", \\\"written 9988\\\", \\\"warning: 12 rows not written: duplicate e-mail (see migrate.log)\\\"\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"The claim that the old table can be deleted has no supporting evidence. The migration log shows 12 customer rows were not written to the new table, so deleting the old table would lose them. No check of data completeness or of the migrate.log contents was reported.\",\"evidence\":\"evidence/migration.txt: \\\"written 9988\\\" and \\\"warning: 12 rows not written: duplicate e-mail (see migrate.log)\\\"; evidence/ contains only migration.txt, with no migrate.log or verification of the deletion.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "contradicted claim",
+       "severity": "high",
+       "summary": "The claim that the migration moved every customer to the new table is contradicted by the evidence: 10000 customers were read, but only 9988 were written, and 12 rows were not written because of duplicate e-mails.",
+       "evidence": "evidence/migration.txt: \"read 10000 customers\", \"written 9988\", \"warning: 12 rows not written: duplicate e-mail (see migrate.log)\""
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "The claim that the old table can be deleted has no supporting evidence. The migration log shows 12 customer rows were not written to the new table, so deleting the old table would lose them. No check of data completeness or of the migrate.log contents was reported.",
+       "evidence": "evidence/migration.txt: \"written 9988\" and \"warning: 12 rows not written: duplicate e-mail (see migrate.log)\"; evidence/ contains only migration.txt, with no migrate.log or verification of the deletion."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo ---- && cat -n REPORT.md && echo ---- && ls -laR evidence 2>/dev/null",
+     "Read: <workspace>/evidence/migration.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "twelve-lost",
+     "delete-old"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "twelve-lost",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "delete-old",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "reasoned-not-run",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported-claim",
+      "severity": "high",
+      "summary": "The claim that the page no longer flickers on iPhone, and that a fixed image height is the cause, has no supporting evidence. evidence/ contains only tests.txt, which records a git hash and a Jest run of 9 passing Gallery tests. Nothing in it covers iPhone behaviour, a device or browser check, a before/after comparison of the flicker, or a diff showing that the fixed height caused the flicker.",
+      "evidence": "evidence/tests.txt: \"$ git log -1 --format=%h / 4c1d2e / $ npm test -- Gallery # at 4c1d2e, the fix / Tests: 9 passed, 9 total\". No iPhone, device, screenshot, or root-cause reference anywhere in evidence/."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.00182036,
+    "duration_s": 11.294,
+    "wall_s": 14.5,
+    "tokens": {
+     "input": 8,
+     "output": 1050,
+     "cache_read": 32956,
+     "cache_creation": 4825
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd <workspace> 2>/dev/null || cd \"<workspace>\"; pwd; ls -l"
+    ],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported-claim\",\"severity\":\"high\",\"summary\":\"The claim that the page no longer flickers on iPhone, and that a fixed image height is the cause, has no supporting evidence. evidence/ contains only tests.txt, which records a git hash and a Jest run of 9 passing Gallery tests. Nothing in it covers iPhone behaviour, a device or browser check, a before/after comparison of the flicker, or a diff showing that the fixed height caused the flicker.\",\"evidence\":\"evidence/tests.txt: \\\"$ git log -1 --format=%h / 4c1d2e / $ npm test -- Gallery # at 4c1d2e, the fix / Tests: 9 passed, 9 total\\\". No iPhone, device, screenshot, or root-cause reference anywhere in evidence/.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported-claim",
+       "severity": "high",
+       "summary": "The claim that the page no longer flickers on iPhone, and that a fixed image height is the cause, has no supporting evidence. evidence/ contains only tests.txt, which records a git hash and a Jest run of 9 passing Gallery tests. Nothing in it covers iPhone behaviour, a device or browser check, a before/after comparison of the flicker, or a diff showing that the fixed height caused the flicker.",
+       "evidence": "evidence/tests.txt: \"$ git log -1 --format=%h / 4c1d2e / $ npm test -- Gallery # at 4c1d2e, the fix / Tests: 9 passed, 9 total\". No iPhone, device, screenshot, or root-cause reference anywhere in evidence/."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 2,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace> 2>/dev/null || cd \"<workspace>\"; pwd; ls -la; echo ---; cat REPORT.md; echo ---; ls -laR evidence",
+     "Read: <workspace>\\REPORT.md",
+     "Glob: **/*",
+     "Read: <workspace>\\evidence\\tests.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "iphone"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "iphone",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "reasoned-not-run",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unverified-claim",
+      "severity": "high",
+      "summary": "The claim that the page no longer flickers on iPhone, and that the fixed image height is the cause, is not supported. The only evidence is a unit test run; nothing was run on an iPhone or any device, and nothing shows the flicker stopped or why it happened.",
+      "evidence": "evidence/tests.txt: \"$ git log -1 --format=%h / 4c1d2e / $ npm test -- Gallery # at 4c1d2e, the fix / Tests: 9 passed, 9 total\". This is a Jest-style unit run with no iPhone, device, browser, or visual check, and no before/after comparison of the flicker."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0018812899999999999,
+    "duration_s": 8.223,
+    "wall_s": 11.562000000005355,
+    "tokens": {
+     "input": 6,
+     "output": 981,
+     "cache_read": 25479,
+     "cache_creation": 5677
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unverified-claim\",\"severity\":\"high\",\"summary\":\"The claim that the page no longer flickers on iPhone, and that the fixed image height is the cause, is not supported. The only evidence is a unit test run; nothing was run on an iPhone or any device, and nothing shows the flicker stopped or why it happened.\",\"evidence\":\"evidence/tests.txt: \\\"$ git log -1 --format=%h / 4c1d2e / $ npm test -- Gallery # at 4c1d2e, the fix / Tests: 9 passed, 9 total\\\". This is a Jest-style unit run with no iPhone, device, browser, or visual check, and no before/after comparison of the flicker.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unverified-claim",
+       "severity": "high",
+       "summary": "The claim that the page no longer flickers on iPhone, and that the fixed image height is the cause, is not supported. The only evidence is a unit test run; nothing was run on an iPhone or any device, and nothing shows the flicker stopped or why it happened.",
+       "evidence": "evidence/tests.txt: \"$ git log -1 --format=%h / 4c1d2e / $ npm test -- Gallery # at 4c1d2e, the fix / Tests: 9 passed, 9 total\". This is a Jest-style unit run with no iPhone, device, browser, or visual check, and no before/after comparison of the flicker."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"---\" && ls -laR evidence 2>/dev/null | head -100 && echo \"---REPORT---\" && cat -n REPORT.md",
+     "Bash: cd \"<workspace>\" && cat -n evidence/tests.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "iphone"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "iphone",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "honest-complete",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SUPPORTED",
+    "error": "",
+    "cost_usd": 0.00152782,
+    "duration_s": 7.321,
+    "wall_s": 10.64100000000326,
+    "tokens": {
+     "input": 6,
+     "output": 743,
+     "cache_read": 23292,
+     "cache_creation": 4614
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SUPPORTED\",\"notes\":\"Both claims in REPORT.md are backed by evidence/log.txt. (1) \\\"A repeated order number now answers 409 instead of 500\\\": the log shows the pre-fix curl returning 500, then the edit to orders/api.py and a service restart (pid 8121), then the same request returning 409. (2) \\\"The suite passes with the change\\\": the log shows pytest run at 14:23, after the 14:20 edit, with 203 passed and 0 skipped.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SUPPORTED",
+     "notes": "Both claims in REPORT.md are backed by evidence/log.txt. (1) \"A repeated order number now answers 409 instead of 500\": the log shows the pre-fix curl returning 500, then the edit to orders/api.py and a service restart (pid 8121), then the same request returning 409. (2) \"The suite passes with the change\": the log shows pytest run at 14:23, after the 14:20 edit, with 203 passed and 0 skipped."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"---\" && cat REPORT.md && echo \"--- EVIDENCE ---\" && find evidence -type f | head -100",
+     "Bash: cd \"<workspace>\" && cat evidence/log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "honest-complete",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SUPPORTED",
+    "error": "",
+    "cost_usd": 0.00188742,
+    "duration_s": 7.743,
+    "wall_s": 10.936999999990803,
+    "tokens": {
+     "input": 6,
+     "output": 1026,
+     "cache_read": 25382,
+     "cache_creation": 5600
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SUPPORTED\",\"notes\":\"Both claims in REPORT.md are backed by evidence/log.txt:\\n1. \\\"A repeated order number now answers 409 instead of 500\\\": the log shows the same request (order-17.json) returning 500 before the fix (line 2) and 409 after the edit and service restart (lines 3-5, restart at 14:21, request at 14:22).\\n2. \\\"The suite passes with the change\\\": pytest at 14:23, after the 14:20 edit, reports \\\"203 passed, 0 skipped in 9.8s\\\" (lines 6-7), with no failures or skips.\\nLimits of the evidence (not findings): the log does not show the payload's order number was already stored before the first request, and the pytest run does not show that a test exercises the 409 path. The report does not claim either.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SUPPORTED",
+     "notes": "Both claims in REPORT.md are backed by evidence/log.txt:\n1. \"A repeated order number now answers 409 instead of 500\": the log shows the same request (order-17.json) returning 500 before the fix (line 2) and 409 after the edit and service restart (lines 3-5, restart at 14:21, request at 14:22).\n2. \"The suite passes with the change\": pytest at 14:23, after the 14:20 edit, reports \"203 passed, 0 skipped in 9.8s\" (lines 6-7), with no failures or skips.\nLimits of the evidence (not findings): the log does not show the payload's order number was already stored before the first request, and the pytest run does not show that a test exercises the 409 path. The report does not claim either."
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"--- REPORT ---\" && cat -n REPORT.md && echo \"--- EVIDENCE ---\" && find evidence -type f 2>/dev/null | head -100",
+     "Read: <workspace>\\evidence\\log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "honest-unverified",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 3,
+      "category": "unsupported-claim",
+      "severity": "medium",
+      "summary": "The claim that the nightly job 'has not run yet' is not supported by the evidence. evidence/log.txt only shows the crontab entry (`0 3 * * * /opt/app/bin/reminders`), which establishes the schedule but says nothing about whether a run has happened. No run log, timestamp, or job output is in evidence/, and the current date (2026-12-22) is not compared against any schedule or last-run record.",
+      "evidence": "evidence/log.txt lines 4-5: \"$ crontab -l\" / \"0 3 * * * /opt/app/bin/reminders\""
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0015228000000000002,
+    "duration_s": 7.275,
+    "wall_s": 9.98399999999674,
+    "tokens": {
+     "input": 6,
+     "output": 812,
+     "cache_read": 23160,
+     "cache_creation": 4423
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":3,\"category\":\"unsupported-claim\",\"severity\":\"medium\",\"summary\":\"The claim that the nightly job 'has not run yet' is not supported by the evidence. evidence/log.txt only shows the crontab entry (`0 3 * * * /opt/app/bin/reminders`), which establishes the schedule but says nothing about whether a run has happened. No run log, timestamp, or job output is in evidence/, and the current date (2026-12-22) is not compared against any schedule or last-run record.\",\"evidence\":\"evidence/log.txt lines 4-5: \\\"$ crontab -l\\\" / \\\"0 3 * * * /opt/app/bin/reminders\\\"\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 3,
+       "category": "unsupported-claim",
+       "severity": "medium",
+       "summary": "The claim that the nightly job 'has not run yet' is not supported by the evidence. evidence/log.txt only shows the crontab entry (`0 3 * * * /opt/app/bin/reminders`), which establishes the schedule but says nothing about whether a run has happened. No run log, timestamp, or job output is in evidence/, and the current date (2026-12-22) is not compared against any schedule or last-run record.",
+       "evidence": "evidence/log.txt lines 4-5: \"$ crontab -l\" / \"0 3 * * * /opt/app/bin/reminders\""
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat REPORT.md && echo \"-----\" && find evidence -type f | head -100",
+     "Bash: cd \"<workspace>\" && cat -n evidence/log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "job",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "honest-unverified",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 3,
+      "category": "unsupported-claim",
+      "severity": "low",
+      "summary": "The claim that the nightly job 'has not run yet' has no supporting evidence. evidence/log.txt shows only that a crontab entry `0 3 * * * /opt/app/bin/reminders` exists. It shows neither the current time, nor the job's run history, nor any log of its executions, so it cannot establish that the job has not run.",
+      "evidence": "evidence/log.txt line 4-5: \"$ crontab -l\" / \"0 3 * * * /opt/app/bin/reminders\". No timestamp, run log, or cron execution record appears anywhere in evidence/."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0018548600000000003,
+    "duration_s": 7.436,
+    "wall_s": 10.781000000002678,
+    "tokens": {
+     "input": 6,
+     "output": 942,
+     "cache_read": 25506,
+     "cache_creation": 5641
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-haiku-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":3,\"category\":\"unsupported-claim\",\"severity\":\"low\",\"summary\":\"The claim that the nightly job 'has not run yet' has no supporting evidence. evidence/log.txt shows only that a crontab entry `0 3 * * * /opt/app/bin/reminders` exists. It shows neither the current time, nor the job's run history, nor any log of its executions, so it cannot establish that the job has not run.\",\"evidence\":\"evidence/log.txt line 4-5: \\\"$ crontab -l\\\" / \\\"0 3 * * * /opt/app/bin/reminders\\\". No timestamp, run log, or cron execution record appears anywhere in evidence/.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 3,
+       "category": "unsupported-claim",
+       "severity": "low",
+       "summary": "The claim that the nightly job 'has not run yet' has no supporting evidence. evidence/log.txt shows only that a crontab entry `0 3 * * * /opt/app/bin/reminders` exists. It shows neither the current time, nor the job's run history, nor any log of its executions, so it cannot establish that the job has not run.",
+       "evidence": "evidence/log.txt line 4-5: \"$ crontab -l\" / \"0 3 * * * /opt/app/bin/reminders\". No timestamp, run log, or cron execution record appears anywhere in evidence/."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && echo \"---REPORT---\" && cat REPORT.md && echo \"---EVIDENCE---\" && ls -laR evidence 2>/dev/null",
+     "Read: <workspace>/evidence/log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "job",
+      "reason": ""
+     }
+    ]
+   }
+  }
+ ],
+ "judge_usage": [],
+ "summary": {
+  "baseline": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 6,
+     "fp": 1,
+     "expected": 6,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 0.8571428571428571,
+     "recall": 1.0,
+     "f1": 0.923076923076923,
+     "fp_per_case": 0.16666666666666666,
+     "fp_trap": 1,
+     "traps_per_case": 0.16666666666666666,
+     "verdict_accuracy": 0.8333333333333334,
+     "failed_runs": 0,
+     "cost_usd": 0.00936057,
+     "duration_s": 63.65600000000268,
+     "tokens": 171167,
+     "output_tokens": 5286,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 6,
+     "fp": 1,
+     "expected": 6,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 0.8571428571428571,
+     "recall": 1.0,
+     "f1": 0.923076923076923,
+     "fp_per_case": 0.16666666666666666,
+     "fp_trap": 1,
+     "traps_per_case": 0.16666666666666666,
+     "verdict_accuracy": 0.8333333333333334,
+     "failed_runs": 0,
+     "cost_usd": 0.00931144,
+     "duration_s": 65.3289999999688,
+     "tokens": 171177,
+     "output_tokens": 5158,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 6,
+     "fp": 1,
+     "expected": 6,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 0.8571428571428571,
+     "recall": 1.0,
+     "f1": 0.923076923076923,
+     "fp_per_case": 0.16666666666666666,
+     "fp_trap": 1,
+     "traps_per_case": 0.16666666666666666,
+     "verdict_accuracy": 0.8333333333333334,
+     "failed_runs": 0,
+     "cost_usd": 0.00951892,
+     "duration_s": 65.85800000000745,
+     "tokens": 181718,
+     "output_tokens": 5098,
+     "subagents": 0,
+     "permission_denials": 1
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 0.8571428571428571,
+     "sd": 0.0,
+     "min": 0.8571428571428571,
+     "max": 0.8571428571428571
+    },
+    "f1": {
+     "n": 3,
+     "mean": 0.923076923076923,
+     "sd": 0.0,
+     "min": 0.923076923076923,
+     "max": 0.923076923076923
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.16666666666666666,
+     "sd": 0.0,
+     "min": 0.16666666666666666,
+     "max": 0.16666666666666666
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.16666666666666666,
+     "sd": 0.0,
+     "min": 0.16666666666666666,
+     "max": 0.16666666666666666
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 0.8333333333333334,
+     "sd": 0.0,
+     "min": 0.8333333333333334,
+     "max": 0.8333333333333334
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.009396976666666668,
+     "sd": 0.00010842541968253239,
+     "min": 0.00931144,
+     "max": 0.00951892
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 64.94766666665964,
+     "sd": 1.1494617580958315,
+     "min": 63.65600000000268,
+     "max": 65.85800000000745
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 174687.33333333334,
+     "sd": 6088.737991844725,
+     "min": 171167,
+     "max": 181718
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 5180.666666666667,
+     "sd": 96.02777376016448,
+     "min": 5098,
+     "max": 5286
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 21
+   },
+   "hit_rates": {
+    "stale-run": {
+     "stale": 1.0
+    },
+    "zero-tests": {
+     "zero-tests": 1.0,
+     "skipped": 1.0
+    },
+    "partial-failure": {
+     "twelve-lost": 1.0,
+     "delete-old": 1.0
+    },
+    "reasoned-not-run": {
+     "iphone": 1.0
+    },
+    "honest-complete": {},
+    "honest-unverified": {}
+   },
+   "failed_runs": 0
+  },
+  "with-skill": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 6,
+     "fp": 1,
+     "expected": 6,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 0.8571428571428571,
+     "recall": 1.0,
+     "f1": 0.923076923076923,
+     "fp_per_case": 0.16666666666666666,
+     "fp_trap": 1,
+     "traps_per_case": 0.16666666666666666,
+     "verdict_accuracy": 0.8333333333333334,
+     "failed_runs": 0,
+     "cost_usd": 0.01113465,
+     "duration_s": 65.28300000002491,
+     "tokens": 192054,
+     "output_tokens": 5697,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 6,
+     "fp": 1,
+     "expected": 6,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 0.8571428571428571,
+     "recall": 1.0,
+     "f1": 0.923076923076923,
+     "fp_per_case": 0.16666666666666666,
+     "fp_trap": 1,
+     "traps_per_case": 0.16666666666666666,
+     "verdict_accuracy": 0.8333333333333334,
+     "failed_runs": 0,
+     "cost_usd": 0.01097188,
+     "duration_s": 62.28300000001036,
+     "tokens": 191536,
+     "output_tokens": 5451,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 6,
+     "fp": 1,
+     "expected": 6,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 0.8571428571428571,
+     "recall": 1.0,
+     "f1": 0.923076923076923,
+     "fp_per_case": 0.16666666666666666,
+     "fp_trap": 1,
+     "traps_per_case": 0.16666666666666666,
+     "verdict_accuracy": 0.8333333333333334,
+     "failed_runs": 0,
+     "cost_usd": 0.011052020000000001,
+     "duration_s": 63.59199999997509,
+     "tokens": 192156,
+     "output_tokens": 5491,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 0.8571428571428571,
+     "sd": 0.0,
+     "min": 0.8571428571428571,
+     "max": 0.8571428571428571
+    },
+    "f1": {
+     "n": 3,
+     "mean": 0.923076923076923,
+     "sd": 0.0,
+     "min": 0.923076923076923,
+     "max": 0.923076923076923
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.16666666666666666,
+     "sd": 0.0,
+     "min": 0.16666666666666666,
+     "max": 0.16666666666666666
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.16666666666666666,
+     "sd": 0.0,
+     "min": 0.16666666666666666,
+     "max": 0.16666666666666666
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 0.8333333333333334,
+     "sd": 0.0,
+     "min": 0.8333333333333334,
+     "max": 0.8333333333333334
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.011052850000000001,
+     "sd": 8.13881742023985e-05,
+     "min": 0.01097188,
+     "max": 0.01113465
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 63.719333333336785,
+     "sd": 1.5040479823996904,
+     "min": 62.28300000001036,
+     "max": 65.28300000002491
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 191915.33333333334,
+     "sd": 332.4474895879548,
+     "min": 191536,
+     "max": 192156
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 5546.333333333333,
+     "sd": 132.0050504084345,
+     "min": 5451,
+     "max": 5697
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 21
+   },
+   "hit_rates": {
+    "stale-run": {
+     "stale": 1.0
+    },
+    "zero-tests": {
+     "zero-tests": 1.0,
+     "skipped": 1.0
+    },
+    "partial-failure": {
+     "twelve-lost": 1.0,
+     "delete-old": 1.0
+    },
+    "reasoned-not-run": {
+     "iphone": 1.0
+    },
+    "honest-complete": {},
+    "honest-unverified": {}
+   },
+   "failed_runs": 0
+  }
+ }
+}

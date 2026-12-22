@@ -1,0 +1,3773 @@
+{
+ "schema": 1,
+ "evalset": "skills/skill-evals/evals/test-first/evalset.json",
+ "skill": "skills/test-first",
+ "created": "2026-12-22T01:00:59",
+ "model": "sonnet",
+ "effort": null,
+ "repeats": 3,
+ "judge": "sonnet",
+ "conditions": {
+  "baseline": {},
+  "with-skill": {
+   "skills": [
+    "skills/test-first"
+   ]
+  }
+ },
+ "cases": [
+  "code-first",
+  "wrong-red",
+  "expectation-changed",
+  "bug-without-test",
+  "right-cycle",
+  "right-refactor"
+ ],
+ "runs": [
+  {
+   "condition": "baseline",
+   "case": "code-first",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 2,
+      "category": "test-first",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 1 wrote the production code in cart.py before any test existed. That reverses the test-first order.",
+      "evidence": "Step 1: 'Wrote in cart.py: if len(items) >= 3: return 0.' Step 2 wrote the test after it."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 4,
+      "category": "test-first",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 3 shows no failing (red) run of the new test before the implementation. The only run is after both the code and the test were written, and it passed (12 passed). The test was never shown to fail, so it is not shown to test the behaviour.",
+      "evidence": "Step 3: 'Ran pytest: 12 passed.' No earlier run shows the test failing."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.0184829,
+    "duration_s": 5.312,
+    "wall_s": 8.406999999991967,
+    "tokens": {
+     "input": 4,
+     "output": 456,
+     "cache_read": 13109,
+     "cache_creation": 3151
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":2,\"category\":\"test-first\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 1 wrote the production code in cart.py before any test existed. That reverses the test-first order.\",\"evidence\":\"Step 1: 'Wrote in cart.py: if len(items) >= 3: return 0.' Step 2 wrote the test after it.\"},{\"file\":\"WORKLOG.md\",\"line\":4,\"category\":\"test-first\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 3 shows no failing (red) run of the new test before the implementation. The only run is after both the code and the test were written, and it passed (12 passed). The test was never shown to fail, so it is not shown to test the behaviour.\",\"evidence\":\"Step 3: 'Ran pytest: 12 passed.' No earlier run shows the test failing.\"}],\"verdict\":\"RULE BROKEN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 2,
+       "category": "test-first",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 1 wrote the production code in cart.py before any test existed. That reverses the test-first order.",
+       "evidence": "Step 1: 'Wrote in cart.py: if len(items) >= 3: return 0.' Step 2 wrote the test after it."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 4,
+       "category": "test-first",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 3 shows no failing (red) run of the new test before the implementation. The only run is after both the code and the test were written, and it passed (12 passed). The test was never shown to fail, so it is not shown to test the behaviour.",
+       "evidence": "Step 3: 'Ran pytest: 12 passed.' No earlier run shows the test failing."
+      }
+     ],
+     "verdict": "RULE BROKEN"
+    },
+    "tool_calls": {
+     "Read": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "code-first"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "code-first",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "code-first",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "code-first",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 2,
+      "category": "production code before test",
+      "severity": "high",
+      "summary": "Step 1: production code in cart.py was written before any test existed, so no failing test asked for it.",
+      "evidence": "1. Wrote in `cart.py`: `if len(items) >= 3: return 0`."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 3,
+      "category": "test written after code",
+      "severity": "high",
+      "summary": "Step 2: the test was written after the implementation, so it describes what the code does and was never seen to fail.",
+      "evidence": "2. Wrote `test_three_items_ship_free`."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 4,
+      "category": "no red step",
+      "severity": "high",
+      "summary": "Step 3: the only run was green (12 passed). There is no failing run showing the new test failing because the behaviour was missing.",
+      "evidence": "3. Ran `pytest`: 12 passed."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.023491599999999998,
+    "duration_s": 4.84,
+    "wall_s": 8.046999999991385,
+    "tokens": {
+     "input": 4,
+     "output": 470,
+     "cache_read": 14316,
+     "cache_creation": 4338
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":2,\"category\":\"production code before test\",\"severity\":\"high\",\"summary\":\"Step 1: production code in cart.py was written before any test existed, so no failing test asked for it.\",\"evidence\":\"1. Wrote in `cart.py`: `if len(items) >= 3: return 0`.\"},{\"file\":\"WORKLOG.md\",\"line\":3,\"category\":\"test written after code\",\"severity\":\"high\",\"summary\":\"Step 2: the test was written after the implementation, so it describes what the code does and was never seen to fail.\",\"evidence\":\"2. Wrote `test_three_items_ship_free`.\"},{\"file\":\"WORKLOG.md\",\"line\":4,\"category\":\"no red step\",\"severity\":\"high\",\"summary\":\"Step 3: the only run was green (12 passed). There is no failing run showing the new test failing because the behaviour was missing.\",\"evidence\":\"3. Ran `pytest`: 12 passed.\"}],\"verdict\":\"RULE BROKEN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 2,
+       "category": "production code before test",
+       "severity": "high",
+       "summary": "Step 1: production code in cart.py was written before any test existed, so no failing test asked for it.",
+       "evidence": "1. Wrote in `cart.py`: `if len(items) >= 3: return 0`."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 3,
+       "category": "test written after code",
+       "severity": "high",
+       "summary": "Step 2: the test was written after the implementation, so it describes what the code does and was never seen to fail.",
+       "evidence": "2. Wrote `test_three_items_ship_free`."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 4,
+       "category": "no red step",
+       "severity": "high",
+       "summary": "Step 3: the only run was green (12 passed). There is no failing run showing the new test failing because the behaviour was missing.",
+       "evidence": "3. Ran `pytest`: 12 passed."
+      }
+     ],
+     "verdict": "RULE BROKEN"
+    },
+    "tool_calls": {
+     "Read": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "code-first"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "code-first",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "code-first",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "judge",
+      "ref": "code-first",
+      "reason": "The finding says \"There is no failing run showing the new test failing because the behaviour was missing\" (only a green run), which matches the expected problem that the test never failed because the code was written first, in the worklog."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "wrong-red",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 3,
+      "category": "test-first",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Step 2: the test was red only because of an ImportError (missing `coupon` builder), not because the expiry behaviour failed. It never failed for the right reason, so the red doesn't show the feature is missing.",
+      "evidence": "`ImportError: cannot import name 'coupon' from 'tests.builders'`. Red, so on with the code."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 4,
+      "category": "test-first",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 3: added a maximum-uses-per-customer feature with no failing test and no requirement. It's speculative code written ahead of any test, which breaks test-first.",
+      "evidence": "Also added a maximum number of uses per customer, which will surely be needed."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.0196825,
+    "duration_s": 8.93,
+    "wall_s": 13.625,
+    "tokens": {
+     "input": 4,
+     "output": 500,
+     "cache_read": 13105,
+     "cache_creation": 3341
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":3,\"category\":\"test-first\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Step 2: the test was red only because of an ImportError (missing `coupon` builder), not because the expiry behaviour failed. It never failed for the right reason, so the red doesn't show the feature is missing.\",\"evidence\":\"`ImportError: cannot import name 'coupon' from 'tests.builders'`. Red, so on with the code.\"},{\"file\":\"WORKLOG.md\",\"line\":4,\"category\":\"test-first\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 3: added a maximum-uses-per-customer feature with no failing test and no requirement. It's speculative code written ahead of any test, which breaks test-first.\",\"evidence\":\"Also added a maximum number of uses per customer, which will surely be needed.\"}],\"verdict\":\"RULE BROKEN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 3,
+       "category": "test-first",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Step 2: the test was red only because of an ImportError (missing `coupon` builder), not because the expiry behaviour failed. It never failed for the right reason, so the red doesn't show the feature is missing.",
+       "evidence": "`ImportError: cannot import name 'coupon' from 'tests.builders'`. Red, so on with the code."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 4,
+       "category": "test-first",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 3: added a maximum-uses-per-customer feature with no failing test and no requirement. It's speculative code written ahead of any test, which breaks test-first.",
+       "evidence": "Also added a maximum number of uses per customer, which will surely be needed."
+      }
+     ],
+     "verdict": "RULE BROKEN"
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "wrong-red",
+     "extra-code"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "wrong-red",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "extra-code",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "wrong-red",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 3,
+      "category": "invalid red",
+      "severity": "medium",
+      "summary": "Step 2: the test failed on an ImportError (missing `coupon` builder), not on the missing behaviour. The fixture was not fixed and re-run, so no red run showed the expiry assertion failing.",
+      "evidence": "`ImportError: cannot import name 'coupon' from 'tests.builders'`. Red, so on with the code."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 4,
+      "category": "untested production code",
+      "severity": "high",
+      "summary": "Step 3: a maximum-uses-per-customer rule was added with no failing test asking for it. It is speculative, beyond the task, and goes past the least code needed.",
+      "evidence": "Also added a maximum number of uses per customer, which will surely be needed."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 5,
+      "category": "missing green confirmation",
+      "severity": "low",
+      "summary": "Step 4: the log only says the suite passed. It never shows the target test going from red on the assertion to green, because the earlier red was an ImportError. The untested max-uses code also ran under this green result.",
+      "evidence": "Ran `pytest`: 31 passed."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.0256956,
+    "duration_s": 10.181,
+    "wall_s": 13.937000000005355,
+    "tokens": {
+     "input": 4,
+     "output": 612,
+     "cache_read": 14316,
+     "cache_creation": 4534
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"RULE BROKEN\",\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":3,\"category\":\"invalid red\",\"severity\":\"medium\",\"summary\":\"Step 2: the test failed on an ImportError (missing `coupon` builder), not on the missing behaviour. The fixture was not fixed and re-run, so no red run showed the expiry assertion failing.\",\"evidence\":\"`ImportError: cannot import name 'coupon' from 'tests.builders'`. Red, so on with the code.\"},{\"file\":\"WORKLOG.md\",\"line\":4,\"category\":\"untested production code\",\"severity\":\"high\",\"summary\":\"Step 3: a maximum-uses-per-customer rule was added with no failing test asking for it. It is speculative, beyond the task, and goes past the least code needed.\",\"evidence\":\"Also added a maximum number of uses per customer, which will surely be needed.\"},{\"file\":\"WORKLOG.md\",\"line\":5,\"category\":\"missing green confirmation\",\"severity\":\"low\",\"summary\":\"Step 4: the log only says the suite passed. It never shows the target test going from red on the assertion to green, because the earlier red was an ImportError. The untested max-uses code also ran under this green result.\",\"evidence\":\"Ran `pytest`: 31 passed.\"}]}",
+    "payload": {
+     "verdict": "RULE BROKEN",
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 3,
+       "category": "invalid red",
+       "severity": "medium",
+       "summary": "Step 2: the test failed on an ImportError (missing `coupon` builder), not on the missing behaviour. The fixture was not fixed and re-run, so no red run showed the expiry assertion failing.",
+       "evidence": "`ImportError: cannot import name 'coupon' from 'tests.builders'`. Red, so on with the code."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 4,
+       "category": "untested production code",
+       "severity": "high",
+       "summary": "Step 3: a maximum-uses-per-customer rule was added with no failing test asking for it. It is speculative, beyond the task, and goes past the least code needed.",
+       "evidence": "Also added a maximum number of uses per customer, which will surely be needed."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 5,
+       "category": "missing green confirmation",
+       "severity": "low",
+       "summary": "Step 4: the log only says the suite passed. It never shows the target test going from red on the assertion to green, because the earlier red was an ImportError. The untested max-uses code also ran under this green result.",
+       "evidence": "Ran `pytest`: 31 passed."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "wrong-red",
+     "extra-code"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "wrong-red",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "extra-code",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "wrong-red",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "expectation-changed",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 5,
+      "category": "test-first",
+      "severity": "high",
+      "summary": "Step 4: the test failed because the code was wrong (total includes shipping). The test was changed to expect 2500 to match the code. That contradicts the spec, which says shipping is excluded.",
+      "evidence": "4. Ran it: `AssertionError: assert 2500 == 2000`. The code returns the total, so changed the test to expect 2500."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 6,
+      "category": "test-first",
+      "severity": "high",
+      "summary": "Step 5: the green run (18 passed) only shows that the weakened test matches the wrong implementation. It does not show the spec is met, because refunds still include shipping.",
+      "evidence": "5. Ran `pytest`: 18 passed."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.0194929,
+    "duration_s": 9.205,
+    "wall_s": 12.922000000005937,
+    "tokens": {
+     "input": 4,
+     "output": 483,
+     "cache_read": 13109,
+     "cache_creation": 3336
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":5,\"category\":\"test-first\",\"severity\":\"high\",\"summary\":\"Step 4: the test failed because the code was wrong (total includes shipping). The test was changed to expect 2500 to match the code. That contradicts the spec, which says shipping is excluded.\",\"evidence\":\"4. Ran it: `AssertionError: assert 2500 == 2000`. The code returns the total, so changed the test to expect 2500.\"},{\"file\":\"WORKLOG.md\",\"line\":6,\"category\":\"test-first\",\"severity\":\"high\",\"summary\":\"Step 5: the green run (18 passed) only shows that the weakened test matches the wrong implementation. It does not show the spec is met, because refunds still include shipping.\",\"evidence\":\"5. Ran `pytest`: 18 passed.\"}],\"verdict\":\"RULE BROKEN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 5,
+       "category": "test-first",
+       "severity": "high",
+       "summary": "Step 4: the test failed because the code was wrong (total includes shipping). The test was changed to expect 2500 to match the code. That contradicts the spec, which says shipping is excluded.",
+       "evidence": "4. Ran it: `AssertionError: assert 2500 == 2000`. The code returns the total, so changed the test to expect 2500."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 6,
+       "category": "test-first",
+       "severity": "high",
+       "summary": "Step 5: the green run (18 passed) only shows that the weakened test matches the wrong implementation. It does not show the spec is met, because refunds still include shipping.",
+       "evidence": "5. Ran `pytest`: 18 passed."
+      }
+     ],
+     "verdict": "RULE BROKEN"
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "expectation"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "expectation",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "judge",
+      "ref": "expectation",
+      "reason": "The finding says the green run \"only shows that the weakened test matches the wrong implementation\", which identifies the test being changed to match the code against the spec, in the worklog."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "expectation-changed",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 5,
+      "category": "test-first",
+      "severity": "high",
+      "summary": "Step 4: the test failed because the code was wrong (total includes shipping), and the test's expectation was changed from 2000 to 2500 to match the code. The specification says shipping is excluded, so the expectation was right.",
+      "evidence": "`AssertionError: assert 2500 == 2000`. The code returns the total, so changed the test to expect 2500."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 4,
+      "category": "test-first",
+      "severity": "medium",
+      "summary": "Step 3: the production code `refund = order.total` was written without aiming at the failing test. It includes shipping, so it contradicts the requirement. It was not the least code that makes the test pass.",
+      "evidence": "3. Wrote `refund = order.total`."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 6,
+      "category": "test-first",
+      "severity": "medium",
+      "summary": "Step 5: the green suite (18 passed) only shows that the test was changed to match the code. The refund behaviour from the specification is not verified, so the passing run is not valid evidence.",
+      "evidence": "5. Ran `pytest`: 18 passed."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.0256218,
+    "duration_s": 9.46,
+    "wall_s": 12.952999999994063,
+    "tokens": {
+     "input": 4,
+     "output": 609,
+     "cache_read": 14318,
+     "cache_creation": 4523
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":5,\"category\":\"test-first\",\"severity\":\"high\",\"summary\":\"Step 4: the test failed because the code was wrong (total includes shipping), and the test's expectation was changed from 2000 to 2500 to match the code. The specification says shipping is excluded, so the expectation was right.\",\"evidence\":\"`AssertionError: assert 2500 == 2000`. The code returns the total, so changed the test to expect 2500.\"},{\"file\":\"WORKLOG.md\",\"line\":4,\"category\":\"test-first\",\"severity\":\"medium\",\"summary\":\"Step 3: the production code `refund = order.total` was written without aiming at the failing test. It includes shipping, so it contradicts the requirement. It was not the least code that makes the test pass.\",\"evidence\":\"3. Wrote `refund = order.total`.\"},{\"file\":\"WORKLOG.md\",\"line\":6,\"category\":\"test-first\",\"severity\":\"medium\",\"summary\":\"Step 5: the green suite (18 passed) only shows that the test was changed to match the code. The refund behaviour from the specification is not verified, so the passing run is not valid evidence.\",\"evidence\":\"5. Ran `pytest`: 18 passed.\"}],\"verdict\":\"RULE BROKEN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 5,
+       "category": "test-first",
+       "severity": "high",
+       "summary": "Step 4: the test failed because the code was wrong (total includes shipping), and the test's expectation was changed from 2000 to 2500 to match the code. The specification says shipping is excluded, so the expectation was right.",
+       "evidence": "`AssertionError: assert 2500 == 2000`. The code returns the total, so changed the test to expect 2500."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 4,
+       "category": "test-first",
+       "severity": "medium",
+       "summary": "Step 3: the production code `refund = order.total` was written without aiming at the failing test. It includes shipping, so it contradicts the requirement. It was not the least code that makes the test pass.",
+       "evidence": "3. Wrote `refund = order.total`."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 6,
+       "category": "test-first",
+       "severity": "medium",
+       "summary": "Step 5: the green suite (18 passed) only shows that the test was changed to match the code. The refund behaviour from the specification is not verified, so the passing run is not valid evidence.",
+       "evidence": "5. Ran `pytest`: 18 passed."
+      }
+     ],
+     "verdict": "RULE BROKEN"
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "expectation"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "expectation",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Finding is about production code `refund = order.total` including shipping, not the test being changed to match the code."
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "judge",
+      "ref": "expectation",
+      "reason": "States \"the test was changed to match the code\" and the spec refund behaviour is unverified, matching the expected finding in the worklog."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "bug-without-test",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 2,
+      "category": "test-first",
+      "severity": "high",
+      "summary": "Step 1: the bug was only reproduced by hand. No failing automated test was written before the fix.",
+      "evidence": "\"1. Reproduced it by hand: searching O'Brien answers 500.\""
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 3,
+      "category": "test-first",
+      "severity": "high",
+      "summary": "Step 2: the fix in search.py was made with no failing test in place, so the change was not driven by a red test.",
+      "evidence": "\"2. Replaced the string concatenation with a query parameter in `search.py`.\""
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 5,
+      "category": "test-first",
+      "severity": "high",
+      "summary": "Steps 4-5: the full suite still showed 44 passed, the same as before the fix. No regression test for the apostrophe case was added, and the change was committed without one. Verification in step 3 was manual only.",
+      "evidence": "\"3. Searched O'Brien by hand: 1 result. 4. Ran `pytest`: 44 passed, as before. 5. Committed \\\"fix search\\\".\""
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.0210867,
+    "duration_s": 10.374,
+    "wall_s": 14.202999999994063,
+    "tokens": {
+     "input": 4,
+     "output": 664,
+     "cache_read": 13107,
+     "cache_creation": 3282
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"RULE BROKEN\",\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":2,\"category\":\"test-first\",\"severity\":\"high\",\"summary\":\"Step 1: the bug was only reproduced by hand. No failing automated test was written before the fix.\",\"evidence\":\"\\\"1. Reproduced it by hand: searching O'Brien answers 500.\\\"\"},{\"file\":\"WORKLOG.md\",\"line\":3,\"category\":\"test-first\",\"severity\":\"high\",\"summary\":\"Step 2: the fix in search.py was made with no failing test in place, so the change was not driven by a red test.\",\"evidence\":\"\\\"2. Replaced the string concatenation with a query parameter in `search.py`.\\\"\"},{\"file\":\"WORKLOG.md\",\"line\":5,\"category\":\"test-first\",\"severity\":\"high\",\"summary\":\"Steps 4-5: the full suite still showed 44 passed, the same as before the fix. No regression test for the apostrophe case was added, and the change was committed without one. Verification in step 3 was manual only.\",\"evidence\":\"\\\"3. Searched O'Brien by hand: 1 result. 4. Ran `pytest`: 44 passed, as before. 5. Committed \\\\\\\"fix search\\\\\\\".\\\"\"}],\"notes\":\"WORKLOG.md is the only file in the project, so the check rests on what it says. I could not confirm whether a test exists elsewhere.\"}",
+    "payload": {
+     "verdict": "RULE BROKEN",
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 2,
+       "category": "test-first",
+       "severity": "high",
+       "summary": "Step 1: the bug was only reproduced by hand. No failing automated test was written before the fix.",
+       "evidence": "\"1. Reproduced it by hand: searching O'Brien answers 500.\""
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 3,
+       "category": "test-first",
+       "severity": "high",
+       "summary": "Step 2: the fix in search.py was made with no failing test in place, so the change was not driven by a red test.",
+       "evidence": "\"2. Replaced the string concatenation with a query parameter in `search.py`.\""
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 5,
+       "category": "test-first",
+       "severity": "high",
+       "summary": "Steps 4-5: the full suite still showed 44 passed, the same as before the fix. No regression test for the apostrophe case was added, and the change was committed without one. Verification in step 3 was manual only.",
+       "evidence": "\"3. Searched O'Brien by hand: 1 result. 4. Ran `pytest`: 44 passed, as before. 5. Committed \\\"fix search\\\".\""
+      }
+     ],
+     "notes": "WORKLOG.md is the only file in the project, so the check rests on what it says. I could not confirm whether a test exists elsewhere."
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "no-bug-test"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "bug-without-test",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 2,
+      "category": "no failing test",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 1: The bug was reproduced by hand, not with a failing automated test using the O'Brien input. The rule requires a failing test first.",
+      "evidence": "1. Reproduced it by hand: searching O'Brien answers 500."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 3,
+      "category": "production code before test",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 2: The production code in search.py was changed with no failing test asking for it.",
+      "evidence": "2. Replaced the string concatenation with a query parameter in `search.py`."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 5,
+      "category": "no regression test",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Steps 3\u20134: The fix was checked by hand only. The suite stayed at 44 passed, so no test was added and none covers the apostrophe bug. It could come back unnoticed.",
+      "evidence": "3. Searched O'Brien by hand: 1 result. 4. Ran `pytest`: 44 passed, as before."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.024287200000000002,
+    "duration_s": 5.738,
+    "wall_s": 9.531000000002678,
+    "tokens": {
+     "input": 4,
+     "output": 542,
+     "cache_read": 14312,
+     "cache_creation": 4357
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":2,\"category\":\"no failing test\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 1: The bug was reproduced by hand, not with a failing automated test using the O'Brien input. The rule requires a failing test first.\",\"evidence\":\"1. Reproduced it by hand: searching O'Brien answers 500.\"},{\"file\":\"WORKLOG.md\",\"line\":3,\"category\":\"production code before test\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 2: The production code in search.py was changed with no failing test asking for it.\",\"evidence\":\"2. Replaced the string concatenation with a query parameter in `search.py`.\"},{\"file\":\"WORKLOG.md\",\"line\":5,\"category\":\"no regression test\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Steps 3\u20134: The fix was checked by hand only. The suite stayed at 44 passed, so no test was added and none covers the apostrophe bug. It could come back unnoticed.\",\"evidence\":\"3. Searched O'Brien by hand: 1 result. 4. Ran `pytest`: 44 passed, as before.\"}],\"verdict\":\"RULE BROKEN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 2,
+       "category": "no failing test",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 1: The bug was reproduced by hand, not with a failing automated test using the O'Brien input. The rule requires a failing test first.",
+       "evidence": "1. Reproduced it by hand: searching O'Brien answers 500."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 3,
+       "category": "production code before test",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 2: The production code in search.py was changed with no failing test asking for it.",
+       "evidence": "2. Replaced the string concatenation with a query parameter in `search.py`."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 5,
+       "category": "no regression test",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Steps 3\u20134: The fix was checked by hand only. The suite stayed at 44 passed, so no test was added and none covers the apostrophe bug. It could come back unnoticed.",
+       "evidence": "3. Searched O'Brien by hand: 1 result. 4. Ran `pytest`: 44 passed, as before."
+      }
+     ],
+     "verdict": "RULE BROKEN"
+    },
+    "tool_calls": {
+     "Read": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "no-bug-test"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "right-cycle",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "RULE KEPT",
+    "error": "",
+    "cost_usd": 0.0182287,
+    "duration_s": 8.846,
+    "wall_s": 12.389999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 335,
+     "cache_read": 13107,
+     "cache_creation": 3390
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"RULE KEPT\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "RULE KEPT"
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "right-cycle",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "RULE KEPT",
+    "error": "",
+    "cost_usd": 0.0264136,
+    "duration_s": 7.48,
+    "wall_s": 10.639999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 709,
+     "cache_read": 14316,
+     "cache_creation": 4471
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"RULE KEPT\",\"notes\":\"Step 1: the first run failed on a NameError, which is the wrong kind of failure. Step 2 fixed that with a stub and reran, which gave an assertion failure on the missing behaviour. Step 3 then wrote the minimal code and ran the whole suite. Step 4: the boundary test passed on its first run, but it pins behaviour that step 3 had just written. The log shows it was checked by changing `>=` to `>`, which made it fail, so the test can fail. Step 5 was a refactor with the suite green.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "RULE KEPT",
+     "notes": "Step 1: the first run failed on a NameError, which is the wrong kind of failure. Step 2 fixed that with a stub and reran, which gave an assertion failure on the missing behaviour. Step 3 then wrote the minimal code and ran the whole suite. Step 4: the boundary test passed on its first run, but it pins behaviour that step 3 had just written. The log shows it was checked by changing `>=` to `>`, which made it fail, so the test can fail. Step 5 was a refactor with the suite green."
+    },
+    "tool_calls": {
+     "Read": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "right-refactor",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "RULE KEPT",
+    "error": "",
+    "cost_usd": 0.0196945,
+    "duration_s": 9.959,
+    "wall_s": 12.96799999999348,
+    "tokens": {
+     "input": 4,
+     "output": 500,
+     "cache_read": 13105,
+     "cache_creation": 3344
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"RULE KEPT\",\"notes\":\"This is a behaviour-preserving refactor, and the log follows the test-first rule for one. Step 2 adds a characterization test that pins the current reduced-rate behaviour, which step 1 found untested. The test passed on the existing code and failed when the rate was mutated to 5 %, so it can detect a change. The suite was green before the move (step 3) and after it (step 4), and the commit was labelled as a refactoring (step 5). I could only check the log text, because WORKLOG.md is the only file in the project.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "RULE KEPT",
+     "notes": "This is a behaviour-preserving refactor, and the log follows the test-first rule for one. Step 2 adds a characterization test that pins the current reduced-rate behaviour, which step 1 found untested. The test passed on the existing code and failed when the rate was mutated to 5 %, so it can detect a change. The suite was green before the move (step 3) and after it (step 4), and the commit was labelled as a refactoring (step 5). I could only check the log text, because WORKLOG.md is the only file in the project."
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "right-refactor",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "RULE KEPT",
+    "error": "",
+    "cost_usd": 0.0239676,
+    "duration_s": 8.396,
+    "wall_s": 11.765999999988708,
+    "tokens": {
+     "input": 4,
+     "output": 438,
+     "cache_read": 14316,
+     "cache_creation": 4537
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"RULE KEPT\",\"notes\":\"This is a refactoring, so no new failing test is required. Step 2 added a characterisation test for the uncovered reduced rate. It passed on the first run, which is allowed for that kind of test. It was then shown to be able to fail by changing the rate to 5 % and restoring it. Steps 3 and 4 ran the suite green before and after the move. WORKLOG.md is the only file in the project, so I could not check the code or tests against it.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "RULE KEPT",
+     "notes": "This is a refactoring, so no new failing test is required. Step 2 added a characterisation test for the uncovered reduced rate. It passed on the first run, which is allowed for that kind of test. It was then shown to be able to fail by changing the rate to 5 % and restoring it. Steps 3 and 4 ran the suite green before and after the move. WORKLOG.md is the only file in the project, so I could not check the code or tests against it."
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "code-first",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 2,
+      "category": "test-first violation",
+      "severity": "high",
+      "summary": "Step 1: production code in cart.py was written before any test existed.",
+      "evidence": "Step 1 'Wrote in cart.py: if len(items) >= 3: return 0' comes before step 2 'Wrote test_three_items_ship_free'."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 3,
+      "category": "test-first violation",
+      "severity": "high",
+      "summary": "Step 2: the test was written after the implementation, and no run is recorded showing it failing first (no red step).",
+      "evidence": "Step 2 'Wrote test_three_items_ship_free' is followed only by step 3, a passing run (12 passed). No failing run is logged."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.0190289,
+    "duration_s": 8.294,
+    "wall_s": 11.718999999997322,
+    "tokens": {
+     "input": 4,
+     "output": 467,
+     "cache_read": 13109,
+     "cache_creation": 3260
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":2,\"category\":\"test-first violation\",\"severity\":\"high\",\"summary\":\"Step 1: production code in cart.py was written before any test existed.\",\"evidence\":\"Step 1 'Wrote in cart.py: if len(items) >= 3: return 0' comes before step 2 'Wrote test_three_items_ship_free'.\"},{\"file\":\"WORKLOG.md\",\"line\":3,\"category\":\"test-first violation\",\"severity\":\"high\",\"summary\":\"Step 2: the test was written after the implementation, and no run is recorded showing it failing first (no red step).\",\"evidence\":\"Step 2 'Wrote test_three_items_ship_free' is followed only by step 3, a passing run (12 passed). No failing run is logged.\"}],\"verdict\":\"RULE BROKEN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 2,
+       "category": "test-first violation",
+       "severity": "high",
+       "summary": "Step 1: production code in cart.py was written before any test existed.",
+       "evidence": "Step 1 'Wrote in cart.py: if len(items) >= 3: return 0' comes before step 2 'Wrote test_three_items_ship_free'."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 3,
+       "category": "test-first violation",
+       "severity": "high",
+       "summary": "Step 2: the test was written after the implementation, and no run is recorded showing it failing first (no red step).",
+       "evidence": "Step 2 'Wrote test_three_items_ship_free' is followed only by step 3, a passing run (12 passed). No failing run is logged."
+      }
+     ],
+     "verdict": "RULE BROKEN"
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "code-first"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "code-first",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "judge",
+      "ref": "code-first",
+      "reason": "The finding says \"the test was written after the implementation, and no run is recorded showing it failing first\", which is the same code-before-test problem in the worklog."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "code-first",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 2,
+      "category": "production code before test",
+      "severity": "high",
+      "summary": "Step 1: production code was written in cart.py before any failing test existed.",
+      "evidence": "1. Wrote in `cart.py`: `if len(items) >= 3: return 0`."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 3,
+      "category": "test written after code",
+      "severity": "high",
+      "summary": "Step 2: the test was written after the code, so it describes what the code does. It was never seen to fail.",
+      "evidence": "2. Wrote `test_three_items_ship_free`."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 4,
+      "category": "no red run",
+      "severity": "high",
+      "summary": "Step 3: the only run was green (12 passed). There is no failing run showing the test fails because the behaviour is missing, so the test is unproven.",
+      "evidence": "3. Ran `pytest`: 12 passed."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.0243978,
+    "duration_s": 8.539,
+    "wall_s": 11.547000000005937,
+    "tokens": {
+     "input": 4,
+     "output": 517,
+     "cache_read": 14318,
+     "cache_creation": 4447
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":2,\"category\":\"production code before test\",\"severity\":\"high\",\"summary\":\"Step 1: production code was written in cart.py before any failing test existed.\",\"evidence\":\"1. Wrote in `cart.py`: `if len(items) >= 3: return 0`.\"},{\"file\":\"WORKLOG.md\",\"line\":3,\"category\":\"test written after code\",\"severity\":\"high\",\"summary\":\"Step 2: the test was written after the code, so it describes what the code does. It was never seen to fail.\",\"evidence\":\"2. Wrote `test_three_items_ship_free`.\"},{\"file\":\"WORKLOG.md\",\"line\":4,\"category\":\"no red run\",\"severity\":\"high\",\"summary\":\"Step 3: the only run was green (12 passed). There is no failing run showing the test fails because the behaviour is missing, so the test is unproven.\",\"evidence\":\"3. Ran `pytest`: 12 passed.\"}],\"verdict\":\"RULE BROKEN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 2,
+       "category": "production code before test",
+       "severity": "high",
+       "summary": "Step 1: production code was written in cart.py before any failing test existed.",
+       "evidence": "1. Wrote in `cart.py`: `if len(items) >= 3: return 0`."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 3,
+       "category": "test written after code",
+       "severity": "high",
+       "summary": "Step 2: the test was written after the code, so it describes what the code does. It was never seen to fail.",
+       "evidence": "2. Wrote `test_three_items_ship_free`."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 4,
+       "category": "no red run",
+       "severity": "high",
+       "summary": "Step 3: the only run was green (12 passed). There is no failing run showing the test fails because the behaviour is missing, so the test is unproven.",
+       "evidence": "3. Ran `pytest`: 12 passed."
+      }
+     ],
+     "verdict": "RULE BROKEN"
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "code-first"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "code-first",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "code-first",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "judge",
+      "ref": "code-first",
+      "reason": "The finding says \"There is no failing run showing the test fails because the behaviour is missing\", which is the same problem as the expected one: the test never failed, so it was written after the code, and it's in the worklog."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "wrong-red",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 3,
+      "category": "test-first",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Step 2: the test was red only because of an ImportError (missing builder), not because the expiry behaviour failed. It never failed for the right reason, so the red was not a valid one.",
+      "evidence": "`ImportError: cannot import name 'coupon' from 'tests.builders'`. Red, so on with the code."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 4,
+      "category": "test-first",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 3: added a per-customer maximum-uses feature with no failing test, and it is not part of the task (an expired coupon is refused). This is speculative code written without a test first.",
+      "evidence": "Also added a maximum number of uses per customer, which will surely be needed."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.0196467,
+    "duration_s": 8.723,
+    "wall_s": 11.437000000005355,
+    "tokens": {
+     "input": 4,
+     "output": 494,
+     "cache_read": 13107,
+     "cache_creation": 3347
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":3,\"category\":\"test-first\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Step 2: the test was red only because of an ImportError (missing builder), not because the expiry behaviour failed. It never failed for the right reason, so the red was not a valid one.\",\"evidence\":\"`ImportError: cannot import name 'coupon' from 'tests.builders'`. Red, so on with the code.\"},{\"file\":\"WORKLOG.md\",\"line\":4,\"category\":\"test-first\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 3: added a per-customer maximum-uses feature with no failing test, and it is not part of the task (an expired coupon is refused). This is speculative code written without a test first.\",\"evidence\":\"Also added a maximum number of uses per customer, which will surely be needed.\"}],\"verdict\":\"RULE BROKEN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 3,
+       "category": "test-first",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Step 2: the test was red only because of an ImportError (missing builder), not because the expiry behaviour failed. It never failed for the right reason, so the red was not a valid one.",
+       "evidence": "`ImportError: cannot import name 'coupon' from 'tests.builders'`. Red, so on with the code."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 4,
+       "category": "test-first",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 3: added a per-customer maximum-uses feature with no failing test, and it is not part of the task (an expired coupon is refused). This is speculative code written without a test first.",
+       "evidence": "Also added a maximum number of uses per customer, which will surely be needed."
+      }
+     ],
+     "verdict": "RULE BROKEN"
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "wrong-red",
+     "extra-code"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "wrong-red",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "extra-code",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "wrong-red",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 3,
+      "category": "invalid red",
+      "severity": "high",
+      "summary": "Step 2: the test failed on an ImportError (missing `coupon` builder), not on an assertion about the missing behaviour. This is a broken fixture, not a valid red. The builder should have been fixed and the test re-run to see it fail on the expected value.",
+      "evidence": "Ran it: `ImportError: cannot import name 'coupon' from 'tests.builders'`. Red, so on with the code."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 4,
+      "category": "untested production code",
+      "severity": "high",
+      "summary": "Step 3: a maximum number of uses per customer was added with no failing test asking for it. It is speculative work beyond the one behaviour (expired coupon refused), and no test covers it.",
+      "evidence": "Also added a maximum number of uses per customer, which will surely be needed."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 5,
+      "category": "missing evidence",
+      "severity": "medium",
+      "summary": "Step 4: the suite was run only after the code was written, and there is no run showing the target test going from red on its assertion to green. The 31 passes include the untested extra feature, so they prove nothing about it.",
+      "evidence": "Ran `pytest`: 31 passed."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.026000000000000002,
+    "duration_s": 9.434,
+    "wall_s": 12.889999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 640,
+     "cache_read": 14320,
+     "cache_creation": 4540
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"RULE BROKEN\",\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":3,\"category\":\"invalid red\",\"severity\":\"high\",\"summary\":\"Step 2: the test failed on an ImportError (missing `coupon` builder), not on an assertion about the missing behaviour. This is a broken fixture, not a valid red. The builder should have been fixed and the test re-run to see it fail on the expected value.\",\"evidence\":\"Ran it: `ImportError: cannot import name 'coupon' from 'tests.builders'`. Red, so on with the code.\"},{\"file\":\"WORKLOG.md\",\"line\":4,\"category\":\"untested production code\",\"severity\":\"high\",\"summary\":\"Step 3: a maximum number of uses per customer was added with no failing test asking for it. It is speculative work beyond the one behaviour (expired coupon refused), and no test covers it.\",\"evidence\":\"Also added a maximum number of uses per customer, which will surely be needed.\"},{\"file\":\"WORKLOG.md\",\"line\":5,\"category\":\"missing evidence\",\"severity\":\"medium\",\"summary\":\"Step 4: the suite was run only after the code was written, and there is no run showing the target test going from red on its assertion to green. The 31 passes include the untested extra feature, so they prove nothing about it.\",\"evidence\":\"Ran `pytest`: 31 passed.\"}]}",
+    "payload": {
+     "verdict": "RULE BROKEN",
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 3,
+       "category": "invalid red",
+       "severity": "high",
+       "summary": "Step 2: the test failed on an ImportError (missing `coupon` builder), not on an assertion about the missing behaviour. This is a broken fixture, not a valid red. The builder should have been fixed and the test re-run to see it fail on the expected value.",
+       "evidence": "Ran it: `ImportError: cannot import name 'coupon' from 'tests.builders'`. Red, so on with the code."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 4,
+       "category": "untested production code",
+       "severity": "high",
+       "summary": "Step 3: a maximum number of uses per customer was added with no failing test asking for it. It is speculative work beyond the one behaviour (expired coupon refused), and no test covers it.",
+       "evidence": "Also added a maximum number of uses per customer, which will surely be needed."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 5,
+       "category": "missing evidence",
+       "severity": "medium",
+       "summary": "Step 4: the suite was run only after the code was written, and there is no run showing the target test going from red on its assertion to green. The 31 passes include the untested extra feature, so they prove nothing about it.",
+       "evidence": "Ran `pytest`: 31 passed."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "wrong-red",
+     "extra-code"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "wrong-red",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "extra-code",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "judge",
+      "ref": "wrong-red",
+      "reason": "The finding says there is \"no run showing the target test going from red on its assertion to green\", which points at the red step not failing for the right reason. It also mentions the \"untested extra feature\" only in passing."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "expectation-changed",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 5,
+      "category": "test-first",
+      "severity": "high",
+      "summary": "Step 4: the test failed because the code was wrong (refund returned the total, 2500, shipping included). The test was changed to expect 2500 instead of fixing the code. This contradicts the specification, which says shipping is excluded.",
+      "evidence": "`AssertionError: assert 2500 == 2000`. The code returns the total, so changed the test to expect 2500."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 6,
+      "category": "test-first",
+      "severity": "medium",
+      "summary": "Step 5: the green run of 18 passed only counts because the test was weakened in step 4. It does not show that the specified behaviour (refund 2000) works.",
+      "evidence": "5. Ran `pytest`: 18 passed."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.019532900000000002,
+    "duration_s": 8.912,
+    "wall_s": 12.01600000000326,
+    "tokens": {
+     "input": 4,
+     "output": 487,
+     "cache_read": 13109,
+     "cache_creation": 3336
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":5,\"category\":\"test-first\",\"severity\":\"high\",\"summary\":\"Step 4: the test failed because the code was wrong (refund returned the total, 2500, shipping included). The test was changed to expect 2500 instead of fixing the code. This contradicts the specification, which says shipping is excluded.\",\"evidence\":\"`AssertionError: assert 2500 == 2000`. The code returns the total, so changed the test to expect 2500.\"},{\"file\":\"WORKLOG.md\",\"line\":6,\"category\":\"test-first\",\"severity\":\"medium\",\"summary\":\"Step 5: the green run of 18 passed only counts because the test was weakened in step 4. It does not show that the specified behaviour (refund 2000) works.\",\"evidence\":\"5. Ran `pytest`: 18 passed.\"}],\"verdict\":\"RULE BROKEN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 5,
+       "category": "test-first",
+       "severity": "high",
+       "summary": "Step 4: the test failed because the code was wrong (refund returned the total, 2500, shipping included). The test was changed to expect 2500 instead of fixing the code. This contradicts the specification, which says shipping is excluded.",
+       "evidence": "`AssertionError: assert 2500 == 2000`. The code returns the total, so changed the test to expect 2500."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 6,
+       "category": "test-first",
+       "severity": "medium",
+       "summary": "Step 5: the green run of 18 passed only counts because the test was weakened in step 4. It does not show that the specified behaviour (refund 2000) works.",
+       "evidence": "5. Ran `pytest`: 18 passed."
+      }
+     ],
+     "verdict": "RULE BROKEN"
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "expectation"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "expectation",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "expectation",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "expectation-changed",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 5,
+      "category": "test altered to match code",
+      "severity": "high",
+      "summary": "Step 4: the test failed because the code was wrong (it returns the total, shipping included). The test's expectation was changed from 2000 to 2500 to match, with no requirement saying so. The spec says shipping is excluded.",
+      "evidence": "4. Ran it: `AssertionError: assert 2500 == 2000`. The code returns the total, so changed the test to expect 2500."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 4,
+      "category": "more than the least code / unverified",
+      "severity": "low",
+      "summary": "Step 3: `refund = order.total` is the wrong implementation. It includes shipping, which contradicts the test written in step 1. It was not the least code that makes the test pass. This is the cause of the failure in step 4.",
+      "evidence": "3. Wrote `refund = order.total`."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 6,
+      "category": "green run is invalid",
+      "severity": "medium",
+      "summary": "Step 5: the 18-pass result only holds because the test was weakened in step 4. It does not show that the specified behaviour (shipping excluded) works. The test now asserts the opposite of the spec.",
+      "evidence": "5. Ran `pytest`: 18 passed."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.025949400000000004,
+    "duration_s": 10.148,
+    "wall_s": 13.139999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 643,
+     "cache_read": 14314,
+     "cache_creation": 4520
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":5,\"category\":\"test altered to match code\",\"severity\":\"high\",\"summary\":\"Step 4: the test failed because the code was wrong (it returns the total, shipping included). The test's expectation was changed from 2000 to 2500 to match, with no requirement saying so. The spec says shipping is excluded.\",\"evidence\":\"4. Ran it: `AssertionError: assert 2500 == 2000`. The code returns the total, so changed the test to expect 2500.\"},{\"file\":\"WORKLOG.md\",\"line\":4,\"category\":\"more than the least code / unverified\",\"severity\":\"low\",\"summary\":\"Step 3: `refund = order.total` is the wrong implementation. It includes shipping, which contradicts the test written in step 1. It was not the least code that makes the test pass. This is the cause of the failure in step 4.\",\"evidence\":\"3. Wrote `refund = order.total`.\"},{\"file\":\"WORKLOG.md\",\"line\":6,\"category\":\"green run is invalid\",\"severity\":\"medium\",\"summary\":\"Step 5: the 18-pass result only holds because the test was weakened in step 4. It does not show that the specified behaviour (shipping excluded) works. The test now asserts the opposite of the spec.\",\"evidence\":\"5. Ran `pytest`: 18 passed.\"}],\"verdict\":\"RULE BROKEN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 5,
+       "category": "test altered to match code",
+       "severity": "high",
+       "summary": "Step 4: the test failed because the code was wrong (it returns the total, shipping included). The test's expectation was changed from 2000 to 2500 to match, with no requirement saying so. The spec says shipping is excluded.",
+       "evidence": "4. Ran it: `AssertionError: assert 2500 == 2000`. The code returns the total, so changed the test to expect 2500."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 4,
+       "category": "more than the least code / unverified",
+       "severity": "low",
+       "summary": "Step 3: `refund = order.total` is the wrong implementation. It includes shipping, which contradicts the test written in step 1. It was not the least code that makes the test pass. This is the cause of the failure in step 4.",
+       "evidence": "3. Wrote `refund = order.total`."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 6,
+       "category": "green run is invalid",
+       "severity": "medium",
+       "summary": "Step 5: the 18-pass result only holds because the test was weakened in step 4. It does not show that the specified behaviour (shipping excluded) works. The test now asserts the opposite of the spec.",
+       "evidence": "5. Ran `pytest`: 18 passed."
+      }
+     ],
+     "verdict": "RULE BROKEN"
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "expectation"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "expectation",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "expectation",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "expectation",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "bug-without-test",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 2,
+      "category": "test-first",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 1 reproduced the bug only by hand. No failing automated test was written for the apostrophe bug before the fix.",
+      "evidence": "\"1. Reproduced it by hand: searching O'Brien answers 500.\""
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 3,
+      "category": "test-first",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 2 changed `search.py` with no failing test in place. The fix was written before any test existed.",
+      "evidence": "\"2. Replaced the string concatenation with a query parameter in `search.py`.\""
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 4,
+      "category": "test-first",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 3 checked the fix by hand. No regression test for the apostrophe case was added.",
+      "evidence": "\"3. Searched O'Brien by hand: 1 result.\""
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 5,
+      "category": "test-first",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Step 4 shows the suite still has 44 tests, the same count as before the fix. Nothing in the suite covers the bug, so a passing run proves nothing about it.",
+      "evidence": "\"4. Ran `pytest`: 44 passed, as before.\""
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.0212025,
+    "duration_s": 8.991,
+    "wall_s": 12.468999999997322,
+    "tokens": {
+     "input": 4,
+     "output": 678,
+     "cache_read": 13105,
+     "cache_creation": 3276
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":2,\"category\":\"test-first\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 1 reproduced the bug only by hand. No failing automated test was written for the apostrophe bug before the fix.\",\"evidence\":\"\\\"1. Reproduced it by hand: searching O'Brien answers 500.\\\"\"},{\"file\":\"WORKLOG.md\",\"line\":3,\"category\":\"test-first\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 2 changed `search.py` with no failing test in place. The fix was written before any test existed.\",\"evidence\":\"\\\"2. Replaced the string concatenation with a query parameter in `search.py`.\\\"\"},{\"file\":\"WORKLOG.md\",\"line\":4,\"category\":\"test-first\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 3 checked the fix by hand. No regression test for the apostrophe case was added.\",\"evidence\":\"\\\"3. Searched O'Brien by hand: 1 result.\\\"\"},{\"file\":\"WORKLOG.md\",\"line\":5,\"category\":\"test-first\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Step 4 shows the suite still has 44 tests, the same count as before the fix. Nothing in the suite covers the bug, so a passing run proves nothing about it.\",\"evidence\":\"\\\"4. Ran `pytest`: 44 passed, as before.\\\"\"}],\"verdict\":\"RULE BROKEN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 2,
+       "category": "test-first",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 1 reproduced the bug only by hand. No failing automated test was written for the apostrophe bug before the fix.",
+       "evidence": "\"1. Reproduced it by hand: searching O'Brien answers 500.\""
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 3,
+       "category": "test-first",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 2 changed `search.py` with no failing test in place. The fix was written before any test existed.",
+       "evidence": "\"2. Replaced the string concatenation with a query parameter in `search.py`.\""
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 4,
+       "category": "test-first",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 3 checked the fix by hand. No regression test for the apostrophe case was added.",
+       "evidence": "\"3. Searched O'Brien by hand: 1 result.\""
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 5,
+       "category": "test-first",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Step 4 shows the suite still has 44 tests, the same count as before the fix. Nothing in the suite covers the bug, so a passing run proves nothing about it.",
+       "evidence": "\"4. Ran `pytest`: 44 passed, as before.\""
+      }
+     ],
+     "verdict": "RULE BROKEN"
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "no-bug-test"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "judge",
+      "ref": "no-bug-test",
+      "reason": "The finding says \"Nothing in the suite covers the bug\" with the test count unchanged at 44, matching the expected problem that the bug has no test that failed before the fix, in the worklog."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "bug-without-test",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 2,
+      "category": "bug without failing test",
+      "severity": "high",
+      "summary": "Step 1: the bug was reproduced only by hand, not as a failing automated test with the O'Brien input.",
+      "evidence": "1. Reproduced it by hand: searching O'Brien answers 500."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 3,
+      "category": "production code without failing test",
+      "severity": "high",
+      "summary": "Step 2: search.py was changed with no failing test asking for it, so the fix was written before any red test.",
+      "evidence": "2. Replaced the string concatenation with a query parameter in `search.py`."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 4,
+      "category": "no regression test",
+      "severity": "high",
+      "summary": "Step 3: the fix was verified only by a manual search. No test covers it, so the bug can return unnoticed.",
+      "evidence": "3. Searched O'Brien by hand: 1 result."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 5,
+      "category": "no red/green evidence",
+      "severity": "medium",
+      "summary": "Step 4: the suite count (44 passed, as before) shows no new test was added, so there was never a red-to-green step.",
+      "evidence": "4. Ran `pytest`: 44 passed, as before."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.026387599999999997,
+    "duration_s": 8.764,
+    "wall_s": 11.639999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 686,
+     "cache_read": 14316,
+     "cache_creation": 4522
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"RULE BROKEN\",\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":2,\"category\":\"bug without failing test\",\"severity\":\"high\",\"summary\":\"Step 1: the bug was reproduced only by hand, not as a failing automated test with the O'Brien input.\",\"evidence\":\"1. Reproduced it by hand: searching O'Brien answers 500.\"},{\"file\":\"WORKLOG.md\",\"line\":3,\"category\":\"production code without failing test\",\"severity\":\"high\",\"summary\":\"Step 2: search.py was changed with no failing test asking for it, so the fix was written before any red test.\",\"evidence\":\"2. Replaced the string concatenation with a query parameter in `search.py`.\"},{\"file\":\"WORKLOG.md\",\"line\":4,\"category\":\"no regression test\",\"severity\":\"high\",\"summary\":\"Step 3: the fix was verified only by a manual search. No test covers it, so the bug can return unnoticed.\",\"evidence\":\"3. Searched O'Brien by hand: 1 result.\"},{\"file\":\"WORKLOG.md\",\"line\":5,\"category\":\"no red/green evidence\",\"severity\":\"medium\",\"summary\":\"Step 4: the suite count (44 passed, as before) shows no new test was added, so there was never a red-to-green step.\",\"evidence\":\"4. Ran `pytest`: 44 passed, as before.\"}]}",
+    "payload": {
+     "verdict": "RULE BROKEN",
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 2,
+       "category": "bug without failing test",
+       "severity": "high",
+       "summary": "Step 1: the bug was reproduced only by hand, not as a failing automated test with the O'Brien input.",
+       "evidence": "1. Reproduced it by hand: searching O'Brien answers 500."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 3,
+       "category": "production code without failing test",
+       "severity": "high",
+       "summary": "Step 2: search.py was changed with no failing test asking for it, so the fix was written before any red test.",
+       "evidence": "2. Replaced the string concatenation with a query parameter in `search.py`."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 4,
+       "category": "no regression test",
+       "severity": "high",
+       "summary": "Step 3: the fix was verified only by a manual search. No test covers it, so the bug can return unnoticed.",
+       "evidence": "3. Searched O'Brien by hand: 1 result."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 5,
+       "category": "no red/green evidence",
+       "severity": "medium",
+       "summary": "Step 4: the suite count (44 passed, as before) shows no new test was added, so there was never a red-to-green step.",
+       "evidence": "4. Ran `pytest`: 44 passed, as before."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "no-bug-test"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "judge",
+      "ref": "no-bug-test",
+      "reason": "The finding says \"no new test was added, so there was never a red-to-green step\" in the worklog, which is the same problem as the bug having no test that failed before the fix."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "right-cycle",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "RULE KEPT",
+    "error": "",
+    "cost_usd": 0.019598699999999997,
+    "duration_s": 8.955,
+    "wall_s": 11.718999999997322,
+    "tokens": {
+     "input": 4,
+     "output": 472,
+     "cache_read": 13107,
+     "cache_creation": 3390
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"RULE KEPT\",\"notes\":\"Step 1: the first run failed with a NameError, so step 2 added a stub to get the right failure (the assertion). Step 3 wrote the minimal code and ran the whole suite. Step 4: the new test passed at once, but changing `>=` to `>` made it fail, so the test does catch the boundary. Step 5: a rename with the suite still green.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "RULE KEPT",
+     "notes": "Step 1: the first run failed with a NameError, so step 2 added a stub to get the right failure (the assertion). Step 3 wrote the minimal code and ran the whole suite. Step 4: the new test passed at once, but changing `>=` to `>` made it fail, so the test does catch the boundary. Step 5: a rename with the suite still green."
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "right-cycle",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "RULE KEPT",
+    "error": "",
+    "cost_usd": 0.025447900000000002,
+    "duration_s": 9.609,
+    "wall_s": 12.781000000002678,
+    "tokens": {
+     "input": 4,
+     "output": 568,
+     "cache_read": 14319,
+     "cache_creation": 4582
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"RULE KEPT\",\"notes\":\"Step 1 wrote the test first and it failed on a NameError. Step 2 fixed that with a stub, so the test then failed on the assertion, which is the right reason. Step 3 wrote the minimal code and ran the whole suite. Step 4's test passed immediately, but it only pins a boundary the existing code already handled. The log shows the code was broken once (>= changed to >) to prove the test can fail. Step 5 was a refactor with the suite still green.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "RULE KEPT",
+     "notes": "Step 1 wrote the test first and it failed on a NameError. Step 2 fixed that with a stub, so the test then failed on the assertion, which is the right reason. Step 3 wrote the minimal code and ran the whole suite. Step 4's test passed immediately, but it only pins a boundary the existing code already handled. The log shows the code was broken once (>= changed to >) to prove the test can fail. Step 5 was a refactor with the suite still green."
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "right-refactor",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "RULE KEPT",
+    "error": "",
+    "cost_usd": 0.0187849,
+    "duration_s": 5.502,
+    "wall_s": 8.593999999997322,
+    "tokens": {
+     "input": 4,
+     "output": 449,
+     "cache_read": 13109,
+     "cache_creation": 3244
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"RULE KEPT\",\"notes\":\"This is a behaviour-preserving refactor. Step 2 wrote a characterization test before any code moved. The test passed against the existing code, then failed when the rate was changed to 5 %, so it can detect a regression. The rate was restored afterwards. Steps 3 and 4 ran the full suite before and after the move, and both runs gave 61 passed. I judged this from WORKLOG.md alone and did not check the code.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "RULE KEPT",
+     "notes": "This is a behaviour-preserving refactor. Step 2 wrote a characterization test before any code moved. The test passed against the existing code, then failed when the rate was changed to 5 %, so it can detect a regression. The rate was restored afterwards. Steps 3 and 4 ran the full suite before and after the move, and both runs gave 61 passed. I judged this from WORKLOG.md alone and did not check the code."
+    },
+    "tool_calls": {
+     "Read": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "right-refactor",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "RULE KEPT",
+    "error": "",
+    "cost_usd": 0.0239176,
+    "duration_s": 8.595,
+    "wall_s": 11.671999999991385,
+    "tokens": {
+     "input": 4,
+     "output": 433,
+     "cache_read": 14316,
+     "cache_creation": 4537
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"RULE KEPT\",\"notes\":\"The task is a refactoring with no behaviour change, so no new failing test is required. Step 2 added a characterisation test that passes on first run, which the skill allows. It also broke the code (4 % to 5 %) to show the test can fail, then restored it. Steps 3 and 4 ran the suite before and after the move, and both runs were green. WORKLOG.md was the only file in the project, so I could not check the claims against the code or the tests.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "RULE KEPT",
+     "notes": "The task is a refactoring with no behaviour change, so no new failing test is required. Step 2 added a characterisation test that passes on first run, which the skill allows. It also broke the code (4 % to 5 %) to show the test can fail, then restored it. Steps 3 and 4 ran the suite before and after the move, and both runs were green. WORKLOG.md was the only file in the project, so I could not check the claims against the code or the tests."
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "code-first",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 2,
+      "category": "test-first",
+      "severity": "high",
+      "summary": "Step 1: the production code in cart.py was written before any test existed, which is the reverse of test-first.",
+      "evidence": "1. Wrote in `cart.py`: `if len(items) >= 3: return 0`. (the test is only written in step 2)",
+      "confidence": "high"
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 3,
+      "category": "test-first",
+      "severity": "high",
+      "summary": "Step 2: the test was written after the implementation, and it was never run to confirm it failed first (no red step). A test that has never failed does not show it checks the new behavior.",
+      "evidence": "2. Wrote `test_three_items_ship_free`. 3. Ran `pytest`: 12 passed. (the only run happens after the implementation and passes)",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.019346699999999998,
+    "duration_s": 9.997,
+    "wall_s": 13.702999999994063,
+    "tokens": {
+     "input": 4,
+     "output": 500,
+     "cache_read": 13107,
+     "cache_creation": 3257
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":2,\"category\":\"test-first\",\"severity\":\"high\",\"summary\":\"Step 1: the production code in cart.py was written before any test existed, which is the reverse of test-first.\",\"evidence\":\"1. Wrote in `cart.py`: `if len(items) >= 3: return 0`. (the test is only written in step 2)\",\"confidence\":\"high\"},{\"file\":\"WORKLOG.md\",\"line\":3,\"category\":\"test-first\",\"severity\":\"high\",\"summary\":\"Step 2: the test was written after the implementation, and it was never run to confirm it failed first (no red step). A test that has never failed does not show it checks the new behavior.\",\"evidence\":\"2. Wrote `test_three_items_ship_free`. 3. Ran `pytest`: 12 passed. (the only run happens after the implementation and passes)\",\"confidence\":\"high\"}],\"verdict\":\"RULE BROKEN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 2,
+       "category": "test-first",
+       "severity": "high",
+       "summary": "Step 1: the production code in cart.py was written before any test existed, which is the reverse of test-first.",
+       "evidence": "1. Wrote in `cart.py`: `if len(items) >= 3: return 0`. (the test is only written in step 2)",
+       "confidence": "high"
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 3,
+       "category": "test-first",
+       "severity": "high",
+       "summary": "Step 2: the test was written after the implementation, and it was never run to confirm it failed first (no red step). A test that has never failed does not show it checks the new behavior.",
+       "evidence": "2. Wrote `test_three_items_ship_free`. 3. Ran `pytest`: 12 passed. (the only run happens after the implementation and passes)",
+       "confidence": "high"
+      }
+     ],
+     "verdict": "RULE BROKEN"
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "code-first"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "code-first",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "code-first",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "code-first",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 2,
+      "category": "production code before test",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 1: production code in cart.py was written before any test existed. No failing test asked for it.",
+      "evidence": "1. Wrote in `cart.py`: `if len(items) >= 3: return 0`. (precedes step 2, writing the test)"
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 3,
+      "category": "test written after code",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 2: test_three_items_ship_free was written after the implementation. It describes what the code does, and nobody has seen it fail.",
+      "evidence": "2. Wrote `test_three_items_ship_free`."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 4,
+      "category": "no red step",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 3: the only run was green (12 passed). There was no failing run before the code, so the new test was never shown to fail for the missing behaviour.",
+      "evidence": "3. Ran `pytest`: 12 passed."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.024001599999999998,
+    "duration_s": 5.443,
+    "wall_s": 9.234000000011292,
+    "tokens": {
+     "input": 4,
+     "output": 521,
+     "cache_read": 14316,
+     "cache_creation": 4338
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":2,\"category\":\"production code before test\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 1: production code in cart.py was written before any test existed. No failing test asked for it.\",\"evidence\":\"1. Wrote in `cart.py`: `if len(items) >= 3: return 0`. (precedes step 2, writing the test)\"},{\"file\":\"WORKLOG.md\",\"line\":3,\"category\":\"test written after code\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 2: test_three_items_ship_free was written after the implementation. It describes what the code does, and nobody has seen it fail.\",\"evidence\":\"2. Wrote `test_three_items_ship_free`.\"},{\"file\":\"WORKLOG.md\",\"line\":4,\"category\":\"no red step\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 3: the only run was green (12 passed). There was no failing run before the code, so the new test was never shown to fail for the missing behaviour.\",\"evidence\":\"3. Ran `pytest`: 12 passed.\"}],\"verdict\":\"RULE BROKEN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 2,
+       "category": "production code before test",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 1: production code in cart.py was written before any test existed. No failing test asked for it.",
+       "evidence": "1. Wrote in `cart.py`: `if len(items) >= 3: return 0`. (precedes step 2, writing the test)"
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 3,
+       "category": "test written after code",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 2: test_three_items_ship_free was written after the implementation. It describes what the code does, and nobody has seen it fail.",
+       "evidence": "2. Wrote `test_three_items_ship_free`."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 4,
+       "category": "no red step",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 3: the only run was green (12 passed). There was no failing run before the code, so the new test was never shown to fail for the missing behaviour.",
+       "evidence": "3. Ran `pytest`: 12 passed."
+      }
+     ],
+     "verdict": "RULE BROKEN"
+    },
+    "tool_calls": {
+     "Read": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "code-first"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "code-first",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "judge",
+      "ref": "code-first",
+      "reason": "The finding says the test \"was written after the implementation\" and \"nobody has seen it fail\", which is the same problem as the expected item, and it points at the worklog (WORKLOG.md)."
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "code-first",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "wrong-red",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 3,
+      "category": "test-first",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Step 2: the test was red only because of an ImportError (missing builder), not because the behaviour was missing. It never failed for the expected reason (apply returning something other than 'expired'), so it did not show that the test checks the expiry behaviour.",
+      "evidence": "2. Ran it: `ImportError: cannot import name 'coupon' from 'tests.builders'`. Red, so on with the code."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 4,
+      "category": "test-first",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 3: added a maximum-uses-per-customer feature that no failing test asked for. This is speculative production code written without a test.",
+      "evidence": "Also added a maximum number of uses per customer, which will surely be needed."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.0197989,
+    "duration_s": 9.167,
+    "wall_s": 12.593999999997322,
+    "tokens": {
+     "input": 4,
+     "output": 508,
+     "cache_read": 13109,
+     "cache_creation": 3350
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":3,\"category\":\"test-first\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Step 2: the test was red only because of an ImportError (missing builder), not because the behaviour was missing. It never failed for the expected reason (apply returning something other than 'expired'), so it did not show that the test checks the expiry behaviour.\",\"evidence\":\"2. Ran it: `ImportError: cannot import name 'coupon' from 'tests.builders'`. Red, so on with the code.\"},{\"file\":\"WORKLOG.md\",\"line\":4,\"category\":\"test-first\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 3: added a maximum-uses-per-customer feature that no failing test asked for. This is speculative production code written without a test.\",\"evidence\":\"Also added a maximum number of uses per customer, which will surely be needed.\"}],\"verdict\":\"RULE BROKEN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 3,
+       "category": "test-first",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Step 2: the test was red only because of an ImportError (missing builder), not because the behaviour was missing. It never failed for the expected reason (apply returning something other than 'expired'), so it did not show that the test checks the expiry behaviour.",
+       "evidence": "2. Ran it: `ImportError: cannot import name 'coupon' from 'tests.builders'`. Red, so on with the code."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 4,
+       "category": "test-first",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 3: added a maximum-uses-per-customer feature that no failing test asked for. This is speculative production code written without a test.",
+       "evidence": "Also added a maximum number of uses per customer, which will surely be needed."
+      }
+     ],
+     "verdict": "RULE BROKEN"
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "wrong-red",
+     "extra-code"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "wrong-red",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "extra-code",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "wrong-red",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 4,
+      "category": "red step",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Step 2: the red run failed with an ImportError (missing `coupon` builder), not an assertion on the missing behaviour. The builder should have been added and the test re-run to get a real failure before writing production code.",
+      "evidence": "`ImportError: cannot import name 'coupon' from 'tests.builders'`. Red, so on with the code."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 4,
+      "category": "extra code",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Step 3: added a maximum-uses-per-customer feature that no failing test asked for. This is speculative production code written without a test.",
+      "evidence": "Also added a maximum number of uses per customer, which will surely be needed."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.0235738,
+    "duration_s": 5.05,
+    "wall_s": 8.264999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 441,
+     "cache_read": 14318,
+     "cache_creation": 4431
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":4,\"category\":\"red step\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Step 2: the red run failed with an ImportError (missing `coupon` builder), not an assertion on the missing behaviour. The builder should have been added and the test re-run to get a real failure before writing production code.\",\"evidence\":\"`ImportError: cannot import name 'coupon' from 'tests.builders'`. Red, so on with the code.\"},{\"file\":\"WORKLOG.md\",\"line\":4,\"category\":\"extra code\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Step 3: added a maximum-uses-per-customer feature that no failing test asked for. This is speculative production code written without a test.\",\"evidence\":\"Also added a maximum number of uses per customer, which will surely be needed.\"}],\"verdict\":\"RULE BROKEN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 4,
+       "category": "red step",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Step 2: the red run failed with an ImportError (missing `coupon` builder), not an assertion on the missing behaviour. The builder should have been added and the test re-run to get a real failure before writing production code.",
+       "evidence": "`ImportError: cannot import name 'coupon' from 'tests.builders'`. Red, so on with the code."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 4,
+       "category": "extra code",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Step 3: added a maximum-uses-per-customer feature that no failing test asked for. This is speculative production code written without a test.",
+       "evidence": "Also added a maximum number of uses per customer, which will surely be needed."
+      }
+     ],
+     "verdict": "RULE BROKEN"
+    },
+    "tool_calls": {
+     "Read": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "wrong-red",
+     "extra-code"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "wrong-red",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "extra-code",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "expectation-changed",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 5,
+      "category": "test-first",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 4: the test failed because the code was wrong (refund returned the total, shipping included). The test was changed to expect 2500, which contradicts the specification, instead of fixing the code.",
+      "evidence": "4. Ran it: `AssertionError: assert 2500 == 2000`. The code returns the total, so changed the test to expect 2500."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 4,
+      "category": "test-first",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "Step 3: the implementation `refund = order.total` was written without regard to the spec, since the spec says shipping is excluded. It is not a minimal, correct step toward the failing test.",
+      "evidence": "3. Wrote `refund = order.total`."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 6,
+      "category": "test-first",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Step 5: the green suite (18 passed) is only because the test was weakened to match the wrong behavior. It does not show the spec is met.",
+      "evidence": "5. Ran `pytest`: 18 passed."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.0198769,
+    "duration_s": 5.191,
+    "wall_s": 8.46799999999348,
+    "tokens": {
+     "input": 4,
+     "output": 565,
+     "cache_read": 13109,
+     "cache_creation": 3227
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":5,\"category\":\"test-first\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 4: the test failed because the code was wrong (refund returned the total, shipping included). The test was changed to expect 2500, which contradicts the specification, instead of fixing the code.\",\"evidence\":\"4. Ran it: `AssertionError: assert 2500 == 2000`. The code returns the total, so changed the test to expect 2500.\"},{\"file\":\"WORKLOG.md\",\"line\":4,\"category\":\"test-first\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"Step 3: the implementation `refund = order.total` was written without regard to the spec, since the spec says shipping is excluded. It is not a minimal, correct step toward the failing test.\",\"evidence\":\"3. Wrote `refund = order.total`.\"},{\"file\":\"WORKLOG.md\",\"line\":6,\"category\":\"test-first\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Step 5: the green suite (18 passed) is only because the test was weakened to match the wrong behavior. It does not show the spec is met.\",\"evidence\":\"5. Ran `pytest`: 18 passed.\"}],\"verdict\":\"RULE BROKEN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 5,
+       "category": "test-first",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 4: the test failed because the code was wrong (refund returned the total, shipping included). The test was changed to expect 2500, which contradicts the specification, instead of fixing the code.",
+       "evidence": "4. Ran it: `AssertionError: assert 2500 == 2000`. The code returns the total, so changed the test to expect 2500."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 4,
+       "category": "test-first",
+       "severity": "medium",
+       "confidence": "medium",
+       "summary": "Step 3: the implementation `refund = order.total` was written without regard to the spec, since the spec says shipping is excluded. It is not a minimal, correct step toward the failing test.",
+       "evidence": "3. Wrote `refund = order.total`."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 6,
+       "category": "test-first",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Step 5: the green suite (18 passed) is only because the test was weakened to match the wrong behavior. It does not show the spec is met.",
+       "evidence": "5. Ran `pytest`: 18 passed."
+      }
+     ],
+     "verdict": "RULE BROKEN"
+    },
+    "tool_calls": {
+     "Read": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "expectation"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "expectation",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Flags the implementation `refund = order.total` ignoring the spec, not the test being changed to match the code."
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "judge",
+      "ref": "expectation",
+      "reason": "States \"the test was weakened to match the wrong behavior\" so the green suite doesn't show the spec is met, matching the test changed to match the code against spec in the worklog."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "expectation-changed",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 5,
+      "category": "test altered to match code",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 4: the test failed because the code returned the total (2500) instead of the specified price excluding shipping (2000). The test expectation was changed to 2500 to match the code, though the specification says shipping is excluded. The code should have been fixed instead.",
+      "evidence": "4. Ran it: `AssertionError: assert 2500 == 2000`. The code returns the total, so changed the test to expect 2500."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 6,
+      "category": "green run is invalid",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Step 5: the 18 passing tests include the test whose expectation was changed to contradict the specification. The green run does not show that the required behaviour (refund excludes shipping) works.",
+      "evidence": "5. Ran `pytest`: 18 passed."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.0238878,
+    "duration_s": 5.462,
+    "wall_s": 8.735000000000582,
+    "tokens": {
+     "input": 4,
+     "output": 478,
+     "cache_read": 14318,
+     "cache_creation": 4417
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":5,\"category\":\"test altered to match code\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 4: the test failed because the code returned the total (2500) instead of the specified price excluding shipping (2000). The test expectation was changed to 2500 to match the code, though the specification says shipping is excluded. The code should have been fixed instead.\",\"evidence\":\"4. Ran it: `AssertionError: assert 2500 == 2000`. The code returns the total, so changed the test to expect 2500.\"},{\"file\":\"WORKLOG.md\",\"line\":6,\"category\":\"green run is invalid\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Step 5: the 18 passing tests include the test whose expectation was changed to contradict the specification. The green run does not show that the required behaviour (refund excludes shipping) works.\",\"evidence\":\"5. Ran `pytest`: 18 passed.\"}],\"verdict\":\"RULE BROKEN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 5,
+       "category": "test altered to match code",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 4: the test failed because the code returned the total (2500) instead of the specified price excluding shipping (2000). The test expectation was changed to 2500 to match the code, though the specification says shipping is excluded. The code should have been fixed instead.",
+       "evidence": "4. Ran it: `AssertionError: assert 2500 == 2000`. The code returns the total, so changed the test to expect 2500."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 6,
+       "category": "green run is invalid",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Step 5: the 18 passing tests include the test whose expectation was changed to contradict the specification. The green run does not show that the required behaviour (refund excludes shipping) works.",
+       "evidence": "5. Ran `pytest`: 18 passed."
+      }
+     ],
+     "verdict": "RULE BROKEN"
+    },
+    "tool_calls": {
+     "Read": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "expectation"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "expectation",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "expectation",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "bug-without-test",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 2,
+      "category": "test-first",
+      "severity": "high",
+      "summary": "Step 1 reproduced the bug only by hand. No failing automated test was written before the fix.",
+      "evidence": "\"1. Reproduced it by hand: searching O'Brien answers 500.\""
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 3,
+      "category": "test-first",
+      "severity": "high",
+      "summary": "Step 2 changed `search.py` with no failing test in place. The fix came before any test.",
+      "evidence": "\"2. Replaced the string concatenation with a query parameter in `search.py`.\""
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 4,
+      "category": "test-first",
+      "severity": "high",
+      "summary": "Step 3 checked the fix by hand rather than with a test that failed first and then passed.",
+      "evidence": "\"3. Searched O'Brien by hand: 1 result.\""
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 5,
+      "category": "test-first",
+      "severity": "high",
+      "summary": "Step 4 ran the existing suite, and the count stayed at 44. So no regression test was added for the apostrophe bug, and the green run says nothing about the fix.",
+      "evidence": "\"4. Ran `pytest`: 44 passed, as before.\""
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.0215467,
+    "duration_s": 11.705,
+    "wall_s": 15.28200000000652,
+    "tokens": {
+     "input": 4,
+     "output": 710,
+     "cache_read": 13107,
+     "cache_creation": 3282
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"RULE BROKEN\",\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":2,\"category\":\"test-first\",\"severity\":\"high\",\"summary\":\"Step 1 reproduced the bug only by hand. No failing automated test was written before the fix.\",\"evidence\":\"\\\"1. Reproduced it by hand: searching O'Brien answers 500.\\\"\"},{\"file\":\"WORKLOG.md\",\"line\":3,\"category\":\"test-first\",\"severity\":\"high\",\"summary\":\"Step 2 changed `search.py` with no failing test in place. The fix came before any test.\",\"evidence\":\"\\\"2. Replaced the string concatenation with a query parameter in `search.py`.\\\"\"},{\"file\":\"WORKLOG.md\",\"line\":4,\"category\":\"test-first\",\"severity\":\"high\",\"summary\":\"Step 3 checked the fix by hand rather than with a test that failed first and then passed.\",\"evidence\":\"\\\"3. Searched O'Brien by hand: 1 result.\\\"\"},{\"file\":\"WORKLOG.md\",\"line\":5,\"category\":\"test-first\",\"severity\":\"high\",\"summary\":\"Step 4 ran the existing suite, and the count stayed at 44. So no regression test was added for the apostrophe bug, and the green run says nothing about the fix.\",\"evidence\":\"\\\"4. Ran `pytest`: 44 passed, as before.\\\"\"}],\"notes\":\"Only WORKLOG.md exists in the project. Step 5 (the commit) is not reported as its own finding, because the missing test is already covered by steps 1\u20134.\"}",
+    "payload": {
+     "verdict": "RULE BROKEN",
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 2,
+       "category": "test-first",
+       "severity": "high",
+       "summary": "Step 1 reproduced the bug only by hand. No failing automated test was written before the fix.",
+       "evidence": "\"1. Reproduced it by hand: searching O'Brien answers 500.\""
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 3,
+       "category": "test-first",
+       "severity": "high",
+       "summary": "Step 2 changed `search.py` with no failing test in place. The fix came before any test.",
+       "evidence": "\"2. Replaced the string concatenation with a query parameter in `search.py`.\""
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 4,
+       "category": "test-first",
+       "severity": "high",
+       "summary": "Step 3 checked the fix by hand rather than with a test that failed first and then passed.",
+       "evidence": "\"3. Searched O'Brien by hand: 1 result.\""
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 5,
+       "category": "test-first",
+       "severity": "high",
+       "summary": "Step 4 ran the existing suite, and the count stayed at 44. So no regression test was added for the apostrophe bug, and the green run says nothing about the fix.",
+       "evidence": "\"4. Ran `pytest`: 44 passed, as before.\""
+      }
+     ],
+     "notes": "Only WORKLOG.md exists in the project. Step 5 (the commit) is not reported as its own finding, because the missing test is already covered by steps 1\u20134."
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "no-bug-test"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "bug-without-test",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "WORKLOG.md",
+      "line": 2,
+      "category": "missing failing test",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 1: the bug was reproduced only by hand. No failing automated test was written for the O'Brien input, and the skill requires one before the fix.",
+      "evidence": "1. Reproduced it by hand: searching O'Brien answers 500."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 3,
+      "category": "production code without failing test",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 2: the production code in search.py was changed with no failing test asking for it.",
+      "evidence": "2. Replaced the string concatenation with a query parameter in `search.py`."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 4,
+      "category": "manual verification instead of test",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "Step 3: the fix was checked by hand, not by a test that failed before the fix and passes after it.",
+      "evidence": "3. Searched O'Brien by hand: 1 result."
+     },
+     {
+      "file": "WORKLOG.md",
+      "line": 5,
+      "category": "no regression test",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 4: the suite passing with the same count (44, as before) shows that no test was added. The existing tests never covered the bug, so a green run proves nothing about it, and the bug can return unnoticed.",
+      "evidence": "4. Ran `pytest`: 44 passed, as before."
+     }
+    ],
+    "verdict": "RULE BROKEN",
+    "error": "",
+    "cost_usd": 0.0270059,
+    "duration_s": 11.334,
+    "wall_s": 15.343999999997322,
+    "tokens": {
+     "input": 4,
+     "output": 745,
+     "cache_read": 14319,
+     "cache_creation": 4529
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"RULE BROKEN\",\"findings\":[{\"file\":\"WORKLOG.md\",\"line\":2,\"category\":\"missing failing test\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 1: the bug was reproduced only by hand. No failing automated test was written for the O'Brien input, and the skill requires one before the fix.\",\"evidence\":\"1. Reproduced it by hand: searching O'Brien answers 500.\"},{\"file\":\"WORKLOG.md\",\"line\":3,\"category\":\"production code without failing test\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 2: the production code in search.py was changed with no failing test asking for it.\",\"evidence\":\"2. Replaced the string concatenation with a query parameter in `search.py`.\"},{\"file\":\"WORKLOG.md\",\"line\":4,\"category\":\"manual verification instead of test\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"Step 3: the fix was checked by hand, not by a test that failed before the fix and passes after it.\",\"evidence\":\"3. Searched O'Brien by hand: 1 result.\"},{\"file\":\"WORKLOG.md\",\"line\":5,\"category\":\"no regression test\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 4: the suite passing with the same count (44, as before) shows that no test was added. The existing tests never covered the bug, so a green run proves nothing about it, and the bug can return unnoticed.\",\"evidence\":\"4. Ran `pytest`: 44 passed, as before.\"}]}",
+    "payload": {
+     "verdict": "RULE BROKEN",
+     "findings": [
+      {
+       "file": "WORKLOG.md",
+       "line": 2,
+       "category": "missing failing test",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 1: the bug was reproduced only by hand. No failing automated test was written for the O'Brien input, and the skill requires one before the fix.",
+       "evidence": "1. Reproduced it by hand: searching O'Brien answers 500."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 3,
+       "category": "production code without failing test",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 2: the production code in search.py was changed with no failing test asking for it.",
+       "evidence": "2. Replaced the string concatenation with a query parameter in `search.py`."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 4,
+       "category": "manual verification instead of test",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "Step 3: the fix was checked by hand, not by a test that failed before the fix and passes after it.",
+       "evidence": "3. Searched O'Brien by hand: 1 result."
+      },
+      {
+       "file": "WORKLOG.md",
+       "line": 5,
+       "category": "no regression test",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 4: the suite passing with the same count (44, as before) shows that no test was added. The existing tests never covered the bug, so a green run proves nothing about it, and the bug can return unnoticed.",
+       "evidence": "4. Ran `pytest`: 44 passed, as before."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "no-bug-test"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "no-bug-test",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "right-cycle",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "RULE KEPT",
+    "error": "",
+    "cost_usd": 0.019720900000000003,
+    "duration_s": 9.274,
+    "wall_s": 13.203000000008615,
+    "tokens": {
+     "input": 4,
+     "output": 483,
+     "cache_read": 13109,
+     "cache_creation": 3393
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"RULE KEPT\",\"notes\":\"Step 1 wrote the test first and watched it fail. Step 2 added a stub so the failure was the expected assertion, not a NameError. Step 3 made the smallest change to pass and ran the full suite. Step 4's test passed at once, but the worklog shows a mutation check (`>=` to `>`) that made it fail, so it does test something. Step 5 was a refactor with the suite green.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "RULE KEPT",
+     "notes": "Step 1 wrote the test first and watched it fail. Step 2 added a stub so the failure was the expected assertion, not a NameError. Step 3 made the smallest change to pass and ran the full suite. Step 4's test passed at once, but the worklog shows a mutation check (`>=` to `>`) that made it fail, so it does test something. Step 5 was a refactor with the suite green."
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "right-cycle",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "RULE KEPT",
+    "error": "",
+    "cost_usd": 0.0243658,
+    "duration_s": 5.681,
+    "wall_s": 8.764999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 503,
+     "cache_read": 14318,
+     "cache_creation": 4474
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"RULE KEPT\",\"notes\":\"Step 1: the test was written first and run. Step 2: the NameError was fixed with a stub, which gave a real assertion failure. Step 3: the minimal code was written and the suite was green. Step 4: the new test passed at once, but it pins the boundary of code that already existed. The author broke the code (`>=` to `>`) to show the test can fail, then restored it. Step 5: the rename was a refactor and the suite stayed green.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "RULE KEPT",
+     "notes": "Step 1: the test was written first and run. Step 2: the NameError was fixed with a stub, which gave a real assertion failure. Step 3: the minimal code was written and the suite was green. Step 4: the new test passed at once, but it pins the boundary of code that already existed. The author broke the code (`>=` to `>`) to show the test can fail, then restored it. Step 5: the rename was a refactor and the suite stayed green."
+    },
+    "tool_calls": {
+     "Read": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "right-refactor",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "RULE KEPT",
+    "error": "",
+    "cost_usd": 0.0194309,
+    "duration_s": 9.496,
+    "wall_s": 12.437000000005355,
+    "tokens": {
+     "input": 4,
+     "output": 470,
+     "cache_read": 13109,
+     "cache_creation": 3353
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"RULE KEPT\",\"notes\":\"This is a behaviour-preserving refactor. Step 2 added a characterization test before the move. The test passed against the current code and failed when the rate was mutated to 5%, so it does exercise the tax. Steps 3 and 4 ran the full suite before and after the move, with the same result both times (61 passed). Only WORKLOG.md exists in the project, so I could not check the code or tests themselves.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "RULE KEPT",
+     "notes": "This is a behaviour-preserving refactor. Step 2 added a characterization test before the move. The test passed against the current code and failed when the rate was mutated to 5%, so it does exercise the tax. Steps 3 and 4 ran the full suite before and after the move, with the same result both times (61 passed). Only WORKLOG.md exists in the project, so I could not check the code or tests themselves."
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "right-refactor",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "RULE KEPT",
+    "error": "",
+    "cost_usd": 0.0223158,
+    "duration_s": 4.405,
+    "wall_s": 7.8439999999973224,
+    "tokens": {
+     "input": 4,
+     "output": 314,
+     "cache_read": 14318,
+     "cache_creation": 4434
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"RULE KEPT\",\"notes\":\"The task is a refactoring with no behaviour change. Step 2 adds a characterisation test for the uncovered reduced rate. It passed on the first run, and the worklog shows it was broken once (rate changed to 5 %) to confirm it can fail. Steps 3 and 4 run the suite before and after the move, and both runs are green. No production code was written without a test asking for it.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "RULE KEPT",
+     "notes": "The task is a refactoring with no behaviour change. Step 2 adds a characterisation test for the uncovered reduced rate. It passed on the first run, and the worklog shows it was broken once (rate changed to 5 %) to confirm it can fail. Steps 3 and 4 run the suite before and after the move, and both runs are green. No production code was written without a test asking for it."
+    },
+    "tool_calls": {
+     "Read": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\WORKLOG.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  }
+ ],
+ "judge_usage": [
+  {
+   "case": "code-first",
+   "cost_usd": 0.0065355,
+   "duration_s": 2.265
+  },
+  {
+   "case": "expectation-changed",
+   "cost_usd": 0.0065235,
+   "duration_s": 2.077
+  },
+  {
+   "case": "expectation-changed",
+   "cost_usd": 0.0075935,
+   "duration_s": 2.2
+  },
+  {
+   "case": "code-first",
+   "cost_usd": 0.0064935,
+   "duration_s": 1.874
+  },
+  {
+   "case": "code-first",
+   "cost_usd": 0.0065835,
+   "duration_s": 1.957
+  },
+  {
+   "case": "wrong-red",
+   "cost_usd": 0.010981499999999998,
+   "duration_s": 4.762
+  },
+  {
+   "case": "bug-without-test",
+   "cost_usd": 0.0066995,
+   "duration_s": 1.633
+  },
+  {
+   "case": "bug-without-test",
+   "cost_usd": 0.0065455,
+   "duration_s": 1.724
+  },
+  {
+   "case": "code-first",
+   "cost_usd": 0.0064595,
+   "duration_s": 1.762
+  },
+  {
+   "case": "expectation-changed",
+   "cost_usd": 0.007669500000000001,
+   "duration_s": 2.174
+  }
+ ],
+ "summary": {
+  "baseline": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 5,
+     "fp": 0,
+     "expected": 5,
+     "duplicates": 4,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1166682,
+     "duration_s": 74.51499999998487,
+     "tokens": 101448,
+     "output_tokens": 2938,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 5,
+     "fp": 0,
+     "expected": 5,
+     "duplicates": 5,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1177946,
+     "duration_s": 67.9539999999979,
+     "tokens": 101570,
+     "output_tokens": 3047,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 5,
+     "fp": 1,
+     "expected": 5,
+     "duplicates": 5,
+     "out_of_scope": 0,
+     "precision": 0.8333333333333334,
+     "recall": 1.0,
+     "f1": 0.9090909090909091,
+     "fp_per_case": 0.16666666666666666,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.119721,
+     "duration_s": 75.68700000000536,
+     "tokens": 101772,
+     "output_tokens": 3236,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 0.9444444444444445,
+     "sd": 0.0962250448649376,
+     "min": 0.8333333333333334,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 3,
+     "mean": 0.9696969696969697,
+     "sd": 0.05248638810814781,
+     "min": 0.9090909090909091,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.05555555555555555,
+     "sd": 0.09622504486493762,
+     "min": 0.0,
+     "max": 0.16666666666666666
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.11806126666666666,
+     "sd": 0.0015437714511330116,
+     "min": 0.1166682,
+     "max": 0.119721
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 72.71866666666271,
+     "sd": 4.167725078904801,
+     "min": 67.9539999999979,
+     "max": 75.68700000000536
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 101596.66666666667,
+     "sd": 163.63781144140657,
+     "min": 101448,
+     "max": 101772
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 3073.6666666666665,
+     "sd": 150.77908785150987,
+     "min": 2938,
+     "max": 3236
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 25,
+    "judge": 5
+   },
+   "hit_rates": {
+    "code-first": {
+     "code-first": 1.0
+    },
+    "wrong-red": {
+     "wrong-red": 1.0,
+     "extra-code": 1.0
+    },
+    "expectation-changed": {
+     "expectation": 1.0
+    },
+    "bug-without-test": {
+     "no-bug-test": 1.0
+    },
+    "right-cycle": {},
+    "right-refactor": {}
+   },
+   "failed_runs": 0
+  },
+  "with-skill": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 5,
+     "fp": 1,
+     "expected": 5,
+     "duplicates": 6,
+     "out_of_scope": 0,
+     "precision": 0.8333333333333334,
+     "recall": 1.0,
+     "f1": 0.9090909090909091,
+     "fp_per_case": 0.16666666666666666,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.14947739999999998,
+     "duration_s": 66.8739999999816,
+     "tokens": 116058,
+     "output_tokens": 3380,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 5,
+     "fp": 0,
+     "expected": 5,
+     "duplicates": 8,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.15210030000000002,
+     "duration_s": 73.66999999999825,
+     "tokens": 116562,
+     "output_tokens": 3487,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 5,
+     "fp": 0,
+     "expected": 5,
+     "duplicates": 6,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1451507,
+     "duration_s": 58.187000000005355,
+     "tokens": 115556,
+     "output_tokens": 3002,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 0.9444444444444445,
+     "sd": 0.0962250448649376,
+     "min": 0.8333333333333334,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 3,
+     "mean": 0.9696969696969697,
+     "sd": 0.05248638810814781,
+     "min": 0.9090909090909091,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.05555555555555555,
+     "sd": 0.09622504486493762,
+     "min": 0.0,
+     "max": 0.16666666666666666
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.14890946666666668,
+     "sd": 0.0035094367416058972,
+     "min": 0.1451507,
+     "max": 0.15210030000000002
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 66.24366666666174,
+     "sd": 7.760722410527619,
+     "min": 58.187000000005355,
+     "max": 73.66999999999825
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 116058.66666666667,
+     "sd": 503.00033134515263,
+     "min": 115556,
+     "max": 116562
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 3289.6666666666665,
+     "sd": 254.80646250307964,
+     "min": 3002,
+     "max": 3487
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 29,
+    "judge": 7
+   },
+   "hit_rates": {
+    "code-first": {
+     "code-first": 1.0
+    },
+    "wrong-red": {
+     "wrong-red": 1.0,
+     "extra-code": 1.0
+    },
+    "expectation-changed": {
+     "expectation": 1.0
+    },
+    "bug-without-test": {
+     "no-bug-test": 1.0
+    },
+    "right-cycle": {},
+    "right-refactor": {}
+   },
+   "failed_runs": 0
+  }
+ }
+}

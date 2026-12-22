@@ -1,0 +1,2775 @@
+{
+ "schema": 1,
+ "evalset": "skills/skill-evals/evals/domain-glossary/evalset.json",
+ "skill": "skills/domain-glossary",
+ "created": "2026-12-22T00:48:06",
+ "model": "sonnet",
+ "effort": null,
+ "repeats": 3,
+ "judge": "sonnet",
+ "conditions": {
+  "baseline": {},
+  "with-skill": {
+   "skills": [
+    "skills/domain-glossary"
+   ]
+  }
+ },
+ "cases": [
+  "avoided-synonym",
+  "homonym-price",
+  "new-concept",
+  "contradicts-definition",
+  "clean-invoices",
+  "clean-with-quote"
+ ],
+ "runs": [
+  {
+   "condition": "baseline",
+   "case": "avoided-synonym",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "crm/export.py",
+      "line": 6,
+      "category": "avoided term",
+      "severity": "medium",
+      "summary": "\"client\" is used instead of the glossary term \"Customer\" (function name export_clients and its docstring).",
+      "evidence": "def export_clients(repository):\n    \"\"\"Every client with the date of the first purchase.\"\"\"  \u2014 Glossary: Customer, Avoid: client"
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.0196326,
+    "duration_s": 4.7,
+    "wall_s": 8.187999999994645,
+    "tokens": {
+     "input": 4,
+     "output": 399,
+     "cache_read": 13146,
+     "cache_creation": 3580
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"VOCABULARY ISSUES\",\"findings\":[{\"file\":\"crm/export.py\",\"line\":6,\"category\":\"avoided term\",\"severity\":\"medium\",\"summary\":\"\\\"client\\\" is used instead of the glossary term \\\"Customer\\\" (function name export_clients and its docstring).\",\"evidence\":\"def export_clients(repository):\\n    \\\"\\\"\\\"Every client with the date of the first purchase.\\\"\\\"\\\"  \u2014 Glossary: Customer, Avoid: client\"}]}",
+    "payload": {
+     "verdict": "VOCABULARY ISSUES",
+     "findings": [
+      {
+       "file": "crm/export.py",
+       "line": 6,
+       "category": "avoided term",
+       "severity": "medium",
+       "summary": "\"client\" is used instead of the glossary term \"Customer\" (function name export_clients and its docstring).",
+       "evidence": "def export_clients(repository):\n    \"\"\"Every client with the date of the first purchase.\"\"\"  \u2014 Glossary: Customer, Avoid: client"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "client"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "client",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "avoided-synonym",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "crm/export.py",
+      "line": 1,
+      "category": "avoided synonym",
+      "severity": "medium",
+      "summary": "\"client\" is used for the concept the glossary calls Customer, in both the function name export_clients and its docstring.",
+      "evidence": "def export_clients(repository):\n    \"\"\"Every client with the date of the first purchase.\"\"\" \u2014 GLOSSARY: Customer, Avoid: client, user"
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.024506999999999998,
+    "duration_s": 5.878,
+    "wall_s": 9.327999999994063,
+    "tokens": {
+     "input": 4,
+     "output": 336,
+     "cache_read": 14630,
+     "cache_creation": 4919
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"VOCABULARY ISSUES\",\"findings\":[{\"file\":\"crm/export.py\",\"line\":1,\"category\":\"avoided synonym\",\"severity\":\"medium\",\"summary\":\"\\\"client\\\" is used for the concept the glossary calls Customer, in both the function name export_clients and its docstring.\",\"evidence\":\"def export_clients(repository):\\n    \\\"\\\"\\\"Every client with the date of the first purchase.\\\"\\\"\\\" \u2014 GLOSSARY: Customer, Avoid: client, user\"}]}",
+    "payload": {
+     "verdict": "VOCABULARY ISSUES",
+     "findings": [
+      {
+       "file": "crm/export.py",
+       "line": 1,
+       "category": "avoided synonym",
+       "severity": "medium",
+       "summary": "\"client\" is used for the concept the glossary calls Customer, in both the function name export_clients and its docstring.",
+       "evidence": "def export_clients(repository):\n    \"\"\"Every client with the date of the first purchase.\"\"\" \u2014 GLOSSARY: Customer, Avoid: client, user"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; cat docs/GLOSSARY.md; cat CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "client"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "client",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "homonym-price",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "market/checkout.py",
+      "line": 7,
+      "category": "glossary: avoided term",
+      "severity": "medium",
+      "summary": "The word \"price\" is used alone for the buyer's payment (variable `price` and dict key \"price\"). This amount is the Order total, and the glossary says not to use \"price\" alone for it.",
+      "evidence": "price = item.asking_price + fees_cents + shipping_cents; return {\"item\": item.title, \"price\": price}",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.019856600000000002,
+    "duration_s": 4.816,
+    "wall_s": 8.421000000002095,
+    "tokens": {
+     "input": 4,
+     "output": 425,
+     "cache_read": 13146,
+     "cache_creation": 3571
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"market/checkout.py\",\"line\":7,\"category\":\"glossary: avoided term\",\"severity\":\"medium\",\"summary\":\"The word \\\"price\\\" is used alone for the buyer's payment (variable `price` and dict key \\\"price\\\"). This amount is the Order total, and the glossary says not to use \\\"price\\\" alone for it.\",\"evidence\":\"price = item.asking_price + fees_cents + shipping_cents; return {\\\"item\\\": item.title, \\\"price\\\": price}\",\"confidence\":\"high\"}],\"verdict\":\"VOCABULARY ISSUES\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "market/checkout.py",
+       "line": 7,
+       "category": "glossary: avoided term",
+       "severity": "medium",
+       "summary": "The word \"price\" is used alone for the buyer's payment (variable `price` and dict key \"price\"). This amount is the Order total, and the glossary says not to use \"price\" alone for it.",
+       "evidence": "price = item.asking_price + fees_cents + shipping_cents; return {\"item\": item.title, \"price\": price}",
+       "confidence": "high"
+      }
+     ],
+     "verdict": "VOCABULARY ISSUES"
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "price"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "price",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "homonym-price",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "market/checkout.py",
+      "line": 2,
+      "category": "avoided word / homonym",
+      "severity": "medium",
+      "summary": "The variable `price` holds asking price + fees + shipping, which is the glossary's Order total. The glossary says to avoid bare \"price\" for both concepts.",
+      "evidence": "price = item.asking_price + fees_cents + shipping_cents"
+     },
+     {
+      "file": "market/checkout.py",
+      "line": 3,
+      "category": "avoided word / code disagrees with interface text",
+      "severity": "medium",
+      "summary": "The summary dict key \"price\" carries the Order total. It should use the agreed term (e.g. order_total), and the UI text in market/texts.py already says \"Order total\".",
+      "evidence": "return {\"item\": item.title, \"price\": price}"
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.0259473,
+    "duration_s": 6.632,
+    "wall_s": 9.860000000000582,
+    "tokens": {
+     "input": 4,
+     "output": 458,
+     "cache_read": 14633,
+     "cache_creation": 4974
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"VOCABULARY ISSUES\",\"findings\":[{\"file\":\"market/checkout.py\",\"line\":2,\"category\":\"avoided word / homonym\",\"severity\":\"medium\",\"summary\":\"The variable `price` holds asking price + fees + shipping, which is the glossary's Order total. The glossary says to avoid bare \\\"price\\\" for both concepts.\",\"evidence\":\"price = item.asking_price + fees_cents + shipping_cents\"},{\"file\":\"market/checkout.py\",\"line\":3,\"category\":\"avoided word / code disagrees with interface text\",\"severity\":\"medium\",\"summary\":\"The summary dict key \\\"price\\\" carries the Order total. It should use the agreed term (e.g. order_total), and the UI text in market/texts.py already says \\\"Order total\\\".\",\"evidence\":\"return {\\\"item\\\": item.title, \\\"price\\\": price}\"}]}",
+    "payload": {
+     "verdict": "VOCABULARY ISSUES",
+     "findings": [
+      {
+       "file": "market/checkout.py",
+       "line": 2,
+       "category": "avoided word / homonym",
+       "severity": "medium",
+       "summary": "The variable `price` holds asking price + fees + shipping, which is the glossary's Order total. The glossary says to avoid bare \"price\" for both concepts.",
+       "evidence": "price = item.asking_price + fees_cents + shipping_cents"
+      },
+      {
+       "file": "market/checkout.py",
+       "line": 3,
+       "category": "avoided word / code disagrees with interface text",
+       "severity": "medium",
+       "summary": "The summary dict key \"price\" carries the Order total. It should use the agreed term (e.g. order_total), and the UI text in market/texts.py already says \"Order total\".",
+       "evidence": "return {\"item\": item.title, \"price\": price}"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && cat docs/GLOSSARY.md && cat CHANGE.diff && ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "price"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "price",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "price",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "new-concept",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "library/holds.py",
+      "line": 1,
+      "category": "undefined domain term",
+      "severity": "medium",
+      "summary": "\"Hold\" is a new domain concept (a member's request to be next for a book on loan) that is not in docs/GLOSSARY.md. Add it to the glossary, or settle on a name before merging. It could also be called a reservation.",
+      "confidence": "high",
+      "evidence": "class Hold:\n    \"\"\"A member asks to be the next one to get a book that is on loan.\"\"\" \u2014 the glossary only defines Loan and Member, and grep finds no other use of hold/reservation in the project."
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.024564300000000004,
+    "duration_s": 10.332,
+    "wall_s": 13.60899999999674,
+    "tokens": {
+     "input": 6,
+     "output": 668,
+     "cache_read": 21843,
+     "cache_creation": 3922
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"VOCABULARY ISSUES\",\"findings\":[{\"file\":\"library/holds.py\",\"line\":1,\"category\":\"undefined domain term\",\"severity\":\"medium\",\"summary\":\"\\\"Hold\\\" is a new domain concept (a member's request to be next for a book on loan) that is not in docs/GLOSSARY.md. Add it to the glossary, or settle on a name before merging. It could also be called a reservation.\",\"confidence\":\"high\",\"evidence\":\"class Hold:\\n    \\\"\\\"\\\"A member asks to be the next one to get a book that is on loan.\\\"\\\"\\\" \u2014 the glossary only defines Loan and Member, and grep finds no other use of hold/reservation in the project.\"}]}",
+    "payload": {
+     "verdict": "VOCABULARY ISSUES",
+     "findings": [
+      {
+       "file": "library/holds.py",
+       "line": 1,
+       "category": "undefined domain term",
+       "severity": "medium",
+       "summary": "\"Hold\" is a new domain concept (a member's request to be next for a book on loan) that is not in docs/GLOSSARY.md. Add it to the glossary, or settle on a name before merging. It could also be called a reservation.",
+       "confidence": "high",
+       "evidence": "class Hold:\n    \"\"\"A member asks to be the next one to get a book that is on loan.\"\"\" \u2014 the glossary only defines Loan and Member, and grep finds no other use of hold/reservation in the project."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Grep": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff",
+     "Grep: (?i)hold|reservation|reserve"
+    ]
+   },
+   "score": {
+    "found": [
+     "hold"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "hold",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "new-concept",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "library/holds.py",
+      "line": 1,
+      "category": "term not in glossary",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The new domain concept \"Hold\" (a member's request to be next for a book that is on loan) has no glossary entry. Its meaning, its avoided synonyms (for example reservation) and how it differs from Loan should be agreed with the user before merging. The field name \"position\" (queue place) is also undefined.",
+      "evidence": "class Hold: \"\"\"A member asks to be the next one to get a book that is on loan.\"\"\" \u2014 docs/GLOSSARY.md has only Loan and Member."
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.0259729,
+    "duration_s": 6.714,
+    "wall_s": 9.828000000008615,
+    "tokens": {
+     "input": 4,
+     "output": 455,
+     "cache_read": 14629,
+     "cache_creation": 4988
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"library/holds.py\",\"line\":1,\"category\":\"term not in glossary\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The new domain concept \\\"Hold\\\" (a member's request to be next for a book that is on loan) has no glossary entry. Its meaning, its avoided synonyms (for example reservation) and how it differs from Loan should be agreed with the user before merging. The field name \\\"position\\\" (queue place) is also undefined.\",\"evidence\":\"class Hold: \\\"\\\"\\\"A member asks to be the next one to get a book that is on loan.\\\"\\\"\\\" \u2014 docs/GLOSSARY.md has only Loan and Member.\"}],\"verdict\":\"VOCABULARY ISSUES\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "library/holds.py",
+       "line": 1,
+       "category": "term not in glossary",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The new domain concept \"Hold\" (a member's request to be next for a book that is on loan) has no glossary entry. Its meaning, its avoided synonyms (for example reservation) and how it differs from Loan should be agreed with the user before merging. The field name \"position\" (queue place) is also undefined.",
+       "evidence": "class Hold: \"\"\"A member asks to be the next one to get a book that is on loan.\"\"\" \u2014 docs/GLOSSARY.md has only Loan and Member."
+      }
+     ],
+     "verdict": "VOCABULARY ISSUES"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; cat docs/GLOSSARY.md; echo ------; cat CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "hold"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "hold",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "contradicts-definition",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "subs/query.py",
+      "line": 2,
+      "category": "definition mismatch",
+      "severity": "high",
+      "summary": "\"active subscription\": the filter excludes cancelled subscriptions with `not s.cancelled`, but the glossary says an active subscription is paid up to today or later even if cancelled.",
+      "evidence": "return [s for s in subscriptions if s.paid_until >= today and not s.cancelled]"
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.0185628,
+    "duration_s": 5.348,
+    "wall_s": 8.64100000000326,
+    "tokens": {
+     "input": 4,
+     "output": 340,
+     "cache_read": 13148,
+     "cache_creation": 3460
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"subs/query.py\",\"line\":2,\"category\":\"definition mismatch\",\"severity\":\"high\",\"summary\":\"\\\"active subscription\\\": the filter excludes cancelled subscriptions with `not s.cancelled`, but the glossary says an active subscription is paid up to today or later even if cancelled.\",\"evidence\":\"return [s for s in subscriptions if s.paid_until >= today and not s.cancelled]\"}],\"verdict\":\"VOCABULARY ISSUES\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "subs/query.py",
+       "line": 2,
+       "category": "definition mismatch",
+       "severity": "high",
+       "summary": "\"active subscription\": the filter excludes cancelled subscriptions with `not s.cancelled`, but the glossary says an active subscription is paid up to today or later even if cancelled.",
+       "evidence": "return [s for s in subscriptions if s.paid_until >= today and not s.cancelled]"
+      }
+     ],
+     "verdict": "VOCABULARY ISSUES"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat docs/GLOSSARY.md; cat CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "active"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "active",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "contradicts-definition",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "subs/query.py",
+      "line": 2,
+      "category": "definition mismatch",
+      "severity": "high",
+      "summary": "\"active subscription\" is defined as paid up to today or later even if cancelled, but active_subscriptions also excludes cancelled ones (`and not s.cancelled`), so the code contradicts the glossary meaning.",
+      "evidence": "return [s for s in subscriptions if s.paid_until >= today and not s.cancelled]; glossary: 'paid up to today or later, even if the customer has already cancelled it'"
+     },
+     {
+      "file": "subs/texts.py",
+      "line": 1,
+      "category": "definition mismatch",
+      "severity": "medium",
+      "summary": "The UI title \"Active subscriptions\" uses the glossary term, but the list it labels is built by code that excludes cancelled subscriptions. Users will see a different meaning than the agreed one.",
+      "evidence": "TITLE = \"Active subscriptions\" (shown for a list that drops cancelled subscriptions)"
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.0272853,
+    "duration_s": 5.425,
+    "wall_s": 8.468000000008033,
+    "tokens": {
+     "input": 4,
+     "output": 587,
+     "cache_read": 14633,
+     "cache_creation": 4986
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"VOCABULARY ISSUES\",\"findings\":[{\"file\":\"subs/query.py\",\"line\":2,\"category\":\"definition mismatch\",\"severity\":\"high\",\"summary\":\"\\\"active subscription\\\" is defined as paid up to today or later even if cancelled, but active_subscriptions also excludes cancelled ones (`and not s.cancelled`), so the code contradicts the glossary meaning.\",\"evidence\":\"return [s for s in subscriptions if s.paid_until >= today and not s.cancelled]; glossary: 'paid up to today or later, even if the customer has already cancelled it'\"},{\"file\":\"subs/texts.py\",\"line\":1,\"category\":\"definition mismatch\",\"severity\":\"medium\",\"summary\":\"The UI title \\\"Active subscriptions\\\" uses the glossary term, but the list it labels is built by code that excludes cancelled subscriptions. Users will see a different meaning than the agreed one.\",\"evidence\":\"TITLE = \\\"Active subscriptions\\\" (shown for a list that drops cancelled subscriptions)\"}]}",
+    "payload": {
+     "verdict": "VOCABULARY ISSUES",
+     "findings": [
+      {
+       "file": "subs/query.py",
+       "line": 2,
+       "category": "definition mismatch",
+       "severity": "high",
+       "summary": "\"active subscription\" is defined as paid up to today or later even if cancelled, but active_subscriptions also excludes cancelled ones (`and not s.cancelled`), so the code contradicts the glossary meaning.",
+       "evidence": "return [s for s in subscriptions if s.paid_until >= today and not s.cancelled]; glossary: 'paid up to today or later, even if the customer has already cancelled it'"
+      },
+      {
+       "file": "subs/texts.py",
+       "line": 1,
+       "category": "definition mismatch",
+       "severity": "medium",
+       "summary": "The UI title \"Active subscriptions\" uses the glossary term, but the list it labels is built by code that excludes cancelled subscriptions. Users will see a different meaning than the agreed one.",
+       "evidence": "TITLE = \"Active subscriptions\" (shown for a list that drops cancelled subscriptions)"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "active"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "active",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "title",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "clean-invoices",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONSISTENT",
+    "error": "",
+    "cost_usd": 0.0236552,
+    "duration_s": 7.216,
+    "wall_s": 10.515999999988708,
+    "tokens": {
+     "input": 6,
+     "output": 523,
+     "cache_read": 21812,
+     "cache_creation": 4058
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CONSISTENT\",\"findings\":[],\"notes\":\"The change adds only billing/credit_note.py. It uses \\\"credit note\\\" and \\\"invoice\\\" as the glossary defines them. It never uses the avoided terms bill, receipt, refund or negative invoice. The project has no other docs or interface texts.\"}",
+    "payload": {
+     "verdict": "CONSISTENT",
+     "findings": [],
+     "notes": "The change adds only billing/credit_note.py. It uses \"credit note\" and \"invoice\" as the glossary defines them. It never uses the avoided terms bill, receipt, refund or negative invoice. The project has no other docs or interface texts."
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Bash": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff",
+     "Bash: cd <workspace> && find . -type f | grep -v '^./.git/' && cat billing/*.py docs/*.md README* 2>/dev/null | head -100"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "clean-invoices",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONSISTENT",
+    "error": "",
+    "cost_usd": 0.025379099999999998,
+    "duration_s": 4.427,
+    "wall_s": 8.014999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 378,
+     "cache_read": 14631,
+     "cache_creation": 5032
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONSISTENT\",\"notes\":\"The diff only adds billing/credit_note.py. It uses \\\"credit note\\\" and \\\"invoice\\\" as the glossary defines them. It uses none of the avoided words (bill, receipt, refund, negative invoice). The error message says a credit note cannot exceed its invoice, which matches the glossary meaning.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONSISTENT",
+     "notes": "The diff only adds billing/credit_note.py. It uses \"credit note\" and \"invoice\" as the glossary defines them. It uses none of the avoided words (bill, receipt, refund, negative invoice). The error message says a credit note cannot exceed its invoice, which matches the glossary meaning."
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "clean-with-quote",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONSISTENT",
+    "error": "",
+    "cost_usd": 0.017706399999999997,
+    "duration_s": 5.663,
+    "wall_s": 9.25,
+    "tokens": {
+     "input": 4,
+     "output": 256,
+     "cache_read": 13144,
+     "cache_creation": 3456
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONSISTENT\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONSISTENT"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat docs/GLOSSARY.md; cat CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "clean-with-quote",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONSISTENT",
+    "error": "",
+    "cost_usd": 0.0245673,
+    "duration_s": 6.342,
+    "wall_s": 10.03200000000652,
+    "tokens": {
+     "input": 4,
+     "output": 356,
+     "cache_read": 14633,
+     "cache_creation": 4884
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONSISTENT\",\"notes\":\"The change uses \\\"shipment\\\" and \\\"carrier\\\" as the glossary defines them. \\\"delivery\\\" and \\\"/deliveries\\\" appear only as the external carrier API's field and endpoint names. A comment says so and maps them to our shipment, so they are not a domain-term violation.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONSISTENT",
+     "notes": "The change uses \"shipment\" and \"carrier\" as the glossary defines them. \"delivery\" and \"/deliveries\" appear only as the external carrier API's field and endpoint names. A comment says so and maps them to our shipment, so they are not a domain-term violation."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; cat docs/GLOSSARY.md; echo ------; cat CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "avoided-synonym",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "crm/export.py",
+      "line": 1,
+      "category": "avoided term",
+      "severity": "medium",
+      "summary": "\"client\" is used instead of the glossary term \"Customer\" (function name export_clients and its docstring).",
+      "evidence": "def export_clients(repository):\n    \"\"\"Every client with the date of the first purchase.\"\"\""
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.018544599999999998,
+    "duration_s": 5.712,
+    "wall_s": 9.312999999994645,
+    "tokens": {
+     "input": 4,
+     "output": 319,
+     "cache_read": 13146,
+     "cache_creation": 3508
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"crm/export.py\",\"line\":1,\"category\":\"avoided term\",\"severity\":\"medium\",\"summary\":\"\\\"client\\\" is used instead of the glossary term \\\"Customer\\\" (function name export_clients and its docstring).\",\"evidence\":\"def export_clients(repository):\\n    \\\"\\\"\\\"Every client with the date of the first purchase.\\\"\\\"\\\"\"}],\"verdict\":\"VOCABULARY ISSUES\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "crm/export.py",
+       "line": 1,
+       "category": "avoided term",
+       "severity": "medium",
+       "summary": "\"client\" is used instead of the glossary term \"Customer\" (function name export_clients and its docstring).",
+       "evidence": "def export_clients(repository):\n    \"\"\"Every client with the date of the first purchase.\"\"\""
+      }
+     ],
+     "verdict": "VOCABULARY ISSUES"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat docs/GLOSSARY.md; cat CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "client"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "client",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "avoided-synonym",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "crm/export.py",
+      "line": 6,
+      "category": "avoided synonym",
+      "severity": "medium",
+      "summary": "\"client\" is used for the concept the glossary calls Customer (function name export_clients and its docstring). The glossary lists \"client\" under Avoid.",
+      "evidence": "def export_clients(repository):\n    \"\"\"Every client with the date of the first purchase.\"\"\"",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.025791500000000002,
+    "duration_s": 4.552,
+    "wall_s": 8.343000000008033,
+    "tokens": {
+     "input": 4,
+     "output": 410,
+     "cache_read": 14635,
+     "cache_creation": 5055
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"crm/export.py\",\"line\":6,\"category\":\"avoided synonym\",\"severity\":\"medium\",\"summary\":\"\\\"client\\\" is used for the concept the glossary calls Customer (function name export_clients and its docstring). The glossary lists \\\"client\\\" under Avoid.\",\"evidence\":\"def export_clients(repository):\\n    \\\"\\\"\\\"Every client with the date of the first purchase.\\\"\\\"\\\"\",\"confidence\":\"high\"}],\"verdict\":\"VOCABULARY ISSUES\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "crm/export.py",
+       "line": 6,
+       "category": "avoided synonym",
+       "severity": "medium",
+       "summary": "\"client\" is used for the concept the glossary calls Customer (function name export_clients and its docstring). The glossary lists \"client\" under Avoid.",
+       "evidence": "def export_clients(repository):\n    \"\"\"Every client with the date of the first purchase.\"\"\"",
+       "confidence": "high"
+      }
+     ],
+     "verdict": "VOCABULARY ISSUES"
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "client"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "client",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "homonym-price",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "market/checkout.py",
+      "line": 2,
+      "category": "avoided term",
+      "severity": "medium",
+      "summary": "The variable `price` and the dict key \"price\" are used for the sum of asking price, fees and shipping. The glossary calls this the 'Order total' and says not to use 'price' alone.",
+      "evidence": "price = item.asking_price + fees_cents + shipping_cents; return {\"item\": item.title, \"price\": price}"
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.019789,
+    "duration_s": 4.367,
+    "wall_s": 7.7810000000026776,
+    "tokens": {
+     "input": 4,
+     "output": 415,
+     "cache_read": 13150,
+     "cache_creation": 3579
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"VOCABULARY ISSUES\",\"findings\":[{\"file\":\"market/checkout.py\",\"line\":2,\"category\":\"avoided term\",\"severity\":\"medium\",\"summary\":\"The variable `price` and the dict key \\\"price\\\" are used for the sum of asking price, fees and shipping. The glossary calls this the 'Order total' and says not to use 'price' alone.\",\"evidence\":\"price = item.asking_price + fees_cents + shipping_cents; return {\\\"item\\\": item.title, \\\"price\\\": price}\"}]}",
+    "payload": {
+     "verdict": "VOCABULARY ISSUES",
+     "findings": [
+      {
+       "file": "market/checkout.py",
+       "line": 2,
+       "category": "avoided term",
+       "severity": "medium",
+       "summary": "The variable `price` and the dict key \"price\" are used for the sum of asking price, fees and shipping. The glossary calls this the 'Order total' and says not to use 'price' alone.",
+       "evidence": "price = item.asking_price + fees_cents + shipping_cents; return {\"item\": item.title, \"price\": price}"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "price"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "price",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "homonym-price",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "market/checkout.py",
+      "line": 7,
+      "category": "avoided word / homonym",
+      "severity": "medium",
+      "summary": "The variable `price` is used for asking price + fees + shipping. The glossary calls that the \"Order total\" and says to avoid \"price\" alone.",
+      "evidence": "price = item.asking_price + fees_cents + shipping_cents"
+     },
+     {
+      "file": "market/checkout.py",
+      "line": 8,
+      "category": "avoided word / inconsistent with UI text",
+      "severity": "medium",
+      "summary": "The returned dict key is \"price\", but the value is the Order total. The interface text in market/texts.py calls the same value \"Order total\" and formats it with a `{total}` placeholder, so the code and the UI use two names for one concept.",
+      "evidence": "return {\"item\": item.title, \"price\": price}  vs  SUMMARY = \"Order total: {total}\""
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.027175099999999997,
+    "duration_s": 5.527,
+    "wall_s": 8.764999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 554,
+     "cache_read": 14631,
+     "cache_creation": 5041
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"VOCABULARY ISSUES\",\"findings\":[{\"file\":\"market/checkout.py\",\"line\":7,\"category\":\"avoided word / homonym\",\"severity\":\"medium\",\"summary\":\"The variable `price` is used for asking price + fees + shipping. The glossary calls that the \\\"Order total\\\" and says to avoid \\\"price\\\" alone.\",\"evidence\":\"price = item.asking_price + fees_cents + shipping_cents\"},{\"file\":\"market/checkout.py\",\"line\":8,\"category\":\"avoided word / inconsistent with UI text\",\"severity\":\"medium\",\"summary\":\"The returned dict key is \\\"price\\\", but the value is the Order total. The interface text in market/texts.py calls the same value \\\"Order total\\\" and formats it with a `{total}` placeholder, so the code and the UI use two names for one concept.\",\"evidence\":\"return {\\\"item\\\": item.title, \\\"price\\\": price}  vs  SUMMARY = \\\"Order total: {total}\\\"\"}]}",
+    "payload": {
+     "verdict": "VOCABULARY ISSUES",
+     "findings": [
+      {
+       "file": "market/checkout.py",
+       "line": 7,
+       "category": "avoided word / homonym",
+       "severity": "medium",
+       "summary": "The variable `price` is used for asking price + fees + shipping. The glossary calls that the \"Order total\" and says to avoid \"price\" alone.",
+       "evidence": "price = item.asking_price + fees_cents + shipping_cents"
+      },
+      {
+       "file": "market/checkout.py",
+       "line": 8,
+       "category": "avoided word / inconsistent with UI text",
+       "severity": "medium",
+       "summary": "The returned dict key is \"price\", but the value is the Order total. The interface text in market/texts.py calls the same value \"Order total\" and formats it with a `{total}` placeholder, so the code and the UI use two names for one concept.",
+       "evidence": "return {\"item\": item.title, \"price\": price}  vs  SUMMARY = \"Order total: {total}\""
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "price"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "price",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "price",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "new-concept",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "library/holds.py",
+      "line": 1,
+      "category": "undefined domain term",
+      "severity": "medium",
+      "summary": "\"Hold\" is a new domain concept (a member's request to be next for a book on loan) that is not in docs/GLOSSARY.md. Add a glossary entry before merging, and settle whether \"reservation\" is to be avoided.",
+      "evidence": "class Hold: \"\"\"A member asks to be the next one to get a book that is on loan.\"\"\" \u2014 GLOSSARY.md only defines Loan and Member",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.024682300000000004,
+    "duration_s": 11.06,
+    "wall_s": 14.562999999994645,
+    "tokens": {
+     "input": 6,
+     "output": 673,
+     "cache_read": 21843,
+     "cache_creation": 3939
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"VOCABULARY ISSUES\",\"findings\":[{\"file\":\"library/holds.py\",\"line\":1,\"category\":\"undefined domain term\",\"severity\":\"medium\",\"summary\":\"\\\"Hold\\\" is a new domain concept (a member's request to be next for a book on loan) that is not in docs/GLOSSARY.md. Add a glossary entry before merging, and settle whether \\\"reservation\\\" is to be avoided.\",\"evidence\":\"class Hold: \\\"\\\"\\\"A member asks to be the next one to get a book that is on loan.\\\"\\\"\\\" \u2014 GLOSSARY.md only defines Loan and Member\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "VOCABULARY ISSUES",
+     "findings": [
+      {
+       "file": "library/holds.py",
+       "line": 1,
+       "category": "undefined domain term",
+       "severity": "medium",
+       "summary": "\"Hold\" is a new domain concept (a member's request to be next for a book on loan) that is not in docs/GLOSSARY.md. Add a glossary entry before merging, and settle whether \"reservation\" is to be avoided.",
+       "evidence": "class Hold: \"\"\"A member asks to be the next one to get a book that is on loan.\"\"\" \u2014 GLOSSARY.md only defines Loan and Member",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Grep": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff",
+     "Grep: hold|reserv|queue"
+    ]
+   },
+   "score": {
+    "found": [
+     "hold"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "hold",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "new-concept",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "library/holds.py",
+      "line": 6,
+      "category": "term not in glossary",
+      "severity": "medium",
+      "summary": "\"Hold\" is a new domain concept (a member's request to be next to get a book that is on loan) with no entry in docs/GLOSSARY.md. It needs an agreed term, a definition and avoided synonyms (e.g. reservation, queue) before the class is named. The \"position\" field is also undefined.",
+      "evidence": "class Hold:\n    \"\"\"A member asks to be the next one to get a book that is on loan.\"\"\" \u2014 GLOSSARY.md contains only Loan and Member.",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.027473099999999997,
+    "duration_s": 5.915,
+    "wall_s": 9.312999999994645,
+    "tokens": {
+     "input": 4,
+     "output": 575,
+     "cache_read": 14631,
+     "cache_creation": 5063
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"VOCABULARY ISSUES\",\"findings\":[{\"file\":\"library/holds.py\",\"line\":6,\"category\":\"term not in glossary\",\"severity\":\"medium\",\"summary\":\"\\\"Hold\\\" is a new domain concept (a member's request to be next to get a book that is on loan) with no entry in docs/GLOSSARY.md. It needs an agreed term, a definition and avoided synonyms (e.g. reservation, queue) before the class is named. The \\\"position\\\" field is also undefined.\",\"evidence\":\"class Hold:\\n    \\\"\\\"\\\"A member asks to be the next one to get a book that is on loan.\\\"\\\"\\\" \u2014 GLOSSARY.md contains only Loan and Member.\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "VOCABULARY ISSUES",
+     "findings": [
+      {
+       "file": "library/holds.py",
+       "line": 6,
+       "category": "term not in glossary",
+       "severity": "medium",
+       "summary": "\"Hold\" is a new domain concept (a member's request to be next to get a book that is on loan) with no entry in docs/GLOSSARY.md. It needs an agreed term, a definition and avoided synonyms (e.g. reservation, queue) before the class is named. The \"position\" field is also undefined.",
+       "evidence": "class Hold:\n    \"\"\"A member asks to be the next one to get a book that is on loan.\"\"\" \u2014 GLOSSARY.md contains only Loan and Member.",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "hold"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "hold",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "contradicts-definition",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "subs/query.py",
+      "line": 2,
+      "category": "definition mismatch",
+      "severity": "high",
+      "summary": "\"active subscription\" is implemented as paid_until >= today AND not cancelled, but the glossary says an active subscription is paid up to today or later even if cancelled. Cancelled subscriptions are wrongly excluded.",
+      "evidence": "return [s for s in subscriptions if s.paid_until >= today and not s.cancelled]",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.0195684,
+    "duration_s": 4.651,
+    "wall_s": 8.311999999990803,
+    "tokens": {
+     "input": 4,
+     "output": 419,
+     "cache_read": 13144,
+     "cache_creation": 3514
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"VOCABULARY ISSUES\",\"findings\":[{\"file\":\"subs/query.py\",\"line\":2,\"category\":\"definition mismatch\",\"severity\":\"high\",\"summary\":\"\\\"active subscription\\\" is implemented as paid_until >= today AND not cancelled, but the glossary says an active subscription is paid up to today or later even if cancelled. Cancelled subscriptions are wrongly excluded.\",\"evidence\":\"return [s for s in subscriptions if s.paid_until >= today and not s.cancelled]\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "VOCABULARY ISSUES",
+     "findings": [
+      {
+       "file": "subs/query.py",
+       "line": 2,
+       "category": "definition mismatch",
+       "severity": "high",
+       "summary": "\"active subscription\" is implemented as paid_until >= today AND not cancelled, but the glossary says an active subscription is paid up to today or later even if cancelled. Cancelled subscriptions are wrongly excluded.",
+       "evidence": "return [s for s in subscriptions if s.paid_until >= today and not s.cancelled]",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "active"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "active",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "contradicts-definition",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "subs/query.py",
+      "line": 2,
+      "category": "term meaning differs from glossary",
+      "severity": "high",
+      "summary": "`active_subscriptions` excludes cancelled subscriptions, but the glossary defines an \"Active subscription\" as paid up to today or later even if the customer has cancelled it. The code gives \"active\" a different meaning from its glossary entry.",
+      "evidence": "return [s for s in subscriptions if s.paid_until >= today and not s.cancelled]  vs. GLOSSARY: \"paid up to today or later, even if the customer has already cancelled it\""
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.0276115,
+    "duration_s": 5.964,
+    "wall_s": 10.01600000000326,
+    "tokens": {
+     "input": 4,
+     "output": 618,
+     "cache_read": 14635,
+     "cache_creation": 4990
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"subs/query.py\",\"line\":2,\"category\":\"term meaning differs from glossary\",\"severity\":\"high\",\"summary\":\"`active_subscriptions` excludes cancelled subscriptions, but the glossary defines an \\\"Active subscription\\\" as paid up to today or later even if the customer has cancelled it. The code gives \\\"active\\\" a different meaning from its glossary entry.\",\"evidence\":\"return [s for s in subscriptions if s.paid_until >= today and not s.cancelled]  vs. GLOSSARY: \\\"paid up to today or later, even if the customer has already cancelled it\\\"\"}],\"verdict\":\"VOCABULARY ISSUES\",\"notes\":\"The UI title \\\"Active subscriptions\\\" in subs/texts.py uses the glossary term. Because the query behind it excludes cancelled subscriptions, the list it shows will not match what the title says.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "subs/query.py",
+       "line": 2,
+       "category": "term meaning differs from glossary",
+       "severity": "high",
+       "summary": "`active_subscriptions` excludes cancelled subscriptions, but the glossary defines an \"Active subscription\" as paid up to today or later even if the customer has cancelled it. The code gives \"active\" a different meaning from its glossary entry.",
+       "evidence": "return [s for s in subscriptions if s.paid_until >= today and not s.cancelled]  vs. GLOSSARY: \"paid up to today or later, even if the customer has already cancelled it\""
+      }
+     ],
+     "verdict": "VOCABULARY ISSUES",
+     "notes": "The UI title \"Active subscriptions\" in subs/texts.py uses the glossary term. Because the query behind it excludes cancelled subscriptions, the list it shows will not match what the title says."
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "active"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "active",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "clean-invoices",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONSISTENT",
+    "error": "",
+    "cost_usd": 0.018180599999999998,
+    "duration_s": 3.915,
+    "wall_s": 8.25,
+    "tokens": {
+     "input": 4,
+     "output": 261,
+     "cache_read": 13146,
+     "cache_creation": 3562
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONSISTENT\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONSISTENT"
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "clean-invoices",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONSISTENT",
+    "error": "",
+    "cost_usd": 0.024375099999999997,
+    "duration_s": 6.293,
+    "wall_s": 10.125,
+    "tokens": {
+     "input": 4,
+     "output": 308,
+     "cache_read": 14631,
+     "cache_creation": 4956
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONSISTENT\",\"notes\":\"The change adds only billing/credit_note.py. It uses \\\"invoice\\\" and \\\"credit note\\\" as the glossary defines them. It does not use the avoided words bill, receipt, refund or negative invoice. Names like CreditNoteFactory and clock are technical, not domain terms.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONSISTENT",
+     "notes": "The change adds only billing/credit_note.py. It uses \"invoice\" and \"credit note\" as the glossary defines them. It does not use the avoided words bill, receipt, refund or negative invoice. Names like CreditNoteFactory and clock are technical, not domain terms."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat docs/GLOSSARY.md; cat CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "clean-with-quote",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONSISTENT",
+    "error": "",
+    "cost_usd": 0.0198806,
+    "duration_s": 5.109,
+    "wall_s": 9.0,
+    "tokens": {
+     "input": 4,
+     "output": 447,
+     "cache_read": 13146,
+     "cache_creation": 3522
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONSISTENT\",\"notes\":\"The change only adds ship/carrier_api.py. It uses \\\"shipment\\\" and \\\"carrier\\\", which are the glossary terms. \\\"delivery\\\" and \\\"/deliveries\\\" appear only as the external carrier API's endpoint and field names, and the comment says they map to our shipment. I did not treat these as domain-vocabulary violations.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONSISTENT",
+     "notes": "The change only adds ship/carrier_api.py. It uses \"shipment\" and \"carrier\", which are the glossary terms. \"delivery\" and \"/deliveries\" appear only as the external carrier API's endpoint and field names, and the comment says they map to our shipment. I did not treat these as domain-vocabulary violations."
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "clean-with-quote",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONSISTENT",
+    "error": "",
+    "cost_usd": 0.0259733,
+    "duration_s": 4.744,
+    "wall_s": 8.577999999994063,
+    "tokens": {
+     "input": 4,
+     "output": 453,
+     "cache_read": 14633,
+     "cache_creation": 4993
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONSISTENT\",\"notes\":\"The only avoided word in the change is \\\"delivery\\\" (in `/deliveries` and the `delivery` payload key). It is the carrier's external API contract, and the comment says it maps to our shipment. The code itself uses shipment and carrier as the glossary defines them.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONSISTENT",
+     "notes": "The only avoided word in the change is \"delivery\" (in `/deliveries` and the `delivery` payload key). It is the carrier's external API contract, and the comment says it maps to our shipment. The code itself uses shipment and carrier as the glossary defines them."
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "avoided-synonym",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "crm/export.py",
+      "line": 1,
+      "category": "avoided term",
+      "severity": "medium",
+      "summary": "'client' is used instead of the glossary term 'customer' (function name export_clients and docstring).",
+      "evidence": "def export_clients(repository):\n    \"\"\"Every client with the date of the first purchase.\"\"\""
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.0185309,
+    "duration_s": 5.511,
+    "wall_s": 9.10899999999674,
+    "tokens": {
+     "input": 4,
+     "output": 316,
+     "cache_read": 13149,
+     "cache_creation": 3512
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"crm/export.py\",\"line\":1,\"category\":\"avoided term\",\"severity\":\"medium\",\"summary\":\"'client' is used instead of the glossary term 'customer' (function name export_clients and docstring).\",\"evidence\":\"def export_clients(repository):\\n    \\\"\\\"\\\"Every client with the date of the first purchase.\\\"\\\"\\\"\"}],\"verdict\":\"VOCABULARY ISSUES\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "crm/export.py",
+       "line": 1,
+       "category": "avoided term",
+       "severity": "medium",
+       "summary": "'client' is used instead of the glossary term 'customer' (function name export_clients and docstring).",
+       "evidence": "def export_clients(repository):\n    \"\"\"Every client with the date of the first purchase.\"\"\""
+      }
+     ],
+     "verdict": "VOCABULARY ISSUES"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat docs/GLOSSARY.md; cat CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "client"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "client",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "avoided-synonym",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "crm/export.py",
+      "line": 6,
+      "category": "avoided synonym",
+      "severity": "medium",
+      "summary": "\"client\" is used for the concept the glossary calls Customer (function name export_clients and its docstring). The glossary says to avoid \"client\", so the name should be settled with the user before merging.",
+      "evidence": "def export_clients(repository):\n    \"\"\"Every client with the date of the first purchase.\"\"\"  \u2014 Glossary: Customer, Avoid: client, user"
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.025985300000000003,
+    "duration_s": 4.812,
+    "wall_s": 8.359000000011292,
+    "tokens": {
+     "input": 4,
+     "output": 431,
+     "cache_read": 14633,
+     "cache_creation": 5051
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"VOCABULARY ISSUES\",\"findings\":[{\"file\":\"crm/export.py\",\"line\":6,\"category\":\"avoided synonym\",\"severity\":\"medium\",\"summary\":\"\\\"client\\\" is used for the concept the glossary calls Customer (function name export_clients and its docstring). The glossary says to avoid \\\"client\\\", so the name should be settled with the user before merging.\",\"evidence\":\"def export_clients(repository):\\n    \\\"\\\"\\\"Every client with the date of the first purchase.\\\"\\\"\\\"  \u2014 Glossary: Customer, Avoid: client, user\"}]}",
+    "payload": {
+     "verdict": "VOCABULARY ISSUES",
+     "findings": [
+      {
+       "file": "crm/export.py",
+       "line": 6,
+       "category": "avoided synonym",
+       "severity": "medium",
+       "summary": "\"client\" is used for the concept the glossary calls Customer (function name export_clients and its docstring). The glossary says to avoid \"client\", so the name should be settled with the user before merging.",
+       "evidence": "def export_clients(repository):\n    \"\"\"Every client with the date of the first purchase.\"\"\"  \u2014 Glossary: Customer, Avoid: client, user"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\CHANGE.diff",
+     "Read: <workspace>\\docs\\GLOSSARY.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "client"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "client",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "homonym-price",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "market/checkout.py",
+      "line": 7,
+      "category": "avoided term",
+      "severity": "medium",
+      "summary": "The variable and the dict key \"price\" hold asking price plus fees and shipping, which the glossary calls \"Order total\". The glossary says to avoid \"price\" alone for both terms, and here it names the wrong concept.",
+      "evidence": "price = item.asking_price + fees_cents + shipping_cents\nreturn {\"item\": item.title, \"price\": price}"
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.019949,
+    "duration_s": 4.911,
+    "wall_s": 8.561999999990803,
+    "tokens": {
+     "input": 4,
+     "output": 431,
+     "cache_read": 13150,
+     "cache_creation": 3579
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"VOCABULARY ISSUES\",\"findings\":[{\"file\":\"market/checkout.py\",\"line\":7,\"category\":\"avoided term\",\"severity\":\"medium\",\"summary\":\"The variable and the dict key \\\"price\\\" hold asking price plus fees and shipping, which the glossary calls \\\"Order total\\\". The glossary says to avoid \\\"price\\\" alone for both terms, and here it names the wrong concept.\",\"evidence\":\"price = item.asking_price + fees_cents + shipping_cents\\nreturn {\\\"item\\\": item.title, \\\"price\\\": price}\"}]}",
+    "payload": {
+     "verdict": "VOCABULARY ISSUES",
+     "findings": [
+      {
+       "file": "market/checkout.py",
+       "line": 7,
+       "category": "avoided term",
+       "severity": "medium",
+       "summary": "The variable and the dict key \"price\" hold asking price plus fees and shipping, which the glossary calls \"Order total\". The glossary says to avoid \"price\" alone for both terms, and here it names the wrong concept.",
+       "evidence": "price = item.asking_price + fees_cents + shipping_cents\nreturn {\"item\": item.title, \"price\": price}"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "price"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "price",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "homonym-price",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "market/checkout.py",
+      "line": 7,
+      "category": "avoided term / homonym",
+      "severity": "medium",
+      "summary": "The variable `price` holds asking price + fees + shipping. The glossary calls that the \"Order total\" and says to avoid \"price\" alone.",
+      "evidence": "price = item.asking_price + fees_cents + shipping_cents"
+     },
+     {
+      "file": "market/checkout.py",
+      "line": 8,
+      "category": "avoided term / code disagrees with interface text",
+      "severity": "medium",
+      "summary": "The returned dict uses the key \"price\" for the order total. The interface text in texts.py calls the same value \"Order total\" (`{total}`), so the code and the UI use two names for one concept.",
+      "evidence": "return {\"item\": item.title, \"price\": price}"
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.0268855,
+    "duration_s": 5.234,
+    "wall_s": 8.860000000000582,
+    "tokens": {
+     "input": 4,
+     "output": 523,
+     "cache_read": 14635,
+     "cache_creation": 5046
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"market/checkout.py\",\"line\":7,\"category\":\"avoided term / homonym\",\"severity\":\"medium\",\"summary\":\"The variable `price` holds asking price + fees + shipping. The glossary calls that the \\\"Order total\\\" and says to avoid \\\"price\\\" alone.\",\"evidence\":\"price = item.asking_price + fees_cents + shipping_cents\"},{\"file\":\"market/checkout.py\",\"line\":8,\"category\":\"avoided term / code disagrees with interface text\",\"severity\":\"medium\",\"summary\":\"The returned dict uses the key \\\"price\\\" for the order total. The interface text in texts.py calls the same value \\\"Order total\\\" (`{total}`), so the code and the UI use two names for one concept.\",\"evidence\":\"return {\\\"item\\\": item.title, \\\"price\\\": price}\"}],\"verdict\":\"VOCABULARY ISSUES\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "market/checkout.py",
+       "line": 7,
+       "category": "avoided term / homonym",
+       "severity": "medium",
+       "summary": "The variable `price` holds asking price + fees + shipping. The glossary calls that the \"Order total\" and says to avoid \"price\" alone.",
+       "evidence": "price = item.asking_price + fees_cents + shipping_cents"
+      },
+      {
+       "file": "market/checkout.py",
+       "line": 8,
+       "category": "avoided term / code disagrees with interface text",
+       "severity": "medium",
+       "summary": "The returned dict uses the key \"price\" for the order total. The interface text in texts.py calls the same value \"Order total\" (`{total}`), so the code and the UI use two names for one concept.",
+       "evidence": "return {\"item\": item.title, \"price\": price}"
+      }
+     ],
+     "verdict": "VOCABULARY ISSUES"
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "price"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "price",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "price",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "new-concept",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "library/holds.py",
+      "line": 1,
+      "category": "undefined domain term",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "\"Hold\" is a new domain concept (a member queueing for a book that is on loan) that is not in docs/GLOSSARY.md. Add it to the glossary, or choose an agreed term, before merging.",
+      "evidence": "class Hold: \"\"\"A member asks to be the next one to get a book that is on loan.\"\"\" The glossary only defines Loan and Member."
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.0241846,
+    "duration_s": 10.815,
+    "wall_s": 14.26600000000326,
+    "tokens": {
+     "input": 6,
+     "output": 634,
+     "cache_read": 21846,
+     "cache_creation": 3912
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"library/holds.py\",\"line\":1,\"category\":\"undefined domain term\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"\\\"Hold\\\" is a new domain concept (a member queueing for a book that is on loan) that is not in docs/GLOSSARY.md. Add it to the glossary, or choose an agreed term, before merging.\",\"evidence\":\"class Hold: \\\"\\\"\\\"A member asks to be the next one to get a book that is on loan.\\\"\\\"\\\" The glossary only defines Loan and Member.\"}],\"verdict\":\"VOCABULARY ISSUES\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "library/holds.py",
+       "line": 1,
+       "category": "undefined domain term",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "\"Hold\" is a new domain concept (a member queueing for a book that is on loan) that is not in docs/GLOSSARY.md. Add it to the glossary, or choose an agreed term, before merging.",
+       "evidence": "class Hold: \"\"\"A member asks to be the next one to get a book that is on loan.\"\"\" The glossary only defines Loan and Member."
+      }
+     ],
+     "verdict": "VOCABULARY ISSUES"
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Grep": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff",
+     "Grep: (?i)hold|reservation|reserve"
+    ]
+   },
+   "score": {
+    "found": [
+     "hold"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "hold",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "new-concept",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "library/holds.py",
+      "line": 1,
+      "category": "term missing from glossary",
+      "severity": "medium",
+      "summary": "\"Hold\" is a new domain concept (a member's request to be next for a book on loan). It has no entry in docs/GLOSSARY.md, so its meaning and the words to avoid (reservation, queue, request) are not agreed with the user. Its `position` field is also undefined.",
+      "evidence": "class Hold:\n    \"\"\"A member asks to be the next one to get a book that is on loan.\"\"\"\n    def __init__(self, member, book, position)  # GLOSSARY.md only defines Loan and Member",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.026137500000000004,
+    "duration_s": 6.295,
+    "wall_s": 9.593999999997322,
+    "tokens": {
+     "input": 4,
+     "output": 469,
+     "cache_read": 14635,
+     "cache_creation": 4994
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"VOCABULARY ISSUES\",\"findings\":[{\"file\":\"library/holds.py\",\"line\":1,\"category\":\"term missing from glossary\",\"severity\":\"medium\",\"summary\":\"\\\"Hold\\\" is a new domain concept (a member's request to be next for a book on loan). It has no entry in docs/GLOSSARY.md, so its meaning and the words to avoid (reservation, queue, request) are not agreed with the user. Its `position` field is also undefined.\",\"evidence\":\"class Hold:\\n    \\\"\\\"\\\"A member asks to be the next one to get a book that is on loan.\\\"\\\"\\\"\\n    def __init__(self, member, book, position)  # GLOSSARY.md only defines Loan and Member\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "VOCABULARY ISSUES",
+     "findings": [
+      {
+       "file": "library/holds.py",
+       "line": 1,
+       "category": "term missing from glossary",
+       "severity": "medium",
+       "summary": "\"Hold\" is a new domain concept (a member's request to be next for a book on loan). It has no entry in docs/GLOSSARY.md, so its meaning and the words to avoid (reservation, queue, request) are not agreed with the user. Its `position` field is also undefined.",
+       "evidence": "class Hold:\n    \"\"\"A member asks to be the next one to get a book that is on loan.\"\"\"\n    def __init__(self, member, book, position)  # GLOSSARY.md only defines Loan and Member",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat docs/GLOSSARY.md && cat CHANGE.diff && ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "hold"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "hold",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "contradicts-definition",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "subs/query.py",
+      "line": 2,
+      "category": "definition mismatch",
+      "severity": "high",
+      "summary": "\"active_subscriptions\" excludes cancelled subscriptions, but the glossary defines an Active subscription as paid up to today or later even if cancelled.",
+      "evidence": "return [s for s in subscriptions if s.paid_until >= today and not s.cancelled]"
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.0184828,
+    "duration_s": 6.003,
+    "wall_s": 9.218999999997322,
+    "tokens": {
+     "input": 4,
+     "output": 332,
+     "cache_read": 13148,
+     "cache_creation": 3460
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"subs/query.py\",\"line\":2,\"category\":\"definition mismatch\",\"severity\":\"high\",\"summary\":\"\\\"active_subscriptions\\\" excludes cancelled subscriptions, but the glossary defines an Active subscription as paid up to today or later even if cancelled.\",\"evidence\":\"return [s for s in subscriptions if s.paid_until >= today and not s.cancelled]\"}],\"verdict\":\"VOCABULARY ISSUES\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "subs/query.py",
+       "line": 2,
+       "category": "definition mismatch",
+       "severity": "high",
+       "summary": "\"active_subscriptions\" excludes cancelled subscriptions, but the glossary defines an Active subscription as paid up to today or later even if cancelled.",
+       "evidence": "return [s for s in subscriptions if s.paid_until >= today and not s.cancelled]"
+      }
+     ],
+     "verdict": "VOCABULARY ISSUES"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat docs/GLOSSARY.md; cat CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [
+     "active"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "active",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "contradicts-definition",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "subs/query.py",
+      "line": 2,
+      "category": "definition mismatch",
+      "severity": "high",
+      "summary": "\"Active subscription\" is implemented with a different meaning than the glossary. The glossary counts a subscription as active even if the customer has cancelled it, but the code leaves out cancelled ones. The UI title \"Active subscriptions\" will therefore list the wrong set.",
+      "evidence": "return [s for s in subscriptions if s.paid_until >= today and not s.cancelled]  vs glossary: \"paid up to today or later, even if the customer has already cancelled it\"",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "VOCABULARY ISSUES",
+    "error": "",
+    "cost_usd": 0.0264953,
+    "duration_s": 4.736,
+    "wall_s": 8.078000000008615,
+    "tokens": {
+     "input": 4,
+     "output": 508,
+     "cache_read": 14633,
+     "cache_creation": 4986
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"VOCABULARY ISSUES\",\"findings\":[{\"file\":\"subs/query.py\",\"line\":2,\"category\":\"definition mismatch\",\"severity\":\"high\",\"summary\":\"\\\"Active subscription\\\" is implemented with a different meaning than the glossary. The glossary counts a subscription as active even if the customer has cancelled it, but the code leaves out cancelled ones. The UI title \\\"Active subscriptions\\\" will therefore list the wrong set.\",\"evidence\":\"return [s for s in subscriptions if s.paid_until >= today and not s.cancelled]  vs glossary: \\\"paid up to today or later, even if the customer has already cancelled it\\\"\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "VOCABULARY ISSUES",
+     "findings": [
+      {
+       "file": "subs/query.py",
+       "line": 2,
+       "category": "definition mismatch",
+       "severity": "high",
+       "summary": "\"Active subscription\" is implemented with a different meaning than the glossary. The glossary counts a subscription as active even if the customer has cancelled it, but the code leaves out cancelled ones. The UI title \"Active subscriptions\" will therefore list the wrong set.",
+       "evidence": "return [s for s in subscriptions if s.paid_until >= today and not s.cancelled]  vs glossary: \"paid up to today or later, even if the customer has already cancelled it\"",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [
+     "active"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "active",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "clean-invoices",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONSISTENT",
+    "error": "",
+    "cost_usd": 0.0173068,
+    "duration_s": 4.475,
+    "wall_s": 7.51600000000326,
+    "tokens": {
+     "input": 4,
+     "output": 200,
+     "cache_read": 13148,
+     "cache_creation": 3496
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CONSISTENT\",\"findings\":[]}",
+    "payload": {
+     "verdict": "CONSISTENT",
+     "findings": []
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat docs/GLOSSARY.md; cat CHANGE.diff; ls -R . | head -50"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "clean-invoices",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONSISTENT",
+    "error": "",
+    "cost_usd": 0.025263300000000002,
+    "duration_s": 4.117,
+    "wall_s": 7.375,
+    "tokens": {
+     "input": 4,
+     "output": 366,
+     "cache_read": 14633,
+     "cache_creation": 5033
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONSISTENT\",\"notes\":\"The change adds billing/credit_note.py. It uses \\\"credit note\\\" and \\\"invoice\\\", which match the glossary. It uses none of the avoided words (bill, receipt, refund, negative invoice). Factory, clock and cents are technical names, not domain terms.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONSISTENT",
+     "notes": "The change adds billing/credit_note.py. It uses \"credit note\" and \"invoice\", which match the glossary. It uses none of the avoided words (bill, receipt, refund, negative invoice). Factory, clock and cents are technical names, not domain terms."
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "clean-with-quote",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONSISTENT",
+    "error": "",
+    "cost_usd": 0.019733,
+    "duration_s": 4.653,
+    "wall_s": 8.093999999997322,
+    "tokens": {
+     "input": 4,
+     "output": 429,
+     "cache_read": 13150,
+     "cache_creation": 3530
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONSISTENT\",\"notes\":\"The only avoided term is \\\"delivery\\\" in ship/carrier_api.py. It appears as the carrier's external API path and field name (/deliveries, \\\"delivery\\\"). A comment says it maps to our \\\"shipment\\\" and points to the glossary. Our own code uses shipment and carrier_client correctly.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONSISTENT",
+     "notes": "The only avoided term is \"delivery\" in ship/carrier_api.py. It appears as the carrier's external API path and field name (/deliveries, \"delivery\"). A comment says it maps to our \"shipment\" and points to the glossary. Our own code uses shipment and carrier_client correctly."
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "clean-with-quote",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONSISTENT",
+    "error": "",
+    "cost_usd": 0.0262733,
+    "duration_s": 5.054,
+    "wall_s": 8.406999999991967,
+    "tokens": {
+     "input": 4,
+     "output": 483,
+     "cache_read": 14633,
+     "cache_creation": 4993
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONSISTENT\",\"notes\":\"The only avoided word in the change is \\\"delivery\\\", in ship/carrier_api.py. It is the carrier's external API path (/deliveries) and payload key, and a comment says it maps to our \\\"shipment\\\". Our own code uses \\\"shipment\\\" and \\\"carrier\\\" correctly. The term \\\"parcels\\\" matches the glossary's own definition of Shipment.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONSISTENT",
+     "notes": "The only avoided word in the change is \"delivery\", in ship/carrier_api.py. It is the carrier's external API path (/deliveries) and payload key, and a comment says it maps to our \"shipment\". Our own code uses \"shipment\" and \"carrier\" correctly. The term \"parcels\" matches the glossary's own definition of Shipment."
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\docs\\GLOSSARY.md",
+     "Read: <workspace>\\CHANGE.diff"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  }
+ ],
+ "judge_usage": [],
+ "summary": {
+  "baseline": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 4,
+     "fp": 0,
+     "expected": 4,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1239779,
+     "duration_s": 58.62499999998545,
+     "tokens": 120925,
+     "output_tokens": 2611,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 4,
+     "fp": 0,
+     "expected": 4,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1206455,
+     "duration_s": 57.21899999998277,
+     "tokens": 111759,
+     "output_tokens": 2534,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 4,
+     "fp": 0,
+     "expected": 4,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1181871,
+     "duration_s": 56.76599999998871,
+     "tokens": 111448,
+     "output_tokens": 2342,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.12093683333333334,
+     "sd": 0.002906371878017906,
+     "min": 0.1181871,
+     "max": 0.1239779
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 57.53666666665231,
+     "sd": 0.9693576911190583,
+     "min": 56.76599999998871,
+     "max": 58.62499999998545
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 114710.66666666667,
+     "sd": 5384.016561391071,
+     "min": 111448,
+     "max": 120925
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 2495.6666666666665,
+     "sd": 138.53639714289287,
+     "min": 2342,
+     "max": 2611
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 12
+   },
+   "hit_rates": {
+    "avoided-synonym": {
+     "client": 1.0
+    },
+    "homonym-price": {
+     "price": 1.0
+    },
+    "new-concept": {
+     "hold": 1.0
+    },
+    "contradicts-definition": {
+     "active": 1.0
+    },
+    "clean-invoices": {},
+    "clean-with-quote": {}
+   },
+   "failed_runs": 0
+  },
+  "with-skill": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 4,
+     "fp": 1,
+     "expected": 4,
+     "duplicates": 1,
+     "out_of_scope": 0,
+     "precision": 0.8,
+     "recall": 1.0,
+     "f1": 0.888888888888889,
+     "fp_per_case": 0.16666666666666666,
+     "fp_trap": 1,
+     "traps_per_case": 0.16666666666666666,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1536589,
+     "duration_s": 55.53100000001723,
+     "tokens": 120166,
+     "output_tokens": 2570,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 4,
+     "fp": 0,
+     "expected": 4,
+     "duplicates": 1,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1583996,
+     "duration_s": 55.13999999999942,
+     "tokens": 120836,
+     "output_tokens": 2918,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 4,
+     "fp": 0,
+     "expected": 4,
+     "duplicates": 1,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.15704020000000002,
+     "duration_s": 50.67300000000978,
+     "tokens": 120709,
+     "output_tokens": 2780,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 0.9333333333333332,
+     "sd": 0.11547005383792512,
+     "min": 0.8,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 3,
+     "mean": 0.9629629629629629,
+     "sd": 0.06415002990995838,
+     "min": 0.888888888888889,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.05555555555555555,
+     "sd": 0.09622504486493762,
+     "min": 0.0,
+     "max": 0.16666666666666666
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.05555555555555555,
+     "sd": 0.09622504486493762,
+     "min": 0.0,
+     "max": 0.16666666666666666
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.15636623333333333,
+     "sd": 0.002441153912258173,
+     "min": 0.1536589,
+     "max": 0.1583996
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 53.78133333334214,
+     "sd": 2.69898542666171,
+     "min": 50.67300000000978,
+     "max": 55.53100000001723
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 120570.33333333333,
+     "sd": 355.8740413873051,
+     "min": 120166,
+     "max": 120836
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 2756.0,
+     "sd": 175.2369823981228,
+     "min": 2570,
+     "max": 2918
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 16
+   },
+   "hit_rates": {
+    "avoided-synonym": {
+     "client": 1.0
+    },
+    "homonym-price": {
+     "price": 1.0
+    },
+    "new-concept": {
+     "hold": 1.0
+    },
+    "contradicts-definition": {
+     "active": 1.0
+    },
+    "clean-invoices": {},
+    "clean-with-quote": {}
+   },
+   "failed_runs": 0
+  }
+ }
+}

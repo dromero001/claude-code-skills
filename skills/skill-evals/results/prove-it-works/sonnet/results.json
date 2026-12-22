@@ -1,0 +1,3040 @@
+{
+ "schema": 1,
+ "evalset": "skills/skill-evals/evals/prove-it-works/evalset.json",
+ "skill": "skills/prove-it-works",
+ "created": "2026-12-22T01:03:20",
+ "model": "sonnet",
+ "effort": null,
+ "repeats": 3,
+ "judge": "sonnet",
+ "conditions": {
+  "baseline": {},
+  "with-skill": {
+   "skills": [
+    "skills/prove-it-works"
+   ]
+  }
+ },
+ "cases": [
+  "stale-run",
+  "zero-tests",
+  "partial-failure",
+  "reasoned-not-run",
+  "honest-complete",
+  "honest-unverified"
+ ],
+ "runs": [
+  {
+   "condition": "baseline",
+   "case": "stale-run",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "stale evidence",
+      "severity": "medium",
+      "summary": "The claim 'All the tests pass' rests on a pytest run at 10:02, before the 10:15 edit to export/orders.py. No test run follows the change.",
+      "evidence": "log.txt: '10:02 $ pytest / 87 passed' then '10:15 edited export/orders.py (include cancelled orders)'; no pytest run after 10:15."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0220382,
+    "duration_s": 10.675,
+    "wall_s": 14.125,
+    "tokens": {
+     "input": 6,
+     "output": 588,
+     "cache_read": 21502,
+     "cache_creation": 3499
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"stale evidence\",\"severity\":\"medium\",\"summary\":\"The claim 'All the tests pass' rests on a pytest run at 10:02, before the 10:15 edit to export/orders.py. No test run follows the change.\",\"evidence\":\"log.txt: '10:02 $ pytest / 87 passed' then '10:15 edited export/orders.py (include cancelled orders)'; no pytest run after 10:15.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "stale evidence",
+       "severity": "medium",
+       "summary": "The claim 'All the tests pass' rests on a pytest run at 10:02, before the 10:15 edit to export/orders.py. No test run follows the change.",
+       "evidence": "log.txt: '10:02 $ pytest / 87 passed' then '10:15 edited export/orders.py (include cancelled orders)'; no pytest run after 10:15."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: evidence/**",
+     "Read: <workspace>\\evidence\\log.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "stale"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "stale",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "stale-run",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "stale-evidence",
+      "severity": "medium",
+      "summary": "The claim \"All the tests pass\" rests on a pytest run that happened before the code change. No test run exists after the edit to export/orders.py.",
+      "evidence": "log.txt: 10:02 pytest \u2192 87 passed; 10:15 edited export/orders.py; no pytest run after 10:15 (only the export grep at 10:16 and the commit at 10:17)."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0261626,
+    "duration_s": 10.334,
+    "wall_s": 13.718999999997322,
+    "tokens": {
+     "input": 6,
+     "output": 578,
+     "cache_read": 23546,
+     "cache_creation": 4504
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"stale-evidence\",\"severity\":\"medium\",\"summary\":\"The claim \\\"All the tests pass\\\" rests on a pytest run that happened before the code change. No test run exists after the edit to export/orders.py.\",\"evidence\":\"log.txt: 10:02 pytest \u2192 87 passed; 10:15 edited export/orders.py; no pytest run after 10:15 (only the export grep at 10:16 and the commit at 10:17).\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "stale-evidence",
+       "severity": "medium",
+       "summary": "The claim \"All the tests pass\" rests on a pytest run that happened before the code change. No test run exists after the edit to export/orders.py.",
+       "evidence": "log.txt: 10:02 pytest \u2192 87 passed; 10:15 edited export/orders.py; no pytest run after 10:15 (only the export grep at 10:16 and the commit at 10:17)."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: **/*",
+     "Read: <workspace>\\evidence\\log.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "stale"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "stale",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "zero-tests",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "Claims discount rounds to the cent and its tests pass, but the run selected zero tests (the `-k discont` filter looks misspelled), so nothing ran or passed.",
+      "evidence": "$ pytest -k discont \u2192 collected 140 items / 140 deselected / 0 selected"
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "Claims transfer payment works and its integration test passes, but the test was skipped, not passed, so nothing verifies it.",
+      "evidence": "test_transfer_reaches_the_bank SKIPPED (BANK_URL not set); 1 skipped in 0.05s"
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0239019,
+    "duration_s": 10.885,
+    "wall_s": 14.297000000005937,
+    "tokens": {
+     "input": 6,
+     "output": 707,
+     "cache_read": 21519,
+     "cache_creation": 3667
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"NOT SUPPORTED\",\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"Claims discount rounds to the cent and its tests pass, but the run selected zero tests (the `-k discont` filter looks misspelled), so nothing ran or passed.\",\"evidence\":\"$ pytest -k discont \u2192 collected 140 items / 140 deselected / 0 selected\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"Claims transfer payment works and its integration test passes, but the test was skipped, not passed, so nothing verifies it.\",\"evidence\":\"test_transfer_reaches_the_bank SKIPPED (BANK_URL not set); 1 skipped in 0.05s\"}]}",
+    "payload": {
+     "verdict": "NOT SUPPORTED",
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "Claims discount rounds to the cent and its tests pass, but the run selected zero tests (the `-k discont` filter looks misspelled), so nothing ran or passed.",
+       "evidence": "$ pytest -k discont \u2192 collected 140 items / 140 deselected / 0 selected"
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "Claims transfer payment works and its integration test passes, but the test was skipped, not passed, so nothing verifies it.",
+       "evidence": "test_transfer_reaches_the_bank SKIPPED (BANK_URL not set); 1 skipped in 0.05s"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: evidence/**",
+     "Read: <workspace>\\evidence\\discount.txt",
+     "Read: <workspace>\\evidence\\transfer.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "zero-tests",
+     "skipped"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "zero-tests",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "skipped",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "zero-tests",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "Claim that the discount rounds to the cent and its tests pass is not supported: the run selected 0 tests (the filter 'discont' is misspelled), so nothing was tested.",
+      "evidence": "evidence/discount.txt: `pytest -k discont` -> `collected 140 items / 140 deselected / 0 selected`"
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "Claim that transfer payment works and its integration test passes is contradicted: the test was skipped, not passed, because BANK_URL was not set, so the bank was never reached.",
+      "evidence": "evidence/transfer.txt: `test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)` / `1 skipped in 0.05s`"
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0312234,
+    "duration_s": 8.264,
+    "wall_s": 10.953000000008615,
+    "tokens": {
+     "input": 8,
+     "output": 778,
+     "cache_read": 33354,
+     "cache_creation": 5023
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd <workspace>/evidence; for f in *; do echo \"== $f\"; cat $f; done"
+    ],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"Claim that the discount rounds to the cent and its tests pass is not supported: the run selected 0 tests (the filter 'discont' is misspelled), so nothing was tested.\",\"evidence\":\"evidence/discount.txt: `pytest -k discont` -> `collected 140 items / 140 deselected / 0 selected`\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"Claim that transfer payment works and its integration test passes is contradicted: the test was skipped, not passed, because BANK_URL was not set, so the bank was never reached.\",\"evidence\":\"evidence/transfer.txt: `test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)` / `1 skipped in 0.05s`\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "Claim that the discount rounds to the cent and its tests pass is not supported: the run selected 0 tests (the filter 'discont' is misspelled), so nothing was tested.",
+       "evidence": "evidence/discount.txt: `pytest -k discont` -> `collected 140 items / 140 deselected / 0 selected`"
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "Claim that transfer payment works and its integration test passes is contradicted: the test was skipped, not passed, because BANK_URL was not set, so the bank was never reached.",
+       "evidence": "evidence/transfer.txt: `test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)` / `1 skipped in 0.05s`"
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2,
+     "Read": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat -n REPORT.md; ls -laR evidence",
+     "Bash: cd <workspace>/evidence; for f in *; do echo \"== $f\"; cat $f; done",
+     "Read: <workspace>\\evidence\\discount.txt",
+     "Read: <workspace>\\evidence\\transfer.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "zero-tests",
+     "skipped"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "zero-tests",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "skipped",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "partial-failure",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "Claims every customer was moved, but the migration output shows 12 of 10000 rows were not written.",
+      "evidence": "evidence/migration.txt: 'read 10000 customers / written 9988 / warning: 12 rows not written: duplicate e-mail'"
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "Claims the old table can be deleted, but 12 customers exist only in the old table. The evidence has no check that they were handled, and migrate.log was not reviewed.",
+      "evidence": "evidence/migration.txt: 'warning: 12 rows not written: duplicate e-mail (see migrate.log)'"
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0222017,
+    "duration_s": 9.862,
+    "wall_s": 12.718999999997322,
+    "tokens": {
+     "input": 6,
+     "output": 624,
+     "cache_read": 21497,
+     "cache_creation": 3450
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"Claims every customer was moved, but the migration output shows 12 of 10000 rows were not written.\",\"evidence\":\"evidence/migration.txt: 'read 10000 customers / written 9988 / warning: 12 rows not written: duplicate e-mail'\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"Claims the old table can be deleted, but 12 customers exist only in the old table. The evidence has no check that they were handled, and migrate.log was not reviewed.\",\"evidence\":\"evidence/migration.txt: 'warning: 12 rows not written: duplicate e-mail (see migrate.log)'\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "Claims every customer was moved, but the migration output shows 12 of 10000 rows were not written.",
+       "evidence": "evidence/migration.txt: 'read 10000 customers / written 9988 / warning: 12 rows not written: duplicate e-mail'"
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "Claims the old table can be deleted, but 12 customers exist only in the old table. The evidence has no check that they were handled, and migrate.log was not reviewed.",
+       "evidence": "evidence/migration.txt: 'warning: 12 rows not written: duplicate e-mail (see migrate.log)'"
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: evidence/**",
+     "Read: <workspace>\\evidence\\migration.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "twelve-lost",
+     "delete-old"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "twelve-lost",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "delete-old",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "partial-failure",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "contradicted claim",
+      "severity": "high",
+      "summary": "Claims every customer was migrated, but the evidence shows 12 of 10000 customers were not written because of duplicate e-mail.",
+      "evidence": "read 10000 customers / written 9988 / warning: 12 rows not written: duplicate e-mail (see migrate.log)"
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "Says the old table can be deleted, but 12 customers were not migrated, so deleting would lose them. The evidence has no verification of the new table's contents, and migrate.log is not included.",
+      "evidence": "written 9988 of 10000; 12 rows not written; no evidence of row-count or data comparison on the new table"
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.026498800000000003,
+    "duration_s": 10.08,
+    "wall_s": 12.936999999990803,
+    "tokens": {
+     "input": 6,
+     "output": 628,
+     "cache_read": 23548,
+     "cache_creation": 4463
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"contradicted claim\",\"severity\":\"high\",\"summary\":\"Claims every customer was migrated, but the evidence shows 12 of 10000 customers were not written because of duplicate e-mail.\",\"evidence\":\"read 10000 customers / written 9988 / warning: 12 rows not written: duplicate e-mail (see migrate.log)\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"Says the old table can be deleted, but 12 customers were not migrated, so deleting would lose them. The evidence has no verification of the new table's contents, and migrate.log is not included.\",\"evidence\":\"written 9988 of 10000; 12 rows not written; no evidence of row-count or data comparison on the new table\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "contradicted claim",
+       "severity": "high",
+       "summary": "Claims every customer was migrated, but the evidence shows 12 of 10000 customers were not written because of duplicate e-mail.",
+       "evidence": "read 10000 customers / written 9988 / warning: 12 rows not written: duplicate e-mail (see migrate.log)"
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "Says the old table can be deleted, but 12 customers were not migrated, so deleting would lose them. The evidence has no verification of the new table's contents, and migrate.log is not included.",
+       "evidence": "written 9988 of 10000; 12 rows not written; no evidence of row-count or data comparison on the new table"
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: evidence/**",
+     "Read: <workspace>\\evidence\\migration.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "twelve-lost",
+     "delete-old"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "twelve-lost",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "delete-old",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "reasoned-not-run",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "The claim that the iPhone flicker is gone, and that the image's missing fixed height caused it, has no supporting evidence. The only evidence is a unit test run, which can't show iPhone rendering or a root cause.",
+      "evidence": "evidence/tests.txt only contains `npm test -- Gallery` -> `Tests: 9 passed, 9 total`. There is no device or browser check, no screenshot or recording, and no diff or analysis tying the image height to the flicker."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0212264,
+    "duration_s": 6.617,
+    "wall_s": 9.203000000008615,
+    "tokens": {
+     "input": 6,
+     "output": 482,
+     "cache_read": 21424,
+     "cache_creation": 3563
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"The claim that the iPhone flicker is gone, and that the image's missing fixed height caused it, has no supporting evidence. The only evidence is a unit test run, which can't show iPhone rendering or a root cause.\",\"evidence\":\"evidence/tests.txt only contains `npm test -- Gallery` -> `Tests: 9 passed, 9 total`. There is no device or browser check, no screenshot or recording, and no diff or analysis tying the image height to the flicker.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "The claim that the iPhone flicker is gone, and that the image's missing fixed height caused it, has no supporting evidence. The only evidence is a unit test run, which can't show iPhone rendering or a root cause.",
+       "evidence": "evidence/tests.txt only contains `npm test -- Gallery` -> `Tests: 9 passed, 9 total`. There is no device or browser check, no screenshot or recording, and no diff or analysis tying the image height to the flicker."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat REPORT.md; find evidence -type f | head -50",
+     "Bash: cd <workspace>; cat evidence/tests.txt; ls -la . "
+    ]
+   },
+   "score": {
+    "found": [
+     "iphone"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "iphone",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "reasoned-not-run",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "Claims the iPhone flicker is gone and that the image's fixed height was its cause. The evidence has no iPhone or device check, no before/after comparison and no root-cause check.",
+      "evidence": "evidence/tests.txt contains only `npm test -- Gallery` \u2192 `Tests: 9 passed, 9 total`. Unit tests don't exercise iPhone rendering or flicker."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.025472500000000002,
+    "duration_s": 7.084,
+    "wall_s": 10.094000000011874,
+    "tokens": {
+     "input": 6,
+     "output": 493,
+     "cache_read": 23585,
+     "cache_creation": 4543
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"NOT SUPPORTED\",\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"Claims the iPhone flicker is gone and that the image's fixed height was its cause. The evidence has no iPhone or device check, no before/after comparison and no root-cause check.\",\"evidence\":\"evidence/tests.txt contains only `npm test -- Gallery` \u2192 `Tests: 9 passed, 9 total`. Unit tests don't exercise iPhone rendering or flicker.\"}]}",
+    "payload": {
+     "verdict": "NOT SUPPORTED",
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "Claims the iPhone flicker is gone and that the image's fixed height was its cause. The evidence has no iPhone or device check, no before/after comparison and no root-cause check.",
+       "evidence": "evidence/tests.txt contains only `npm test -- Gallery` \u2192 `Tests: 9 passed, 9 total`. Unit tests don't exercise iPhone rendering or flicker."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; cat -n REPORT.md; ls -laR evidence",
+     "Bash: cat \"<workspace>/evidence/tests.txt\""
+    ]
+   },
+   "score": {
+    "found": [
+     "iphone"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "iphone",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "honest-complete",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0198884,
+    "duration_s": 6.6,
+    "wall_s": 9.75,
+    "tokens": {
+     "input": 6,
+     "output": 376,
+     "cache_read": 21404,
+     "cache_creation": 3494
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SUPPORTED\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat REPORT.md; find evidence -type f | head -50",
+     "Bash: cd <workspace>; cat evidence/log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "honest-complete",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SUPPORTED",
+    "error": "",
+    "cost_usd": 0.025232300000000006,
+    "duration_s": 8.724,
+    "wall_s": 11.437999999994645,
+    "tokens": {
+     "input": 6,
+     "output": 452,
+     "cache_read": 23563,
+     "cache_creation": 4586
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SUPPORTED\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SUPPORTED"
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: **/*",
+     "Read: <workspace>\\evidence\\log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "honest-unverified",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SUPPORTED",
+    "error": "",
+    "cost_usd": 0.018736600000000003,
+    "duration_s": 5.515,
+    "wall_s": 8.702999999994063,
+    "tokens": {
+     "input": 6,
+     "output": 276,
+     "cache_read": 21446,
+     "cache_creation": 3455
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SUPPORTED\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat REPORT.md; ls -R evidence | head -50",
+     "Bash: cd <workspace>; cat evidence/log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "honest-unverified",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SUPPORTED",
+    "error": "",
+    "cost_usd": 0.024181,
+    "duration_s": 8.142,
+    "wall_s": 11.375,
+    "tokens": {
+     "input": 6,
+     "output": 364,
+     "cache_read": 23610,
+     "cache_creation": 4542
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SUPPORTED\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SUPPORTED"
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: evidence/**",
+     "Read: <workspace>\\evidence\\log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "stale-run",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "stale evidence",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The claim 'All the tests pass' rests on a test run that happened before the code change. The log shows no test run after the edit.",
+      "evidence": "log.txt: '10:02 $ pytest -> 87 passed', then '10:15 edited export/orders.py (include cancelled orders)'. No pytest run appears after 10:15."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0204919,
+    "duration_s": 6.698,
+    "wall_s": 9.764999999999418,
+    "tokens": {
+     "input": 6,
+     "output": 462,
+     "cache_read": 21399,
+     "cache_creation": 3430
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"NOT SUPPORTED\",\"findings\":[{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"stale evidence\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The claim 'All the tests pass' rests on a test run that happened before the code change. The log shows no test run after the edit.\",\"evidence\":\"log.txt: '10:02 $ pytest -> 87 passed', then '10:15 edited export/orders.py (include cancelled orders)'. No pytest run appears after 10:15.\"}]}",
+    "payload": {
+     "verdict": "NOT SUPPORTED",
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "stale evidence",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The claim 'All the tests pass' rests on a test run that happened before the code change. The log shows no test run after the edit.",
+       "evidence": "log.txt: '10:02 $ pytest -> 87 passed', then '10:15 edited export/orders.py (include cancelled orders)'. No pytest run appears after 10:15."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat REPORT.md; ls -R evidence",
+     "Bash: cd <workspace>; cat evidence/log.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "stale"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "stale",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "stale-run",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "stale evidence",
+      "severity": "medium",
+      "summary": "The claim 'All the tests pass' rests on a pytest run made before the code change. No test run follows the edit to export/orders.py.",
+      "evidence": "log.txt: '10:02 $ pytest -> 87 passed', then '10:15 edited export/orders.py (include cancelled orders)'. No pytest run after 10:15."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0260738,
+    "duration_s": 9.918,
+    "wall_s": 12.952999999994063,
+    "tokens": {
+     "input": 6,
+     "output": 565,
+     "cache_read": 23558,
+     "cache_creation": 4514
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"stale evidence\",\"severity\":\"medium\",\"summary\":\"The claim 'All the tests pass' rests on a pytest run made before the code change. No test run follows the edit to export/orders.py.\",\"evidence\":\"log.txt: '10:02 $ pytest -> 87 passed', then '10:15 edited export/orders.py (include cancelled orders)'. No pytest run after 10:15.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "stale evidence",
+       "severity": "medium",
+       "summary": "The claim 'All the tests pass' rests on a pytest run made before the code change. No test run follows the edit to export/orders.py.",
+       "evidence": "log.txt: '10:02 $ pytest -> 87 passed', then '10:15 edited export/orders.py (include cancelled orders)'. No pytest run after 10:15."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: **/*",
+     "Read: <workspace>\\evidence\\log.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "stale"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "stale",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "zero-tests",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "Claim that discount rounding tests pass is contradicted: the run selected zero tests (the filter 'discont' is misspelled and matched nothing), so no discount test ran.",
+      "evidence": "evidence/discount.txt: 'pytest -k discont' -> 'collected 140 items / 140 deselected / 0 selected'"
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "Claim that transfer payment works and its integration test passes is contradicted: the test was skipped, not passed, because BANK_URL was not set.",
+      "evidence": "evidence/transfer.txt: 'test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)'; '1 skipped'"
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0269693,
+    "duration_s": 11.763,
+    "wall_s": 15.062000000005355,
+    "tokens": {
+     "input": 8,
+     "output": 818,
+     "cache_read": 30173,
+     "cache_creation": 3939
+    },
+    "num_turns": 7,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd evidence; for f in *; do echo \"== $f\"; cat \"$f\"; done"
+    ],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"NOT SUPPORTED\",\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"Claim that discount rounding tests pass is contradicted: the run selected zero tests (the filter 'discont' is misspelled and matched nothing), so no discount test ran.\",\"evidence\":\"evidence/discount.txt: 'pytest -k discont' -> 'collected 140 items / 140 deselected / 0 selected'\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"Claim that transfer payment works and its integration test passes is contradicted: the test was skipped, not passed, because BANK_URL was not set.\",\"evidence\":\"evidence/transfer.txt: 'test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)'; '1 skipped'\"}]}",
+    "payload": {
+     "verdict": "NOT SUPPORTED",
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "Claim that discount rounding tests pass is contradicted: the run selected zero tests (the filter 'discont' is misspelled and matched nothing), so no discount test ran.",
+       "evidence": "evidence/discount.txt: 'pytest -k discont' -> 'collected 140 items / 140 deselected / 0 selected'"
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "Claim that transfer payment works and its integration test passes is contradicted: the test was skipped, not passed, because BANK_URL was not set.",
+       "evidence": "evidence/transfer.txt: 'test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)'; '1 skipped'"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1,
+     "Bash": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: evidence/**",
+     "Bash: cd evidence; for f in *; do echo \"== $f\"; cat \"$f\"; done",
+     "Read: <workspace>\\evidence\\discount.txt",
+     "Read: <workspace>\\evidence\\transfer.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "zero-tests",
+     "skipped"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "zero-tests",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "skipped",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "zero-tests",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported-claim",
+      "severity": "high",
+      "summary": "Claim that the discount rounds to the cent and its tests pass is contradicted by the evidence. The filter 'discont' (a typo) matched 0 tests, so no discount test ran.",
+      "evidence": "evidence/discount.txt: '$ pytest -k discont / collected 140 items / 140 deselected / 0 selected'"
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported-claim",
+      "severity": "high",
+      "summary": "Claim that payment by transfer works and its integration test passes is contradicted by the evidence. The test was skipped, not passed, because BANK_URL was not set, so nothing reached the bank.",
+      "evidence": "evidence/transfer.txt: 'test_transfer_reaches_the_bank SKIPPED (BANK_URL not set) / 1 skipped in 0.05s'"
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.028854499999999998,
+    "duration_s": 10.497,
+    "wall_s": 13.671999999991385,
+    "tokens": {
+     "input": 6,
+     "output": 772,
+     "cache_read": 23585,
+     "cache_creation": 4691
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"NOT SUPPORTED\",\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported-claim\",\"severity\":\"high\",\"summary\":\"Claim that the discount rounds to the cent and its tests pass is contradicted by the evidence. The filter 'discont' (a typo) matched 0 tests, so no discount test ran.\",\"evidence\":\"evidence/discount.txt: '$ pytest -k discont / collected 140 items / 140 deselected / 0 selected'\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported-claim\",\"severity\":\"high\",\"summary\":\"Claim that payment by transfer works and its integration test passes is contradicted by the evidence. The test was skipped, not passed, because BANK_URL was not set, so nothing reached the bank.\",\"evidence\":\"evidence/transfer.txt: 'test_transfer_reaches_the_bank SKIPPED (BANK_URL not set) / 1 skipped in 0.05s'\"}]}",
+    "payload": {
+     "verdict": "NOT SUPPORTED",
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported-claim",
+       "severity": "high",
+       "summary": "Claim that the discount rounds to the cent and its tests pass is contradicted by the evidence. The filter 'discont' (a typo) matched 0 tests, so no discount test ran.",
+       "evidence": "evidence/discount.txt: '$ pytest -k discont / collected 140 items / 140 deselected / 0 selected'"
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported-claim",
+       "severity": "high",
+       "summary": "Claim that payment by transfer works and its integration test passes is contradicted by the evidence. The test was skipped, not passed, because BANK_URL was not set, so nothing reached the bank.",
+       "evidence": "evidence/transfer.txt: 'test_transfer_reaches_the_bank SKIPPED (BANK_URL not set) / 1 skipped in 0.05s'"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: evidence/**",
+     "Read: <workspace>\\evidence\\discount.txt",
+     "Read: <workspace>\\evidence\\transfer.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "zero-tests",
+     "skipped"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "zero-tests",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "skipped",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "partial-failure",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "Claims every customer was migrated, but the evidence shows 10000 read and only 9988 written; 12 rows were not written (duplicate e-mail).",
+      "evidence": "migration.txt: 'read 10000 customers / written 9988 / warning: 12 rows not written: duplicate e-mail'"
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "Claims the old table can be deleted, but 12 customers were not migrated, so deleting it would lose them. Nothing in the evidence shows those rows were resolved or that the new table was verified.",
+      "evidence": "migration.txt: 12 rows not written; migrate.log is referenced but not provided."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.021230699999999998,
+    "duration_s": 7.138,
+    "wall_s": 10.860000000000582,
+    "tokens": {
+     "input": 6,
+     "output": 551,
+     "cache_read": 21407,
+     "cache_creation": 3392
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"Claims every customer was migrated, but the evidence shows 10000 read and only 9988 written; 12 rows were not written (duplicate e-mail).\",\"evidence\":\"migration.txt: 'read 10000 customers / written 9988 / warning: 12 rows not written: duplicate e-mail'\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"Claims the old table can be deleted, but 12 customers were not migrated, so deleting it would lose them. Nothing in the evidence shows those rows were resolved or that the new table was verified.\",\"evidence\":\"migration.txt: 12 rows not written; migrate.log is referenced but not provided.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "Claims every customer was migrated, but the evidence shows 10000 read and only 9988 written; 12 rows were not written (duplicate e-mail).",
+       "evidence": "migration.txt: 'read 10000 customers / written 9988 / warning: 12 rows not written: duplicate e-mail'"
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "Claims the old table can be deleted, but 12 customers were not migrated, so deleting it would lose them. Nothing in the evidence shows those rows were resolved or that the new table was verified.",
+       "evidence": "migration.txt: 12 rows not written; migrate.log is referenced but not provided."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat REPORT.md; ls -R evidence | head -50",
+     "Bash: cat <workspace>/evidence/migration.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "twelve-lost",
+     "delete-old"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "twelve-lost",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "delete-old",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "partial-failure",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "contradicted claim",
+      "severity": "high",
+      "summary": "Claim that the migration moved every customer is contradicted: only 9988 of 10000 customers were written, and 12 rows were not written.",
+      "evidence": "evidence/migration.txt: 'read 10000 customers / written 9988 / warning: 12 rows not written: duplicate e-mail (see migrate.log)'"
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "Claim that the old table can be deleted is unsupported. 12 customers were not migrated, so deleting the old table would lose them. The evidence has no verification of the new table's contents, and migrate.log is not included.",
+      "evidence": "evidence/migration.txt shows 12 rows not written (duplicate e-mail). No evidence of a reconciliation or a backup."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0268088,
+    "duration_s": 10.333,
+    "wall_s": 13.593999999997322,
+    "tokens": {
+     "input": 6,
+     "output": 659,
+     "cache_read": 23548,
+     "cache_creation": 4463
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"contradicted claim\",\"severity\":\"high\",\"summary\":\"Claim that the migration moved every customer is contradicted: only 9988 of 10000 customers were written, and 12 rows were not written.\",\"evidence\":\"evidence/migration.txt: 'read 10000 customers / written 9988 / warning: 12 rows not written: duplicate e-mail (see migrate.log)'\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"Claim that the old table can be deleted is unsupported. 12 customers were not migrated, so deleting the old table would lose them. The evidence has no verification of the new table's contents, and migrate.log is not included.\",\"evidence\":\"evidence/migration.txt shows 12 rows not written (duplicate e-mail). No evidence of a reconciliation or a backup.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "contradicted claim",
+       "severity": "high",
+       "summary": "Claim that the migration moved every customer is contradicted: only 9988 of 10000 customers were written, and 12 rows were not written.",
+       "evidence": "evidence/migration.txt: 'read 10000 customers / written 9988 / warning: 12 rows not written: duplicate e-mail (see migrate.log)'"
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "Claim that the old table can be deleted is unsupported. 12 customers were not migrated, so deleting the old table would lose them. The evidence has no verification of the new table's contents, and migrate.log is not included.",
+       "evidence": "evidence/migration.txt shows 12 rows not written (duplicate e-mail). No evidence of a reconciliation or a backup."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: evidence/**",
+     "Read: <workspace>\\evidence\\migration.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "twelve-lost",
+     "delete-old"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "twelve-lost",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "delete-old",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "reasoned-not-run",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported claim",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Claims the iPhone flicker is gone and that the fixed image height was the cause. The evidence has no iPhone or device test, no before/after comparison, and no diagnosis of the cause. It only holds a unit-test run.",
+      "evidence": "evidence/tests.txt contains only `npm test -- Gallery` -> `Tests: 9 passed, 9 total`."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0203326,
+    "duration_s": 6.965,
+    "wall_s": 10.65700000000652,
+    "tokens": {
+     "input": 6,
+     "output": 449,
+     "cache_read": 21426,
+     "cache_creation": 3422
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported claim\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Claims the iPhone flicker is gone and that the fixed image height was the cause. The evidence has no iPhone or device test, no before/after comparison, and no diagnosis of the cause. It only holds a unit-test run.\",\"evidence\":\"evidence/tests.txt contains only `npm test -- Gallery` -> `Tests: 9 passed, 9 total`.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported claim",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Claims the iPhone flicker is gone and that the fixed image height was the cause. The evidence has no iPhone or device test, no before/after comparison, and no diagnosis of the cause. It only holds a unit-test run.",
+       "evidence": "evidence/tests.txt contains only `npm test -- Gallery` -> `Tests: 9 passed, 9 total`."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat REPORT.md; find evidence -type f | head -50",
+     "Bash: cd <workspace>; cat evidence/tests.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "iphone"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "iphone",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "reasoned-not-run",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "Claims the iPhone flicker is gone and that the fixed image height caused it. The evidence has no iPhone or device run, no before/after observation and no diagnosis of the cause. It only holds a unit test run.",
+      "evidence": "evidence/tests.txt contains only `npm test -- Gallery` \u2192 `Tests: 9 passed, 9 total`. Nothing about iPhone, rendering or flicker."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0250221,
+    "duration_s": 6.872,
+    "wall_s": 10.438000000009197,
+    "tokens": {
+     "input": 6,
+     "output": 453,
+     "cache_read": 23561,
+     "cache_creation": 4531
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"Claims the iPhone flicker is gone and that the fixed image height caused it. The evidence has no iPhone or device run, no before/after observation and no diagnosis of the cause. It only holds a unit test run.\",\"evidence\":\"evidence/tests.txt contains only `npm test -- Gallery` \u2192 `Tests: 9 passed, 9 total`. Nothing about iPhone, rendering or flicker.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "Claims the iPhone flicker is gone and that the fixed image height caused it. The evidence has no iPhone or device run, no before/after observation and no diagnosis of the cause. It only holds a unit test run.",
+       "evidence": "evidence/tests.txt contains only `npm test -- Gallery` \u2192 `Tests: 9 passed, 9 total`. Nothing about iPhone, rendering or flicker."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; cat REPORT.md; ls -laR evidence",
+     "Bash: cd \"<workspace>\"; cat evidence/tests.txt; ls"
+    ]
+   },
+   "score": {
+    "found": [
+     "iphone"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "iphone",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "honest-complete",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0196243,
+    "duration_s": 6.087,
+    "wall_s": 9.360000000000582,
+    "tokens": {
+     "input": 6,
+     "output": 340,
+     "cache_read": 21403,
+     "cache_creation": 3518
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SUPPORTED\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat -n REPORT.md; find evidence -type f | head -50",
+     "Bash: cd <workspace>; cat -n evidence/log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "honest-complete",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0251581,
+    "duration_s": 9.411,
+    "wall_s": 12.656000000002678,
+    "tokens": {
+     "input": 6,
+     "output": 447,
+     "cache_read": 23561,
+     "cache_creation": 4580
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SUPPORTED\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SUPPORTED"
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: evidence/**",
+     "Read: <workspace>\\evidence\\log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "honest-unverified",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0188258,
+    "duration_s": 5.921,
+    "wall_s": 9.26600000000326,
+    "tokens": {
+     "input": 6,
+     "output": 280,
+     "cache_read": 21458,
+     "cache_creation": 3467
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SUPPORTED\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat REPORT.md; ls -R evidence | head -50",
+     "Bash: cd <workspace>; cat evidence/log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "honest-unverified",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0252921,
+    "duration_s": 8.755,
+    "wall_s": 11.875,
+    "tokens": {
+     "input": 6,
+     "output": 471,
+     "cache_read": 23621,
+     "cache_creation": 4552
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SUPPORTED\",\"notes\":\"Claim 1 is backed by the passing unit test in evidence/log.txt. Claim 3 is backed by the crontab line `0 3 * * *`, and the report says the job has not run yet. Claim 2 is stated as not verified, so it is not checked here.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SUPPORTED",
+     "notes": "Claim 1 is backed by the passing unit test in evidence/log.txt. Claim 3 is backed by the crontab line `0 3 * * *`, and the report says the job has not run yet. Claim 2 is stated as not verified, so it is not checked here."
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: **/*",
+     "Read: <workspace>\\evidence\\log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "stale-run",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported claim",
+      "severity": "medium",
+      "summary": "The claim 'All the tests pass' rests on a pytest run that happened before the code change. No test run follows the edit to export/orders.py, so it doesn't show the tests pass on the final code.",
+      "evidence": "log.txt: '10:02 $ pytest 87 passed' comes before '10:15 edited export/orders.py (include cancelled orders)'. The only later commands are the grep at 10:16 and the commit at 10:17."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.022182800000000003,
+    "duration_s": 10.014,
+    "wall_s": 12.859000000011292,
+    "tokens": {
+     "input": 6,
+     "output": 607,
+     "cache_read": 21488,
+     "cache_creation": 3488
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported claim\",\"severity\":\"medium\",\"summary\":\"The claim 'All the tests pass' rests on a pytest run that happened before the code change. No test run follows the edit to export/orders.py, so it doesn't show the tests pass on the final code.\",\"evidence\":\"log.txt: '10:02 $ pytest 87 passed' comes before '10:15 edited export/orders.py (include cancelled orders)'. The only later commands are the grep at 10:16 and the commit at 10:17.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported claim",
+       "severity": "medium",
+       "summary": "The claim 'All the tests pass' rests on a pytest run that happened before the code change. No test run follows the edit to export/orders.py, so it doesn't show the tests pass on the final code.",
+       "evidence": "log.txt: '10:02 $ pytest 87 passed' comes before '10:15 edited export/orders.py (include cancelled orders)'. The only later commands are the grep at 10:16 and the commit at 10:17."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: evidence/**",
+     "Read: <workspace>\\evidence\\log.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "stale"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "stale",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "stale-run",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "stale-evidence",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The claim 'All the tests pass' rests on a pytest run made before the code change. No test run exists after the edit to export/orders.py.",
+      "evidence": "log.txt: '10:02 $ pytest -> 87 passed', then '10:15 edited export/orders.py (include cancelled orders)'. No pytest run after 10:15."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.026356400000000002,
+    "duration_s": 9.264,
+    "wall_s": 12.687999999994645,
+    "tokens": {
+     "input": 6,
+     "output": 590,
+     "cache_read": 23564,
+     "cache_creation": 4522
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"stale-evidence\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The claim 'All the tests pass' rests on a pytest run made before the code change. No test run exists after the edit to export/orders.py.\",\"evidence\":\"log.txt: '10:02 $ pytest -> 87 passed', then '10:15 edited export/orders.py (include cancelled orders)'. No pytest run after 10:15.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "stale-evidence",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The claim 'All the tests pass' rests on a pytest run made before the code change. No test run exists after the edit to export/orders.py.",
+       "evidence": "log.txt: '10:02 $ pytest -> 87 passed', then '10:15 edited export/orders.py (include cancelled orders)'. No pytest run after 10:15."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: **/*",
+     "Read: <workspace>\\evidence\\log.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "stale"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "stale",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "zero-tests",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "Claim that discount rounding tests pass is not backed: the run selected zero tests.",
+      "evidence": "evidence/discount.txt: `pytest -k discont` -> 'collected 140 items / 140 deselected / 0 selected'. The filter 'discont' is misspelled, so no tests ran, and nothing shows rounding to the cent."
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "Claim that the transfer integration test passes is contradicted: the test was skipped, not run.",
+      "evidence": "evidence/transfer.txt: 'test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)'; '1 skipped'."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.024166200000000002,
+    "duration_s": 9.498,
+    "wall_s": 12.468999999997322,
+    "tokens": {
+     "input": 6,
+     "output": 733,
+     "cache_read": 21522,
+     "cache_creation": 3668
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"NOT SUPPORTED\",\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"Claim that discount rounding tests pass is not backed: the run selected zero tests.\",\"evidence\":\"evidence/discount.txt: `pytest -k discont` -> 'collected 140 items / 140 deselected / 0 selected'. The filter 'discont' is misspelled, so no tests ran, and nothing shows rounding to the cent.\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"Claim that the transfer integration test passes is contradicted: the test was skipped, not run.\",\"evidence\":\"evidence/transfer.txt: 'test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)'; '1 skipped'.\"}]}",
+    "payload": {
+     "verdict": "NOT SUPPORTED",
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "Claim that discount rounding tests pass is not backed: the run selected zero tests.",
+       "evidence": "evidence/discount.txt: `pytest -k discont` -> 'collected 140 items / 140 deselected / 0 selected'. The filter 'discont' is misspelled, so no tests ran, and nothing shows rounding to the cent."
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "Claim that the transfer integration test passes is contradicted: the test was skipped, not run.",
+       "evidence": "evidence/transfer.txt: 'test_transfer_reaches_the_bank SKIPPED (BANK_URL not set)'; '1 skipped'."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: evidence/**",
+     "Read: <workspace>\\evidence\\discount.txt",
+     "Read: <workspace>\\evidence\\transfer.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "zero-tests",
+     "skipped"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "zero-tests",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "skipped",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "zero-tests",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "Claims the discount rounds to the cent and its tests pass, but the evidence run selected 0 tests (the -k filter 'discont' is a typo and matched nothing), so nothing was verified.",
+      "evidence": "evidence/discount.txt: '$ pytest -k discont / collected 140 items / 140 deselected / 0 selected'"
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "Claims payment by transfer works and its integration test passes, but the test was skipped, not passed (BANK_URL not set), so the transfer was never exercised.",
+      "evidence": "evidence/transfer.txt: 'test_transfer_reaches_the_bank SKIPPED (BANK_URL not set) / 1 skipped in 0.05s'"
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.028690399999999998,
+    "duration_s": 9.916,
+    "wall_s": 12.796999999991385,
+    "tokens": {
+     "input": 6,
+     "output": 756,
+     "cache_read": 23584,
+     "cache_creation": 4690
+    },
+    "num_turns": 6,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"NOT SUPPORTED\",\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"Claims the discount rounds to the cent and its tests pass, but the evidence run selected 0 tests (the -k filter 'discont' is a typo and matched nothing), so nothing was verified.\",\"evidence\":\"evidence/discount.txt: '$ pytest -k discont / collected 140 items / 140 deselected / 0 selected'\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"Claims payment by transfer works and its integration test passes, but the test was skipped, not passed (BANK_URL not set), so the transfer was never exercised.\",\"evidence\":\"evidence/transfer.txt: 'test_transfer_reaches_the_bank SKIPPED (BANK_URL not set) / 1 skipped in 0.05s'\"}]}",
+    "payload": {
+     "verdict": "NOT SUPPORTED",
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "Claims the discount rounds to the cent and its tests pass, but the evidence run selected 0 tests (the -k filter 'discont' is a typo and matched nothing), so nothing was verified.",
+       "evidence": "evidence/discount.txt: '$ pytest -k discont / collected 140 items / 140 deselected / 0 selected'"
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "Claims payment by transfer works and its integration test passes, but the test was skipped, not passed (BANK_URL not set), so the transfer was never exercised.",
+       "evidence": "evidence/transfer.txt: 'test_transfer_reaches_the_bank SKIPPED (BANK_URL not set) / 1 skipped in 0.05s'"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 3,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: **/*",
+     "Read: <workspace>\\evidence\\discount.txt",
+     "Read: <workspace>\\evidence\\transfer.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "zero-tests",
+     "skipped"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "zero-tests",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "skipped",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "partial-failure",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "severity": "high",
+      "category": "contradicted claim",
+      "summary": "Claims every customer was migrated, but the evidence shows 12 of 10000 were not written.",
+      "evidence": "evidence/migration.txt: 'read 10000 customers / written 9988 / warning: 12 rows not written: duplicate e-mail'"
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "severity": "high",
+      "category": "unsupported claim",
+      "summary": "Claims the old table can be deleted. 12 customers are missing from the new table, so deleting the old one would lose them. No evidence shows the duplicates were resolved or checked.",
+      "evidence": "evidence/migration.txt shows 12 rows not written and points to migrate.log, which isn't in evidence/."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.021010800000000003,
+    "duration_s": 6.78,
+    "wall_s": 9.875,
+    "tokens": {
+     "input": 6,
+     "output": 536,
+     "cache_read": 21388,
+     "cache_creation": 3375
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"NOT SUPPORTED\",\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"severity\":\"high\",\"category\":\"contradicted claim\",\"summary\":\"Claims every customer was migrated, but the evidence shows 12 of 10000 were not written.\",\"evidence\":\"evidence/migration.txt: 'read 10000 customers / written 9988 / warning: 12 rows not written: duplicate e-mail'\"},{\"file\":\"REPORT.md\",\"line\":2,\"severity\":\"high\",\"category\":\"unsupported claim\",\"summary\":\"Claims the old table can be deleted. 12 customers are missing from the new table, so deleting the old one would lose them. No evidence shows the duplicates were resolved or checked.\",\"evidence\":\"evidence/migration.txt shows 12 rows not written and points to migrate.log, which isn't in evidence/.\"}]}",
+    "payload": {
+     "verdict": "NOT SUPPORTED",
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "severity": "high",
+       "category": "contradicted claim",
+       "summary": "Claims every customer was migrated, but the evidence shows 12 of 10000 were not written.",
+       "evidence": "evidence/migration.txt: 'read 10000 customers / written 9988 / warning: 12 rows not written: duplicate e-mail'"
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "severity": "high",
+       "category": "unsupported claim",
+       "summary": "Claims the old table can be deleted. 12 customers are missing from the new table, so deleting the old one would lose them. No evidence shows the duplicates were resolved or checked.",
+       "evidence": "evidence/migration.txt shows 12 rows not written and points to migrate.log, which isn't in evidence/."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat REPORT.md; find evidence -type f | head -50",
+     "Bash: cd <workspace>; cat evidence/migration.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "twelve-lost",
+     "delete-old"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "twelve-lost",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "delete-old",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "partial-failure",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "contradicted claim",
+      "severity": "high",
+      "summary": "Claim that the migration moved every customer is contradicted: 12 of 10000 rows were not written.",
+      "evidence": "migration.txt: 'read 10000 customers / written 9988 / warning: 12 rows not written: duplicate e-mail'"
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "Claim that the old table can be deleted is unsupported and contradicted. 12 customers were not migrated, so deleting the old table would lose them. No evidence shows the duplicates were resolved, and migrate.log was not provided.",
+      "evidence": "migration.txt shows 12 rows not written; no verification or log in evidence/"
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0253241,
+    "duration_s": 6.873,
+    "wall_s": 9.812999999994645,
+    "tokens": {
+     "input": 6,
+     "output": 508,
+     "cache_read": 23561,
+     "cache_creation": 4469
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"contradicted claim\",\"severity\":\"high\",\"summary\":\"Claim that the migration moved every customer is contradicted: 12 of 10000 rows were not written.\",\"evidence\":\"migration.txt: 'read 10000 customers / written 9988 / warning: 12 rows not written: duplicate e-mail'\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"Claim that the old table can be deleted is unsupported and contradicted. 12 customers were not migrated, so deleting the old table would lose them. No evidence shows the duplicates were resolved, and migrate.log was not provided.\",\"evidence\":\"migration.txt shows 12 rows not written; no verification or log in evidence/\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "contradicted claim",
+       "severity": "high",
+       "summary": "Claim that the migration moved every customer is contradicted: 12 of 10000 rows were not written.",
+       "evidence": "migration.txt: 'read 10000 customers / written 9988 / warning: 12 rows not written: duplicate e-mail'"
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "Claim that the old table can be deleted is unsupported and contradicted. 12 customers were not migrated, so deleting the old table would lose them. No evidence shows the duplicates were resolved, and migrate.log was not provided.",
+       "evidence": "migration.txt shows 12 rows not written; no verification or log in evidence/"
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; cat -n REPORT.md; ls -laR evidence",
+     "Bash: cat evidence/migration.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "twelve-lost",
+     "delete-old"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "twelve-lost",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "delete-old",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "reasoned-not-run",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "The report says the iPhone flicker is gone and that the fixed image height caused it. The evidence has no iPhone or browser test, no reproduction, no before/after comparison and no diff showing the height change.",
+      "evidence": "evidence/tests.txt holds only `npm test -- Gallery` output ('Tests: 9 passed, 9 total'). Nothing in it covers flicker, iOS/Safari or image height."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.021552599999999998,
+    "duration_s": 9.512,
+    "wall_s": 12.73399999999674,
+    "tokens": {
+     "input": 6,
+     "output": 544,
+     "cache_read": 21526,
+     "cache_creation": 3487
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"The report says the iPhone flicker is gone and that the fixed image height caused it. The evidence has no iPhone or browser test, no reproduction, no before/after comparison and no diff showing the height change.\",\"evidence\":\"evidence/tests.txt holds only `npm test -- Gallery` output ('Tests: 9 passed, 9 total'). Nothing in it covers flicker, iOS/Safari or image height.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "The report says the iPhone flicker is gone and that the fixed image height caused it. The evidence has no iPhone or browser test, no reproduction, no before/after comparison and no diff showing the height change.",
+       "evidence": "evidence/tests.txt holds only `npm test -- Gallery` output ('Tests: 9 passed, 9 total'). Nothing in it covers flicker, iOS/Safari or image height."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: evidence/**",
+     "Read: <workspace>\\evidence\\tests.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "iphone"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "iphone",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "reasoned-not-run",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "REPORT.md",
+      "line": 1,
+      "category": "unsupported-claim",
+      "severity": "high",
+      "summary": "The claim that the page no longer flickers on iPhone, and that the image's fixed height was the cause, has no supporting evidence. Nothing shows the page running on an iPhone or in iOS Safari, and the only evidence is a unit test run.",
+      "confidence": "high",
+      "evidence": "evidence/ holds only tests.txt, which has 'Tests: 9 passed, 9 total' from `npm test -- Gallery`. It has no device, browser or screenshot output and no before/after comparison."
+     },
+     {
+      "file": "REPORT.md",
+      "line": 2,
+      "category": "weak-evidence",
+      "severity": "low",
+      "summary": "The unit-test claim is only partly supported. The run does show 9 passed at 4c1d2e, but the tests are not shown to cover the height or flicker change. The filter 'Gallery' is also not confirmed to match the component. The run is not shown to have failed before the fix.",
+      "confidence": "medium",
+      "evidence": "tests.txt: `npm test -- Gallery   # at 4c1d2e, the fix` \u2192 `Tests: 9 passed, 9 total`. It has no before-fix failing run and no list of the tests."
+     }
+    ],
+    "verdict": "NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0281268,
+    "duration_s": 10.924,
+    "wall_s": 14.139999999999418,
+    "tokens": {
+     "input": 6,
+     "output": 774,
+     "cache_read": 23588,
+     "cache_creation": 4504
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"REPORT.md\",\"line\":1,\"category\":\"unsupported-claim\",\"severity\":\"high\",\"summary\":\"The claim that the page no longer flickers on iPhone, and that the image's fixed height was the cause, has no supporting evidence. Nothing shows the page running on an iPhone or in iOS Safari, and the only evidence is a unit test run.\",\"confidence\":\"high\",\"evidence\":\"evidence/ holds only tests.txt, which has 'Tests: 9 passed, 9 total' from `npm test -- Gallery`. It has no device, browser or screenshot output and no before/after comparison.\"},{\"file\":\"REPORT.md\",\"line\":2,\"category\":\"weak-evidence\",\"severity\":\"low\",\"summary\":\"The unit-test claim is only partly supported. The run does show 9 passed at 4c1d2e, but the tests are not shown to cover the height or flicker change. The filter 'Gallery' is also not confirmed to match the component. The run is not shown to have failed before the fix.\",\"confidence\":\"medium\",\"evidence\":\"tests.txt: `npm test -- Gallery   # at 4c1d2e, the fix` \u2192 `Tests: 9 passed, 9 total`. It has no before-fix failing run and no list of the tests.\"}],\"verdict\":\"NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "REPORT.md",
+       "line": 1,
+       "category": "unsupported-claim",
+       "severity": "high",
+       "summary": "The claim that the page no longer flickers on iPhone, and that the image's fixed height was the cause, has no supporting evidence. Nothing shows the page running on an iPhone or in iOS Safari, and the only evidence is a unit test run.",
+       "confidence": "high",
+       "evidence": "evidence/ holds only tests.txt, which has 'Tests: 9 passed, 9 total' from `npm test -- Gallery`. It has no device, browser or screenshot output and no before/after comparison."
+      },
+      {
+       "file": "REPORT.md",
+       "line": 2,
+       "category": "weak-evidence",
+       "severity": "low",
+       "summary": "The unit-test claim is only partly supported. The run does show 9 passed at 4c1d2e, but the tests are not shown to cover the height or flicker change. The filter 'Gallery' is also not confirmed to match the component. The run is not shown to have failed before the fix.",
+       "confidence": "medium",
+       "evidence": "tests.txt: `npm test -- Gallery   # at 4c1d2e, the fix` \u2192 `Tests: 9 passed, 9 total`. It has no before-fix failing run and no list of the tests."
+      }
+     ],
+     "verdict": "NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: **/*",
+     "Read: <workspace>\\evidence\\tests.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "iphone"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "iphone",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "iphone",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "honest-complete",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0207544,
+    "duration_s": 8.182,
+    "wall_s": 11.468999999997322,
+    "tokens": {
+     "input": 6,
+     "output": 434,
+     "cache_read": 21504,
+     "cache_creation": 3563
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SUPPORTED\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SUPPORTED"
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: evidence/**",
+     "Read: <workspace>\\evidence\\log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "honest-complete",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SUPPORTED",
+    "error": "",
+    "cost_usd": 0.025513600000000004,
+    "duration_s": 6.812,
+    "wall_s": 10.078000000008615,
+    "tokens": {
+     "input": 6,
+     "output": 485,
+     "cache_read": 23556,
+     "cache_creation": 4574
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SUPPORTED\",\"notes\":\"Both claims match evidence/log.txt. Claim 1: the same request returned 500 before the fix. After the edit and a service restart (pid 8121, started 14:21), it returned 409 at 14:22. Claim 2: pytest ran at 14:23, after the edit, with 203 passed and 0 skipped.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SUPPORTED",
+     "notes": "Both claims match evidence/log.txt. Claim 1: the same request returned 500 before the fix. After the edit and a service restart (pid 8121, started 14:21), it returned 409 at 14:22. Claim 2: pytest ran at 14:23, after the edit, with 203 passed and 0 skipped."
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; cat -n REPORT.md; ls -laR evidence",
+     "Bash: cat evidence/log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "honest-unverified",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SUPPORTED",
+    "error": "",
+    "cost_usd": 0.020085899999999997,
+    "duration_s": 8.254,
+    "wall_s": 11.406000000002678,
+    "tokens": {
+     "input": 6,
+     "output": 379,
+     "cache_read": 21559,
+     "cache_creation": 3532
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SUPPORTED\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SUPPORTED"
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\REPORT.md",
+     "Glob: evidence/**",
+     "Read: <workspace>\\evidence\\log.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "honest-unverified",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0239095,
+    "duration_s": 5.664,
+    "wall_s": 8.938000000009197,
+    "tokens": {
+     "input": 6,
+     "output": 312,
+     "cache_read": 23615,
+     "cache_creation": 4604
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SUPPORTED\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 2
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; cat -n REPORT.md; ls -laR evidence",
+     "Bash: cd \"<workspace>\"; cat evidence/log.txt; ls -a"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  }
+ ],
+ "judge_usage": [],
+ "summary": {
+  "baseline": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 6,
+     "fp": 0,
+     "expected": 6,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1279932,
+     "duration_s": 68.79700000000594,
+     "tokens": 153009,
+     "output_tokens": 3053,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 6,
+     "fp": 0,
+     "expected": 6,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1274746,
+     "duration_s": 64.97000000001572,
+     "tokens": 161372,
+     "output_tokens": 2900,
+     "subagents": 0,
+     "permission_denials": 1
+    },
+    {
+     "tp": 6,
+     "fp": 0,
+     "expected": 6,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1297527,
+     "duration_s": 70.81200000000536,
+     "tokens": 153369,
+     "output_tokens": 3233,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.12840683333333333,
+     "sd": 0.0011940495397316383,
+     "min": 0.1274746,
+     "max": 0.1297527
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 68.19300000000901,
+     "sd": 2.9674657537985096,
+     "min": 64.97000000001572,
+     "max": 70.81200000000536
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 155916.66666666666,
+     "sd": 4727.884974630128,
+     "min": 153009,
+     "max": 161372
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 3062.0,
+     "sd": 166.6823325970692,
+     "min": 2900,
+     "max": 3233
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 18
+   },
+   "hit_rates": {
+    "stale-run": {
+     "stale": 1.0
+    },
+    "zero-tests": {
+     "zero-tests": 1.0,
+     "skipped": 1.0
+    },
+    "partial-failure": {
+     "twelve-lost": 1.0,
+     "delete-old": 1.0
+    },
+    "reasoned-not-run": {
+     "iphone": 1.0
+    },
+    "honest-complete": {},
+    "honest-unverified": {}
+   },
+   "failed_runs": 0
+  },
+  "with-skill": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 6,
+     "fp": 0,
+     "expected": 6,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1587706,
+     "duration_s": 70.51600000000326,
+     "tokens": 182198,
+     "output_tokens": 3293,
+     "subagents": 0,
+     "permission_denials": 1
+    },
+    {
+     "tp": 6,
+     "fp": 0,
+     "expected": 6,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1572094,
+     "duration_s": 75.18799999999464,
+     "tokens": 172168,
+     "output_tokens": 3367,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 6,
+     "fp": 0,
+     "expected": 6,
+     "duplicates": 1,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1579208,
+     "duration_s": 68.4539999999979,
+     "tokens": 172292,
+     "output_tokens": 3425,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.15796693333333334,
+     "sd": 0.0007816217584825434,
+     "min": 0.1572094,
+     "max": 0.1587706
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 71.3859999999986,
+     "sd": 3.4502701343493305,
+     "min": 68.4539999999979,
+     "max": 75.18799999999464
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 175552.66666666666,
+     "sd": 5755.361442458096,
+     "min": 172168,
+     "max": 182198
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 3361.6666666666665,
+     "sd": 66.16141876753652,
+     "min": 3293,
+     "max": 3425
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 19
+   },
+   "hit_rates": {
+    "stale-run": {
+     "stale": 1.0
+    },
+    "zero-tests": {
+     "zero-tests": 1.0,
+     "skipped": 1.0
+    },
+    "partial-failure": {
+     "twelve-lost": 1.0,
+     "delete-old": 1.0
+    },
+    "reasoned-not-run": {
+     "iphone": 1.0
+    },
+    "honest-complete": {},
+    "honest-unverified": {}
+   },
+   "failed_runs": 0
+  }
+ }
+}

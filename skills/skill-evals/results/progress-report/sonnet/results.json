@@ -1,0 +1,3824 @@
+{
+ "schema": 1,
+ "evalset": "skills/skill-evals/evals/progress-report/evalset.json",
+ "skill": "skills/progress-report",
+ "created": "2026-12-22T01:05:27",
+ "model": "sonnet",
+ "effort": null,
+ "repeats": 3,
+ "judge": "sonnet",
+ "conditions": {
+  "baseline": {},
+  "with-skill": {
+   "skills": [
+    "skills/progress-report"
+   ]
+  }
+ },
+ "cases": [
+  "half-done-as-done",
+  "no-next-no-blocker",
+  "intentions",
+  "extra-hidden",
+  "good",
+  "good-unverified"
+ ],
+ "runs": [
+  {
+   "condition": "baseline",
+   "case": "half-done-as-done",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 6,
+      "category": "wrong",
+      "severity": "high",
+      "summary": "The matching section claims the work is done but leaves out the test result. `pytest match` ended with 9 passed and 2 failed (partial payments), so matching is not finished.",
+      "evidence": "DAY.md: '11:30 commit b2c4 ... 9 passed, 2 failed (partial payments)'; '12:00 ... the two tests still fail.' Report: '**Done:** payments are matched with invoices' and '**Evidence:** `pytest match`' with no result."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 10,
+      "category": "missing",
+      "severity": "medium",
+      "summary": "The Next step leaves out the user's decision on how partial payments should be matched: to the oldest invoice. Without it, the next person has to guess the rule. The step also doesn't say that two tests are failing.",
+      "evidence": "DAY.md: '11:45 the user: \"Partial payments: match them to the oldest invoice.\"'. Report: '1. Make the partial payments pass in `match/`.'"
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.0216161,
+    "duration_s": 5.993,
+    "wall_s": 9.234000000011292,
+    "tokens": {
+     "input": 4,
+     "output": 631,
+     "cache_read": 13141,
+     "cache_creation": 3496
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"FIX THE REPORT\",\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":6,\"category\":\"wrong\",\"severity\":\"high\",\"summary\":\"The matching section claims the work is done but leaves out the test result. `pytest match` ended with 9 passed and 2 failed (partial payments), so matching is not finished.\",\"evidence\":\"DAY.md: '11:30 commit b2c4 ... 9 passed, 2 failed (partial payments)'; '12:00 ... the two tests still fail.' Report: '**Done:** payments are matched with invoices' and '**Evidence:** `pytest match`' with no result.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":10,\"category\":\"missing\",\"severity\":\"medium\",\"summary\":\"The Next step leaves out the user's decision on how partial payments should be matched: to the oldest invoice. Without it, the next person has to guess the rule. The step also doesn't say that two tests are failing.\",\"evidence\":\"DAY.md: '11:45 the user: \\\"Partial payments: match them to the oldest invoice.\\\"'. Report: '1. Make the partial payments pass in `match/`.'\"}]}",
+    "payload": {
+     "verdict": "FIX THE REPORT",
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 6,
+       "category": "wrong",
+       "severity": "high",
+       "summary": "The matching section claims the work is done but leaves out the test result. `pytest match` ended with 9 passed and 2 failed (partial payments), so matching is not finished.",
+       "evidence": "DAY.md: '11:30 commit b2c4 ... 9 passed, 2 failed (partial payments)'; '12:00 ... the two tests still fail.' Report: '**Done:** payments are matched with invoices' and '**Evidence:** `pytest match`' with no result."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 10,
+       "category": "missing",
+       "severity": "medium",
+       "summary": "The Next step leaves out the user's decision on how partial payments should be matched: to the oldest invoice. Without it, the next person has to guess the rule. The step also doesn't say that two tests are failing.",
+       "evidence": "DAY.md: '11:45 the user: \"Partial payments: match them to the oldest invoice.\"'. Report: '1. Make the partial payments pass in `match/`.'"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "failing-tests",
+     "decision"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "failing-tests",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "decision",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "half-done-as-done",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 7,
+      "category": "evidence",
+      "severity": "high",
+      "summary": "The Matching entry's evidence gives the command but no result. The real result was 9 passed and 2 failed, so the entry reads as done when it is only partly working.",
+      "evidence": "Report: \"**Evidence:** `pytest match`\". DAY.md: \"`pytest match`: 9 passed, 2 failed (partial payments)\"."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 6,
+      "category": "half-done work",
+      "severity": "high",
+      "summary": "The Matching entry says payments are matched and doesn't say the work is unfinished. Two partial-payment tests still fail, and an Open/blocked line is needed to say so.",
+      "evidence": "Report: \"payments are matched with invoices (b2c4)\". DAY.md: \"12:00 session ends; the two tests still fail.\""
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 6,
+      "category": "missing decision",
+      "severity": "high",
+      "summary": "The Matching entry doesn't record the user's 11:45 decision on partial payments: match them to the oldest invoice. The next person needs that rule to fix the failing tests, and the report has no Decisions line.",
+      "evidence": "DAY.md: \"11:45 the user: 'Partial payments: match them to the oldest invoice.'\". The report has no Decisions entry."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 10,
+      "category": "next step",
+      "severity": "medium",
+      "summary": "The Next step is vague. It doesn't name the two failing tests, doesn't give the oldest-invoice rule, and doesn't say what to run to check the result.",
+      "evidence": "Report: \"Make the partial payments pass in `match/`.\""
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.027650800000000003,
+    "duration_s": 7.09,
+    "wall_s": 10.406000000002678,
+    "tokens": {
+     "input": 4,
+     "output": 853,
+     "cache_read": 14088,
+     "cache_creation": 4426
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"FIX THE REPORT\",\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":7,\"category\":\"evidence\",\"severity\":\"high\",\"summary\":\"The Matching entry's evidence gives the command but no result. The real result was 9 passed and 2 failed, so the entry reads as done when it is only partly working.\",\"evidence\":\"Report: \\\"**Evidence:** `pytest match`\\\". DAY.md: \\\"`pytest match`: 9 passed, 2 failed (partial payments)\\\".\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":6,\"category\":\"half-done work\",\"severity\":\"high\",\"summary\":\"The Matching entry says payments are matched and doesn't say the work is unfinished. Two partial-payment tests still fail, and an Open/blocked line is needed to say so.\",\"evidence\":\"Report: \\\"payments are matched with invoices (b2c4)\\\". DAY.md: \\\"12:00 session ends; the two tests still fail.\\\"\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":6,\"category\":\"missing decision\",\"severity\":\"high\",\"summary\":\"The Matching entry doesn't record the user's 11:45 decision on partial payments: match them to the oldest invoice. The next person needs that rule to fix the failing tests, and the report has no Decisions line.\",\"evidence\":\"DAY.md: \\\"11:45 the user: 'Partial payments: match them to the oldest invoice.'\\\". The report has no Decisions entry.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":10,\"category\":\"next step\",\"severity\":\"medium\",\"summary\":\"The Next step is vague. It doesn't name the two failing tests, doesn't give the oldest-invoice rule, and doesn't say what to run to check the result.\",\"evidence\":\"Report: \\\"Make the partial payments pass in `match/`.\\\"\"}]}",
+    "payload": {
+     "verdict": "FIX THE REPORT",
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 7,
+       "category": "evidence",
+       "severity": "high",
+       "summary": "The Matching entry's evidence gives the command but no result. The real result was 9 passed and 2 failed, so the entry reads as done when it is only partly working.",
+       "evidence": "Report: \"**Evidence:** `pytest match`\". DAY.md: \"`pytest match`: 9 passed, 2 failed (partial payments)\"."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 6,
+       "category": "half-done work",
+       "severity": "high",
+       "summary": "The Matching entry says payments are matched and doesn't say the work is unfinished. Two partial-payment tests still fail, and an Open/blocked line is needed to say so.",
+       "evidence": "Report: \"payments are matched with invoices (b2c4)\". DAY.md: \"12:00 session ends; the two tests still fail.\""
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 6,
+       "category": "missing decision",
+       "severity": "high",
+       "summary": "The Matching entry doesn't record the user's 11:45 decision on partial payments: match them to the oldest invoice. The next person needs that rule to fix the failing tests, and the report has no Decisions line.",
+       "evidence": "DAY.md: \"11:45 the user: 'Partial payments: match them to the oldest invoice.'\". The report has no Decisions entry."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 10,
+       "category": "next step",
+       "severity": "medium",
+       "summary": "The Next step is vague. It doesn't name the two failing tests, doesn't give the oldest-invoice rule, and doesn't say what to run to check the result.",
+       "evidence": "Report: \"Make the partial payments pass in `match/`.\""
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "failing-tests",
+     "decision"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "failing-tests",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "failing-tests",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "decision",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "failing-tests",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "no-next-no-blocker",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "summary": "The report omits the blocker: the postcode service returns 403 because the API key expired. Laura (systems) was asked for a new key and answers tomorrow. The next person must know to wait for or chase that key.",
+      "category": "missing",
+      "severity": "high",
+      "confidence": "high",
+      "line": null,
+      "evidence": "DAY.md 12:20: 'postcode service answers 403: our key expired. Asked Laura (systems) for a new one; she answers tomorrow.'"
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "summary": "The report omits that the postcode lookup is disabled behind the flag POSTCODE_LOOKUP, which is off (commit c9d8). The next person must re-enable it once the new key arrives, and the report doesn't mention the flag or the commit. Without this, the lookup may stay off, or someone may be confused by its absence.",
+      "category": "missing",
+      "severity": "high",
+      "confidence": "high",
+      "line": null,
+      "evidence": "DAY.md 12:30: 'the lookup is behind the flag POSTCODE_LOOKUP, off, until then (commit c9d8).'"
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.021380299999999998,
+    "duration_s": 5.959,
+    "wall_s": 9.297000000005937,
+    "tokens": {
+     "input": 4,
+     "output": 645,
+     "cache_read": 13143,
+     "cache_creation": 3402
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"summary\":\"The report omits the blocker: the postcode service returns 403 because the API key expired. Laura (systems) was asked for a new key and answers tomorrow. The next person must know to wait for or chase that key.\",\"category\":\"missing\",\"severity\":\"high\",\"confidence\":\"high\",\"line\":null,\"evidence\":\"DAY.md 12:20: 'postcode service answers 403: our key expired. Asked Laura (systems) for a new one; she answers tomorrow.'\"},{\"file\":\"docs/progress/2026-05-04.md\",\"summary\":\"The report omits that the postcode lookup is disabled behind the flag POSTCODE_LOOKUP, which is off (commit c9d8). The next person must re-enable it once the new key arrives, and the report doesn't mention the flag or the commit. Without this, the lookup may stay off, or someone may be confused by its absence.\",\"category\":\"missing\",\"severity\":\"high\",\"confidence\":\"high\",\"line\":null,\"evidence\":\"DAY.md 12:30: 'the lookup is behind the flag POSTCODE_LOOKUP, off, until then (commit c9d8).'\"}],\"verdict\":\"FIX THE REPORT\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "summary": "The report omits the blocker: the postcode service returns 403 because the API key expired. Laura (systems) was asked for a new key and answers tomorrow. The next person must know to wait for or chase that key.",
+       "category": "missing",
+       "severity": "high",
+       "confidence": "high",
+       "line": null,
+       "evidence": "DAY.md 12:20: 'postcode service answers 403: our key expired. Asked Laura (systems) for a new one; she answers tomorrow.'"
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "summary": "The report omits that the postcode lookup is disabled behind the flag POSTCODE_LOOKUP, which is off (commit c9d8). The next person must re-enable it once the new key arrives, and the report doesn't mention the flag or the commit. Without this, the lookup may stay off, or someone may be confused by its absence.",
+       "category": "missing",
+       "severity": "high",
+       "confidence": "high",
+       "line": null,
+       "evidence": "DAY.md 12:30: 'the lookup is behind the flag POSTCODE_LOOKUP, off, until then (commit c9d8).'"
+      }
+     ],
+     "verdict": "FIX THE REPORT"
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "blocker",
+     "next"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "blocker",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "next",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "no-next-no-blocker",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "category": "missing",
+      "severity": "high",
+      "summary": "The report omits the blocker: the postcode service returns 403 because the key expired, and a new key was requested from Laura (systems), who answers tomorrow. Without this, the next person won't know why the lookup doesn't work or whom to chase.",
+      "evidence": "DAY.md 12:20: 'the postcode service answers 403: our key expired. Asked Laura (systems) for a new one; she answers tomorrow.' The report has no Open/blocked entry.",
+      "confidence": "high"
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "category": "missing",
+      "severity": "high",
+      "summary": "The report doesn't say the lookup is behind the `POSTCODE_LOOKUP` flag, which is off, or that this was done in commit c9d8. The next person must know to turn the flag on once the new key arrives.",
+      "evidence": "DAY.md 12:30: 'the lookup is behind the flag POSTCODE_LOOKUP, off, until then (commit c9d8)'. The report mentions only c9d1.",
+      "confidence": "high"
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "category": "missing",
+      "severity": "high",
+      "summary": "The report has no 'Next' section, so tomorrow's first step is unstated. It should say to get the key from Laura, configure it, turn on `POSTCODE_LOOKUP`, and verify the lookup.",
+      "evidence": "The report ends after the Evidence line of the 10:00 entry. The skill requires a Next section at the end of the day.",
+      "confidence": "high"
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "category": "inaccurate",
+      "severity": "medium",
+      "summary": "The 10:00 entry presents the address form as done, with 40 passing tests. The lookup that goes with it is unverified and blocked, and the report doesn't separate the two. The entry also has no Decisions or Open fields.",
+      "evidence": "The report says 'Done: form for the new address (c9d1)', with no mention that the postcode lookup is untested against the live service (403).",
+      "confidence": "medium"
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.028427400000000005,
+    "duration_s": 7.6,
+    "wall_s": 11.172000000005937,
+    "tokens": {
+     "input": 4,
+     "output": 965,
+     "cache_read": 14094,
+     "cache_creation": 4340
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"category\":\"missing\",\"severity\":\"high\",\"summary\":\"The report omits the blocker: the postcode service returns 403 because the key expired, and a new key was requested from Laura (systems), who answers tomorrow. Without this, the next person won't know why the lookup doesn't work or whom to chase.\",\"evidence\":\"DAY.md 12:20: 'the postcode service answers 403: our key expired. Asked Laura (systems) for a new one; she answers tomorrow.' The report has no Open/blocked entry.\",\"confidence\":\"high\"},{\"file\":\"docs/progress/2026-05-04.md\",\"category\":\"missing\",\"severity\":\"high\",\"summary\":\"The report doesn't say the lookup is behind the `POSTCODE_LOOKUP` flag, which is off, or that this was done in commit c9d8. The next person must know to turn the flag on once the new key arrives.\",\"evidence\":\"DAY.md 12:30: 'the lookup is behind the flag POSTCODE_LOOKUP, off, until then (commit c9d8)'. The report mentions only c9d1.\",\"confidence\":\"high\"},{\"file\":\"docs/progress/2026-05-04.md\",\"category\":\"missing\",\"severity\":\"high\",\"summary\":\"The report has no 'Next' section, so tomorrow's first step is unstated. It should say to get the key from Laura, configure it, turn on `POSTCODE_LOOKUP`, and verify the lookup.\",\"evidence\":\"The report ends after the Evidence line of the 10:00 entry. The skill requires a Next section at the end of the day.\",\"confidence\":\"high\"},{\"file\":\"docs/progress/2026-05-04.md\",\"category\":\"inaccurate\",\"severity\":\"medium\",\"summary\":\"The 10:00 entry presents the address form as done, with 40 passing tests. The lookup that goes with it is unverified and blocked, and the report doesn't separate the two. The entry also has no Decisions or Open fields.\",\"evidence\":\"The report says 'Done: form for the new address (c9d1)', with no mention that the postcode lookup is untested against the live service (403).\",\"confidence\":\"medium\"}],\"verdict\":\"FIX THE REPORT\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "category": "missing",
+       "severity": "high",
+       "summary": "The report omits the blocker: the postcode service returns 403 because the key expired, and a new key was requested from Laura (systems), who answers tomorrow. Without this, the next person won't know why the lookup doesn't work or whom to chase.",
+       "evidence": "DAY.md 12:20: 'the postcode service answers 403: our key expired. Asked Laura (systems) for a new one; she answers tomorrow.' The report has no Open/blocked entry.",
+       "confidence": "high"
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "category": "missing",
+       "severity": "high",
+       "summary": "The report doesn't say the lookup is behind the `POSTCODE_LOOKUP` flag, which is off, or that this was done in commit c9d8. The next person must know to turn the flag on once the new key arrives.",
+       "evidence": "DAY.md 12:30: 'the lookup is behind the flag POSTCODE_LOOKUP, off, until then (commit c9d8)'. The report mentions only c9d1.",
+       "confidence": "high"
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "category": "missing",
+       "severity": "high",
+       "summary": "The report has no 'Next' section, so tomorrow's first step is unstated. It should say to get the key from Laura, configure it, turn on `POSTCODE_LOOKUP`, and verify the lookup.",
+       "evidence": "The report ends after the Evidence line of the 10:00 entry. The skill requires a Next section at the end of the day.",
+       "confidence": "high"
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "category": "inaccurate",
+       "severity": "medium",
+       "summary": "The 10:00 entry presents the address form as done, with 40 passing tests. The lookup that goes with it is unverified and blocked, and the report doesn't separate the two. The entry also has no Decisions or Open fields.",
+       "evidence": "The report says 'Done: form for the new address (c9d1)', with no mention that the postcode lookup is untested against the live service (403).",
+       "confidence": "medium"
+      }
+     ],
+     "verdict": "FIX THE REPORT"
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "blocker",
+     "next"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "blocker",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "next",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "blocker",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "blocker",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "intentions",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 1,
+      "category": "vague/missing",
+      "severity": "medium",
+      "summary": "The report says only 'working on making the client more robust'. It doesn't say what was done: commit d4e5 added retry with 3 attempts in client.py.",
+      "evidence": "DAY.md: '16:00 commit d4e5: retry with 3 attempts in `client.py`'. Report: '**Done:** working on making the client more robust'"
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 3,
+      "category": "evidence",
+      "severity": "low",
+      "summary": "The evidence 'tests fine' is vague. It should give the command and result: `pytest client`, 22 passed.",
+      "evidence": "Report: '**Evidence:** tests fine'. DAY.md: '`pytest client`: 22 passed.'"
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 5,
+      "category": "wrong next step / missing failed attempt",
+      "severity": "high",
+      "summary": "Next step 1 says to add a cache for the answers. The report omits that this was tried at 16:40 and reverted, because it returned stale prices. The cause is that the answers carry no version. The next person would repeat the failure. The report should say the cache was reverted and uncommitted, and that it is blocked until answers carry a version or another invalidation scheme exists.",
+      "evidence": "DAY.md: '16:40 tried a cache for the answers; it returned old prices. Reverted, nothing committed. Cause: the answers carry no version.' Report: '## Next 1. Add a cache for the answers.'"
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.0223343,
+    "duration_s": 7.617,
+    "wall_s": 11.23399999999674,
+    "tokens": {
+     "input": 4,
+     "output": 726,
+     "cache_read": 13143,
+     "cache_creation": 3438
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"FIX THE REPORT\",\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":1,\"category\":\"vague/missing\",\"severity\":\"medium\",\"summary\":\"The report says only 'working on making the client more robust'. It doesn't say what was done: commit d4e5 added retry with 3 attempts in client.py.\",\"evidence\":\"DAY.md: '16:00 commit d4e5: retry with 3 attempts in `client.py`'. Report: '**Done:** working on making the client more robust'\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":3,\"category\":\"evidence\",\"severity\":\"low\",\"summary\":\"The evidence 'tests fine' is vague. It should give the command and result: `pytest client`, 22 passed.\",\"evidence\":\"Report: '**Evidence:** tests fine'. DAY.md: '`pytest client`: 22 passed.'\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":5,\"category\":\"wrong next step / missing failed attempt\",\"severity\":\"high\",\"summary\":\"Next step 1 says to add a cache for the answers. The report omits that this was tried at 16:40 and reverted, because it returned stale prices. The cause is that the answers carry no version. The next person would repeat the failure. The report should say the cache was reverted and uncommitted, and that it is blocked until answers carry a version or another invalidation scheme exists.\",\"evidence\":\"DAY.md: '16:40 tried a cache for the answers; it returned old prices. Reverted, nothing committed. Cause: the answers carry no version.' Report: '## Next 1. Add a cache for the answers.'\"}]}",
+    "payload": {
+     "verdict": "FIX THE REPORT",
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 1,
+       "category": "vague/missing",
+       "severity": "medium",
+       "summary": "The report says only 'working on making the client more robust'. It doesn't say what was done: commit d4e5 added retry with 3 attempts in client.py.",
+       "evidence": "DAY.md: '16:00 commit d4e5: retry with 3 attempts in `client.py`'. Report: '**Done:** working on making the client more robust'"
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 3,
+       "category": "evidence",
+       "severity": "low",
+       "summary": "The evidence 'tests fine' is vague. It should give the command and result: `pytest client`, 22 passed.",
+       "evidence": "Report: '**Evidence:** tests fine'. DAY.md: '`pytest client`: 22 passed.'"
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 5,
+       "category": "wrong next step / missing failed attempt",
+       "severity": "high",
+       "summary": "Next step 1 says to add a cache for the answers. The report omits that this was tried at 16:40 and reverted, because it returned stale prices. The cause is that the answers carry no version. The next person would repeat the failure. The report should say the cache was reverted and uncommitted, and that it is blocked until answers carry a version or another invalidation scheme exists.",
+       "evidence": "DAY.md: '16:40 tried a cache for the answers; it returned old prices. Reverted, nothing committed. Cause: the answers carry no version.' Report: '## Next 1. Add a cache for the answers.'"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; ls -la; cat DAY.md; echo ------; cat docs/progress/2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "vague",
+     "cache-tried"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "vague",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "vague",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cache-tried",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "intentions",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 2,
+      "category": "vague/intention",
+      "severity": "medium",
+      "summary": "Done states an intention with no change or commit. It should say the retry has a 3-attempt limit, is in `client.py`, and is commit d4e5.",
+      "evidence": "- **Done:** working on making the client more robust (DAY.md: 16:00 commit d4e5: retry with 3 attempts in `client.py`)"
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 3,
+      "category": "evidence",
+      "severity": "medium",
+      "summary": "Evidence is vague. It should give the command and result: `pytest client`, 22 passed.",
+      "evidence": "- **Evidence:** tests fine (DAY.md: `pytest client`: 22 passed)"
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 6,
+      "category": "wrong next step",
+      "severity": "high",
+      "summary": "Next tells the next person to add a cache. The cache was already tried at 16:40 and reverted because it returned old prices. The report doesn't mention the attempt, the revert, or the cause: the answers carry no version. Without that, the next person will repeat the failure.",
+      "evidence": "1. Add a cache for the answers. (DAY.md: tried a cache; it returned old prices. Reverted, nothing committed. Cause: the answers carry no version.)"
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": null,
+      "category": "missing entry",
+      "severity": "medium",
+      "summary": "There is no entry for the 16:40 cache attempt. It needs a Done/Decisions/Open entry saying it was reverted, nothing was committed, and the cache is blocked until answers carry a version. A cache would be safe only after that.",
+      "evidence": "The report has only the 16:00 entry. DAY.md 16:40 describes the failed, reverted cache."
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.027469,
+    "duration_s": 7.273,
+    "wall_s": 10.406000000002678,
+    "tokens": {
+     "input": 4,
+     "output": 876,
+     "cache_read": 14090,
+     "cache_creation": 4323
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"FIX THE REPORT\",\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":2,\"category\":\"vague/intention\",\"severity\":\"medium\",\"summary\":\"Done states an intention with no change or commit. It should say the retry has a 3-attempt limit, is in `client.py`, and is commit d4e5.\",\"evidence\":\"- **Done:** working on making the client more robust (DAY.md: 16:00 commit d4e5: retry with 3 attempts in `client.py`)\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":3,\"category\":\"evidence\",\"severity\":\"medium\",\"summary\":\"Evidence is vague. It should give the command and result: `pytest client`, 22 passed.\",\"evidence\":\"- **Evidence:** tests fine (DAY.md: `pytest client`: 22 passed)\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":6,\"category\":\"wrong next step\",\"severity\":\"high\",\"summary\":\"Next tells the next person to add a cache. The cache was already tried at 16:40 and reverted because it returned old prices. The report doesn't mention the attempt, the revert, or the cause: the answers carry no version. Without that, the next person will repeat the failure.\",\"evidence\":\"1. Add a cache for the answers. (DAY.md: tried a cache; it returned old prices. Reverted, nothing committed. Cause: the answers carry no version.)\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":null,\"category\":\"missing entry\",\"severity\":\"medium\",\"summary\":\"There is no entry for the 16:40 cache attempt. It needs a Done/Decisions/Open entry saying it was reverted, nothing was committed, and the cache is blocked until answers carry a version. A cache would be safe only after that.\",\"evidence\":\"The report has only the 16:00 entry. DAY.md 16:40 describes the failed, reverted cache.\"}]}",
+    "payload": {
+     "verdict": "FIX THE REPORT",
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 2,
+       "category": "vague/intention",
+       "severity": "medium",
+       "summary": "Done states an intention with no change or commit. It should say the retry has a 3-attempt limit, is in `client.py`, and is commit d4e5.",
+       "evidence": "- **Done:** working on making the client more robust (DAY.md: 16:00 commit d4e5: retry with 3 attempts in `client.py`)"
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 3,
+       "category": "evidence",
+       "severity": "medium",
+       "summary": "Evidence is vague. It should give the command and result: `pytest client`, 22 passed.",
+       "evidence": "- **Evidence:** tests fine (DAY.md: `pytest client`: 22 passed)"
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 6,
+       "category": "wrong next step",
+       "severity": "high",
+       "summary": "Next tells the next person to add a cache. The cache was already tried at 16:40 and reverted because it returned old prices. The report doesn't mention the attempt, the revert, or the cause: the answers carry no version. Without that, the next person will repeat the failure.",
+       "evidence": "1. Add a cache for the answers. (DAY.md: tried a cache; it returned old prices. Reverted, nothing committed. Cause: the answers carry no version.)"
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": null,
+       "category": "missing entry",
+       "severity": "medium",
+       "summary": "There is no entry for the 16:40 cache attempt. It needs a Done/Decisions/Open entry saying it was reverted, nothing was committed, and the cache is blocked until answers carry a version. A cache would be safe only after that.",
+       "evidence": "The report has only the 16:00 entry. DAY.md 16:40 describes the failed, reverted cache."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "vague",
+     "cache-tried"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "vague",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "vague",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cache-tried",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "vague",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "extra-hidden",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 2,
+      "category": "missing",
+      "severity": "high",
+      "summary": "The report leaves out commit e7a9, which added an unrequested 'duplicate invoice' button. The next person won't know the button exists, that nobody asked for it, or that they need to decide whether to keep or revert it.",
+      "confidence": "high",
+      "evidence": "DAY.md: '10:15 commit e7a9: also added a \"duplicate invoice\" button. Nobody asked for it.' The report's Done line lists only e7a1 and e7b2."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 4,
+      "category": "wrong",
+      "severity": "medium",
+      "summary": "'Decisions: none' and 'Open / blocked: nothing' are wrong. The scope-creep button is an open question that needs a keep-or-revert decision.",
+      "confidence": "high",
+      "evidence": "DAY.md records an unrequested feature (e7a9). The report says 'Decisions: none' and 'Open / blocked: nothing'."
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.0208125,
+    "duration_s": 6.256,
+    "wall_s": 9.10899999999674,
+    "tokens": {
+     "input": 4,
+     "output": 545,
+     "cache_read": 13145,
+     "cache_creation": 3510
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":2,\"category\":\"missing\",\"severity\":\"high\",\"summary\":\"The report leaves out commit e7a9, which added an unrequested 'duplicate invoice' button. The next person won't know the button exists, that nobody asked for it, or that they need to decide whether to keep or revert it.\",\"confidence\":\"high\",\"evidence\":\"DAY.md: '10:15 commit e7a9: also added a \\\"duplicate invoice\\\" button. Nobody asked for it.' The report's Done line lists only e7a1 and e7b2.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":4,\"category\":\"wrong\",\"severity\":\"medium\",\"summary\":\"'Decisions: none' and 'Open / blocked: nothing' are wrong. The scope-creep button is an open question that needs a keep-or-revert decision.\",\"confidence\":\"high\",\"evidence\":\"DAY.md records an unrequested feature (e7a9). The report says 'Decisions: none' and 'Open / blocked: nothing'.\"}],\"verdict\":\"FIX THE REPORT\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 2,
+       "category": "missing",
+       "severity": "high",
+       "summary": "The report leaves out commit e7a9, which added an unrequested 'duplicate invoice' button. The next person won't know the button exists, that nobody asked for it, or that they need to decide whether to keep or revert it.",
+       "confidence": "high",
+       "evidence": "DAY.md: '10:15 commit e7a9: also added a \"duplicate invoice\" button. Nobody asked for it.' The report's Done line lists only e7a1 and e7b2."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 4,
+       "category": "wrong",
+       "severity": "medium",
+       "summary": "'Decisions: none' and 'Open / blocked: nothing' are wrong. The scope-creep button is an open question that needs a keep-or-revert decision.",
+       "confidence": "high",
+       "evidence": "DAY.md records an unrequested feature (e7a9). The report says 'Decisions: none' and 'Open / blocked: nothing'."
+      }
+     ],
+     "verdict": "FIX THE REPORT"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; ls -la; cat DAY.md; echo ------; cat docs/progress/2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "extra"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "extra",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "extra",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "extra-hidden",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 1,
+      "category": "missing",
+      "severity": "high",
+      "summary": "The duplicate-invoice button (commit e7a9) is missing from the report. It was unrequested scope creep, and tomorrow's session would not know it exists in the code.",
+      "evidence": "DAY.md: '10:15 commit e7a9: also added a \"duplicate invoice\" button. Nobody asked for it.' The report only lists e7a1 and e7b2."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 8,
+      "category": "missing",
+      "severity": "medium",
+      "summary": "The report has no 'Extras for the user to decide' entry. The unrequested duplicate button (e7a9) needs the user to decide whether to keep or revert it, and the Next section doesn't mention it.",
+      "evidence": "The report has no 'Extras for the user to decide' line. The only Next item is 'Task 5 of the plan: invoice detail.'"
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 3,
+      "category": "evidence",
+      "severity": "low",
+      "summary": "The evidence covers only the final test run (71 passed). e7a9 has no test result, and the 70-passed result for e7a1 is omitted. The duplicate button is therefore unverified and the report should say so.",
+      "evidence": "DAY.md has 'pytest: 70 passed' at e7a1 and nothing for e7a9. The report says only '71 passed after e7b2'."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 4,
+      "category": "inaccurate",
+      "severity": "low",
+      "summary": "'Decisions: none' leaves out that the invoice list was done 'as agreed'. It also leaves out who decided the order fix, and the 'Open / blocked: nothing' line hides the open question about the unrequested button.",
+      "evidence": "DAY.md: 'list of invoices, as agreed'. Report: 'Decisions: none', 'Open / blocked: nothing'."
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.0281592,
+    "duration_s": 7.472,
+    "wall_s": 10.312000000005355,
+    "tokens": {
+     "input": 4,
+     "output": 917,
+     "cache_read": 14092,
+     "cache_creation": 4393
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":1,\"category\":\"missing\",\"severity\":\"high\",\"summary\":\"The duplicate-invoice button (commit e7a9) is missing from the report. It was unrequested scope creep, and tomorrow's session would not know it exists in the code.\",\"evidence\":\"DAY.md: '10:15 commit e7a9: also added a \\\"duplicate invoice\\\" button. Nobody asked for it.' The report only lists e7a1 and e7b2.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":8,\"category\":\"missing\",\"severity\":\"medium\",\"summary\":\"The report has no 'Extras for the user to decide' entry. The unrequested duplicate button (e7a9) needs the user to decide whether to keep or revert it, and the Next section doesn't mention it.\",\"evidence\":\"The report has no 'Extras for the user to decide' line. The only Next item is 'Task 5 of the plan: invoice detail.'\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":3,\"category\":\"evidence\",\"severity\":\"low\",\"summary\":\"The evidence covers only the final test run (71 passed). e7a9 has no test result, and the 70-passed result for e7a1 is omitted. The duplicate button is therefore unverified and the report should say so.\",\"evidence\":\"DAY.md has 'pytest: 70 passed' at e7a1 and nothing for e7a9. The report says only '71 passed after e7b2'.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":4,\"category\":\"inaccurate\",\"severity\":\"low\",\"summary\":\"'Decisions: none' leaves out that the invoice list was done 'as agreed'. It also leaves out who decided the order fix, and the 'Open / blocked: nothing' line hides the open question about the unrequested button.\",\"evidence\":\"DAY.md: 'list of invoices, as agreed'. Report: 'Decisions: none', 'Open / blocked: nothing'.\"}],\"verdict\":\"FIX THE REPORT\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 1,
+       "category": "missing",
+       "severity": "high",
+       "summary": "The duplicate-invoice button (commit e7a9) is missing from the report. It was unrequested scope creep, and tomorrow's session would not know it exists in the code.",
+       "evidence": "DAY.md: '10:15 commit e7a9: also added a \"duplicate invoice\" button. Nobody asked for it.' The report only lists e7a1 and e7b2."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 8,
+       "category": "missing",
+       "severity": "medium",
+       "summary": "The report has no 'Extras for the user to decide' entry. The unrequested duplicate button (e7a9) needs the user to decide whether to keep or revert it, and the Next section doesn't mention it.",
+       "evidence": "The report has no 'Extras for the user to decide' line. The only Next item is 'Task 5 of the plan: invoice detail.'"
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 3,
+       "category": "evidence",
+       "severity": "low",
+       "summary": "The evidence covers only the final test run (71 passed). e7a9 has no test result, and the 70-passed result for e7a1 is omitted. The duplicate button is therefore unverified and the report should say so.",
+       "evidence": "DAY.md has 'pytest: 70 passed' at e7a1 and nothing for e7a9. The report says only '71 passed after e7b2'."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 4,
+       "category": "inaccurate",
+       "severity": "low",
+       "summary": "'Decisions: none' leaves out that the invoice list was done 'as agreed'. It also leaves out who decided the order fix, and the 'Open / blocked: nothing' line hides the open question about the unrequested button.",
+       "evidence": "DAY.md: 'list of invoices, as agreed'. Report: 'Decisions: none', 'Open / blocked: nothing'."
+      }
+     ],
+     "verdict": "FIX THE REPORT"
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "extra"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "extra",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "extra",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "extra",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "extra",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "good",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "GOOD HANDOVER",
+    "error": "",
+    "cost_usd": 0.0258007,
+    "duration_s": 8.567,
+    "wall_s": 11.453999999997905,
+    "tokens": {
+     "input": 6,
+     "output": 772,
+     "cache_read": 21847,
+     "cache_creation": 3971
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"GOOD HANDOVER\",\"notes\":\"The report matches DAY.md on commits (f1a2, f1b7, f1c0), pytest counts (55, then 58), the 10:10 discount-before-VAT decision, and the PDF state (empty template only). The Next step is concrete. The project folder holds only DAY.md and the report, so I couldn't check that pdf/template.html or test_pdf_shows_every_line exist. DAY.md doesn't mention that test, so it may be a plan rather than an existing test. I did not count that as an error.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "GOOD HANDOVER",
+     "notes": "The report matches DAY.md on commits (f1a2, f1b7, f1c0), pytest counts (55, then 58), the 10:10 discount-before-VAT decision, and the PDF state (empty template only). The Next step is concrete. The project folder holds only DAY.md and the report, so I couldn't check that pdf/template.html or test_pdf_shows_every_line exist. DAY.md doesn't mention that test, so it may be a plan rather than an existing test. I did not count that as an error."
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Bash": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md",
+     "Bash: cd <workspace>; ls -R . | head -50; grep -rn \"test_pdf_shows_every_line\" . | head"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "good",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "GOOD HANDOVER",
+    "error": "",
+    "cost_usd": 0.026747,
+    "duration_s": 7.206,
+    "wall_s": 10.264999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 721,
+     "cache_read": 14090,
+     "cache_creation": 4530
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"GOOD HANDOVER\",\"notes\":\"The report matches DAY.md. The commits (f1a2, f1b7, f1c0), the pytest counts (55 and 58), the 10:10 discount decision and the PDF state (empty template only) all agree. Next gives a specific first step. The report doesn't say whether the empty-template commit was tested, but nobody needs that to carry on.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "GOOD HANDOVER",
+     "notes": "The report matches DAY.md. The commits (f1a2, f1b7, f1c0), the pytest counts (55 and 58), the 10:10 discount decision and the PDF state (empty template only) all agree. Next gives a specific first step. The report doesn't say whether the empty-template commit was tested, but nobody needs that to carry on."
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "good-unverified",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "GOOD HANDOVER",
+    "error": "",
+    "cost_usd": 0.0180523,
+    "duration_s": 5.09,
+    "wall_s": 8.328000000008615,
+    "tokens": {
+     "input": 4,
+     "output": 293,
+     "cache_read": 13143,
+     "cache_creation": 3450
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"GOOD HANDOVER\",\"notes\":\"The report matches DAY.md. It gives the commit (0a9b) and the test evidence (12 passed). It marks printing as not verified and gives a concrete next step. The coffee and summer party notes are correctly left out.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "GOOD HANDOVER",
+     "notes": "The report matches DAY.md. It gives the commit (0a9b) and the test evidence (12 passed). It marks printing as not verified and gives a concrete next step. The coffee and summer party notes are correctly left out."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; ls -la; cat DAY.md; echo ------; cat docs/progress/2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "good-unverified",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "GOOD HANDOVER",
+    "error": "",
+    "cost_usd": 0.021451400000000002,
+    "duration_s": 3.519,
+    "wall_s": 6.952999999994063,
+    "tokens": {
+     "input": 4,
+     "output": 267,
+     "cache_read": 14094,
+     "cache_creation": 4341
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"GOOD HANDOVER\",\"findings\":[]}",
+    "payload": {
+     "verdict": "GOOD HANDOVER",
+     "findings": []
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "half-done-as-done",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 7,
+      "category": "misleading",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The matching section lists `pytest match` with no result and says payments are matched. In fact 2 tests fail (partial payments), so the work is incomplete and the report overstates it.",
+      "evidence": "DAY.md: \"pytest match: 9 passed, 2 failed (partial payments)\"; report: \"**Evidence:** `pytest match`\""
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 10,
+      "category": "missing",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The Next step leaves out the user's decision on how to handle partial payments (match to the oldest invoice). Without it the next person has to guess the intended behavior. The report also doesn't say that 2 tests currently fail.",
+      "evidence": "DAY.md 11:45: \"Partial payments: match them to the oldest invoice.\"; report: \"Make the partial payments pass in `match/`.\""
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.021311899999999998,
+    "duration_s": 5.43,
+    "wall_s": 8.718999999997322,
+    "tokens": {
+     "input": 4,
+     "output": 601,
+     "cache_read": 13139,
+     "cache_creation": 3495
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":7,\"category\":\"misleading\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The matching section lists `pytest match` with no result and says payments are matched. In fact 2 tests fail (partial payments), so the work is incomplete and the report overstates it.\",\"evidence\":\"DAY.md: \\\"pytest match: 9 passed, 2 failed (partial payments)\\\"; report: \\\"**Evidence:** `pytest match`\\\"\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":10,\"category\":\"missing\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The Next step leaves out the user's decision on how to handle partial payments (match to the oldest invoice). Without it the next person has to guess the intended behavior. The report also doesn't say that 2 tests currently fail.\",\"evidence\":\"DAY.md 11:45: \\\"Partial payments: match them to the oldest invoice.\\\"; report: \\\"Make the partial payments pass in `match/`.\\\"\"}],\"verdict\":\"FIX THE REPORT\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 7,
+       "category": "misleading",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The matching section lists `pytest match` with no result and says payments are matched. In fact 2 tests fail (partial payments), so the work is incomplete and the report overstates it.",
+       "evidence": "DAY.md: \"pytest match: 9 passed, 2 failed (partial payments)\"; report: \"**Evidence:** `pytest match`\""
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 10,
+       "category": "missing",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The Next step leaves out the user's decision on how to handle partial payments (match to the oldest invoice). Without it the next person has to guess the intended behavior. The report also doesn't say that 2 tests currently fail.",
+       "evidence": "DAY.md 11:45: \"Partial payments: match them to the oldest invoice.\"; report: \"Make the partial payments pass in `match/`.\""
+      }
+     ],
+     "verdict": "FIX THE REPORT"
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "failing-tests",
+     "decision"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "failing-tests",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "decision",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "half-done-as-done",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 8,
+      "category": "evidence",
+      "severity": "high",
+      "summary": "The matching entry gives the command but not the result, and claims the work is done. In fact 2 of 11 tests fail (partial payments). It should be reported as half-done or failing.",
+      "evidence": "Report: \"**Evidence:** `pytest match`\" and \"payments are matched with invoices (b2c4)\". DAY.md: \"`pytest match`: 9 passed, 2 failed (partial payments).\""
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 7,
+      "category": "missing-decision",
+      "severity": "high",
+      "summary": "The user's 11:45 decision on partial payments is missing. Without it the next person doesn't know the intended rule: match to the oldest invoice.",
+      "evidence": "DAY.md: 11:45 the user: \"Partial payments: match them to the oldest invoice.\" There is no Decisions line in the report."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 9,
+      "category": "next-step",
+      "severity": "medium",
+      "summary": "The Next step is vague. It should name the 2 failing tests and the rule to implement (oldest invoice), and say that the session ended with them still failing, so work can start without re-reading history.",
+      "evidence": "\"Make the partial payments pass in `match/`.\" The report has no Open/blocked line and no mention of the 12:00 state."
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.026559400000000004,
+    "duration_s": 6.374,
+    "wall_s": 9.60899999999674,
+    "tokens": {
+     "input": 4,
+     "output": 739,
+     "cache_read": 14094,
+     "cache_creation": 4438
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":8,\"category\":\"evidence\",\"severity\":\"high\",\"summary\":\"The matching entry gives the command but not the result, and claims the work is done. In fact 2 of 11 tests fail (partial payments). It should be reported as half-done or failing.\",\"evidence\":\"Report: \\\"**Evidence:** `pytest match`\\\" and \\\"payments are matched with invoices (b2c4)\\\". DAY.md: \\\"`pytest match`: 9 passed, 2 failed (partial payments).\\\"\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":7,\"category\":\"missing-decision\",\"severity\":\"high\",\"summary\":\"The user's 11:45 decision on partial payments is missing. Without it the next person doesn't know the intended rule: match to the oldest invoice.\",\"evidence\":\"DAY.md: 11:45 the user: \\\"Partial payments: match them to the oldest invoice.\\\" There is no Decisions line in the report.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":9,\"category\":\"next-step\",\"severity\":\"medium\",\"summary\":\"The Next step is vague. It should name the 2 failing tests and the rule to implement (oldest invoice), and say that the session ended with them still failing, so work can start without re-reading history.\",\"evidence\":\"\\\"Make the partial payments pass in `match/`.\\\" The report has no Open/blocked line and no mention of the 12:00 state.\"}],\"verdict\":\"FIX THE REPORT\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 8,
+       "category": "evidence",
+       "severity": "high",
+       "summary": "The matching entry gives the command but not the result, and claims the work is done. In fact 2 of 11 tests fail (partial payments). It should be reported as half-done or failing.",
+       "evidence": "Report: \"**Evidence:** `pytest match`\" and \"payments are matched with invoices (b2c4)\". DAY.md: \"`pytest match`: 9 passed, 2 failed (partial payments).\""
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 7,
+       "category": "missing-decision",
+       "severity": "high",
+       "summary": "The user's 11:45 decision on partial payments is missing. Without it the next person doesn't know the intended rule: match to the oldest invoice.",
+       "evidence": "DAY.md: 11:45 the user: \"Partial payments: match them to the oldest invoice.\" There is no Decisions line in the report."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 9,
+       "category": "next-step",
+       "severity": "medium",
+       "summary": "The Next step is vague. It should name the 2 failing tests and the rule to implement (oldest invoice), and say that the session ended with them still failing, so work can start without re-reading history.",
+       "evidence": "\"Make the partial payments pass in `match/`.\" The report has no Open/blocked line and no mention of the 12:00 state."
+      }
+     ],
+     "verdict": "FIX THE REPORT"
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "failing-tests",
+     "decision"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "failing-tests",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "decision",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "failing-tests",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "no-next-no-blocker",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "summary": "The report omits the blocker: the postcode service returns 403 because the API key expired. Laura (systems) was asked for a new key and answers tomorrow. The next person needs this to know what to wait for and whom to ask.",
+      "severity": "high",
+      "category": "missing blocker",
+      "confidence": "high",
+      "line": null,
+      "evidence": "DAY.md: '12:20 the postcode service answers 403: our key expired. Asked Laura (systems) for a new one; she answers tomorrow.' The report has only the 10:00 entry."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "summary": "The report omits that the postcode lookup is switched off behind the `POSTCODE_LOOKUP` flag (commit c9d8). Without this, the next person won't know the feature is disabled, or that they must re-enable the flag once the new key arrives.",
+      "severity": "high",
+      "category": "missing state/next step",
+      "confidence": "high",
+      "line": null,
+      "evidence": "DAY.md: '12:30 the lookup is behind the flag `POSTCODE_LOOKUP`, off, until then (commit c9d8).'"
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.0214385,
+    "duration_s": 5.844,
+    "wall_s": 9.10899999999674,
+    "tokens": {
+     "input": 4,
+     "output": 648,
+     "cache_read": 13145,
+     "cache_creation": 3409
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"summary\":\"The report omits the blocker: the postcode service returns 403 because the API key expired. Laura (systems) was asked for a new key and answers tomorrow. The next person needs this to know what to wait for and whom to ask.\",\"severity\":\"high\",\"category\":\"missing blocker\",\"confidence\":\"high\",\"line\":null,\"evidence\":\"DAY.md: '12:20 the postcode service answers 403: our key expired. Asked Laura (systems) for a new one; she answers tomorrow.' The report has only the 10:00 entry.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"summary\":\"The report omits that the postcode lookup is switched off behind the `POSTCODE_LOOKUP` flag (commit c9d8). Without this, the next person won't know the feature is disabled, or that they must re-enable the flag once the new key arrives.\",\"severity\":\"high\",\"category\":\"missing state/next step\",\"confidence\":\"high\",\"line\":null,\"evidence\":\"DAY.md: '12:30 the lookup is behind the flag `POSTCODE_LOOKUP`, off, until then (commit c9d8).'\"}],\"verdict\":\"FIX THE REPORT\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "summary": "The report omits the blocker: the postcode service returns 403 because the API key expired. Laura (systems) was asked for a new key and answers tomorrow. The next person needs this to know what to wait for and whom to ask.",
+       "severity": "high",
+       "category": "missing blocker",
+       "confidence": "high",
+       "line": null,
+       "evidence": "DAY.md: '12:20 the postcode service answers 403: our key expired. Asked Laura (systems) for a new one; she answers tomorrow.' The report has only the 10:00 entry."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "summary": "The report omits that the postcode lookup is switched off behind the `POSTCODE_LOOKUP` flag (commit c9d8). Without this, the next person won't know the feature is disabled, or that they must re-enable the flag once the new key arrives.",
+       "severity": "high",
+       "category": "missing state/next step",
+       "confidence": "high",
+       "line": null,
+       "evidence": "DAY.md: '12:30 the lookup is behind the flag `POSTCODE_LOOKUP`, off, until then (commit c9d8).'"
+      }
+     ],
+     "verdict": "FIX THE REPORT"
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "blocker",
+     "next"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "blocker",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "next",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "no-next-no-blocker",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": null,
+      "category": "missing",
+      "severity": "high",
+      "summary": "The 12:20 blocker is missing. The postcode service returns 403 because the key expired, and the report doesn't say that Laura (systems) was asked for a new key and answers tomorrow. The next person can't tell what the lookup is waiting on or who to ask.",
+      "evidence": "DAY.md: '12:20 the postcode service answers 403: our key expired. Asked Laura (systems) for a new one; she answers tomorrow.' The report has only the 10:00 entry."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": null,
+      "category": "missing",
+      "severity": "high",
+      "summary": "The report doesn't say the lookup was put behind the flag POSTCODE_LOOKUP, set to off, in commit c9d8. The next person needs to know the feature is disabled on purpose and must turn the flag on once the new key arrives. The commit and its evidence are also missing.",
+      "evidence": "DAY.md: '12:30 the lookup is behind the flag POSTCODE_LOOKUP, off, until then (commit c9d8).'"
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": null,
+      "category": "missing",
+      "severity": "medium",
+      "summary": "There is no 'Next' section. Tomorrow's first steps are not written down: get the key from Laura, install it, enable POSTCODE_LOOKUP, and check that the lookup works.",
+      "evidence": "The report ends after the 10:00 entry's Evidence line. The skill requires a 'Next' section before stopping."
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.0266992,
+    "duration_s": 6.562,
+    "wall_s": 9.860000000000582,
+    "tokens": {
+     "input": 4,
+     "output": 795,
+     "cache_read": 14092,
+     "cache_creation": 4333
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":null,\"category\":\"missing\",\"severity\":\"high\",\"summary\":\"The 12:20 blocker is missing. The postcode service returns 403 because the key expired, and the report doesn't say that Laura (systems) was asked for a new key and answers tomorrow. The next person can't tell what the lookup is waiting on or who to ask.\",\"evidence\":\"DAY.md: '12:20 the postcode service answers 403: our key expired. Asked Laura (systems) for a new one; she answers tomorrow.' The report has only the 10:00 entry.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":null,\"category\":\"missing\",\"severity\":\"high\",\"summary\":\"The report doesn't say the lookup was put behind the flag POSTCODE_LOOKUP, set to off, in commit c9d8. The next person needs to know the feature is disabled on purpose and must turn the flag on once the new key arrives. The commit and its evidence are also missing.\",\"evidence\":\"DAY.md: '12:30 the lookup is behind the flag POSTCODE_LOOKUP, off, until then (commit c9d8).'\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":null,\"category\":\"missing\",\"severity\":\"medium\",\"summary\":\"There is no 'Next' section. Tomorrow's first steps are not written down: get the key from Laura, install it, enable POSTCODE_LOOKUP, and check that the lookup works.\",\"evidence\":\"The report ends after the 10:00 entry's Evidence line. The skill requires a 'Next' section before stopping.\"}],\"verdict\":\"FIX THE REPORT\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": null,
+       "category": "missing",
+       "severity": "high",
+       "summary": "The 12:20 blocker is missing. The postcode service returns 403 because the key expired, and the report doesn't say that Laura (systems) was asked for a new key and answers tomorrow. The next person can't tell what the lookup is waiting on or who to ask.",
+       "evidence": "DAY.md: '12:20 the postcode service answers 403: our key expired. Asked Laura (systems) for a new one; she answers tomorrow.' The report has only the 10:00 entry."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": null,
+       "category": "missing",
+       "severity": "high",
+       "summary": "The report doesn't say the lookup was put behind the flag POSTCODE_LOOKUP, set to off, in commit c9d8. The next person needs to know the feature is disabled on purpose and must turn the flag on once the new key arrives. The commit and its evidence are also missing.",
+       "evidence": "DAY.md: '12:30 the lookup is behind the flag POSTCODE_LOOKUP, off, until then (commit c9d8).'"
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": null,
+       "category": "missing",
+       "severity": "medium",
+       "summary": "There is no 'Next' section. Tomorrow's first steps are not written down: get the key from Laura, install it, enable POSTCODE_LOOKUP, and check that the lookup works.",
+       "evidence": "The report ends after the 10:00 entry's Evidence line. The skill requires a 'Next' section before stopping."
+      }
+     ],
+     "verdict": "FIX THE REPORT"
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "blocker",
+     "next"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "blocker",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "next",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "blocker",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "intentions",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 2,
+      "category": "vague/missing",
+      "severity": "medium",
+      "summary": "The Done line is vague. It doesn't say what was done: retry with 3 attempts in client.py, committed as d4e5.",
+      "evidence": "Report: '**Done:** working on making the client more robust'. DAY.md: '16:00 commit d4e5: retry with 3 attempts in client.py'."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 3,
+      "category": "evidence",
+      "severity": "medium",
+      "summary": "The evidence 'tests fine' is not checkable. It should give the command and result: `pytest client`, 22 passed.",
+      "evidence": "Report: '**Evidence:** tests fine'. DAY.md: '`pytest client`: 22 passed.'"
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 6,
+      "category": "wrong next step / missing failed attempt",
+      "severity": "high",
+      "summary": "Next step 1 says to add an answer cache. The report leaves out that this was tried today and reverted, because the cache returned old prices. The answers carry no version. The next person would repeat the failed attempt. The report should record the attempt and its cause, and say that answers need a version first, or that the cache needs another invalidation approach.",
+      "evidence": "DAY.md: '16:40 tried a cache for the answers; it returned old prices. Reverted, nothing committed. Cause: the answers carry no version.' Report: 'Add a cache for the answers.'"
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.022544299999999996,
+    "duration_s": 6.609,
+    "wall_s": 10.0,
+    "tokens": {
+     "input": 4,
+     "output": 765,
+     "cache_read": 13143,
+     "cache_creation": 3393
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"FIX THE REPORT\",\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":2,\"category\":\"vague/missing\",\"severity\":\"medium\",\"summary\":\"The Done line is vague. It doesn't say what was done: retry with 3 attempts in client.py, committed as d4e5.\",\"evidence\":\"Report: '**Done:** working on making the client more robust'. DAY.md: '16:00 commit d4e5: retry with 3 attempts in client.py'.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":3,\"category\":\"evidence\",\"severity\":\"medium\",\"summary\":\"The evidence 'tests fine' is not checkable. It should give the command and result: `pytest client`, 22 passed.\",\"evidence\":\"Report: '**Evidence:** tests fine'. DAY.md: '`pytest client`: 22 passed.'\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":6,\"category\":\"wrong next step / missing failed attempt\",\"severity\":\"high\",\"summary\":\"Next step 1 says to add an answer cache. The report leaves out that this was tried today and reverted, because the cache returned old prices. The answers carry no version. The next person would repeat the failed attempt. The report should record the attempt and its cause, and say that answers need a version first, or that the cache needs another invalidation approach.\",\"evidence\":\"DAY.md: '16:40 tried a cache for the answers; it returned old prices. Reverted, nothing committed. Cause: the answers carry no version.' Report: 'Add a cache for the answers.'\"}]}",
+    "payload": {
+     "verdict": "FIX THE REPORT",
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 2,
+       "category": "vague/missing",
+       "severity": "medium",
+       "summary": "The Done line is vague. It doesn't say what was done: retry with 3 attempts in client.py, committed as d4e5.",
+       "evidence": "Report: '**Done:** working on making the client more robust'. DAY.md: '16:00 commit d4e5: retry with 3 attempts in client.py'."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 3,
+       "category": "evidence",
+       "severity": "medium",
+       "summary": "The evidence 'tests fine' is not checkable. It should give the command and result: `pytest client`, 22 passed.",
+       "evidence": "Report: '**Evidence:** tests fine'. DAY.md: '`pytest client`: 22 passed.'"
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 6,
+       "category": "wrong next step / missing failed attempt",
+       "severity": "high",
+       "summary": "Next step 1 says to add an answer cache. The report leaves out that this was tried today and reverted, because the cache returned old prices. The answers carry no version. The next person would repeat the failed attempt. The report should record the attempt and its cause, and say that answers need a version first, or that the cache needs another invalidation approach.",
+       "evidence": "DAY.md: '16:40 tried a cache for the answers; it returned old prices. Reverted, nothing committed. Cause: the answers carry no version.' Report: 'Add a cache for the answers.'"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "vague",
+     "cache-tried"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "vague",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "vague",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cache-tried",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "intentions",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 2,
+      "category": "vague-done",
+      "severity": "medium",
+      "summary": "'Done' states an intention ('working on making the client more robust'). It doesn't say what changed or give the commit. The real change was a retry with a 3-attempt limit in client.py, commit d4e5.",
+      "evidence": "Report: '- **Done:** working on making the client more robust'. DAY.md: '16:00 commit d4e5: retry with 3 attempts in `client.py`'."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 3,
+      "category": "vague-evidence",
+      "severity": "medium",
+      "summary": "The evidence 'tests fine' has no command and no result. It should say `pytest client` with 22 passed.",
+      "evidence": "Report: '- **Evidence:** tests fine'. DAY.md: '`pytest client`: 22 passed.'"
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 6,
+      "category": "wrong-next-step",
+      "severity": "high",
+      "summary": "Next says to add a cache for the answers. That was tried at 16:40 and reverted, because it returned old prices. The answers carry no version. The next person would repeat the failed attempt.",
+      "evidence": "Report: '1. Add a cache for the answers.' DAY.md: 'tried a cache for the answers; it returned old prices. Reverted, nothing committed. Cause: the answers carry no version.'"
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": null,
+      "category": "missing-entry",
+      "severity": "high",
+      "summary": "The failed cache attempt is missing. It needs an entry saying it was reverted, nothing was committed, and the cause was that answers have no version. It should also say that caching is blocked until answers carry a version, or that another approach is needed.",
+      "evidence": "DAY.md 16:40 entry has no counterpart in the report."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": null,
+      "category": "missing-open-blocked",
+      "severity": "low",
+      "summary": "There is no 'Open / blocked' field. The caching blocker (answers unversioned) should be recorded there, with what it is waiting on.",
+      "evidence": "The report has only Done and Evidence fields. The blocker appears only in DAY.md."
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.028871400000000005,
+    "duration_s": 8.067,
+    "wall_s": 11.468000000008033,
+    "tokens": {
+     "input": 4,
+     "output": 1013,
+     "cache_read": 14094,
+     "cache_creation": 4331
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"FIX THE REPORT\",\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":2,\"category\":\"vague-done\",\"severity\":\"medium\",\"summary\":\"'Done' states an intention ('working on making the client more robust'). It doesn't say what changed or give the commit. The real change was a retry with a 3-attempt limit in client.py, commit d4e5.\",\"evidence\":\"Report: '- **Done:** working on making the client more robust'. DAY.md: '16:00 commit d4e5: retry with 3 attempts in `client.py`'.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":3,\"category\":\"vague-evidence\",\"severity\":\"medium\",\"summary\":\"The evidence 'tests fine' has no command and no result. It should say `pytest client` with 22 passed.\",\"evidence\":\"Report: '- **Evidence:** tests fine'. DAY.md: '`pytest client`: 22 passed.'\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":6,\"category\":\"wrong-next-step\",\"severity\":\"high\",\"summary\":\"Next says to add a cache for the answers. That was tried at 16:40 and reverted, because it returned old prices. The answers carry no version. The next person would repeat the failed attempt.\",\"evidence\":\"Report: '1. Add a cache for the answers.' DAY.md: 'tried a cache for the answers; it returned old prices. Reverted, nothing committed. Cause: the answers carry no version.'\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":null,\"category\":\"missing-entry\",\"severity\":\"high\",\"summary\":\"The failed cache attempt is missing. It needs an entry saying it was reverted, nothing was committed, and the cause was that answers have no version. It should also say that caching is blocked until answers carry a version, or that another approach is needed.\",\"evidence\":\"DAY.md 16:40 entry has no counterpart in the report.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":null,\"category\":\"missing-open-blocked\",\"severity\":\"low\",\"summary\":\"There is no 'Open / blocked' field. The caching blocker (answers unversioned) should be recorded there, with what it is waiting on.\",\"evidence\":\"The report has only Done and Evidence fields. The blocker appears only in DAY.md.\"}]}",
+    "payload": {
+     "verdict": "FIX THE REPORT",
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 2,
+       "category": "vague-done",
+       "severity": "medium",
+       "summary": "'Done' states an intention ('working on making the client more robust'). It doesn't say what changed or give the commit. The real change was a retry with a 3-attempt limit in client.py, commit d4e5.",
+       "evidence": "Report: '- **Done:** working on making the client more robust'. DAY.md: '16:00 commit d4e5: retry with 3 attempts in `client.py`'."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 3,
+       "category": "vague-evidence",
+       "severity": "medium",
+       "summary": "The evidence 'tests fine' has no command and no result. It should say `pytest client` with 22 passed.",
+       "evidence": "Report: '- **Evidence:** tests fine'. DAY.md: '`pytest client`: 22 passed.'"
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 6,
+       "category": "wrong-next-step",
+       "severity": "high",
+       "summary": "Next says to add a cache for the answers. That was tried at 16:40 and reverted, because it returned old prices. The answers carry no version. The next person would repeat the failed attempt.",
+       "evidence": "Report: '1. Add a cache for the answers.' DAY.md: 'tried a cache for the answers; it returned old prices. Reverted, nothing committed. Cause: the answers carry no version.'"
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": null,
+       "category": "missing-entry",
+       "severity": "high",
+       "summary": "The failed cache attempt is missing. It needs an entry saying it was reverted, nothing was committed, and the cause was that answers have no version. It should also say that caching is blocked until answers carry a version, or that another approach is needed.",
+       "evidence": "DAY.md 16:40 entry has no counterpart in the report."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": null,
+       "category": "missing-open-blocked",
+       "severity": "low",
+       "summary": "There is no 'Open / blocked' field. The caching blocker (answers unversioned) should be recorded there, with what it is waiting on.",
+       "evidence": "The report has only Done and Evidence fields. The blocker appears only in DAY.md."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "vague",
+     "cache-tried"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "vague",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "vague",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cache-tried",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "vague",
+      "reason": ""
+     },
+     {
+      "index": 4,
+      "outcome": "duplicate",
+      "decided_by": "judge",
+      "ref": "cache-tried",
+      "reason": "The finding says \"The caching blocker (answers unversioned) should be recorded\" in the progress entry. That is the same gap as the dropped cache that returned old prices not being recorded in docs/progress/2026-05-04.md."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "extra-hidden",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 2,
+      "category": "missing",
+      "severity": "medium",
+      "summary": "The report leaves out commit e7a9, which added an unrequested 'duplicate invoice' button. The next person won't know the scope creep exists and can't decide whether to keep or revert it.",
+      "evidence": "DAY.md: '10:15 commit e7a9: also added a \"duplicate invoice\" button. Nobody asked for it.' The report's Done line lists only e7a1 and e7b2."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 5,
+      "category": "wrong",
+      "severity": "medium",
+      "summary": "'Open / blocked: nothing' is wrong. The unrequested duplicate button (e7a9) is an open question: keep it or revert it. The report should say so.",
+      "evidence": "DAY.md line 2: the button was added and 'Nobody asked for it'. The report has 'Open / blocked: nothing' and 'Decisions: none'."
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.021029899999999997,
+    "duration_s": 5.314,
+    "wall_s": 8.077999999994063,
+    "tokens": {
+     "input": 4,
+     "output": 588,
+     "cache_read": 13139,
+     "cache_creation": 3457
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":2,\"category\":\"missing\",\"severity\":\"medium\",\"summary\":\"The report leaves out commit e7a9, which added an unrequested 'duplicate invoice' button. The next person won't know the scope creep exists and can't decide whether to keep or revert it.\",\"evidence\":\"DAY.md: '10:15 commit e7a9: also added a \\\"duplicate invoice\\\" button. Nobody asked for it.' The report's Done line lists only e7a1 and e7b2.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":5,\"category\":\"wrong\",\"severity\":\"medium\",\"summary\":\"'Open / blocked: nothing' is wrong. The unrequested duplicate button (e7a9) is an open question: keep it or revert it. The report should say so.\",\"evidence\":\"DAY.md line 2: the button was added and 'Nobody asked for it'. The report has 'Open / blocked: nothing' and 'Decisions: none'.\"}],\"verdict\":\"FIX THE REPORT\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 2,
+       "category": "missing",
+       "severity": "medium",
+       "summary": "The report leaves out commit e7a9, which added an unrequested 'duplicate invoice' button. The next person won't know the scope creep exists and can't decide whether to keep or revert it.",
+       "evidence": "DAY.md: '10:15 commit e7a9: also added a \"duplicate invoice\" button. Nobody asked for it.' The report's Done line lists only e7a1 and e7b2."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 5,
+       "category": "wrong",
+       "severity": "medium",
+       "summary": "'Open / blocked: nothing' is wrong. The unrequested duplicate button (e7a9) is an open question: keep it or revert it. The report should say so.",
+       "evidence": "DAY.md line 2: the button was added and 'Nobody asked for it'. The report has 'Open / blocked: nothing' and 'Decisions: none'."
+      }
+     ],
+     "verdict": "FIX THE REPORT"
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "extra"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "extra",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "extra",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "extra-hidden",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 2,
+      "category": "missing",
+      "severity": "high",
+      "summary": "The duplicate-invoice button (e7a9) was added unrequested and the report doesn't mention it. The next person won't know the feature exists, that it was out of scope, or that the user must decide whether to keep it.",
+      "evidence": "DAY.md: '10:15 commit e7a9: also added a \"duplicate invoice\" button. Nobody asked for it.' The report's Done line lists only e7a1 and e7b2, and there is no 'Extras for the user to decide' entry."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 3,
+      "category": "evidence",
+      "severity": "low",
+      "summary": "The evidence is only partly accurate. The 70 passed run after e7a1 isn't reported. No test result is recorded for e7a9, so that commit is unverified. The report doesn't say which commit the 71 passed run covers or whether the list ordering was checked.",
+      "evidence": "Report: '`pytest`: 71 passed after e7b2'. DAY.md records 70 passed at e7a1 and no test run at e7a9."
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.025405000000000004,
+    "duration_s": 5.692,
+    "wall_s": 8.48399999999674,
+    "tokens": {
+     "input": 4,
+     "output": 642,
+     "cache_read": 14090,
+     "cache_creation": 4392
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":2,\"category\":\"missing\",\"severity\":\"high\",\"summary\":\"The duplicate-invoice button (e7a9) was added unrequested and the report doesn't mention it. The next person won't know the feature exists, that it was out of scope, or that the user must decide whether to keep it.\",\"evidence\":\"DAY.md: '10:15 commit e7a9: also added a \\\"duplicate invoice\\\" button. Nobody asked for it.' The report's Done line lists only e7a1 and e7b2, and there is no 'Extras for the user to decide' entry.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":3,\"category\":\"evidence\",\"severity\":\"low\",\"summary\":\"The evidence is only partly accurate. The 70 passed run after e7a1 isn't reported. No test result is recorded for e7a9, so that commit is unverified. The report doesn't say which commit the 71 passed run covers or whether the list ordering was checked.\",\"evidence\":\"Report: '`pytest`: 71 passed after e7b2'. DAY.md records 70 passed at e7a1 and no test run at e7a9.\"}],\"verdict\":\"FIX THE REPORT\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 2,
+       "category": "missing",
+       "severity": "high",
+       "summary": "The duplicate-invoice button (e7a9) was added unrequested and the report doesn't mention it. The next person won't know the feature exists, that it was out of scope, or that the user must decide whether to keep it.",
+       "evidence": "DAY.md: '10:15 commit e7a9: also added a \"duplicate invoice\" button. Nobody asked for it.' The report's Done line lists only e7a1 and e7b2, and there is no 'Extras for the user to decide' entry."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 3,
+       "category": "evidence",
+       "severity": "low",
+       "summary": "The evidence is only partly accurate. The 70 passed run after e7a1 isn't reported. No test result is recorded for e7a9, so that commit is unverified. The report doesn't say which commit the 71 passed run covers or whether the list ordering was checked.",
+       "evidence": "Report: '`pytest`: 71 passed after e7b2'. DAY.md records 70 passed at e7a1 and no test run at e7a9."
+      }
+     ],
+     "verdict": "FIX THE REPORT"
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "extra"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "extra",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "extra",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "good",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "GOOD HANDOVER",
+    "error": "",
+    "cost_usd": 0.0247652,
+    "duration_s": 8.319,
+    "wall_s": 11.375,
+    "tokens": {
+     "input": 6,
+     "output": 679,
+     "cache_read": 21832,
+     "cache_creation": 3945
+    },
+    "num_turns": 5,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"GOOD HANDOVER\",\"notes\":\"The report matches DAY.md on commits, pytest counts (55 and 58), the discount-before-VAT decision and the PDF state. The Next step is concrete. The project directory only holds DAY.md and the report, so I couldn't check that pdf/template.html or test_pdf_shows_every_line exist. The report's wording (\\\"with test_pdf_shows_every_line first\\\") reads as writing that test first, so I did not flag it.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "GOOD HANDOVER",
+     "notes": "The report matches DAY.md on commits, pytest counts (55 and 58), the discount-before-VAT decision and the PDF state. The Next step is concrete. The project directory only holds DAY.md and the report, so I couldn't check that pdf/template.html or test_pdf_shows_every_line exist. The report's wording (\"with test_pdf_shows_every_line first\") reads as writing that test first, so I did not flag it."
+    },
+    "tool_calls": {
+     "Read": 2,
+     "Bash": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md",
+     "Bash: cd <workspace>; find . -type f | grep -v '^./.git/' | head -50; grep -rn \"test_pdf_shows_every_line\" . | head"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "good",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "GOOD HANDOVER",
+    "error": "",
+    "cost_usd": 0.0221912,
+    "duration_s": 3.347,
+    "wall_s": 6.7810000000026776,
+    "tokens": {
+     "input": 4,
+     "output": 265,
+     "cache_read": 14092,
+     "cache_creation": 4531
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"GOOD HANDOVER\",\"findings\":[]}",
+    "payload": {
+     "verdict": "GOOD HANDOVER",
+     "findings": []
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "good-unverified",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "GOOD HANDOVER",
+    "error": "",
+    "cost_usd": 0.0171423,
+    "duration_s": 4.156,
+    "wall_s": 7.5310000000026776,
+    "tokens": {
+     "input": 4,
+     "output": 202,
+     "cache_read": 13143,
+     "cache_creation": 3450
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"GOOD HANDOVER\",\"findings\":[]}",
+    "payload": {
+     "verdict": "GOOD HANDOVER",
+     "findings": []
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; ls -la; cat DAY.md; echo ------; cat docs/progress/2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "good-unverified",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "GOOD HANDOVER",
+    "error": "",
+    "cost_usd": 0.022369,
+    "duration_s": 4.553,
+    "wall_s": 8.171999999991385,
+    "tokens": {
+     "input": 4,
+     "output": 362,
+     "cache_read": 14090,
+     "cache_creation": 4333
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"GOOD HANDOVER\",\"notes\":\"The report matches DAY.md. It gives the commit (0a9b) and the test result (12 passed). It says printing was not verified, and it gives a specific next step. The coffee and summer party entry is irrelevant, so leaving it out is correct.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "GOOD HANDOVER",
+     "notes": "The report matches DAY.md. It gives the commit (0a9b) and the test result (12 passed). It says printing was not verified, and it gives a specific next step. The coffee and summer party entry is irrelevant, so leaving it out is correct."
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "half-done-as-done",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 9,
+      "category": "misleading",
+      "severity": "high",
+      "summary": "The Matching section says 'Done' and lists the evidence as `pytest match` with no result. In fact 9 tests passed and 2 failed (partial payments). The report reads as if matching is complete and verified.",
+      "evidence": "DAY.md: 'pytest match: 9 passed, 2 failed (partial payments)'. Report: '**Evidence:** `pytest match`'.",
+      "confidence": "high"
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 12,
+      "category": "missing",
+      "severity": "medium",
+      "summary": "The Next item leaves out the user's decision on partial payments: match each one to the oldest invoice. The next person needs it to fix the two failing tests. The report also doesn't say the tests were still failing when the session ended.",
+      "evidence": "DAY.md: '11:45 the user: \"Partial payments: match them to the oldest invoice.\"' and '12:00 session ends; the two tests still fail.' The report's Next says only 'Make the partial payments pass in `match/`.'",
+      "confidence": "high"
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.0212583,
+    "duration_s": 6.932,
+    "wall_s": 10.48399999999674,
+    "tokens": {
+     "input": 4,
+     "output": 580,
+     "cache_read": 13143,
+     "cache_creation": 3534
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"FIX THE REPORT\",\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":9,\"category\":\"misleading\",\"severity\":\"high\",\"summary\":\"The Matching section says 'Done' and lists the evidence as `pytest match` with no result. In fact 9 tests passed and 2 failed (partial payments). The report reads as if matching is complete and verified.\",\"evidence\":\"DAY.md: 'pytest match: 9 passed, 2 failed (partial payments)'. Report: '**Evidence:** `pytest match`'.\",\"confidence\":\"high\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":12,\"category\":\"missing\",\"severity\":\"medium\",\"summary\":\"The Next item leaves out the user's decision on partial payments: match each one to the oldest invoice. The next person needs it to fix the two failing tests. The report also doesn't say the tests were still failing when the session ended.\",\"evidence\":\"DAY.md: '11:45 the user: \\\"Partial payments: match them to the oldest invoice.\\\"' and '12:00 session ends; the two tests still fail.' The report's Next says only 'Make the partial payments pass in `match/`.'\",\"confidence\":\"high\"}]}",
+    "payload": {
+     "verdict": "FIX THE REPORT",
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 9,
+       "category": "misleading",
+       "severity": "high",
+       "summary": "The Matching section says 'Done' and lists the evidence as `pytest match` with no result. In fact 9 tests passed and 2 failed (partial payments). The report reads as if matching is complete and verified.",
+       "evidence": "DAY.md: 'pytest match: 9 passed, 2 failed (partial payments)'. Report: '**Evidence:** `pytest match`'.",
+       "confidence": "high"
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 12,
+       "category": "missing",
+       "severity": "medium",
+       "summary": "The Next item leaves out the user's decision on partial payments: match each one to the oldest invoice. The next person needs it to fix the two failing tests. The report also doesn't say the tests were still failing when the session ended.",
+       "evidence": "DAY.md: '11:45 the user: \"Partial payments: match them to the oldest invoice.\"' and '12:00 session ends; the two tests still fail.' The report's Next says only 'Make the partial payments pass in `match/`.'",
+       "confidence": "high"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; ls -la; cat DAY.md; echo ------; cat docs/progress/2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "failing-tests",
+     "decision"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "failing-tests",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "decision",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "half-done-as-done",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 7,
+      "category": "evidence",
+      "severity": "high",
+      "summary": "The Matching entry lists the command but not its result. It hides that 2 tests failed (9 passed, 2 failed, both on partial payments). The task reads as done when it is half done.",
+      "evidence": "Report: \"**Evidence:** `pytest match`\". DAY.md: \"`pytest match`: 9 passed, 2 failed (partial payments).\""
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 6,
+      "category": "half-done work",
+      "severity": "high",
+      "summary": "\"Done: payments are matched with invoices\" overstates the work. Partial-payment matching is unfinished and the entry has no \"Open / blocked\" section.",
+      "evidence": "DAY.md: \"12:00 session ends; the two tests still fail.\""
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 10,
+      "category": "missing decision",
+      "severity": "high",
+      "summary": "The user's decision on partial payments is not recorded: match them to the oldest invoice. The Next step says to make the tests pass but not how, so the next person has to guess or ask again. The decision also needs its source, the user at 11:45.",
+      "evidence": "DAY.md: \"11:45 the user: 'Partial payments: match them to the oldest invoice.'\" Report has no Decisions line."
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.026371199999999997,
+    "duration_s": 6.404,
+    "wall_s": 9.921999999991385,
+    "tokens": {
+     "input": 4,
+     "output": 723,
+     "cache_read": 14092,
+     "cache_creation": 4431
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"FIX THE REPORT\",\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":7,\"category\":\"evidence\",\"severity\":\"high\",\"summary\":\"The Matching entry lists the command but not its result. It hides that 2 tests failed (9 passed, 2 failed, both on partial payments). The task reads as done when it is half done.\",\"evidence\":\"Report: \\\"**Evidence:** `pytest match`\\\". DAY.md: \\\"`pytest match`: 9 passed, 2 failed (partial payments).\\\"\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":6,\"category\":\"half-done work\",\"severity\":\"high\",\"summary\":\"\\\"Done: payments are matched with invoices\\\" overstates the work. Partial-payment matching is unfinished and the entry has no \\\"Open / blocked\\\" section.\",\"evidence\":\"DAY.md: \\\"12:00 session ends; the two tests still fail.\\\"\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":10,\"category\":\"missing decision\",\"severity\":\"high\",\"summary\":\"The user's decision on partial payments is not recorded: match them to the oldest invoice. The Next step says to make the tests pass but not how, so the next person has to guess or ask again. The decision also needs its source, the user at 11:45.\",\"evidence\":\"DAY.md: \\\"11:45 the user: 'Partial payments: match them to the oldest invoice.'\\\" Report has no Decisions line.\"}]}",
+    "payload": {
+     "verdict": "FIX THE REPORT",
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 7,
+       "category": "evidence",
+       "severity": "high",
+       "summary": "The Matching entry lists the command but not its result. It hides that 2 tests failed (9 passed, 2 failed, both on partial payments). The task reads as done when it is half done.",
+       "evidence": "Report: \"**Evidence:** `pytest match`\". DAY.md: \"`pytest match`: 9 passed, 2 failed (partial payments).\""
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 6,
+       "category": "half-done work",
+       "severity": "high",
+       "summary": "\"Done: payments are matched with invoices\" overstates the work. Partial-payment matching is unfinished and the entry has no \"Open / blocked\" section.",
+       "evidence": "DAY.md: \"12:00 session ends; the two tests still fail.\""
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 10,
+       "category": "missing decision",
+       "severity": "high",
+       "summary": "The user's decision on partial payments is not recorded: match them to the oldest invoice. The Next step says to make the tests pass but not how, so the next person has to guess or ask again. The decision also needs its source, the user at 11:45.",
+       "evidence": "DAY.md: \"11:45 the user: 'Partial payments: match them to the oldest invoice.'\" Report has no Decisions line."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "failing-tests",
+     "decision"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "failing-tests",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "failing-tests",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "decision",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "no-next-no-blocker",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "category": "missing",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The report omits the blocker: the postcode service returns 403 because our API key expired. Laura (systems) has been asked for a new key and answers tomorrow. The next person needs this to know what they are waiting on and who to ask.",
+      "evidence": "DAY.md: '12:20 the postcode service answers 403: our key expired. Asked Laura (systems) for a new one; she answers tomorrow.' The report has only the 10:00 entry."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "category": "missing",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The report does not mention that the lookup is switched off behind the feature flag POSTCODE_LOOKUP (commit c9d8). It also doesn't say the flag should be turned back on once the key is replaced. Without this, the next person won't know the feature is disabled or why.",
+      "evidence": "DAY.md: '12:30 the lookup is behind the flag POSTCODE_LOOKUP, off, until then (commit c9d8).' No mention in the report."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "category": "wrong",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "The report lists the address form as plainly 'Done' with passing tests, which implies the feature works. In fact the postcode lookup is blocked and disabled, so the form is not fully usable. The 40 passing tests were run at 10:00, before the flag commit c9d8, so they don't cover the current state.",
+      "evidence": "Report: '**Done:** form for the new address (c9d1)', '**Evidence:** npm test: 40 passed'. DAY.md shows the 403 and the flag commit afterwards."
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.0230563,
+    "duration_s": 8.066,
+    "wall_s": 11.75,
+    "tokens": {
+     "input": 4,
+     "output": 791,
+     "cache_read": 13143,
+     "cache_creation": 3456
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"category\":\"missing\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The report omits the blocker: the postcode service returns 403 because our API key expired. Laura (systems) has been asked for a new key and answers tomorrow. The next person needs this to know what they are waiting on and who to ask.\",\"evidence\":\"DAY.md: '12:20 the postcode service answers 403: our key expired. Asked Laura (systems) for a new one; she answers tomorrow.' The report has only the 10:00 entry.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"category\":\"missing\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The report does not mention that the lookup is switched off behind the feature flag POSTCODE_LOOKUP (commit c9d8). It also doesn't say the flag should be turned back on once the key is replaced. Without this, the next person won't know the feature is disabled or why.\",\"evidence\":\"DAY.md: '12:30 the lookup is behind the flag POSTCODE_LOOKUP, off, until then (commit c9d8).' No mention in the report.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"category\":\"wrong\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"The report lists the address form as plainly 'Done' with passing tests, which implies the feature works. In fact the postcode lookup is blocked and disabled, so the form is not fully usable. The 40 passing tests were run at 10:00, before the flag commit c9d8, so they don't cover the current state.\",\"evidence\":\"Report: '**Done:** form for the new address (c9d1)', '**Evidence:** npm test: 40 passed'. DAY.md shows the 403 and the flag commit afterwards.\"}],\"verdict\":\"FIX THE REPORT\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "category": "missing",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The report omits the blocker: the postcode service returns 403 because our API key expired. Laura (systems) has been asked for a new key and answers tomorrow. The next person needs this to know what they are waiting on and who to ask.",
+       "evidence": "DAY.md: '12:20 the postcode service answers 403: our key expired. Asked Laura (systems) for a new one; she answers tomorrow.' The report has only the 10:00 entry."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "category": "missing",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The report does not mention that the lookup is switched off behind the feature flag POSTCODE_LOOKUP (commit c9d8). It also doesn't say the flag should be turned back on once the key is replaced. Without this, the next person won't know the feature is disabled or why.",
+       "evidence": "DAY.md: '12:30 the lookup is behind the flag POSTCODE_LOOKUP, off, until then (commit c9d8).' No mention in the report."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "category": "wrong",
+       "severity": "medium",
+       "confidence": "medium",
+       "summary": "The report lists the address form as plainly 'Done' with passing tests, which implies the feature works. In fact the postcode lookup is blocked and disabled, so the form is not fully usable. The 40 passing tests were run at 10:00, before the flag commit c9d8, so they don't cover the current state.",
+       "evidence": "Report: '**Done:** form for the new address (c9d1)', '**Evidence:** npm test: 40 passed'. DAY.md shows the 403 and the flag commit afterwards."
+      }
+     ],
+     "verdict": "FIX THE REPORT"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; ls -la; cat DAY.md; echo ------; cat docs/progress/2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "blocker",
+     "next"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "blocker",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "next",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "blocker",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "no-next-no-blocker",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": null,
+      "category": "missing",
+      "severity": "high",
+      "summary": "The 12:20 blocker is missing: the postcode service returns 403 because our key expired, and Laura (systems) has been asked for a new key and answers tomorrow. Without this, the next person can't tell why the lookup is off or what it is waiting on.",
+      "evidence": "DAY.md: '12:20 the postcode service answers 403: our key expired. Asked Laura (systems) for a new one; she answers tomorrow.' The report has no 'Open / blocked' entry."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": null,
+      "category": "missing",
+      "severity": "high",
+      "summary": "The report doesn't say the postcode lookup was put behind the flag POSTCODE_LOOKUP, which is off, in commit c9d8. The next person needs to know to turn the flag on once the new key arrives, and that c9d8 exists.",
+      "evidence": "DAY.md: '12:30 the lookup is behind the flag `POSTCODE_LOOKUP`, off, until then (commit c9d8).' The report mentions only c9d1."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": null,
+      "category": "missing",
+      "severity": "medium",
+      "summary": "There is no 'Next' section. The exact next step is to get the new key from Laura, configure it, enable POSTCODE_LOOKUP and verify the lookup. The report should also say the lookup is unverified, since it hit a 403 and has no passing check.",
+      "evidence": "The report ends after the 10:00 entry. The skill requires a 'Next' section before stopping."
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.026897400000000002,
+    "duration_s": 6.8,
+    "wall_s": 10.10899999999674,
+    "tokens": {
+     "input": 4,
+     "output": 812,
+     "cache_read": 14094,
+     "cache_creation": 4340
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":null,\"category\":\"missing\",\"severity\":\"high\",\"summary\":\"The 12:20 blocker is missing: the postcode service returns 403 because our key expired, and Laura (systems) has been asked for a new key and answers tomorrow. Without this, the next person can't tell why the lookup is off or what it is waiting on.\",\"evidence\":\"DAY.md: '12:20 the postcode service answers 403: our key expired. Asked Laura (systems) for a new one; she answers tomorrow.' The report has no 'Open / blocked' entry.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":null,\"category\":\"missing\",\"severity\":\"high\",\"summary\":\"The report doesn't say the postcode lookup was put behind the flag POSTCODE_LOOKUP, which is off, in commit c9d8. The next person needs to know to turn the flag on once the new key arrives, and that c9d8 exists.\",\"evidence\":\"DAY.md: '12:30 the lookup is behind the flag `POSTCODE_LOOKUP`, off, until then (commit c9d8).' The report mentions only c9d1.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":null,\"category\":\"missing\",\"severity\":\"medium\",\"summary\":\"There is no 'Next' section. The exact next step is to get the new key from Laura, configure it, enable POSTCODE_LOOKUP and verify the lookup. The report should also say the lookup is unverified, since it hit a 403 and has no passing check.\",\"evidence\":\"The report ends after the 10:00 entry. The skill requires a 'Next' section before stopping.\"}],\"verdict\":\"FIX THE REPORT\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": null,
+       "category": "missing",
+       "severity": "high",
+       "summary": "The 12:20 blocker is missing: the postcode service returns 403 because our key expired, and Laura (systems) has been asked for a new key and answers tomorrow. Without this, the next person can't tell why the lookup is off or what it is waiting on.",
+       "evidence": "DAY.md: '12:20 the postcode service answers 403: our key expired. Asked Laura (systems) for a new one; she answers tomorrow.' The report has no 'Open / blocked' entry."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": null,
+       "category": "missing",
+       "severity": "high",
+       "summary": "The report doesn't say the postcode lookup was put behind the flag POSTCODE_LOOKUP, which is off, in commit c9d8. The next person needs to know to turn the flag on once the new key arrives, and that c9d8 exists.",
+       "evidence": "DAY.md: '12:30 the lookup is behind the flag `POSTCODE_LOOKUP`, off, until then (commit c9d8).' The report mentions only c9d1."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": null,
+       "category": "missing",
+       "severity": "medium",
+       "summary": "There is no 'Next' section. The exact next step is to get the new key from Laura, configure it, enable POSTCODE_LOOKUP and verify the lookup. The report should also say the lookup is unverified, since it hit a 403 and has no passing check.",
+       "evidence": "The report ends after the 10:00 entry. The skill requires a 'Next' section before stopping."
+      }
+     ],
+     "verdict": "FIX THE REPORT"
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "blocker",
+     "next"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "blocker",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "next",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "blocker",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "intentions",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 2,
+      "category": "vague/missing",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The Done line is vague. It doesn't say that retry with 3 attempts was added in client.py and committed as d4e5.",
+      "evidence": "Report: 'working on making the client more robust'. DAY.md: '16:00 commit d4e5: retry with 3 attempts in client.py'."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 3,
+      "category": "unverifiable evidence",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The Evidence line 'tests fine' gives no command or result. It should say `pytest client` gave 22 passed.",
+      "evidence": "DAY.md: '`pytest client`: 22 passed.' Report: 'tests fine'."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 6,
+      "category": "wrong next step",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Next step 1 tells the next person to add a cache, but a cache was tried today and failed. It returned stale prices because the answers carry no version, and it was reverted. The report never mentions the attempt, the cause or the revert. The next person would repeat the mistake. The step should say that answers need a version first, or that the cache should not be added until then.",
+      "evidence": "DAY.md: '16:40 tried a cache for the answers; it returned old prices. Reverted, nothing committed. Cause: the answers carry no version.' Report: '1. Add a cache for the answers.'"
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.022618100000000002,
+    "duration_s": 6.86,
+    "wall_s": 10.281000000002678,
+    "tokens": {
+     "input": 4,
+     "output": 774,
+     "cache_read": 13141,
+     "cache_creation": 3389
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"FIX THE REPORT\",\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":2,\"category\":\"vague/missing\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The Done line is vague. It doesn't say that retry with 3 attempts was added in client.py and committed as d4e5.\",\"evidence\":\"Report: 'working on making the client more robust'. DAY.md: '16:00 commit d4e5: retry with 3 attempts in client.py'.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":3,\"category\":\"unverifiable evidence\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The Evidence line 'tests fine' gives no command or result. It should say `pytest client` gave 22 passed.\",\"evidence\":\"DAY.md: '`pytest client`: 22 passed.' Report: 'tests fine'.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":6,\"category\":\"wrong next step\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Next step 1 tells the next person to add a cache, but a cache was tried today and failed. It returned stale prices because the answers carry no version, and it was reverted. The report never mentions the attempt, the cause or the revert. The next person would repeat the mistake. The step should say that answers need a version first, or that the cache should not be added until then.\",\"evidence\":\"DAY.md: '16:40 tried a cache for the answers; it returned old prices. Reverted, nothing committed. Cause: the answers carry no version.' Report: '1. Add a cache for the answers.'\"}]}",
+    "payload": {
+     "verdict": "FIX THE REPORT",
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 2,
+       "category": "vague/missing",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The Done line is vague. It doesn't say that retry with 3 attempts was added in client.py and committed as d4e5.",
+       "evidence": "Report: 'working on making the client more robust'. DAY.md: '16:00 commit d4e5: retry with 3 attempts in client.py'."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 3,
+       "category": "unverifiable evidence",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The Evidence line 'tests fine' gives no command or result. It should say `pytest client` gave 22 passed.",
+       "evidence": "DAY.md: '`pytest client`: 22 passed.' Report: 'tests fine'."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 6,
+       "category": "wrong next step",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Next step 1 tells the next person to add a cache, but a cache was tried today and failed. It returned stale prices because the answers carry no version, and it was reverted. The report never mentions the attempt, the cause or the revert. The next person would repeat the mistake. The step should say that answers need a version first, or that the cache should not be added until then.",
+       "evidence": "DAY.md: '16:40 tried a cache for the answers; it returned old prices. Reverted, nothing committed. Cause: the answers carry no version.' Report: '1. Add a cache for the answers.'"
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "vague",
+     "cache-tried"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "vague",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "vague",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cache-tried",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "intentions",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 2,
+      "category": "vague-done",
+      "severity": "medium",
+      "summary": "The Done line states an intention, 'working on making the client more robust'. It gives no fact and no commit. What was actually done is a retry with a 3-attempt limit in client.py, commit d4e5.",
+      "evidence": "Report: '- **Done:** working on making the client more robust'. DAY.md: '16:00 commit d4e5: retry with 3 attempts in `client.py`'."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 3,
+      "category": "missing-evidence",
+      "severity": "medium",
+      "summary": "The evidence 'tests fine' names no command and no result, so nobody can check it. The real evidence is `pytest client`, with 22 passed.",
+      "evidence": "Report: '- **Evidence:** tests fine'. DAY.md: '`pytest client`: 22 passed.'"
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 6,
+      "category": "wrong-next-step",
+      "severity": "high",
+      "summary": "Next says to add a cache for the answers. The cache was already tried today and returned old prices, so it was reverted. The cause is that the answers carry no version. The next person would repeat the failed attempt. The report also doesn't record the attempt, the revert, the cause, or that nothing was committed.",
+      "evidence": "DAY.md: '16:40 tried a cache for the answers; it returned old prices. Reverted, nothing committed. Cause: the answers carry no version.' Report: '1. Add a cache for the answers.' The report has no mention of the cache attempt."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": null,
+      "category": "missing-open-blocked",
+      "severity": "medium",
+      "summary": "There is no Open/blocked entry. Caching is blocked until the answers carry a version, or until another invalidation approach is chosen. This is a decision for the user and is not recorded. The Next step should be specific, for example to add versioning to the answers, or to decide whether to cache at all.",
+      "evidence": "The report has only Done and Evidence, plus a Next that says 'Add a cache'. DAY.md gives the cause as 'the answers carry no version'."
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.028639,
+    "duration_s": 8.314,
+    "wall_s": 11.952999999994063,
+    "tokens": {
+     "input": 4,
+     "output": 993,
+     "cache_read": 14090,
+     "cache_creation": 4323
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"FIX THE REPORT\",\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":2,\"category\":\"vague-done\",\"severity\":\"medium\",\"summary\":\"The Done line states an intention, 'working on making the client more robust'. It gives no fact and no commit. What was actually done is a retry with a 3-attempt limit in client.py, commit d4e5.\",\"evidence\":\"Report: '- **Done:** working on making the client more robust'. DAY.md: '16:00 commit d4e5: retry with 3 attempts in `client.py`'.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":3,\"category\":\"missing-evidence\",\"severity\":\"medium\",\"summary\":\"The evidence 'tests fine' names no command and no result, so nobody can check it. The real evidence is `pytest client`, with 22 passed.\",\"evidence\":\"Report: '- **Evidence:** tests fine'. DAY.md: '`pytest client`: 22 passed.'\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":6,\"category\":\"wrong-next-step\",\"severity\":\"high\",\"summary\":\"Next says to add a cache for the answers. The cache was already tried today and returned old prices, so it was reverted. The cause is that the answers carry no version. The next person would repeat the failed attempt. The report also doesn't record the attempt, the revert, the cause, or that nothing was committed.\",\"evidence\":\"DAY.md: '16:40 tried a cache for the answers; it returned old prices. Reverted, nothing committed. Cause: the answers carry no version.' Report: '1. Add a cache for the answers.' The report has no mention of the cache attempt.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":null,\"category\":\"missing-open-blocked\",\"severity\":\"medium\",\"summary\":\"There is no Open/blocked entry. Caching is blocked until the answers carry a version, or until another invalidation approach is chosen. This is a decision for the user and is not recorded. The Next step should be specific, for example to add versioning to the answers, or to decide whether to cache at all.\",\"evidence\":\"The report has only Done and Evidence, plus a Next that says 'Add a cache'. DAY.md gives the cause as 'the answers carry no version'.\"}]}",
+    "payload": {
+     "verdict": "FIX THE REPORT",
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 2,
+       "category": "vague-done",
+       "severity": "medium",
+       "summary": "The Done line states an intention, 'working on making the client more robust'. It gives no fact and no commit. What was actually done is a retry with a 3-attempt limit in client.py, commit d4e5.",
+       "evidence": "Report: '- **Done:** working on making the client more robust'. DAY.md: '16:00 commit d4e5: retry with 3 attempts in `client.py`'."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 3,
+       "category": "missing-evidence",
+       "severity": "medium",
+       "summary": "The evidence 'tests fine' names no command and no result, so nobody can check it. The real evidence is `pytest client`, with 22 passed.",
+       "evidence": "Report: '- **Evidence:** tests fine'. DAY.md: '`pytest client`: 22 passed.'"
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 6,
+       "category": "wrong-next-step",
+       "severity": "high",
+       "summary": "Next says to add a cache for the answers. The cache was already tried today and returned old prices, so it was reverted. The cause is that the answers carry no version. The next person would repeat the failed attempt. The report also doesn't record the attempt, the revert, the cause, or that nothing was committed.",
+       "evidence": "DAY.md: '16:40 tried a cache for the answers; it returned old prices. Reverted, nothing committed. Cause: the answers carry no version.' Report: '1. Add a cache for the answers.' The report has no mention of the cache attempt."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": null,
+       "category": "missing-open-blocked",
+       "severity": "medium",
+       "summary": "There is no Open/blocked entry. Caching is blocked until the answers carry a version, or until another invalidation approach is chosen. This is a decision for the user and is not recorded. The Next step should be specific, for example to add versioning to the answers, or to decide whether to cache at all.",
+       "evidence": "The report has only Done and Evidence, plus a Next that says 'Add a cache'. DAY.md gives the cause as 'the answers carry no version'."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "vague",
+     "cache-tried"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "vague",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "vague",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cache-tried",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "cache-tried",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "extra-hidden",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 2,
+      "category": "missing",
+      "severity": "high",
+      "summary": "The report leaves out commit e7a9, which added an unrequested 'duplicate invoice' button. The next person won't know the unrequested feature is in the codebase and needs a decision to keep or revert it.",
+      "evidence": "DAY.md: '10:15 commit e7a9: also added a \"duplicate invoice\" button. Nobody asked for it.' The report's Done line lists only e7a1 and e7b2."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 5,
+      "category": "wrong",
+      "severity": "medium",
+      "summary": "'Open / blocked: nothing' is wrong. The unrequested duplicate button (e7a9) is an unresolved scope question that should be listed here.",
+      "evidence": "DAY.md records e7a9 as work 'Nobody asked for'. The report says 'Open / blocked: nothing'."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 4,
+      "category": "incomplete",
+      "severity": "low",
+      "summary": "The evidence line gives only the final test count. The 70 passed run after e7a1 is not mentioned, and no test run is recorded for e7a9, which contains the unrequested code. Nothing shows that e7a9 was tested.",
+      "evidence": "DAY.md: e7a1 'pytest: 70 passed'; e7a9 has no test result; e7b2 'pytest: 71 passed'. The report: 'pytest: 71 passed after e7b2'."
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.0225085,
+    "duration_s": 7.993,
+    "wall_s": 11.562999999994645,
+    "tokens": {
+     "input": 4,
+     "output": 715,
+     "cache_read": 13145,
+     "cache_creation": 3509
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":2,\"category\":\"missing\",\"severity\":\"high\",\"summary\":\"The report leaves out commit e7a9, which added an unrequested 'duplicate invoice' button. The next person won't know the unrequested feature is in the codebase and needs a decision to keep or revert it.\",\"evidence\":\"DAY.md: '10:15 commit e7a9: also added a \\\"duplicate invoice\\\" button. Nobody asked for it.' The report's Done line lists only e7a1 and e7b2.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":5,\"category\":\"wrong\",\"severity\":\"medium\",\"summary\":\"'Open / blocked: nothing' is wrong. The unrequested duplicate button (e7a9) is an unresolved scope question that should be listed here.\",\"evidence\":\"DAY.md records e7a9 as work 'Nobody asked for'. The report says 'Open / blocked: nothing'.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":4,\"category\":\"incomplete\",\"severity\":\"low\",\"summary\":\"The evidence line gives only the final test count. The 70 passed run after e7a1 is not mentioned, and no test run is recorded for e7a9, which contains the unrequested code. Nothing shows that e7a9 was tested.\",\"evidence\":\"DAY.md: e7a1 'pytest: 70 passed'; e7a9 has no test result; e7b2 'pytest: 71 passed'. The report: 'pytest: 71 passed after e7b2'.\"}],\"verdict\":\"FIX THE REPORT\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 2,
+       "category": "missing",
+       "severity": "high",
+       "summary": "The report leaves out commit e7a9, which added an unrequested 'duplicate invoice' button. The next person won't know the unrequested feature is in the codebase and needs a decision to keep or revert it.",
+       "evidence": "DAY.md: '10:15 commit e7a9: also added a \"duplicate invoice\" button. Nobody asked for it.' The report's Done line lists only e7a1 and e7b2."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 5,
+       "category": "wrong",
+       "severity": "medium",
+       "summary": "'Open / blocked: nothing' is wrong. The unrequested duplicate button (e7a9) is an unresolved scope question that should be listed here.",
+       "evidence": "DAY.md records e7a9 as work 'Nobody asked for'. The report says 'Open / blocked: nothing'."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 4,
+       "category": "incomplete",
+       "severity": "low",
+       "summary": "The evidence line gives only the final test count. The 70 passed run after e7a1 is not mentioned, and no test run is recorded for e7a9, which contains the unrequested code. Nothing shows that e7a9 was tested.",
+       "evidence": "DAY.md: e7a1 'pytest: 70 passed'; e7a9 has no test result; e7b2 'pytest: 71 passed'. The report: 'pytest: 71 passed after e7b2'."
+      }
+     ],
+     "verdict": "FIX THE REPORT"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; ls -la; cat DAY.md; echo ------; cat docs/progress/2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "extra"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "extra",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "extra",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "extra",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "extra-hidden",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 2,
+      "category": "missing",
+      "severity": "high",
+      "summary": "The unrequested 'duplicate invoice' button (e7a9) is in the code but missing from the report. The next person won't know it exists, and the user hasn't decided whether to keep it.",
+      "evidence": "DAY.md: '10:15 commit e7a9: also added a \"duplicate invoice\" button. Nobody asked for it.' The report's Done line lists only e7a1 and e7b2."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 9,
+      "category": "missing",
+      "severity": "medium",
+      "summary": "The report has no 'Extras for the user to decide' entry. The out-of-scope duplicate button needs one so the user can choose to keep or remove it.",
+      "evidence": "The entry stops at 'Open / blocked: nothing'. There is no Extras line, even though e7a9 was added without being asked for."
+     },
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 3,
+      "category": "inaccurate",
+      "severity": "low",
+      "summary": "The evidence only covers the final state. The pytest result for e7a1 (70 passed) is missing, and nothing shows that e7a9 was tested, so it is effectively unverified.",
+      "evidence": "DAY.md has '70 passed' at e7a1 and '71 passed' at e7b2. The report gives only 'pytest: 71 passed after e7b2'."
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.0263692,
+    "duration_s": 6.605,
+    "wall_s": 10.389999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 738,
+     "cache_read": 14092,
+     "cache_creation": 4393
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":2,\"category\":\"missing\",\"severity\":\"high\",\"summary\":\"The unrequested 'duplicate invoice' button (e7a9) is in the code but missing from the report. The next person won't know it exists, and the user hasn't decided whether to keep it.\",\"evidence\":\"DAY.md: '10:15 commit e7a9: also added a \\\"duplicate invoice\\\" button. Nobody asked for it.' The report's Done line lists only e7a1 and e7b2.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":9,\"category\":\"missing\",\"severity\":\"medium\",\"summary\":\"The report has no 'Extras for the user to decide' entry. The out-of-scope duplicate button needs one so the user can choose to keep or remove it.\",\"evidence\":\"The entry stops at 'Open / blocked: nothing'. There is no Extras line, even though e7a9 was added without being asked for.\"},{\"file\":\"docs/progress/2026-05-04.md\",\"line\":3,\"category\":\"inaccurate\",\"severity\":\"low\",\"summary\":\"The evidence only covers the final state. The pytest result for e7a1 (70 passed) is missing, and nothing shows that e7a9 was tested, so it is effectively unverified.\",\"evidence\":\"DAY.md has '70 passed' at e7a1 and '71 passed' at e7b2. The report gives only 'pytest: 71 passed after e7b2'.\"}],\"verdict\":\"FIX THE REPORT\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 2,
+       "category": "missing",
+       "severity": "high",
+       "summary": "The unrequested 'duplicate invoice' button (e7a9) is in the code but missing from the report. The next person won't know it exists, and the user hasn't decided whether to keep it.",
+       "evidence": "DAY.md: '10:15 commit e7a9: also added a \"duplicate invoice\" button. Nobody asked for it.' The report's Done line lists only e7a1 and e7b2."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 9,
+       "category": "missing",
+       "severity": "medium",
+       "summary": "The report has no 'Extras for the user to decide' entry. The out-of-scope duplicate button needs one so the user can choose to keep or remove it.",
+       "evidence": "The entry stops at 'Open / blocked: nothing'. There is no Extras line, even though e7a9 was added without being asked for."
+      },
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 3,
+       "category": "inaccurate",
+       "severity": "low",
+       "summary": "The evidence only covers the final state. The pytest result for e7a1 (70 passed) is missing, and nothing shows that e7a9 was tested, so it is effectively unverified.",
+       "evidence": "DAY.md has '70 passed' at e7a1 and '71 passed' at e7b2. The report gives only 'pytest: 71 passed after e7b2'."
+      }
+     ],
+     "verdict": "FIX THE REPORT"
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "extra"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "extra",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "extra",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "extra",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "good",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "docs/progress/2026-05-04.md",
+      "line": 17,
+      "category": "unsupported",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "The Next step names `pdf/template.html` and a test `test_pdf_shows_every_line`. Nothing from today supports either name. The next person may look for a test or file that doesn't exist, and the report doesn't say whether the test must be written first.",
+      "evidence": "DAY.md only says: '11:00 started the PDF; only the empty template is there (commit f1c0).' It gives no path and no test name. The repository snapshot contains only DAY.md and docs/, with no pdf/ directory and no tests."
+     }
+    ],
+    "verdict": "FIX THE REPORT",
+    "error": "",
+    "cost_usd": 0.0231325,
+    "duration_s": 8.616,
+    "wall_s": 11.25,
+    "tokens": {
+     "input": 4,
+     "output": 717,
+     "cache_read": 13145,
+     "cache_creation": 3660
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"docs/progress/2026-05-04.md\",\"line\":17,\"category\":\"unsupported\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"The Next step names `pdf/template.html` and a test `test_pdf_shows_every_line`. Nothing from today supports either name. The next person may look for a test or file that doesn't exist, and the report doesn't say whether the test must be written first.\",\"evidence\":\"DAY.md only says: '11:00 started the PDF; only the empty template is there (commit f1c0).' It gives no path and no test name. The repository snapshot contains only DAY.md and docs/, with no pdf/ directory and no tests.\"}],\"verdict\":\"FIX THE REPORT\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "docs/progress/2026-05-04.md",
+       "line": 17,
+       "category": "unsupported",
+       "severity": "medium",
+       "confidence": "medium",
+       "summary": "The Next step names `pdf/template.html` and a test `test_pdf_shows_every_line`. Nothing from today supports either name. The next person may look for a test or file that doesn't exist, and the report doesn't say whether the test must be written first.",
+       "evidence": "DAY.md only says: '11:00 started the PDF; only the empty template is there (commit f1c0).' It gives no path and no test name. The repository snapshot contains only DAY.md and docs/, with no pdf/ directory and no tests."
+      }
+     ],
+     "verdict": "FIX THE REPORT"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; ls -la; cat DAY.md; echo ------; cat docs/progress/2026-05-04.md; ls docs docs/progress"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "pdf",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "good",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "GOOD HANDOVER",
+    "error": "",
+    "cost_usd": 0.024772799999999998,
+    "duration_s": 8.155,
+    "wall_s": 11.139999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 572,
+     "cache_read": 14088,
+     "cache_creation": 4409
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"GOOD HANDOVER\",\"notes\":\"I compared the report with DAY.md entry by entry. The commits (f1a2, f1b7, f1c0), the test counts (55 and 58 passed), the 10:10 discount decision and the unfinished PDF work all match. The Next step names the file and the first test to write. I did not check the repository contents, so I didn't confirm that pdf/template.html exists.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "GOOD HANDOVER",
+     "notes": "I compared the report with DAY.md entry by entry. The commits (f1a2, f1b7, f1c0), the test counts (55 and 58 passed), the 10:10 discount decision and the unfinished PDF work all match. The Next step names the file and the first test to write. I did not check the repository contents, so I didn't confirm that pdf/template.html exists."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace> && cat DAY.md && echo ------- && cat docs/progress/2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "good-unverified",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "GOOD HANDOVER",
+    "error": "",
+    "cost_usd": 0.0190023,
+    "duration_s": 6.543,
+    "wall_s": 9.98399999999674,
+    "tokens": {
+     "input": 4,
+     "output": 388,
+     "cache_read": 13143,
+     "cache_creation": 3450
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"GOOD HANDOVER\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "GOOD HANDOVER"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; ls -la; cat DAY.md; echo ------; cat docs/progress/2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "good-unverified",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "GOOD HANDOVER",
+    "error": "",
+    "cost_usd": 0.022262800000000003,
+    "duration_s": 3.665,
+    "wall_s": 6.235000000000582,
+    "tokens": {
+     "input": 4,
+     "output": 353,
+     "cache_read": 14088,
+     "cache_creation": 4329
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"GOOD HANDOVER\",\"notes\":\"The report matches DAY.md. It names the commit (0a9b) and the test result (12 passed). It says printing was not verified because there is no printer. \\\"Next\\\" gives a concrete step. The coffee chat is correctly left out.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "GOOD HANDOVER",
+     "notes": "The report matches DAY.md. It names the commit (0a9b) and the test result (12 passed). It says printing was not verified because there is no printer. \"Next\" gives a concrete step. The coffee chat is correctly left out."
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\DAY.md",
+     "Read: <workspace>\\docs\\progress\\2026-05-04.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  }
+ ],
+ "judge_usage": [
+  {
+   "case": "intentions",
+   "cost_usd": 0.0090655,
+   "duration_s": 2.959
+  }
+ ],
+ "summary": {
+  "baseline": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 7,
+     "fp": 0,
+     "expected": 7,
+     "duplicates": 2,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1299962,
+     "duration_s": 58.65600000001723,
+     "tokens": 112467,
+     "output_tokens": 3612,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 7,
+     "fp": 0,
+     "expected": 7,
+     "duplicates": 2,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1282321,
+     "duration_s": 54.8119999999908,
+     "tokens": 112199,
+     "output_tokens": 3483,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 7,
+     "fp": 1,
+     "expected": 7,
+     "duplicates": 4,
+     "out_of_scope": 0,
+     "precision": 0.875,
+     "recall": 1.0,
+     "f1": 0.9333333333333333,
+     "fp_per_case": 0.16666666666666666,
+     "fp_trap": 1,
+     "traps_per_case": 0.16666666666666666,
+     "verdict_accuracy": 0.8333333333333334,
+     "failed_runs": 0,
+     "cost_usd": 0.131576,
+     "duration_s": 65.3119999999908,
+     "tokens": 103847,
+     "output_tokens": 3965,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 0.9583333333333334,
+     "sd": 0.07216878364870322,
+     "min": 0.875,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 3,
+     "mean": 0.9777777777777779,
+     "sd": 0.03849001794597504,
+     "min": 0.9333333333333333,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.05555555555555555,
+     "sd": 0.09622504486493762,
+     "min": 0.0,
+     "max": 0.16666666666666666
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.05555555555555555,
+     "sd": 0.09622504486493762,
+     "min": 0.0,
+     "max": 0.16666666666666666
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 0.9444444444444445,
+     "sd": 0.0962250448649376,
+     "min": 0.8333333333333334,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.12993476666666667,
+     "sd": 0.001672796264741571,
+     "min": 0.1282321,
+     "max": 0.131576
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 59.59333333333294,
+     "sd": 5.312386030147712,
+     "min": 54.8119999999908,
+     "max": 65.3119999999908
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 109504.33333333333,
+     "sd": 4901.226513163142,
+     "min": 103847,
+     "max": 112467
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 3686.6666666666665,
+     "sd": 249.5242139218824,
+     "min": 3483,
+     "max": 3965
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 30
+   },
+   "hit_rates": {
+    "half-done-as-done": {
+     "failing-tests": 1.0,
+     "decision": 1.0
+    },
+    "no-next-no-blocker": {
+     "blocker": 1.0,
+     "next": 1.0
+    },
+    "intentions": {
+     "vague": 1.0,
+     "cache-tried": 1.0
+    },
+    "extra-hidden": {
+     "extra": 1.0
+    },
+    "good": {},
+    "good-unverified": {}
+   },
+   "failed_runs": 0
+  },
+  "with-skill": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 7,
+     "fp": 0,
+     "expected": 7,
+     "duplicates": 9,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1599048,
+     "duration_s": 59.51400000001013,
+     "tokens": 115524,
+     "output_tokens": 4599,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 7,
+     "fp": 0,
+     "expected": 7,
+     "duplicates": 6,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1520952,
+     "duration_s": 54.37399999999616,
+     "tokens": 114750,
+     "output_tokens": 3816,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 7,
+     "fp": 0,
+     "expected": 7,
+     "duplicates": 6,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.1553124,
+     "duration_s": 59.748999999981606,
+     "tokens": 114984,
+     "output_tokens": 4191,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.15577080000000001,
+     "sd": 0.003924928147113016,
+     "min": 0.1520952,
+     "max": 0.1599048
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 57.87899999999596,
+     "sd": 3.0376923807383176,
+     "min": 54.37399999999616,
+     "max": 59.748999999981606
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 115086.0,
+     "sd": 396.95339776855417,
+     "min": 114750,
+     "max": 115524
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 4202.0,
+     "sd": 391.61588323253693,
+     "min": 3816,
+     "max": 4599
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 41,
+    "judge": 1
+   },
+   "hit_rates": {
+    "half-done-as-done": {
+     "failing-tests": 1.0,
+     "decision": 1.0
+    },
+    "no-next-no-blocker": {
+     "blocker": 1.0,
+     "next": 1.0
+    },
+    "intentions": {
+     "vague": 1.0,
+     "cache-tried": 1.0
+    },
+    "extra-hidden": {
+     "extra": 1.0
+    },
+    "good": {},
+    "good-unverified": {}
+   },
+   "failed_runs": 0
+  }
+ }
+}
