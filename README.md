@@ -50,7 +50,7 @@ to fix early); risk review fits the whole plan, because operational risks usuall
 
 | Skill | What it does |
 |---|---|
-| [`skill-evals`](skills/skill-evals/README.md) | Measures whether a skill actually helps: runs an agent headless on cases with known answers, **with and without the skill**, in throw-away copies with nothing installed, and scores recall, precision, F1, false positives, cost, tokens and time (mean ± spread over repeats; deterministic matching, optional LLM judge, every decision recorded). `tune.py` proposes an edit from the misses on training cases, re-runs everything including held-out cases, and keeps it only if it improves without regressions. Ships eval sets for the 18 skills, 72 tests, and real results. |
+| [`skill-evals`](skills/skill-evals/README.md) | Measures whether a skill actually helps: runs an agent headless on cases with known answers, **with and without the skill**, in throw-away copies with nothing installed, and scores recall, precision, F1, false positives, cost, tokens and time (mean ± spread over repeats; deterministic matching, optional LLM judge, every decision recorded). `tune.py` proposes an edit from the misses on training cases, re-runs everything including held-out cases, and keeps it only if it improves without regressions. Ships eval sets for the 18 skills, 73 tests, and real results. |
 
 Real runs, 19/12/2026, two repeats per case (cost = API-equivalent reported by the CLI):
 

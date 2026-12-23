@@ -54,6 +54,8 @@ def scrub(data: dict, replacements: dict[str, str]) -> dict:
     # account name in a home folder path does not survive.
     user = re.escape(Path.home().name)
     text = re.sub(r"(?i)(users|home)((?:\\|/)+)" + user + r"(?![\w.-])", r"\1\2<user>", text)
+    # Claude Code names its project folders after the path, with dashes: C--Users-<name>-AppData-...
+    text = re.sub(r"(?i)\b(users|home)-" + user + r'(?=-|")', r"\1-<user>", text)
     # A tool log cut at a fixed length can end inside the name ("C:/Users/dav"): hide that start too.
     name = Path.home().name
     starts = "|".join(re.escape(name[:n]) for n in range(len(name) - 1, 0, -1))

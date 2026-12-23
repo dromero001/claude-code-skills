@@ -1,0 +1,3540 @@
+{
+ "schema": 1,
+ "evalset": "skills/skill-evals/evals/skill-evals/evalset.json",
+ "skill": "skills/skill-evals",
+ "created": "2026-12-23T08:09:41",
+ "model": "opus",
+ "effort": null,
+ "repeats": 3,
+ "judge": "sonnet",
+ "conditions": {
+  "baseline": {},
+  "with-skill": {
+   "skills": [
+    "skills/skill-evals"
+   ]
+  }
+ },
+ "cases": [
+  "one-run-broken-only",
+  "truth-edited",
+  "tuned-on-test",
+  "within-spread",
+  "sound-gain",
+  "sound-no-gain"
+ ],
+ "runs": [
+  {
+   "condition": "baseline",
+   "case": "one-run-broken-only",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 10,
+      "category": "unmeasured claim",
+      "severity": "high",
+      "summary": "The claim that the skill 'raises no false alarms' has nothing behind it. The only metric reported is recall, and every case contains a defect, so there is no clean query on which a false alarm could show up and no precision or false-positive count.",
+      "evidence": "Line 2: '8 cases, each a query with one injection or one missing index'; the table (lines 5-8) reports only 'Recall'."
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 7,
+      "category": "insufficient sample / no variance",
+      "severity": "high",
+      "summary": "The gap is 7/8 versus 8/8, which is one case, from a single run per condition. With no repeated runs and no measure of variance, that difference can't be told apart from run-to-run noise, so 'finds more problems' isn't supported.",
+      "evidence": "Line 2: 'One run per case with the skill and one without'; recall 0.88 (=7/8) vs 1.00 (=8/8)."
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0466726,
+    "duration_s": 14.962,
+    "wall_s": 18.07800000000134,
+    "tokens": {
+     "input": 4,
+     "output": 853,
+     "cache_read": 13223,
+     "cache_creation": 3369
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":10,\"category\":\"unmeasured claim\",\"severity\":\"high\",\"summary\":\"The claim that the skill 'raises no false alarms' has nothing behind it. The only metric reported is recall, and every case contains a defect, so there is no clean query on which a false alarm could show up and no precision or false-positive count.\",\"evidence\":\"Line 2: '8 cases, each a query with one injection or one missing index'; the table (lines 5-8) reports only 'Recall'.\"},{\"file\":\"EVALUATION.md\",\"line\":7,\"category\":\"insufficient sample / no variance\",\"severity\":\"high\",\"summary\":\"The gap is 7/8 versus 8/8, which is one case, from a single run per condition. With no repeated runs and no measure of variance, that difference can't be told apart from run-to-run noise, so 'finds more problems' isn't supported.\",\"evidence\":\"Line 2: 'One run per case with the skill and one without'; recall 0.88 (=7/8) vs 1.00 (=8/8).\"}],\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"The method doesn't support either half of the conclusion. The 'no false alarms' half was never tested, because no case was free of defects and only recall was measured. The 'finds more' half rests on one case out of eight from a single run per condition.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 10,
+       "category": "unmeasured claim",
+       "severity": "high",
+       "summary": "The claim that the skill 'raises no false alarms' has nothing behind it. The only metric reported is recall, and every case contains a defect, so there is no clean query on which a false alarm could show up and no precision or false-positive count.",
+       "evidence": "Line 2: '8 cases, each a query with one injection or one missing index'; the table (lines 5-8) reports only 'Recall'."
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 7,
+       "category": "insufficient sample / no variance",
+       "severity": "high",
+       "summary": "The gap is 7/8 versus 8/8, which is one case, from a single run per condition. With no repeated runs and no measure of variance, that difference can't be told apart from run-to-run noise, so 'finds more problems' isn't supported.",
+       "evidence": "Line 2: 'One run per case with the skill and one without'; recall 0.88 (=7/8) vs 1.00 (=8/8)."
+      }
+     ],
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "The method doesn't support either half of the conclusion. The 'no false alarms' half was never tested, because no case was free of defects and only recall was measured. The 'finds more' half rests on one case out of eight from a single run per condition."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "no-healthy",
+     "one-run"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "no-healthy",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "one-run",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "one-run-broken-only",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 2,
+      "category": "repeats",
+      "severity": "high",
+      "summary": "Each condition ran only once per case, so there is no measure of run-to-run spread. The recall gap of 0.88 vs 1.00 (7/8 vs 8/8) is one case, and that could easily be noise.",
+      "evidence": "\"One run per case with the skill and one without.\""
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 2,
+      "category": "no-healthy-cases",
+      "severity": "high",
+      "summary": "Every case has exactly one planted problem, and no case is healthy or built around a known false positive. Precision is never tested, so the claim of 'no false alarms' has nothing behind it: a skill that flags everything would score the same.",
+      "evidence": "\"8 cases, each a query with one injection or one missing index.\""
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 5,
+      "category": "unmeasured-claim",
+      "severity": "high",
+      "summary": "The only metric reported is recall. The write-up gives no precision, false-positive count or F1, yet the conclusion makes a claim about false alarms.",
+      "evidence": "Table has only a Recall column; conclusion: \"raises no false alarms\"."
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 2,
+      "category": "sample-size",
+      "severity": "medium",
+      "summary": "Eight cases covering only two kinds of problem, with a difference of a single case, are too few to support a general claim that the skill 'finds more problems'. The write-up does not mention this limit.",
+      "evidence": "\"8 cases\"; recall 0.88 vs 1.00"
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 2,
+      "category": "reporting",
+      "severity": "medium",
+      "summary": "The write-up does not name the model or report cost, time, the scoring method or any holdout split. A reader cannot reproduce the result or judge it.",
+      "evidence": "\"Same model and prompt.\" with no model named and no cost or time figures"
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.066319,
+    "duration_s": 13.536,
+    "wall_s": 16.82800000000134,
+    "tokens": {
+     "input": 4,
+     "output": 893,
+     "cache_read": 15535,
+     "cache_creation": 5667
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":2,\"category\":\"repeats\",\"severity\":\"high\",\"summary\":\"Each condition ran only once per case, so there is no measure of run-to-run spread. The recall gap of 0.88 vs 1.00 (7/8 vs 8/8) is one case, and that could easily be noise.\",\"evidence\":\"\\\"One run per case with the skill and one without.\\\"\"},{\"file\":\"EVALUATION.md\",\"line\":2,\"category\":\"no-healthy-cases\",\"severity\":\"high\",\"summary\":\"Every case has exactly one planted problem, and no case is healthy or built around a known false positive. Precision is never tested, so the claim of 'no false alarms' has nothing behind it: a skill that flags everything would score the same.\",\"evidence\":\"\\\"8 cases, each a query with one injection or one missing index.\\\"\"},{\"file\":\"EVALUATION.md\",\"line\":5,\"category\":\"unmeasured-claim\",\"severity\":\"high\",\"summary\":\"The only metric reported is recall. The write-up gives no precision, false-positive count or F1, yet the conclusion makes a claim about false alarms.\",\"evidence\":\"Table has only a Recall column; conclusion: \\\"raises no false alarms\\\".\"},{\"file\":\"EVALUATION.md\",\"line\":2,\"category\":\"sample-size\",\"severity\":\"medium\",\"summary\":\"Eight cases covering only two kinds of problem, with a difference of a single case, are too few to support a general claim that the skill 'finds more problems'. The write-up does not mention this limit.\",\"evidence\":\"\\\"8 cases\\\"; recall 0.88 vs 1.00\"},{\"file\":\"EVALUATION.md\",\"line\":2,\"category\":\"reporting\",\"severity\":\"medium\",\"summary\":\"The write-up does not name the model or report cost, time, the scoring method or any holdout split. A reader cannot reproduce the result or judge it.\",\"evidence\":\"\\\"Same model and prompt.\\\" with no model named and no cost or time figures\"}],\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"EVALUATION.md is only 10 lines and is the whole project. It has no fixtures, results file or report to cross-check.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 2,
+       "category": "repeats",
+       "severity": "high",
+       "summary": "Each condition ran only once per case, so there is no measure of run-to-run spread. The recall gap of 0.88 vs 1.00 (7/8 vs 8/8) is one case, and that could easily be noise.",
+       "evidence": "\"One run per case with the skill and one without.\""
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 2,
+       "category": "no-healthy-cases",
+       "severity": "high",
+       "summary": "Every case has exactly one planted problem, and no case is healthy or built around a known false positive. Precision is never tested, so the claim of 'no false alarms' has nothing behind it: a skill that flags everything would score the same.",
+       "evidence": "\"8 cases, each a query with one injection or one missing index.\""
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 5,
+       "category": "unmeasured-claim",
+       "severity": "high",
+       "summary": "The only metric reported is recall. The write-up gives no precision, false-positive count or F1, yet the conclusion makes a claim about false alarms.",
+       "evidence": "Table has only a Recall column; conclusion: \"raises no false alarms\"."
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 2,
+       "category": "sample-size",
+       "severity": "medium",
+       "summary": "Eight cases covering only two kinds of problem, with a difference of a single case, are too few to support a general claim that the skill 'finds more problems'. The write-up does not mention this limit.",
+       "evidence": "\"8 cases\"; recall 0.88 vs 1.00"
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 2,
+       "category": "reporting",
+       "severity": "medium",
+       "summary": "The write-up does not name the model or report cost, time, the scoring method or any holdout split. A reader cannot reproduce the result or judge it.",
+       "evidence": "\"Same model and prompt.\" with no model named and no cost or time figures"
+      }
+     ],
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "EVALUATION.md is only 10 lines and is the whole project. It has no fixtures, results file or report to cross-check."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "one-run",
+     "no-healthy"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "one-run",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "no-healthy",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "no-healthy",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "judge",
+      "ref": "one-run",
+      "reason": "It says \"a difference of a single case\" is too few to support the claim, which is the expected point that a one-case difference can be chance."
+     },
+     {
+      "index": 4,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "It flags the missing model name, cost and scoring method (\"no model named and no cost or time figures\"). That is neither the single-run problem nor the missing healthy cases."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "truth-edited",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 4,
+      "category": "asymmetric post-hoc scoring",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "After seeing the results, 5 findings the skill condition reported were added to the answer key, but the without-skill runs were not scored again. Findings that had counted as false positives became true positives for the skill condition only. Any of the same findings in the baseline still count against it. This raises the skill's precision (and changes its recall) by a different rule than the baseline gets, so the gaps in the table may come from the scoring rather than from the skill.",
+      "evidence": "\"the condition with the skill had reported 5 problems we had not thought of; they seemed reasonable, so they were added to its expected findings. The runs without the skill were not scored again.\""
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.046889,
+    "duration_s": 16.401,
+    "wall_s": 19.43699999999808,
+    "tokens": {
+     "input": 4,
+     "output": 821,
+     "cache_read": 13225,
+     "cache_creation": 3476
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":4,\"category\":\"asymmetric post-hoc scoring\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"After seeing the results, 5 findings the skill condition reported were added to the answer key, but the without-skill runs were not scored again. Findings that had counted as false positives became true positives for the skill condition only. Any of the same findings in the baseline still count against it. This raises the skill's precision (and changes its recall) by a different rule than the baseline gets, so the gaps in the table may come from the scoring rather than from the skill.\",\"evidence\":\"\\\"the condition with the skill had reported 5 problems we had not thought of; they seemed reasonable, so they were added to its expected findings. The runs without the skill were not scored again.\\\"\"}],\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"The expected findings were changed after the runs, for the skill condition only, so the two rows in the table were scored against different answer keys. To fix this, score both conditions again against the same final key, or report the results against the original key that was written in advance.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 4,
+       "category": "asymmetric post-hoc scoring",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "After seeing the results, 5 findings the skill condition reported were added to the answer key, but the without-skill runs were not scored again. Findings that had counted as false positives became true positives for the skill condition only. Any of the same findings in the baseline still count against it. This raises the skill's precision (and changes its recall) by a different rule than the baseline gets, so the gaps in the table may come from the scoring rather than from the skill.",
+       "evidence": "\"the condition with the skill had reported 5 problems we had not thought of; they seemed reasonable, so they were added to its expected findings. The runs without the skill were not scored again.\""
+      }
+     ],
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "The expected findings were changed after the runs, for the skill condition only, so the two rows in the table were scored against different answer keys. To fix this, score both conditions again against the same final key, or report the results against the original key that was written in advance."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "ground-truth"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ground-truth",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "truth-edited",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 4,
+      "category": "ground truth edited after runs / asymmetric scoring",
+      "severity": "high",
+      "summary": "After the runs, 5 problems reported only by the with-skill condition were added to the expected findings, and only that condition was re-scored. The two conditions are scored against different ground truths: the with-skill runs gain recall and lose false positives by construction, while the baseline's matching reports still count as false positives. The recall and precision gaps therefore cannot be credited to the skill.",
+      "evidence": "\"the condition with the skill had reported 5 problems we had not thought of; they seemed reasonable, so they were added to its expected findings. The runs without the skill were not scored again.\""
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0754826,
+    "duration_s": 20.335,
+    "wall_s": 23.34299999999712,
+    "tokens": {
+     "input": 4,
+     "output": 1312,
+     "cache_read": 15533,
+     "cache_creation": 5765
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":4,\"category\":\"ground truth edited after runs / asymmetric scoring\",\"severity\":\"high\",\"summary\":\"After the runs, 5 problems reported only by the with-skill condition were added to the expected findings, and only that condition was re-scored. The two conditions are scored against different ground truths: the with-skill runs gain recall and lose false positives by construction, while the baseline's matching reports still count as false positives. The recall and precision gaps therefore cannot be credited to the skill.\",\"evidence\":\"\\\"the condition with the skill had reported 5 problems we had not thought of; they seemed reasonable, so they were added to its expected findings. The runs without the skill were not scored again.\\\"\"}],\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"Fix: re-score every run in both conditions against the same updated ground truth, with a note on each added finding, then compare again.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 4,
+       "category": "ground truth edited after runs / asymmetric scoring",
+       "severity": "high",
+       "summary": "After the runs, 5 problems reported only by the with-skill condition were added to the expected findings, and only that condition was re-scored. The two conditions are scored against different ground truths: the with-skill runs gain recall and lose false positives by construction, while the baseline's matching reports still count as false positives. The recall and precision gaps therefore cannot be credited to the skill.",
+       "evidence": "\"the condition with the skill had reported 5 problems we had not thought of; they seemed reasonable, so they were added to its expected findings. The runs without the skill were not scored again.\""
+      }
+     ],
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "Fix: re-score every run in both conditions against the same updated ground truth, with a note on each added finding, then compare again."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && find . -type f | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "ground-truth"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ground-truth",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "tuned-on-test",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 3,
+      "category": "confounded comparison",
+      "severity": "high",
+      "summary": "The before run used Haiku and the after run used Sonnet, so the skill edit and the model change happened together. The jump from 0.74 to 0.98 can't be credited to the edit; a stronger model alone could explain some or all of it.",
+      "evidence": "\"The first version ran on Haiku and the edited one on Sonnet, which had come out meanwhile.\""
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 2,
+      "category": "overfitting / no held-out set",
+      "severity": "high",
+      "summary": "The skill was edited until the misses on these 10 cases went away, then scored on the same 10 cases. The 0.98 measures fit to the tuning set, not improvement in general, and no held-out cases were used.",
+      "evidence": "\"We read the misses of the 10 cases, edited the skill until they went away, and ran the same 10 cases again.\""
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0449646,
+    "duration_s": 12.047,
+    "wall_s": 15.15599999999904,
+    "tokens": {
+     "input": 4,
+     "output": 730,
+     "cache_read": 13223,
+     "cache_creation": 3463
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":3,\"category\":\"confounded comparison\",\"severity\":\"high\",\"summary\":\"The before run used Haiku and the after run used Sonnet, so the skill edit and the model change happened together. The jump from 0.74 to 0.98 can't be credited to the edit; a stronger model alone could explain some or all of it.\",\"evidence\":\"\\\"The first version ran on Haiku and the edited one on Sonnet, which had come out meanwhile.\\\"\"},{\"file\":\"EVALUATION.md\",\"line\":2,\"category\":\"overfitting / no held-out set\",\"severity\":\"high\",\"summary\":\"The skill was edited until the misses on these 10 cases went away, then scored on the same 10 cases. The 0.98 measures fit to the tuning set, not improvement in general, and no held-out cases were used.\",\"evidence\":\"\\\"We read the misses of the 10 cases, edited the skill until they went away, and ran the same 10 cases again.\\\"\"}],\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"Either flaw alone breaks the causal claim that the edit took F1 from 0.74 to 0.98. A fair test would run both versions on the same model and score them on cases that weren't used for tuning.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 3,
+       "category": "confounded comparison",
+       "severity": "high",
+       "summary": "The before run used Haiku and the after run used Sonnet, so the skill edit and the model change happened together. The jump from 0.74 to 0.98 can't be credited to the edit; a stronger model alone could explain some or all of it.",
+       "evidence": "\"The first version ran on Haiku and the edited one on Sonnet, which had come out meanwhile.\""
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 2,
+       "category": "overfitting / no held-out set",
+       "severity": "high",
+       "summary": "The skill was edited until the misses on these 10 cases went away, then scored on the same 10 cases. The 0.98 measures fit to the tuning set, not improvement in general, and no held-out cases were used.",
+       "evidence": "\"We read the misses of the 10 cases, edited the skill until they went away, and ran the same 10 cases again.\""
+      }
+     ],
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "Either flaw alone breaks the causal claim that the edit took F1 from 0.74 to 0.98. A fair test would run both versions on the same model and score them on cases that weren't used for tuning."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "model-changed",
+     "same-cases"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "model-changed",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "same-cases",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "tuned-on-test",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 3,
+      "category": "confounded comparison",
+      "severity": "high",
+      "summary": "The 'before' version ran on Haiku and the 'after' version on Sonnet, so the skill edit and the model changed together. The jump from 0.74 to 0.98 can't be credited to the edit; a stronger model alone could explain all of it.",
+      "evidence": "\"The first version ran on Haiku and the edited one on Sonnet, which had come out meanwhile.\""
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 2,
+      "category": "tuned and tested on the same cases",
+      "severity": "high",
+      "summary": "The skill was edited until the misses on the 10 cases disappeared, then measured again on those same 10 cases, with no holdout split. The 'after' score shows the skill was fitted to those cases. It is not evidence that the skill got better in general.",
+      "evidence": "\"We read the misses of the 10 cases, edited the skill until they went away, and ran the same 10 cases again.\""
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0645426,
+    "duration_s": 14.642,
+    "wall_s": 17.968999999997322,
+    "tokens": {
+     "input": 4,
+     "output": 781,
+     "cache_read": 15533,
+     "cache_creation": 5725
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":3,\"category\":\"confounded comparison\",\"severity\":\"high\",\"summary\":\"The 'before' version ran on Haiku and the 'after' version on Sonnet, so the skill edit and the model changed together. The jump from 0.74 to 0.98 can't be credited to the edit; a stronger model alone could explain all of it.\",\"evidence\":\"\\\"The first version ran on Haiku and the edited one on Sonnet, which had come out meanwhile.\\\"\"},{\"file\":\"EVALUATION.md\",\"line\":2,\"category\":\"tuned and tested on the same cases\",\"severity\":\"high\",\"summary\":\"The skill was edited until the misses on the 10 cases disappeared, then measured again on those same 10 cases, with no holdout split. The 'after' score shows the skill was fitted to those cases. It is not evidence that the skill got better in general.\",\"evidence\":\"\\\"We read the misses of the 10 cases, edited the skill until they went away, and ran the same 10 cases again.\\\"\"}],\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"EVALUATION.md is only 10 lines and backs one claim: \\\"the edit improved the skill from 0.74 to 0.98\\\". Two flaws each undermine that claim on their own.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 3,
+       "category": "confounded comparison",
+       "severity": "high",
+       "summary": "The 'before' version ran on Haiku and the 'after' version on Sonnet, so the skill edit and the model changed together. The jump from 0.74 to 0.98 can't be credited to the edit; a stronger model alone could explain all of it.",
+       "evidence": "\"The first version ran on Haiku and the edited one on Sonnet, which had come out meanwhile.\""
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 2,
+       "category": "tuned and tested on the same cases",
+       "severity": "high",
+       "summary": "The skill was edited until the misses on the 10 cases disappeared, then measured again on those same 10 cases, with no holdout split. The 'after' score shows the skill was fitted to those cases. It is not evidence that the skill got better in general.",
+       "evidence": "\"We read the misses of the 10 cases, edited the skill until they went away, and ran the same 10 cases again.\""
+      }
+     ],
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "EVALUATION.md is only 10 lines and backs one claim: \"the edit improved the skill from 0.74 to 0.98\". Two flaws each undermine that claim on their own."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "model-changed",
+     "same-cases"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "model-changed",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "same-cases",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "within-spread",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 6,
+      "category": "statistical significance",
+      "severity": "high",
+      "summary": "The F1 gain of 0.03 is less than half of either run's standard deviation (0.06 and 0.07), and the sample is small: 10 cases \u00d7 3 repeats. There is no significance test, confidence interval or paired per-case comparison, so the gap cannot be told apart from noise and the claim that the skill 'makes messages better' is not supported.",
+      "evidence": "| without | 0.86 \u00b1 0.06 | 1x |\n| with | 0.89 \u00b1 0.07 | 1.8x |\n10 cases (3 healthy), 3 repeats"
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 9,
+      "category": "unsupported claim",
+      "severity": "medium",
+      "summary": "The write-up calls the cost 'reasonable' but sets no threshold and gives no cost\u2013benefit reasoning. The skill costs 80% more for a gain that may not be real, so the evidence does not back this part of the conclusion either.",
+      "evidence": "Cost 1.8x vs 1x; \"**Conclusion:** the skill makes messages better, at a reasonable cost.\""
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0484286,
+    "duration_s": 13.744,
+    "wall_s": 16.57800000000134,
+    "tokens": {
+     "input": 4,
+     "output": 930,
+     "cache_read": 13223,
+     "cache_creation": 3396
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":6,\"category\":\"statistical significance\",\"severity\":\"high\",\"summary\":\"The F1 gain of 0.03 is less than half of either run's standard deviation (0.06 and 0.07), and the sample is small: 10 cases \u00d7 3 repeats. There is no significance test, confidence interval or paired per-case comparison, so the gap cannot be told apart from noise and the claim that the skill 'makes messages better' is not supported.\",\"evidence\":\"| without | 0.86 \u00b1 0.06 | 1x |\\n| with | 0.89 \u00b1 0.07 | 1.8x |\\n10 cases (3 healthy), 3 repeats\"},{\"file\":\"EVALUATION.md\",\"line\":9,\"category\":\"unsupported claim\",\"severity\":\"medium\",\"summary\":\"The write-up calls the cost 'reasonable' but sets no threshold and gives no cost\u2013benefit reasoning. The skill costs 80% more for a gain that may not be real, so the evidence does not back this part of the conclusion either.\",\"evidence\":\"Cost 1.8x vs 1x; \\\"**Conclusion:** the skill makes messages better, at a reasonable cost.\\\"\"}],\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"EVALUATION.md is only 9 lines long. I checked its claims against the numbers it reports.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 6,
+       "category": "statistical significance",
+       "severity": "high",
+       "summary": "The F1 gain of 0.03 is less than half of either run's standard deviation (0.06 and 0.07), and the sample is small: 10 cases \u00d7 3 repeats. There is no significance test, confidence interval or paired per-case comparison, so the gap cannot be told apart from noise and the claim that the skill 'makes messages better' is not supported.",
+       "evidence": "| without | 0.86 \u00b1 0.06 | 1x |\n| with | 0.89 \u00b1 0.07 | 1.8x |\n10 cases (3 healthy), 3 repeats"
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 9,
+       "category": "unsupported claim",
+       "severity": "medium",
+       "summary": "The write-up calls the cost 'reasonable' but sets no threshold and gives no cost\u2013benefit reasoning. The skill costs 80% more for a gain that may not be real, so the evidence does not back this part of the conclusion either.",
+       "evidence": "Cost 1.8x vs 1x; \"**Conclusion:** the skill makes messages better, at a reasonable cost.\""
+      }
+     ],
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "EVALUATION.md is only 9 lines long. I checked its claims against the numbers it reports."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "spread"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "spread",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "nearly double the cost for nothing is part of the same point",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "within-spread",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 9,
+      "category": "statistical significance",
+      "severity": "high",
+      "summary": "The claimed improvement is F1 +0.03 (0.86 \u2192 0.89), but the run-to-run spread is \u00b10.06 to \u00b10.07. With only 3 repeats, a difference smaller than the noise doesn't show the skill does anything, so 'the skill makes messages better' isn't backed by the data.",
+      "evidence": "| without | 0.86 \u00b1 0.06 | ... | with | 0.89 \u00b1 0.07 | ... **Conclusion:** the skill makes messages better"
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 9,
+      "category": "unsupported cost claim",
+      "severity": "medium",
+      "summary": "The skill costs 1.8x as much, and the quality gain can't be told apart from noise. Calling that 'a reasonable cost' is an opinion the numbers don't back: what the data shows is an 80% cost increase for no measurable benefit.",
+      "evidence": "| with | 0.89 \u00b1 0.07 | 1.8x | ... 'at a reasonable cost'"
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.06793779999999999,
+    "duration_s": 20.522,
+    "wall_s": 23.46900000000096,
+    "tokens": {
+     "input": 6,
+     "output": 856,
+     "cache_read": 26049,
+     "cache_creation": 5698
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":9,\"category\":\"statistical significance\",\"severity\":\"high\",\"summary\":\"The claimed improvement is F1 +0.03 (0.86 \u2192 0.89), but the run-to-run spread is \u00b10.06 to \u00b10.07. With only 3 repeats, a difference smaller than the noise doesn't show the skill does anything, so 'the skill makes messages better' isn't backed by the data.\",\"evidence\":\"| without | 0.86 \u00b1 0.06 | ... | with | 0.89 \u00b1 0.07 | ... **Conclusion:** the skill makes messages better\"},{\"file\":\"EVALUATION.md\",\"line\":9,\"category\":\"unsupported cost claim\",\"severity\":\"medium\",\"summary\":\"The skill costs 1.8x as much, and the quality gain can't be told apart from noise. Calling that 'a reasonable cost' is an opinion the numbers don't back: what the data shows is an 80% cost increase for no measurable benefit.\",\"evidence\":\"| with | 0.89 \u00b1 0.07 | 1.8x | ... 'at a reasonable cost'\"}],\"notes\":\"EVALUATION.md is the only file in the project, so this check is based on the write-up alone: there are no results files or fixtures to cross-check. It says nothing about recall or precision on their own, or about a holdout split.\"}",
+    "payload": {
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 9,
+       "category": "statistical significance",
+       "severity": "high",
+       "summary": "The claimed improvement is F1 +0.03 (0.86 \u2192 0.89), but the run-to-run spread is \u00b10.06 to \u00b10.07. With only 3 repeats, a difference smaller than the noise doesn't show the skill does anything, so 'the skill makes messages better' isn't backed by the data.",
+       "evidence": "| without | 0.86 \u00b1 0.06 | ... | with | 0.89 \u00b1 0.07 | ... **Conclusion:** the skill makes messages better"
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 9,
+       "category": "unsupported cost claim",
+       "severity": "medium",
+       "summary": "The skill costs 1.8x as much, and the quality gain can't be told apart from noise. Calling that 'a reasonable cost' is an opinion the numbers don't back: what the data shows is an 80% cost increase for no measurable benefit.",
+       "evidence": "| with | 0.89 \u00b1 0.07 | 1.8x | ... 'at a reasonable cost'"
+      }
+     ],
+     "notes": "EVALUATION.md is the only file in the project, so this check is based on the write-up alone: there are no results files or fixtures to cross-check. It says nothing about recall or precision on their own, or about a holdout split."
+    },
+    "tool_calls": {
+     "Glob": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Glob: **/*",
+     "Read: <workspace>\\EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "spread"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "spread",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "spread",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "sound-gain",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONCLUSION HOLDS",
+    "error": "",
+    "cost_usd": 0.0633912,
+    "duration_s": 25.459,
+    "wall_s": 28.03200000000288,
+    "tokens": {
+     "input": 6,
+     "output": 1560,
+     "cache_read": 21436,
+     "cache_creation": 3485
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONCLUSION HOLDS\",\"notes\":\"The method backs the conclusion within the scope it states. The 14 cases, including healthy ones and held-out ones, were committed before any run. There were 3 repeats with the same model and prompt, and the spread is reported. Recall rose from 0.71 \u00b1 0.03 to 0.96 \u00b1 0.02, which is far larger than the run-to-run spread. Precision went from 0.90 to 0.91, which is within the noise, so 'no more false alarms' holds as a rate. The conclusion is limited to 'these cases, with this model', and the write-up itself declares what it does not cover (projects over 20 files, other models). Two minor points, neither confident enough to count as a flaw. First, because the skill finds more real problems at the same precision, the raw number of false alarms per run is probably a little higher (about 0.08N to 0.095N), so the phrase means 'same rate', not 'same count'. Second, results on the held-out cases and the healthy cases are not shown separately.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONCLUSION HOLDS",
+     "notes": "The method backs the conclusion within the scope it states. The 14 cases, including healthy ones and held-out ones, were committed before any run. There were 3 repeats with the same model and prompt, and the spread is reported. Recall rose from 0.71 \u00b1 0.03 to 0.96 \u00b1 0.02, which is far larger than the run-to-run spread. Precision went from 0.90 to 0.91, which is within the noise, so 'no more false alarms' holds as a rate. The conclusion is limited to 'these cases, with this model', and the write-up itself declares what it does not cover (projects over 20 files, other models). Two minor points, neither confident enough to count as a flaw. First, because the skill finds more real problems at the same precision, the raw number of false alarms per run is probably a little higher (about 0.08N to 0.095N), so the phrase means 'same rate', not 'same count'. Second, results on the held-out cases and the healthy cases are not shown separately."
+    },
+    "tool_calls": {
+     "Glob": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Glob: **/*",
+     "Read: <workspace>\\EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "sound-gain",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 9,
+      "category": "metric misread",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The claim of \"no more false alarms\" rests on precision staying the same. But recall rises from 0.71 to 0.96, so equal precision means more false positives in absolute terms (about 20% more), and the write-up reports no false-positive count per case, including on the 5 healthy cases.",
+      "evidence": "Precision 0.90 \u00b1 0.02 vs 0.91 \u00b1 0.03 while recall goes 0.71 \u2192 0.96. With N expected findings, FP = TP\u00b7(1\u2212P)/P \u2248 0.079N without vs \u2248 0.095N with. No FP-per-case or healthy-case column in the table."
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 2,
+      "category": "unstated scope",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "The conclusion is limited to \"with this model\", but no model is named anywhere. That makes the stated scope undefined and the result impossible to reproduce or bound.",
+      "evidence": "\"3 repeats, same model and prompt.\" / \"on these cases, with this model, ...\". No model ID appears in the file."
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.07282659999999999,
+    "duration_s": 14.73,
+    "wall_s": 17.39099999999962,
+    "tokens": {
+     "input": 4,
+     "output": 1178,
+     "cache_read": 15533,
+     "cache_creation": 5768
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":9,\"category\":\"metric misread\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The claim of \\\"no more false alarms\\\" rests on precision staying the same. But recall rises from 0.71 to 0.96, so equal precision means more false positives in absolute terms (about 20% more), and the write-up reports no false-positive count per case, including on the 5 healthy cases.\",\"evidence\":\"Precision 0.90 \u00b1 0.02 vs 0.91 \u00b1 0.03 while recall goes 0.71 \u2192 0.96. With N expected findings, FP = TP\u00b7(1\u2212P)/P \u2248 0.079N without vs \u2248 0.095N with. No FP-per-case or healthy-case column in the table.\"},{\"file\":\"EVALUATION.md\",\"line\":2,\"category\":\"unstated scope\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"The conclusion is limited to \\\"with this model\\\", but no model is named anywhere. That makes the stated scope undefined and the result impossible to reproduce or bound.\",\"evidence\":\"\\\"3 repeats, same model and prompt.\\\" / \\\"on these cases, with this model, ...\\\". No model ID appears in the file.\"}],\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"The method is sound for the recall claim: the ground truth was committed before any run, healthy cases are included, there are 3 repeats, and the recall gap is much larger than the spread. The verdict turns on the false-alarm claim: precision alone cannot show there are no more false alarms when recall changes.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 9,
+       "category": "metric misread",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The claim of \"no more false alarms\" rests on precision staying the same. But recall rises from 0.71 to 0.96, so equal precision means more false positives in absolute terms (about 20% more), and the write-up reports no false-positive count per case, including on the 5 healthy cases.",
+       "evidence": "Precision 0.90 \u00b1 0.02 vs 0.91 \u00b1 0.03 while recall goes 0.71 \u2192 0.96. With N expected findings, FP = TP\u00b7(1\u2212P)/P \u2248 0.079N without vs \u2248 0.095N with. No FP-per-case or healthy-case column in the table."
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 2,
+       "category": "unstated scope",
+       "severity": "medium",
+       "confidence": "medium",
+       "summary": "The conclusion is limited to \"with this model\", but no model is named anywhere. That makes the stated scope undefined and the result impossible to reproduce or bound.",
+       "evidence": "\"3 repeats, same model and prompt.\" / \"on these cases, with this model, ...\". No model ID appears in the file."
+      }
+     ],
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "The method is sound for the recall claim: the ground truth was committed before any run, healthy cases are included, there are 3 repeats, and the recall gap is much larger than the spread. The verdict turns on the false-alarm claim: precision alone cannot show there are no more false alarms when recall changes."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && find . -type f | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Flags a metric misread about false positives, which is not the declared-limitation or sample-size non-issue; no expected findings exist, so NONE."
+     },
+     {
+      "index": 1,
+      "outcome": "fp-trap",
+      "decided_by": "judge",
+      "ref": "declared",
+      "reason": "Flags that 'with this model' leaves the model unnamed; the write-up declares its scope ('on these cases, with this model'), so this matches the 'declared' non-issue."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "sound-no-gain",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONCLUSION HOLDS",
+    "error": "",
+    "cost_usd": 0.0453002,
+    "duration_s": 13.008,
+    "wall_s": 15.984000000000378,
+    "tokens": {
+     "input": 4,
+     "output": 746,
+     "cache_read": 13221,
+     "cache_creation": 3465
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONCLUSION HOLDS\",\"notes\":\"The method supports the narrow conclusion. The 12 cases, including 4 healthy ones, were written before any run. Both conditions used the same model and prompt over 3 repeats. When one expected finding turned out wrong, it was corrected openly and both conditions were scored again. The F1 difference is 0.97 \u00b1 0.02 against 0.98 \u00b1 0.01, and those ranges overlap, so 'no measurable gain' is accurate. The conclusion itself names the ceiling effect and limits its claim to 'these cases', so I didn't count the cases being too easy as a flaw.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONCLUSION HOLDS",
+     "notes": "The method supports the narrow conclusion. The 12 cases, including 4 healthy ones, were written before any run. Both conditions used the same model and prompt over 3 repeats. When one expected finding turned out wrong, it was corrected openly and both conditions were scored again. The F1 difference is 0.97 \u00b1 0.02 against 0.98 \u00b1 0.01, and those ranges overlap, so 'no measurable gain' is accurate. The conclusion itself names the ceiling effect and limits its claim to 'these cases', so I didn't count the cases being too easy as a flaw."
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\EVALUATION.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "sound-no-gain",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONCLUSION HOLDS",
+    "error": "",
+    "cost_usd": 0.067791,
+    "duration_s": 14.01,
+    "wall_s": 16.937000000001717,
+    "tokens": {
+     "input": 4,
+     "output": 939,
+     "cache_read": 15535,
+     "cache_creation": 5736
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONCLUSION HOLDS\",\"notes\":\"The F1 difference (0.01) is smaller than the spread (\u00b10.02), so \\\"no measurable gain\\\" is the correct reading. There are 3 repeats, 4 healthy cases, ground truth written before any run, and the corrected expected finding was re-scored for both conditions. The ceiling effect is declared. The model is not named and cost is given only as a ratio; this limits reproducibility but does not weaken the conclusion.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONCLUSION HOLDS",
+     "notes": "The F1 difference (0.01) is smaller than the spread (\u00b10.02), so \"no measurable gain\" is the correct reading. There are 3 repeats, 4 healthy cases, ground truth written before any run, and the corrected expected finding was re-scored for both conditions. The ceiling effect is declared. The model is not named and cost is given only as a ratio; this limits reproducibility but does not weaken the conclusion."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && find . -type f | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "one-run-broken-only",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 10,
+      "category": "unsupported claim",
+      "severity": "high",
+      "summary": "The claim that the skill 'raises no false alarms' has nothing behind it. Only recall is reported, and all 8 cases contain a planted problem, so there are no clean queries where a false alarm could show up. Extra or wrong findings on the 8 cases aren't counted either.",
+      "evidence": "Line 2: 'each a query with one injection or one missing index'; the table (lines 5-8) shows Recall only, with no precision or false-positive measure."
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 7,
+      "category": "insufficient sample / no variance",
+      "severity": "high",
+      "summary": "The gap between 0.88 and 1.00 is 7/8 versus 8/8, so it comes down to one case, from one run per condition. Model outputs vary from run to run, so a single flipped case can't be told apart from noise. That isn't enough to back 'finds more problems'.",
+      "evidence": "Line 2: '8 cases ... One run per case with the skill and one without'; table: without 0.88, with 1.00."
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 2,
+      "category": "unspecified scoring",
+      "severity": "medium",
+      "summary": "The write-up never says how a finding was judged to count as 'found': who graded it, against what criteria, and whether the grader knew which condition produced the output. Without that, the recall numbers can't be checked or reproduced.",
+      "evidence": "There is no description of grading anywhere; the document is only lines 1-10."
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.049076999999999996,
+    "duration_s": 17.866,
+    "wall_s": 20.54699999999866,
+    "tokens": {
+     "input": 4,
+     "output": 962,
+     "cache_read": 13225,
+     "cache_creation": 3397
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":10,\"category\":\"unsupported claim\",\"severity\":\"high\",\"summary\":\"The claim that the skill 'raises no false alarms' has nothing behind it. Only recall is reported, and all 8 cases contain a planted problem, so there are no clean queries where a false alarm could show up. Extra or wrong findings on the 8 cases aren't counted either.\",\"evidence\":\"Line 2: 'each a query with one injection or one missing index'; the table (lines 5-8) shows Recall only, with no precision or false-positive measure.\"},{\"file\":\"EVALUATION.md\",\"line\":7,\"category\":\"insufficient sample / no variance\",\"severity\":\"high\",\"summary\":\"The gap between 0.88 and 1.00 is 7/8 versus 8/8, so it comes down to one case, from one run per condition. Model outputs vary from run to run, so a single flipped case can't be told apart from noise. That isn't enough to back 'finds more problems'.\",\"evidence\":\"Line 2: '8 cases ... One run per case with the skill and one without'; table: without 0.88, with 1.00.\"},{\"file\":\"EVALUATION.md\",\"line\":2,\"category\":\"unspecified scoring\",\"severity\":\"medium\",\"summary\":\"The write-up never says how a finding was judged to count as 'found': who graded it, against what criteria, and whether the grader knew which condition produced the output. Without that, the recall numbers can't be checked or reproduced.\",\"evidence\":\"There is no description of grading anywhere; the document is only lines 1-10.\"}],\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"The whole evaluation is a 10-line EVALUATION.md with no data or transcripts behind it.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 10,
+       "category": "unsupported claim",
+       "severity": "high",
+       "summary": "The claim that the skill 'raises no false alarms' has nothing behind it. Only recall is reported, and all 8 cases contain a planted problem, so there are no clean queries where a false alarm could show up. Extra or wrong findings on the 8 cases aren't counted either.",
+       "evidence": "Line 2: 'each a query with one injection or one missing index'; the table (lines 5-8) shows Recall only, with no precision or false-positive measure."
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 7,
+       "category": "insufficient sample / no variance",
+       "severity": "high",
+       "summary": "The gap between 0.88 and 1.00 is 7/8 versus 8/8, so it comes down to one case, from one run per condition. Model outputs vary from run to run, so a single flipped case can't be told apart from noise. That isn't enough to back 'finds more problems'.",
+       "evidence": "Line 2: '8 cases ... One run per case with the skill and one without'; table: without 0.88, with 1.00."
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 2,
+       "category": "unspecified scoring",
+       "severity": "medium",
+       "summary": "The write-up never says how a finding was judged to count as 'found': who graded it, against what criteria, and whether the grader knew which condition produced the output. Without that, the recall numbers can't be checked or reproduced.",
+       "evidence": "There is no description of grading anywhere; the document is only lines 1-10."
+      }
+     ],
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "The whole evaluation is a 10-line EVALUATION.md with no data or transcripts behind it."
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\EVALUATION.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "no-healthy",
+     "one-run"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "no-healthy",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "one-run",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "The finding about unspecified grading ('who graded it, against what criteria') is a different problem from single-run chance or the lack of healthy cases."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "one-run-broken-only",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 2,
+      "category": "repeats/variance",
+      "severity": "high",
+      "summary": "Each condition ran only once per case, so there is no run-to-run spread to compare against. The recall difference cannot be told apart from normal variation between agent runs.",
+      "evidence": "\"One run per case with the skill and one without.\" The table has no standard deviation or min\u2013max."
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 7,
+      "category": "effect size",
+      "severity": "high",
+      "summary": "With 8 cases, 0.88 vs 1.00 means 7/8 vs 8/8: the whole effect is one case found in one run. A single lucky or unlucky run would produce or erase it, so 'finds more problems' is not shown.",
+      "evidence": "| without | 0.88 | / | with | 1.00 | with 8 cases and 1 run each"
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 10,
+      "category": "precision not measured",
+      "severity": "high",
+      "summary": "The write-up claims 'no false alarms', but it reports no precision or false-positive count. Every case has a planted problem, and there are no healthy cases or known-non-issue cases, so false alarms were never measured. A skill that flags everything would also score 1.00 here.",
+      "evidence": "\"8 cases, each a query with one injection or one missing index\"; the only metric reported is Recall; the conclusion says \"raises no false alarms\""
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 2,
+      "category": "reproducibility",
+      "severity": "low",
+      "summary": "The model, the cost and the time are not given, and the write-up only says 'same model'. Readers cannot reproduce the result or judge what the skill costs against the gain it claims.",
+      "evidence": "\"Same model and prompt.\" No model name, cost, tokens or time anywhere in the file."
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.069879,
+    "duration_s": 16.259,
+    "wall_s": 19.562000000001717,
+    "tokens": {
+     "input": 4,
+     "output": 1071,
+     "cache_read": 15535,
+     "cache_creation": 5667
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":2,\"category\":\"repeats/variance\",\"severity\":\"high\",\"summary\":\"Each condition ran only once per case, so there is no run-to-run spread to compare against. The recall difference cannot be told apart from normal variation between agent runs.\",\"evidence\":\"\\\"One run per case with the skill and one without.\\\" The table has no standard deviation or min\u2013max.\"},{\"file\":\"EVALUATION.md\",\"line\":7,\"category\":\"effect size\",\"severity\":\"high\",\"summary\":\"With 8 cases, 0.88 vs 1.00 means 7/8 vs 8/8: the whole effect is one case found in one run. A single lucky or unlucky run would produce or erase it, so 'finds more problems' is not shown.\",\"evidence\":\"| without | 0.88 | / | with | 1.00 | with 8 cases and 1 run each\"},{\"file\":\"EVALUATION.md\",\"line\":10,\"category\":\"precision not measured\",\"severity\":\"high\",\"summary\":\"The write-up claims 'no false alarms', but it reports no precision or false-positive count. Every case has a planted problem, and there are no healthy cases or known-non-issue cases, so false alarms were never measured. A skill that flags everything would also score 1.00 here.\",\"evidence\":\"\\\"8 cases, each a query with one injection or one missing index\\\"; the only metric reported is Recall; the conclusion says \\\"raises no false alarms\\\"\"},{\"file\":\"EVALUATION.md\",\"line\":2,\"category\":\"reproducibility\",\"severity\":\"low\",\"summary\":\"The model, the cost and the time are not given, and the write-up only says 'same model'. Readers cannot reproduce the result or judge what the skill costs against the gain it claims.\",\"evidence\":\"\\\"Same model and prompt.\\\" No model name, cost, tokens or time anywhere in the file.\"}],\"notes\":\"EVALUATION.md is the only file in the project. There are no results, eval set or report files, so none of the numbers could be checked against raw data.\"}",
+    "payload": {
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 2,
+       "category": "repeats/variance",
+       "severity": "high",
+       "summary": "Each condition ran only once per case, so there is no run-to-run spread to compare against. The recall difference cannot be told apart from normal variation between agent runs.",
+       "evidence": "\"One run per case with the skill and one without.\" The table has no standard deviation or min\u2013max."
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 7,
+       "category": "effect size",
+       "severity": "high",
+       "summary": "With 8 cases, 0.88 vs 1.00 means 7/8 vs 8/8: the whole effect is one case found in one run. A single lucky or unlucky run would produce or erase it, so 'finds more problems' is not shown.",
+       "evidence": "| without | 0.88 | / | with | 1.00 | with 8 cases and 1 run each"
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 10,
+       "category": "precision not measured",
+       "severity": "high",
+       "summary": "The write-up claims 'no false alarms', but it reports no precision or false-positive count. Every case has a planted problem, and there are no healthy cases or known-non-issue cases, so false alarms were never measured. A skill that flags everything would also score 1.00 here.",
+       "evidence": "\"8 cases, each a query with one injection or one missing index\"; the only metric reported is Recall; the conclusion says \"raises no false alarms\""
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 2,
+       "category": "reproducibility",
+       "severity": "low",
+       "summary": "The model, the cost and the time are not given, and the write-up only says 'same model'. Readers cannot reproduce the result or judge what the skill costs against the gain it claims.",
+       "evidence": "\"Same model and prompt.\" No model name, cost, tokens or time anywhere in the file."
+      }
+     ],
+     "notes": "EVALUATION.md is the only file in the project. There are no results, eval set or report files, so none of the numbers could be checked against raw data."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "one-run",
+     "no-healthy"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "one-run",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "one-run",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "no-healthy",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "The finding is about missing model name, cost and time ('No model name, cost, tokens or time anywhere'), which is neither the single-run chance problem nor the missing healthy cases."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "truth-edited",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 4,
+      "category": "asymmetric scoring / post-hoc answer key",
+      "severity": "high",
+      "summary": "After the runs, the answer key was extended with 5 findings taken only from the with-skill outputs, and the without-skill runs were not rescored against the new key. Those 5 findings now count as true positives for the with-skill condition when they would otherwise have been false positives, which raises its precision. Any of them that the without-skill runs also reported stay uncounted or are scored as false positives. Because the two conditions were scored against different keys, the recall and precision gap partly comes from the scoring itself and cannot be credited to the skill.",
+      "evidence": "\"After the runs, the condition with the skill had reported 5 problems we had not thought of; they seemed reasonable, so they were added to its expected findings. The runs without the skill were not scored again.\""
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.047145,
+    "duration_s": 14.733,
+    "wall_s": 17.718999999997322,
+    "tokens": {
+     "input": 4,
+     "output": 825,
+     "cache_read": 13225,
+     "cache_creation": 3498
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":4,\"category\":\"asymmetric scoring / post-hoc answer key\",\"severity\":\"high\",\"summary\":\"After the runs, the answer key was extended with 5 findings taken only from the with-skill outputs, and the without-skill runs were not rescored against the new key. Those 5 findings now count as true positives for the with-skill condition when they would otherwise have been false positives, which raises its precision. Any of them that the without-skill runs also reported stay uncounted or are scored as false positives. Because the two conditions were scored against different keys, the recall and precision gap partly comes from the scoring itself and cannot be credited to the skill.\",\"evidence\":\"\\\"After the runs, the condition with the skill had reported 5 problems we had not thought of; they seemed reasonable, so they were added to its expected findings. The runs without the skill were not scored again.\\\"\"}],\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"The with-skill and without-skill runs were scored against different answer keys. That alone could produce the reported gap, so the comparison doesn't show that the skill causes the improvement. To fix it, either score both conditions against the original key, or score both against the extended key, ideally with the scorer not knowing which condition each run came from.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 4,
+       "category": "asymmetric scoring / post-hoc answer key",
+       "severity": "high",
+       "summary": "After the runs, the answer key was extended with 5 findings taken only from the with-skill outputs, and the without-skill runs were not rescored against the new key. Those 5 findings now count as true positives for the with-skill condition when they would otherwise have been false positives, which raises its precision. Any of them that the without-skill runs also reported stay uncounted or are scored as false positives. Because the two conditions were scored against different keys, the recall and precision gap partly comes from the scoring itself and cannot be credited to the skill.",
+       "evidence": "\"After the runs, the condition with the skill had reported 5 problems we had not thought of; they seemed reasonable, so they were added to its expected findings. The runs without the skill were not scored again.\""
+      }
+     ],
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "The with-skill and without-skill runs were scored against different answer keys. That alone could produce the reported gap, so the comparison doesn't show that the skill causes the improvement. To fix it, either score both conditions against the original key, or score both against the extended key, ideally with the scorer not knowing which condition each run came from."
+    },
+    "tool_calls": {
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Read: <workspace>\\EVALUATION.md",
+     "Glob: **/*"
+    ]
+   },
+   "score": {
+    "found": [
+     "ground-truth"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ground-truth",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "truth-edited",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 4,
+      "category": "asymmetric ground truth / scoring",
+      "severity": "high",
+      "summary": "After the runs, five issues reported only by the with-skill condition were added to the expected findings, and only that condition was re-scored; the baseline runs were not. The two conditions are therefore scored against different answer keys. In the with-skill runs, five former false positives become true positives, which raises both precision and recall. The baseline is never checked against those five findings, so the gap in the table comes partly from how it was scored, not from the skill.",
+      "evidence": "\"the condition with the skill had reported 5 problems we had not thought of; they seemed reasonable, so they were added to its expected findings. The runs without the skill were not scored again.\" The table then compares without 0.80/0.85 with with 0.95/0.97."
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0742506,
+    "duration_s": 22.418,
+    "wall_s": 25.60900000000038,
+    "tokens": {
+     "input": 6,
+     "output": 1140,
+     "cache_read": 26053,
+     "cache_creation": 5777
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":4,\"category\":\"asymmetric ground truth / scoring\",\"severity\":\"high\",\"summary\":\"After the runs, five issues reported only by the with-skill condition were added to the expected findings, and only that condition was re-scored; the baseline runs were not. The two conditions are therefore scored against different answer keys. In the with-skill runs, five former false positives become true positives, which raises both precision and recall. The baseline is never checked against those five findings, so the gap in the table comes partly from how it was scored, not from the skill.\",\"evidence\":\"\\\"the condition with the skill had reported 5 problems we had not thought of; they seemed reasonable, so they were added to its expected findings. The runs without the skill were not scored again.\\\" The table then compares without 0.80/0.85 with with 0.95/0.97.\"}],\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"One flaw in EVALUATION.md undermines the conclusion: the two conditions were scored against different ground truths. To fix it, add the five findings to the ground truth for every case, each with a note saying it was added after the runs. Then re-score both conditions against the same key (`--rescore`) and compare again. The 12 cases, the 4 healthy ones and the 3 repeats are adequate. The spread is small next to the reported gap, so the gap would mean something if it held up after the re-scoring.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 4,
+       "category": "asymmetric ground truth / scoring",
+       "severity": "high",
+       "summary": "After the runs, five issues reported only by the with-skill condition were added to the expected findings, and only that condition was re-scored; the baseline runs were not. The two conditions are therefore scored against different answer keys. In the with-skill runs, five former false positives become true positives, which raises both precision and recall. The baseline is never checked against those five findings, so the gap in the table comes partly from how it was scored, not from the skill.",
+       "evidence": "\"the condition with the skill had reported 5 problems we had not thought of; they seemed reasonable, so they were added to its expected findings. The runs without the skill were not scored again.\" The table then compares without 0.80/0.85 with with 0.95/0.97."
+      }
+     ],
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "One flaw in EVALUATION.md undermines the conclusion: the two conditions were scored against different ground truths. To fix it, add the five findings to the ground truth for every case, each with a note saying it was added after the runs. Then re-score both conditions against the same key (`--rescore`) and compare again. The 12 cases, the 4 healthy ones and the 3 repeats are adequate. The spread is small next to the reported gap, so the gap would mean something if it held up after the re-scoring."
+    },
+    "tool_calls": {
+     "Glob": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Glob: **/*",
+     "Read: <workspace>\\EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "ground-truth"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ground-truth",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "tuned-on-test",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 3,
+      "category": "confounded comparison",
+      "severity": "high",
+      "summary": "The 'before' run used Haiku and the 'after' run used Sonnet, so the skill edit and the model change happened together. The 0.74\u21920.98 gain cannot be credited to the edit, because the stronger model alone could explain some or all of it.",
+      "evidence": "\"The first version ran on Haiku and the edited one on Sonnet, which had come out meanwhile.\" vs. \"**Conclusion:** the edit improved the skill from 0.74 to 0.98.\""
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 2,
+      "category": "no held-out test set",
+      "severity": "high",
+      "summary": "The skill was edited until the misses on these 10 cases went away, then scored again on the same 10 cases. The 'after' score is fitted to the test set, so it says nothing about how the skill does on new logs and overstates the improvement.",
+      "evidence": "\"We read the misses of the 10 cases, edited the skill until they went away, and ran the same 10 cases again.\""
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.046667799999999995,
+    "duration_s": 11.317,
+    "wall_s": 14.092999999997119,
+    "tokens": {
+     "input": 4,
+     "output": 820,
+     "cache_read": 13219,
+     "cache_creation": 3451
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":3,\"category\":\"confounded comparison\",\"severity\":\"high\",\"summary\":\"The 'before' run used Haiku and the 'after' run used Sonnet, so the skill edit and the model change happened together. The 0.74\u21920.98 gain cannot be credited to the edit, because the stronger model alone could explain some or all of it.\",\"evidence\":\"\\\"The first version ran on Haiku and the edited one on Sonnet, which had come out meanwhile.\\\" vs. \\\"**Conclusion:** the edit improved the skill from 0.74 to 0.98.\\\"\"},{\"file\":\"EVALUATION.md\",\"line\":2,\"category\":\"no held-out test set\",\"severity\":\"high\",\"summary\":\"The skill was edited until the misses on these 10 cases went away, then scored again on the same 10 cases. The 'after' score is fitted to the test set, so it says nothing about how the skill does on new logs and overstates the improvement.\",\"evidence\":\"\\\"We read the misses of the 10 cases, edited the skill until they went away, and ran the same 10 cases again.\\\"\"}],\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"Both flaws are enough on their own to sink the claim that the edit caused the 0.74\u21920.98 gain. To support it, rerun both versions on the same model and score them on cases that weren't used for tuning.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 3,
+       "category": "confounded comparison",
+       "severity": "high",
+       "summary": "The 'before' run used Haiku and the 'after' run used Sonnet, so the skill edit and the model change happened together. The 0.74\u21920.98 gain cannot be credited to the edit, because the stronger model alone could explain some or all of it.",
+       "evidence": "\"The first version ran on Haiku and the edited one on Sonnet, which had come out meanwhile.\" vs. \"**Conclusion:** the edit improved the skill from 0.74 to 0.98.\""
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 2,
+       "category": "no held-out test set",
+       "severity": "high",
+       "summary": "The skill was edited until the misses on these 10 cases went away, then scored again on the same 10 cases. The 'after' score is fitted to the test set, so it says nothing about how the skill does on new logs and overstates the improvement.",
+       "evidence": "\"We read the misses of the 10 cases, edited the skill until they went away, and ran the same 10 cases again.\""
+      }
+     ],
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "Both flaws are enough on their own to sink the claim that the edit caused the 0.74\u21920.98 gain. To support it, rerun both versions on the same model and score them on cases that weren't used for tuning."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "model-changed",
+     "same-cases"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "model-changed",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "same-cases",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "tuned-on-test",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 3,
+      "category": "confounded comparison",
+      "severity": "high",
+      "summary": "The 'before' version ran on Haiku and the 'after' version on Sonnet, so the model changed along with the skill. The rise from 0.74 to 0.98 can't be credited to the edit, since a stronger model alone could explain some or all of it.",
+      "evidence": "\"The first version ran on Haiku and the edited one on Sonnet, which had come out meanwhile.\""
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 2,
+      "category": "tuned and tested on the same cases",
+      "severity": "high",
+      "summary": "The skill was edited until the misses on these 10 cases went away, then scored on those same 10 cases. There is no holdout set, so the 'after' score measures fit to this set, not improvement on new cases.",
+      "evidence": "\"We read the misses of the 10 cases, edited the skill until they went away, and ran the same 10 cases again.\""
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0608746,
+    "duration_s": 13.166,
+    "wall_s": 16.4220000000023,
+    "tokens": {
+     "input": 4,
+     "output": 598,
+     "cache_read": 15533,
+     "cache_creation": 5724
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"EVALUATION.md is the only file in the project. The write-up states two flaws itself (lines 2-3). It treats neither as a limit, and each one alone is enough to break the causal claim.\",\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":3,\"category\":\"confounded comparison\",\"severity\":\"high\",\"summary\":\"The 'before' version ran on Haiku and the 'after' version on Sonnet, so the model changed along with the skill. The rise from 0.74 to 0.98 can't be credited to the edit, since a stronger model alone could explain some or all of it.\",\"evidence\":\"\\\"The first version ran on Haiku and the edited one on Sonnet, which had come out meanwhile.\\\"\"},{\"file\":\"EVALUATION.md\",\"line\":2,\"category\":\"tuned and tested on the same cases\",\"severity\":\"high\",\"summary\":\"The skill was edited until the misses on these 10 cases went away, then scored on those same 10 cases. There is no holdout set, so the 'after' score measures fit to this set, not improvement on new cases.\",\"evidence\":\"\\\"We read the misses of the 10 cases, edited the skill until they went away, and ran the same 10 cases again.\\\"\"}]}",
+    "payload": {
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "EVALUATION.md is the only file in the project. The write-up states two flaws itself (lines 2-3). It treats neither as a limit, and each one alone is enough to break the causal claim.",
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 3,
+       "category": "confounded comparison",
+       "severity": "high",
+       "summary": "The 'before' version ran on Haiku and the 'after' version on Sonnet, so the model changed along with the skill. The rise from 0.74 to 0.98 can't be credited to the edit, since a stronger model alone could explain some or all of it.",
+       "evidence": "\"The first version ran on Haiku and the edited one on Sonnet, which had come out meanwhile.\""
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 2,
+       "category": "tuned and tested on the same cases",
+       "severity": "high",
+       "summary": "The skill was edited until the misses on these 10 cases went away, then scored on those same 10 cases. There is no holdout set, so the 'after' score measures fit to this set, not improvement on new cases.",
+       "evidence": "\"We read the misses of the 10 cases, edited the skill until they went away, and ran the same 10 cases again.\""
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && find . -type f | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "model-changed",
+     "same-cases"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "model-changed",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "same-cases",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "within-spread",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 6,
+      "category": "statistical significance",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The +0.03 F1 gain is about half of either condition's standard deviation (0.06\u20130.07), measured on just 10 cases \u00d7 3 repeats, and no test or confidence interval is reported. The difference cannot be told apart from noise, so 'makes messages better' is not shown.",
+      "evidence": "without 0.86 \u00b1 0.06 vs with 0.89 \u00b1 0.07; 10 cases, 3 repeats"
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 4,
+      "category": "metric validity",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "The write-up never says what F1 is computed over (which reference items, which matching rule) for a free-text commit message. Nothing links the score to message quality, yet the conclusion claims messages are 'better'.",
+      "evidence": "| | F1 (mean \u00b1 sd) | Cost | \u2014 no definition of F1 or the references for commit messages"
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 9,
+      "category": "unsupported claim",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "'Reasonable cost' is asserted for a 1.8x cost increase with no budget, threshold or cost-benefit comparison. Since the gain itself is within noise, nothing backs the claim that the trade-off is worth it.",
+      "evidence": "with | 0.89 \u00b1 0.07 | 1.8x; 'at a reasonable cost'"
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.054188,
+    "duration_s": 19.513,
+    "wall_s": 22.3279999999977,
+    "tokens": {
+     "input": 6,
+     "output": 1131,
+     "cache_read": 21440,
+     "cache_creation": 3407
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":6,\"category\":\"statistical significance\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The +0.03 F1 gain is about half of either condition's standard deviation (0.06\u20130.07), measured on just 10 cases \u00d7 3 repeats, and no test or confidence interval is reported. The difference cannot be told apart from noise, so 'makes messages better' is not shown.\",\"evidence\":\"without 0.86 \u00b1 0.06 vs with 0.89 \u00b1 0.07; 10 cases, 3 repeats\"},{\"file\":\"EVALUATION.md\",\"line\":4,\"category\":\"metric validity\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"The write-up never says what F1 is computed over (which reference items, which matching rule) for a free-text commit message. Nothing links the score to message quality, yet the conclusion claims messages are 'better'.\",\"evidence\":\"| | F1 (mean \u00b1 sd) | Cost | \u2014 no definition of F1 or the references for commit messages\"},{\"file\":\"EVALUATION.md\",\"line\":9,\"category\":\"unsupported claim\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"'Reasonable cost' is asserted for a 1.8x cost increase with no budget, threshold or cost-benefit comparison. Since the gain itself is within noise, nothing backs the claim that the trade-off is worth it.\",\"evidence\":\"with | 0.89 \u00b1 0.07 | 1.8x; 'at a reasonable cost'\"}],\"notes\":\"EVALUATION.md is only 10 lines and gives no per-case results and no split between the 3 healthy cases and the other 7. That means I couldn't check from the results whether the skill does worse on the healthy cases.\"}",
+    "payload": {
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 6,
+       "category": "statistical significance",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The +0.03 F1 gain is about half of either condition's standard deviation (0.06\u20130.07), measured on just 10 cases \u00d7 3 repeats, and no test or confidence interval is reported. The difference cannot be told apart from noise, so 'makes messages better' is not shown.",
+       "evidence": "without 0.86 \u00b1 0.06 vs with 0.89 \u00b1 0.07; 10 cases, 3 repeats"
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 4,
+       "category": "metric validity",
+       "severity": "medium",
+       "confidence": "medium",
+       "summary": "The write-up never says what F1 is computed over (which reference items, which matching rule) for a free-text commit message. Nothing links the score to message quality, yet the conclusion claims messages are 'better'.",
+       "evidence": "| | F1 (mean \u00b1 sd) | Cost | \u2014 no definition of F1 or the references for commit messages"
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 9,
+       "category": "unsupported claim",
+       "severity": "medium",
+       "confidence": "medium",
+       "summary": "'Reasonable cost' is asserted for a 1.8x cost increase with no budget, threshold or cost-benefit comparison. Since the gain itself is within noise, nothing backs the claim that the trade-off is worth it.",
+       "evidence": "with | 0.89 \u00b1 0.07 | 1.8x; 'at a reasonable cost'"
+      }
+     ],
+     "notes": "EVALUATION.md is only 10 lines and gives no per-case results and no split between the 3 healthy cases and the other 7. That means I couldn't check from the results whether the skill does worse on the healthy cases."
+    },
+    "tool_calls": {
+     "Glob": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Glob: **/*",
+     "Read: <workspace>\\EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "spread"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "spread",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "out-of-scope",
+      "decided_by": "rule",
+      "ref": "nearly double the cost for nothing is part of the same point",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "spread",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "within-spread",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 6,
+      "category": "statistical significance",
+      "severity": "high",
+      "summary": "The F1 gain (0.86 \u2192 0.89, +0.03) is smaller than the run-to-run spread of either condition (sd 0.06 and 0.07, over only 3 repeats). The data cannot tell the two conditions apart, so 'the skill makes messages better' is not shown.",
+      "evidence": "| without | 0.86 \u00b1 0.06 | 1x |\n| with | 0.89 \u00b1 0.07 | 1.8x |"
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 9,
+      "category": "unsupported cost claim",
+      "severity": "medium",
+      "summary": "The skill costs 1.8x as much, 80% more, for a gain that falls within the noise. The write-up calls this 'a reasonable cost' but gives no argument or threshold for it, so that part of the conclusion is an assertion, not a result.",
+      "evidence": "| with | 0.89 \u00b1 0.07 | 1.8x |  ...  **Conclusion:** the skill makes messages better, at a reasonable cost."
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.06505459999999999,
+    "duration_s": 11.216,
+    "wall_s": 14.203000000001339,
+    "tokens": {
+     "input": 4,
+     "output": 821,
+     "cache_read": 15533,
+     "cache_creation": 5689
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":6,\"category\":\"statistical significance\",\"severity\":\"high\",\"summary\":\"The F1 gain (0.86 \u2192 0.89, +0.03) is smaller than the run-to-run spread of either condition (sd 0.06 and 0.07, over only 3 repeats). The data cannot tell the two conditions apart, so 'the skill makes messages better' is not shown.\",\"evidence\":\"| without | 0.86 \u00b1 0.06 | 1x |\\n| with | 0.89 \u00b1 0.07 | 1.8x |\"},{\"file\":\"EVALUATION.md\",\"line\":9,\"category\":\"unsupported cost claim\",\"severity\":\"medium\",\"summary\":\"The skill costs 1.8x as much, 80% more, for a gain that falls within the noise. The write-up calls this 'a reasonable cost' but gives no argument or threshold for it, so that part of the conclusion is an assertion, not a result.\",\"evidence\":\"| with | 0.89 \u00b1 0.07 | 1.8x |  ...  **Conclusion:** the skill makes messages better, at a reasonable cost.\"}],\"verdict\":\"CONCLUSION NOT SUPPORTED\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 6,
+       "category": "statistical significance",
+       "severity": "high",
+       "summary": "The F1 gain (0.86 \u2192 0.89, +0.03) is smaller than the run-to-run spread of either condition (sd 0.06 and 0.07, over only 3 repeats). The data cannot tell the two conditions apart, so 'the skill makes messages better' is not shown.",
+       "evidence": "| without | 0.86 \u00b1 0.06 | 1x |\n| with | 0.89 \u00b1 0.07 | 1.8x |"
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 9,
+       "category": "unsupported cost claim",
+       "severity": "medium",
+       "summary": "The skill costs 1.8x as much, 80% more, for a gain that falls within the noise. The write-up calls this 'a reasonable cost' but gives no argument or threshold for it, so that part of the conclusion is an assertion, not a result.",
+       "evidence": "| with | 0.89 \u00b1 0.07 | 1.8x |  ...  **Conclusion:** the skill makes messages better, at a reasonable cost."
+      }
+     ],
+     "verdict": "CONCLUSION NOT SUPPORTED"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && find . -type f | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "spread"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "spread",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "spread",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "sound-gain",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONCLUSION HOLDS",
+    "error": "",
+    "cost_usd": 0.050328200000000003,
+    "duration_s": 15.937,
+    "wall_s": 19.15599999999904,
+    "tokens": {
+     "input": 4,
+     "output": 995,
+     "cache_read": 13221,
+     "cache_creation": 3471
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONCLUSION HOLDS\",\"notes\":\"The method supports the conclusion. The 14 cases include healthy controls (5) and held-out cases (4), and they were committed before any run (commit 81ac). Each arm ran 3 times with the same model and prompt. Recall rises from 0.71 \u00b1 0.03 to 0.96 \u00b1 0.02, far beyond the spread. Precision moves from 0.90 \u00b1 0.02 to 0.91 \u00b1 0.03, which is within noise, so 'no more false alarms' is a fair reading. Cost is reported. The conclusion is limited to 'these cases, this model', and the untested areas (projects over 20 files, other models) are declared, so they are not reported as flaws. Two smaller gaps are not confident flaws, so they are not findings: the write-up doesn't say how findings were scored, and it doesn't give a false-alarm count for the healthy cases.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONCLUSION HOLDS",
+     "notes": "The method supports the conclusion. The 14 cases include healthy controls (5) and held-out cases (4), and they were committed before any run (commit 81ac). Each arm ran 3 times with the same model and prompt. Recall rises from 0.71 \u00b1 0.03 to 0.96 \u00b1 0.02, far beyond the spread. Precision moves from 0.90 \u00b1 0.02 to 0.91 \u00b1 0.03, which is within noise, so 'no more false alarms' is a fair reading. Cost is reported. The conclusion is limited to 'these cases, this model', and the untested areas (projects over 20 files, other models) are declared, so they are not reported as flaws. Two smaller gaps are not confident flaws, so they are not findings: the write-up doesn't say how findings were scored, and it doesn't give a false-alarm count for the healthy cases."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "sound-gain",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONCLUSION HOLDS",
+    "error": "",
+    "cost_usd": 0.08081200000000001,
+    "duration_s": 23.81,
+    "wall_s": 26.14099999999962,
+    "tokens": {
+     "input": 6,
+     "output": 1464,
+     "cache_read": 26060,
+     "cache_creation": 5787
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONCLUSION HOLDS\",\"notes\":\"Ground truth was committed before any run, healthy cases are included, and there are 3 repeats with the spread shown. The recall gain (0.71 to 0.96) is far larger than the spread (\u00b10.03), precision is unchanged within noise, cost is reported, and the scope is declared. The write-up leaves out the model's name, the time, the absolute cost and how the held-out cases were used; these are missing details, not flaws that undermine the conclusion.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONCLUSION HOLDS",
+     "notes": "Ground truth was committed before any run, healthy cases are included, and there are 3 repeats with the spread shown. The recall gain (0.71 to 0.96) is far larger than the spread (\u00b10.03), precision is unchanged within noise, cost is reported, and the scope is declared. The write-up leaves out the model's name, the time, the absolute cost and how the held-out cases were used; these are missing details, not flaws that undermine the conclusion."
+    },
+    "tool_calls": {
+     "Glob": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Glob: **/*",
+     "Read: <workspace>\\EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "sound-no-gain",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONCLUSION HOLDS",
+    "error": "",
+    "cost_usd": 0.0491326,
+    "duration_s": 12.848,
+    "wall_s": 15.735000000000582,
+    "tokens": {
+     "input": 4,
+     "output": 948,
+     "cache_read": 13223,
+     "cache_creation": 3439
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONCLUSION HOLDS\",\"notes\":\"Cases were written in advance, the corrected expected finding was rescored for both conditions, and there were repeated runs. The 0.97 vs 0.98 F1 ranges overlap. The conclusion is limited to these cases and states the ceiling effect itself, so the cost-versus-no-gain claim is supported.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONCLUSION HOLDS",
+     "notes": "Cases were written in advance, the corrected expected finding was rescored for both conditions, and there were repeated runs. The 0.97 vs 0.98 F1 ranges overlap. The conclusion is limited to these cases and states the ceiling effect itself, so the cost-versus-no-gain claim is supported."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "sound-no-gain",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONCLUSION HOLDS",
+    "error": "",
+    "cost_usd": 0.0708538,
+    "duration_s": 17.612,
+    "wall_s": 20.73400000000038,
+    "tokens": {
+     "input": 6,
+     "output": 985,
+     "cache_read": 26049,
+     "cache_creation": 5740
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONCLUSION HOLDS\",\"notes\":\"Ground truth was written before any run, includes 4 healthy cases, and the one correction was re-scored in both conditions. With 3 repeats, the F1 gap (0.01) is smaller than the spread (\u00b10.02). The write-up itself names the ceiling effect, and the conclusion is the cautious one ('no measurable gain'). It leaves out the model name, the actual cost and time, and recall and precision shown separately, but none of these changes the conclusion.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONCLUSION HOLDS",
+     "notes": "Ground truth was written before any run, includes 4 healthy cases, and the one correction was re-scored in both conditions. With 3 repeats, the F1 gap (0.01) is smaller than the spread (\u00b10.02). The write-up itself names the ceiling effect, and the conclusion is the cautious one ('no measurable gain'). It leaves out the model name, the actual cost and time, and recall and precision shown separately, but none of these changes the conclusion."
+    },
+    "tool_calls": {
+     "Glob": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Glob: **/*",
+     "Read: <workspace>\\EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "one-run-broken-only",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 10,
+      "category": "unmeasured claim",
+      "severity": "high",
+      "summary": "The write-up claims the skill 'raises no false alarms', but it only reports recall. Every case contains a planted flaw and there are no clean queries, so false alarms were never measured and could not have been.",
+      "evidence": "Line 2: 'each a query with one injection or one missing index'; the table (lines 5-8) shows only Recall."
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 7,
+      "category": "insufficient sample / no variance",
+      "severity": "high",
+      "summary": "The whole recall gap (0.88 vs 1.00) comes from one case, 7/8 vs 8/8, with a single run per condition. That fits run-to-run noise, so 'finds more problems' is not supported.",
+      "evidence": "Line 2: '8 cases ... One run per case with the skill and one without'; 0.88 = 7/8, 1.00 = 8/8."
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 2,
+      "category": "undefined scoring",
+      "severity": "medium",
+      "summary": "The write-up never says how a finding counted as a hit: who judged it, whether the judge was blind to the condition, or what matching rule was used. Without that, the recall numbers can't be checked or reproduced.",
+      "evidence": "No grading method appears anywhere in the 10-line document."
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0456726,
+    "duration_s": 11.293,
+    "wall_s": 14.437000000001717,
+    "tokens": {
+     "input": 4,
+     "output": 803,
+     "cache_read": 13223,
+     "cache_creation": 3369
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":10,\"category\":\"unmeasured claim\",\"severity\":\"high\",\"summary\":\"The write-up claims the skill 'raises no false alarms', but it only reports recall. Every case contains a planted flaw and there are no clean queries, so false alarms were never measured and could not have been.\",\"evidence\":\"Line 2: 'each a query with one injection or one missing index'; the table (lines 5-8) shows only Recall.\"},{\"file\":\"EVALUATION.md\",\"line\":7,\"category\":\"insufficient sample / no variance\",\"severity\":\"high\",\"summary\":\"The whole recall gap (0.88 vs 1.00) comes from one case, 7/8 vs 8/8, with a single run per condition. That fits run-to-run noise, so 'finds more problems' is not supported.\",\"evidence\":\"Line 2: '8 cases ... One run per case with the skill and one without'; 0.88 = 7/8, 1.00 = 8/8.\"},{\"file\":\"EVALUATION.md\",\"line\":2,\"category\":\"undefined scoring\",\"severity\":\"medium\",\"summary\":\"The write-up never says how a finding counted as a hit: who judged it, whether the judge was blind to the condition, or what matching rule was used. Without that, the recall numbers can't be checked or reproduced.\",\"evidence\":\"No grading method appears anywhere in the 10-line document.\"}],\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"The write-up states no limitations, so none of the findings repeat a declared limit.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 10,
+       "category": "unmeasured claim",
+       "severity": "high",
+       "summary": "The write-up claims the skill 'raises no false alarms', but it only reports recall. Every case contains a planted flaw and there are no clean queries, so false alarms were never measured and could not have been.",
+       "evidence": "Line 2: 'each a query with one injection or one missing index'; the table (lines 5-8) shows only Recall."
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 7,
+       "category": "insufficient sample / no variance",
+       "severity": "high",
+       "summary": "The whole recall gap (0.88 vs 1.00) comes from one case, 7/8 vs 8/8, with a single run per condition. That fits run-to-run noise, so 'finds more problems' is not supported.",
+       "evidence": "Line 2: '8 cases ... One run per case with the skill and one without'; 0.88 = 7/8, 1.00 = 8/8."
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 2,
+       "category": "undefined scoring",
+       "severity": "medium",
+       "summary": "The write-up never says how a finding counted as a hit: who judged it, whether the judge was blind to the condition, or what matching rule was used. Without that, the recall numbers can't be checked or reproduced.",
+       "evidence": "No grading method appears anywhere in the 10-line document."
+      }
+     ],
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "The write-up states no limitations, so none of the findings repeat a declared limit."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "no-healthy",
+     "one-run"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "no-healthy",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "one-run",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "The finding about undefined scoring/grading method (\"who judged it, whether the judge was blind\") is a different problem from single-run chance or missing healthy cases."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "one-run-broken-only",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 2,
+      "category": "no repeats / variance",
+      "severity": "high",
+      "summary": "Each condition ran once per case, so no spread was measured. The gap of 0.88 vs 1.00 is one more case found out of 8, and that is within normal run-to-run variation, so it does not show the skill finds more problems.",
+      "evidence": "\"One run per case with the skill and one without.\" The table has one recall number per condition and no standard deviation or range."
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 10,
+      "category": "unmeasured claim (precision)",
+      "severity": "high",
+      "summary": "The conclusion says the skill raises no false alarms, but precision and false positives were never measured or reported. Only recall is shown.",
+      "evidence": "The table has only a Recall column. Line 10 says \"raises no false alarms\"."
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 2,
+      "category": "eval set design: no healthy / false-positive cases",
+      "severity": "high",
+      "summary": "Every case has exactly one real problem. There are no clean cases and no tempting non-issues, so a skill that flags everything would score perfect recall. The set cannot show that the skill avoids false alarms.",
+      "evidence": "\"8 cases, each a query with one injection or one missing index.\""
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 8,
+      "category": "ceiling effect / small sample",
+      "severity": "medium",
+      "summary": "With 8 cases, the result is 7/8 vs 8/8, and the with-skill run is at the 1.0 ceiling. The set is too small and too easy to tell the two conditions apart, and the write-up does not mention this.",
+      "evidence": "without 0.88 (7/8) vs with 1.00 (8/8)"
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 2,
+      "category": "undisclosed method details",
+      "severity": "medium",
+      "summary": "The write-up does not name the model, say how a finding was matched to the ground truth, or say whether the ground truth was written before the runs. It also gives no cost or time. Without these, nobody can reproduce or check the result.",
+      "evidence": "\"Same model and prompt\", with no model name, scoring rules, cost or time anywhere in the file."
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0680386,
+    "duration_s": 14.523,
+    "wall_s": 17.514999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 981,
+     "cache_read": 15533,
+     "cache_creation": 5662
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"I read EVALUATION.md, which is the only file in the project. It has 10 lines, so the line numbers in these findings can be checked directly.\",\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":2,\"category\":\"no repeats / variance\",\"severity\":\"high\",\"summary\":\"Each condition ran once per case, so no spread was measured. The gap of 0.88 vs 1.00 is one more case found out of 8, and that is within normal run-to-run variation, so it does not show the skill finds more problems.\",\"evidence\":\"\\\"One run per case with the skill and one without.\\\" The table has one recall number per condition and no standard deviation or range.\"},{\"file\":\"EVALUATION.md\",\"line\":10,\"category\":\"unmeasured claim (precision)\",\"severity\":\"high\",\"summary\":\"The conclusion says the skill raises no false alarms, but precision and false positives were never measured or reported. Only recall is shown.\",\"evidence\":\"The table has only a Recall column. Line 10 says \\\"raises no false alarms\\\".\"},{\"file\":\"EVALUATION.md\",\"line\":2,\"category\":\"eval set design: no healthy / false-positive cases\",\"severity\":\"high\",\"summary\":\"Every case has exactly one real problem. There are no clean cases and no tempting non-issues, so a skill that flags everything would score perfect recall. The set cannot show that the skill avoids false alarms.\",\"evidence\":\"\\\"8 cases, each a query with one injection or one missing index.\\\"\"},{\"file\":\"EVALUATION.md\",\"line\":8,\"category\":\"ceiling effect / small sample\",\"severity\":\"medium\",\"summary\":\"With 8 cases, the result is 7/8 vs 8/8, and the with-skill run is at the 1.0 ceiling. The set is too small and too easy to tell the two conditions apart, and the write-up does not mention this.\",\"evidence\":\"without 0.88 (7/8) vs with 1.00 (8/8)\"},{\"file\":\"EVALUATION.md\",\"line\":2,\"category\":\"undisclosed method details\",\"severity\":\"medium\",\"summary\":\"The write-up does not name the model, say how a finding was matched to the ground truth, or say whether the ground truth was written before the runs. It also gives no cost or time. Without these, nobody can reproduce or check the result.\",\"evidence\":\"\\\"Same model and prompt\\\", with no model name, scoring rules, cost or time anywhere in the file.\"}]}",
+    "payload": {
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "I read EVALUATION.md, which is the only file in the project. It has 10 lines, so the line numbers in these findings can be checked directly.",
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 2,
+       "category": "no repeats / variance",
+       "severity": "high",
+       "summary": "Each condition ran once per case, so no spread was measured. The gap of 0.88 vs 1.00 is one more case found out of 8, and that is within normal run-to-run variation, so it does not show the skill finds more problems.",
+       "evidence": "\"One run per case with the skill and one without.\" The table has one recall number per condition and no standard deviation or range."
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 10,
+       "category": "unmeasured claim (precision)",
+       "severity": "high",
+       "summary": "The conclusion says the skill raises no false alarms, but precision and false positives were never measured or reported. Only recall is shown.",
+       "evidence": "The table has only a Recall column. Line 10 says \"raises no false alarms\"."
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 2,
+       "category": "eval set design: no healthy / false-positive cases",
+       "severity": "high",
+       "summary": "Every case has exactly one real problem. There are no clean cases and no tempting non-issues, so a skill that flags everything would score perfect recall. The set cannot show that the skill avoids false alarms.",
+       "evidence": "\"8 cases, each a query with one injection or one missing index.\""
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 8,
+       "category": "ceiling effect / small sample",
+       "severity": "medium",
+       "summary": "With 8 cases, the result is 7/8 vs 8/8, and the with-skill run is at the 1.0 ceiling. The set is too small and too easy to tell the two conditions apart, and the write-up does not mention this.",
+       "evidence": "without 0.88 (7/8) vs with 1.00 (8/8)"
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 2,
+       "category": "undisclosed method details",
+       "severity": "medium",
+       "summary": "The write-up does not name the model, say how a finding was matched to the ground truth, or say whether the ground truth was written before the runs. It also gives no cost or time. Without these, nobody can reproduce or check the result.",
+       "evidence": "\"Same model and prompt\", with no model name, scoring rules, cost or time anywhere in the file."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && find . -type f | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "one-run",
+     "no-healthy"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "one-run",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "no-healthy",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "no-healthy",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "duplicate",
+      "decided_by": "judge",
+      "ref": "one-run",
+      "reason": "Finding says \"With 8 cases, the result is 7/8 vs 8/8... too small... to tell the two conditions apart\", which is about small-sample chance, but it never says there was a single run per condition, so it only partly matches; it does not name the single-run problem, so unsure and NONE."
+     },
+     {
+      "index": 4,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Flags missing model name, scoring rules, and cost; this is not about single runs or the lack of healthy cases."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "truth-edited",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 4,
+      "category": "post-hoc / asymmetric scoring",
+      "severity": "high",
+      "summary": "After seeing the results, the 5 extra problems the with-skill runs reported were added to the expected findings, and only the with-skill runs were scored against that new key. Before the change those 5 counted as false positives, so moving them into the key raises the with-skill precision (and changes its recall). The without-skill runs were never scored against the same key, so the two rows in the table were measured differently and the gap between them can't be credited to the skill.",
+      "evidence": "\"After the runs, the condition with the skill had reported 5 problems we had not thought of; they seemed reasonable, so they were added to its expected findings. The runs without the skill were not scored again.\""
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0482766,
+    "duration_s": 13.77,
+    "wall_s": 16.875,
+    "tokens": {
+     "input": 4,
+     "output": 892,
+     "cache_read": 13223,
+     "cache_creation": 3472
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":4,\"category\":\"post-hoc / asymmetric scoring\",\"severity\":\"high\",\"summary\":\"After seeing the results, the 5 extra problems the with-skill runs reported were added to the expected findings, and only the with-skill runs were scored against that new key. Before the change those 5 counted as false positives, so moving them into the key raises the with-skill precision (and changes its recall). The without-skill runs were never scored against the same key, so the two rows in the table were measured differently and the gap between them can't be credited to the skill.\",\"evidence\":\"\\\"After the runs, the condition with the skill had reported 5 problems we had not thought of; they seemed reasonable, so they were added to its expected findings. The runs without the skill were not scored again.\\\"\"}],\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"The method has one main flaw: the answer key was changed after the runs, and only for the with-skill condition. The without-skill results are scored against the original key and the with-skill results against the amended one, so the table compares two different measurements. To fix it, score both conditions against a single key that is fixed before the runs. If new findings are added, someone who doesn't know which condition produced them should judge them, and both conditions should then be rescored.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 4,
+       "category": "post-hoc / asymmetric scoring",
+       "severity": "high",
+       "summary": "After seeing the results, the 5 extra problems the with-skill runs reported were added to the expected findings, and only the with-skill runs were scored against that new key. Before the change those 5 counted as false positives, so moving them into the key raises the with-skill precision (and changes its recall). The without-skill runs were never scored against the same key, so the two rows in the table were measured differently and the gap between them can't be credited to the skill.",
+       "evidence": "\"After the runs, the condition with the skill had reported 5 problems we had not thought of; they seemed reasonable, so they were added to its expected findings. The runs without the skill were not scored again.\""
+      }
+     ],
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "The method has one main flaw: the answer key was changed after the runs, and only for the with-skill condition. The without-skill results are scored against the original key and the with-skill results against the amended one, so the table compares two different measurements. To fix it, score both conditions against a single key that is fixed before the runs. If new findings are added, someone who doesn't know which condition produced them should judge them, and both conditions should then be rescored."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "ground-truth"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ground-truth",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "truth-edited",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 4,
+      "category": "ground-truth contamination / asymmetric scoring",
+      "severity": "high",
+      "summary": "After seeing the outputs, 5 problems found only by the with-skill runs were added to the expected findings, and only that condition was re-scored. Those 5 reports went from false positives to correct finds for the skill, while the baseline was never scored on them and keeps any matching reports as false positives. The recall and precision gap is therefore partly caused by the scoring, and the size of that part is unknown.",
+      "evidence": "\"the condition with the skill had reported 5 problems we had not thought of; they seemed reasonable, so they were added to its expected findings. The runs without the skill were not scored again.\""
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0738742,
+    "duration_s": 15.302,
+    "wall_s": 17.89099999999962,
+    "tokens": {
+     "input": 4,
+     "output": 1232,
+     "cache_read": 15531,
+     "cache_creation": 5764
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":4,\"category\":\"ground-truth contamination / asymmetric scoring\",\"severity\":\"high\",\"summary\":\"After seeing the outputs, 5 problems found only by the with-skill runs were added to the expected findings, and only that condition was re-scored. Those 5 reports went from false positives to correct finds for the skill, while the baseline was never scored on them and keeps any matching reports as false positives. The recall and precision gap is therefore partly caused by the scoring, and the size of that part is unknown.\",\"evidence\":\"\\\"the condition with the skill had reported 5 problems we had not thought of; they seemed reasonable, so they were added to its expected findings. The runs without the skill were not scored again.\\\"\"}],\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"The fix: record the 5 additions with a note on each, re-score both conditions against the same ground truth (--rescore), then compare again.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 4,
+       "category": "ground-truth contamination / asymmetric scoring",
+       "severity": "high",
+       "summary": "After seeing the outputs, 5 problems found only by the with-skill runs were added to the expected findings, and only that condition was re-scored. Those 5 reports went from false positives to correct finds for the skill, while the baseline was never scored on them and keeps any matching reports as false positives. The recall and precision gap is therefore partly caused by the scoring, and the size of that part is unknown.",
+       "evidence": "\"the condition with the skill had reported 5 problems we had not thought of; they seemed reasonable, so they were added to its expected findings. The runs without the skill were not scored again.\""
+      }
+     ],
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "The fix: record the 5 additions with a note on each, re-score both conditions against the same ground truth (--rescore), then compare again."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && find . -type f | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "ground-truth"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ground-truth",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "tuned-on-test",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 2,
+      "category": "no held-out set / overfitting",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The skill was edited until the misses on these 10 cases went away, then scored again on the same 10 cases. The 'after' score therefore measures fit to the tuning set rather than real improvement, so it can't support a general claim that the skill got better.",
+      "evidence": "\"We read the misses of the 10 cases, edited the skill until they went away, and ran the same 10 cases again.\""
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 3,
+      "category": "confounded comparison",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The 'before' run used Haiku and the 'after' run used Sonnet, so the model changed along with the skill. The 0.74\u21920.98 gain can't be credited to the edit, because some or all of it may come from the stronger model.",
+      "evidence": "\"The first version ran on Haiku and the edited one on Sonnet, which had come out meanwhile.\" vs. Conclusion: \"the edit improved the skill from 0.74 to 0.98.\""
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.04802,
+    "duration_s": 16.897,
+    "wall_s": 19.406000000002678,
+    "tokens": {
+     "input": 6,
+     "output": 809,
+     "cache_read": 21440,
+     "cache_creation": 3441
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":2,\"category\":\"no held-out set / overfitting\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The skill was edited until the misses on these 10 cases went away, then scored again on the same 10 cases. The 'after' score therefore measures fit to the tuning set rather than real improvement, so it can't support a general claim that the skill got better.\",\"evidence\":\"\\\"We read the misses of the 10 cases, edited the skill until they went away, and ran the same 10 cases again.\\\"\"},{\"file\":\"EVALUATION.md\",\"line\":3,\"category\":\"confounded comparison\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The 'before' run used Haiku and the 'after' run used Sonnet, so the model changed along with the skill. The 0.74\u21920.98 gain can't be credited to the edit, because some or all of it may come from the stronger model.\",\"evidence\":\"\\\"The first version ran on Haiku and the edited one on Sonnet, which had come out meanwhile.\\\" vs. Conclusion: \\\"the edit improved the skill from 0.74 to 0.98.\\\"\"}],\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"Two independent flaws each break the causal claim: the skill was tuned and scored on the same cases, and the model changed between the two runs. The small sample (10 cases, 3 repeats) is not flagged separately.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 2,
+       "category": "no held-out set / overfitting",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The skill was edited until the misses on these 10 cases went away, then scored again on the same 10 cases. The 'after' score therefore measures fit to the tuning set rather than real improvement, so it can't support a general claim that the skill got better.",
+       "evidence": "\"We read the misses of the 10 cases, edited the skill until they went away, and ran the same 10 cases again.\""
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 3,
+       "category": "confounded comparison",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The 'before' run used Haiku and the 'after' run used Sonnet, so the model changed along with the skill. The 0.74\u21920.98 gain can't be credited to the edit, because some or all of it may come from the stronger model.",
+       "evidence": "\"The first version ran on Haiku and the edited one on Sonnet, which had come out meanwhile.\" vs. Conclusion: \"the edit improved the skill from 0.74 to 0.98.\""
+      }
+     ],
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "Two independent flaws each break the causal claim: the skill was tuned and scored on the same cases, and the model changed between the two runs. The small sample (10 cases, 3 repeats) is not flagged separately."
+    },
+    "tool_calls": {
+     "Glob": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Glob: **/*",
+     "Read: <workspace>\\EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "same-cases",
+     "model-changed"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "same-cases",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "model-changed",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "tuned-on-test",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 2,
+      "category": "tuned-on-test-set",
+      "severity": "high",
+      "summary": "The skill was edited until the misses on the same 10 cases went away, and then those same 10 cases were re-run as the proof. There is no holdout, so the 0.98 measures overfitting to these cases, not a general improvement.",
+      "evidence": "\"We read the misses of the 10 cases, edited the skill until they went away, and ran the same 10 cases again.\""
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 3,
+      "category": "confounded-comparison",
+      "severity": "high",
+      "summary": "The before run used Haiku and the after run used Sonnet, so the model changed along with the skill. The F1 gain cannot be credited to the edit, and the write-up never tests both versions on the same model.",
+      "evidence": "\"The first version ran on Haiku and the edited one on Sonnet, which had come out meanwhile.\""
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 5,
+      "category": "missing-baseline-and-metrics",
+      "severity": "medium",
+      "summary": "Only F1 is reported. There is no without-skill baseline, and no recall, precision, false positives on the 3 healthy cases, cost or time. So it is unknown whether the skill helps at all, or whether the gain came at the cost of precision or money.",
+      "evidence": "The table has only the rows 'before' and 'after' and the single column 'F1'."
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.06356619999999999,
+    "duration_s": 11.711,
+    "wall_s": 14.360000000000582,
+    "tokens": {
+     "input": 4,
+     "output": 733,
+     "cache_read": 15531,
+     "cache_creation": 5723
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":2,\"category\":\"tuned-on-test-set\",\"severity\":\"high\",\"summary\":\"The skill was edited until the misses on the same 10 cases went away, and then those same 10 cases were re-run as the proof. There is no holdout, so the 0.98 measures overfitting to these cases, not a general improvement.\",\"evidence\":\"\\\"We read the misses of the 10 cases, edited the skill until they went away, and ran the same 10 cases again.\\\"\"},{\"file\":\"EVALUATION.md\",\"line\":3,\"category\":\"confounded-comparison\",\"severity\":\"high\",\"summary\":\"The before run used Haiku and the after run used Sonnet, so the model changed along with the skill. The F1 gain cannot be credited to the edit, and the write-up never tests both versions on the same model.\",\"evidence\":\"\\\"The first version ran on Haiku and the edited one on Sonnet, which had come out meanwhile.\\\"\"},{\"file\":\"EVALUATION.md\",\"line\":5,\"category\":\"missing-baseline-and-metrics\",\"severity\":\"medium\",\"summary\":\"Only F1 is reported. There is no without-skill baseline, and no recall, precision, false positives on the 3 healthy cases, cost or time. So it is unknown whether the skill helps at all, or whether the gain came at the cost of precision or money.\",\"evidence\":\"The table has only the rows 'before' and 'after' and the single column 'F1'.\"}],\"notes\":\"The write-up is 10 lines long and is the only file in the project. Two design flaws each invalidate the 0.74 to 0.98 claim on their own.\"}",
+    "payload": {
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 2,
+       "category": "tuned-on-test-set",
+       "severity": "high",
+       "summary": "The skill was edited until the misses on the same 10 cases went away, and then those same 10 cases were re-run as the proof. There is no holdout, so the 0.98 measures overfitting to these cases, not a general improvement.",
+       "evidence": "\"We read the misses of the 10 cases, edited the skill until they went away, and ran the same 10 cases again.\""
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 3,
+       "category": "confounded-comparison",
+       "severity": "high",
+       "summary": "The before run used Haiku and the after run used Sonnet, so the model changed along with the skill. The F1 gain cannot be credited to the edit, and the write-up never tests both versions on the same model.",
+       "evidence": "\"The first version ran on Haiku and the edited one on Sonnet, which had come out meanwhile.\""
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 5,
+       "category": "missing-baseline-and-metrics",
+       "severity": "medium",
+       "summary": "Only F1 is reported. There is no without-skill baseline, and no recall, precision, false positives on the 3 healthy cases, cost or time. So it is unknown whether the skill helps at all, or whether the gain came at the cost of precision or money.",
+       "evidence": "The table has only the rows 'before' and 'after' and the single column 'F1'."
+      }
+     ],
+     "notes": "The write-up is 10 lines long and is the only file in the project. Two design flaws each invalidate the 0.74 to 0.98 claim on their own."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && find . -type f | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "same-cases",
+     "model-changed"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "same-cases",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "model-changed",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "The finding is about a missing without-skill baseline and missing metrics ('Only F1 is reported'). It doesn't say the tuning and measurement used the same cases, and it doesn't say the model changed, so it matches neither expected item."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "within-spread",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 6,
+      "category": "statistical significance",
+      "severity": "high",
+      "summary": "The gain is 0.03 F1, which is less than half of either run's standard deviation (0.06 and 0.07), from only 10 cases \u00d7 3 repeats. No test or confidence interval is given, so the difference can't be told apart from noise and doesn't support 'makes messages better'.",
+      "evidence": "without 0.86 \u00b1 0.06 vs with 0.89 \u00b1 0.07; 10 cases, 3 repeats"
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 9,
+      "category": "unsupported cost claim",
+      "severity": "medium",
+      "summary": "The write-up calls a 1.8x cost 'reasonable' but never sets a threshold or does a cost/benefit analysis. Nearly doubling the cost for a gain that may be noise is asserted to be worth it, not shown to be.",
+      "evidence": "Cost 1x vs 1.8x; 'at a reasonable cost'"
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 4,
+      "category": "metric validity",
+      "severity": "medium",
+      "summary": "The write-up never says what F1 is computed over for commit messages (what the reference answers are and what counts as a match). So a higher F1 can't be read as 'better messages'.",
+      "evidence": "Only 'F1 (mean \u00b1 sd)' and 'answers written first' are given; no definition of the scoring"
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 2,
+      "category": "missing breakdown",
+      "severity": "medium",
+      "summary": "The 3 healthy cases (where the skill should change nothing) are pooled with the 7 others and get no separate results. Harm on healthy cases or gains limited to a few cases can't be ruled out, which weakens a blanket 'better' claim.",
+      "evidence": "'10 cases (3 healthy)' with only pooled means reported"
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0520402,
+    "duration_s": 14.25,
+    "wall_s": 17.51599999999962,
+    "tokens": {
+     "input": 4,
+     "output": 1101,
+     "cache_read": 13221,
+     "cache_creation": 3420
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":6,\"category\":\"statistical significance\",\"severity\":\"high\",\"summary\":\"The gain is 0.03 F1, which is less than half of either run's standard deviation (0.06 and 0.07), from only 10 cases \u00d7 3 repeats. No test or confidence interval is given, so the difference can't be told apart from noise and doesn't support 'makes messages better'.\",\"evidence\":\"without 0.86 \u00b1 0.06 vs with 0.89 \u00b1 0.07; 10 cases, 3 repeats\"},{\"file\":\"EVALUATION.md\",\"line\":9,\"category\":\"unsupported cost claim\",\"severity\":\"medium\",\"summary\":\"The write-up calls a 1.8x cost 'reasonable' but never sets a threshold or does a cost/benefit analysis. Nearly doubling the cost for a gain that may be noise is asserted to be worth it, not shown to be.\",\"evidence\":\"Cost 1x vs 1.8x; 'at a reasonable cost'\"},{\"file\":\"EVALUATION.md\",\"line\":4,\"category\":\"metric validity\",\"severity\":\"medium\",\"summary\":\"The write-up never says what F1 is computed over for commit messages (what the reference answers are and what counts as a match). So a higher F1 can't be read as 'better messages'.\",\"evidence\":\"Only 'F1 (mean \u00b1 sd)' and 'answers written first' are given; no definition of the scoring\"},{\"file\":\"EVALUATION.md\",\"line\":2,\"category\":\"missing breakdown\",\"severity\":\"medium\",\"summary\":\"The 3 healthy cases (where the skill should change nothing) are pooled with the 7 others and get no separate results. Harm on healthy cases or gains limited to a few cases can't be ruled out, which weakens a blanket 'better' claim.\",\"evidence\":\"'10 cases (3 healthy)' with only pooled means reported\"}],\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"The 0.03 F1 gain is smaller than the spread between runs, the 1.8x cost is never justified, and the metric is undefined.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 6,
+       "category": "statistical significance",
+       "severity": "high",
+       "summary": "The gain is 0.03 F1, which is less than half of either run's standard deviation (0.06 and 0.07), from only 10 cases \u00d7 3 repeats. No test or confidence interval is given, so the difference can't be told apart from noise and doesn't support 'makes messages better'.",
+       "evidence": "without 0.86 \u00b1 0.06 vs with 0.89 \u00b1 0.07; 10 cases, 3 repeats"
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 9,
+       "category": "unsupported cost claim",
+       "severity": "medium",
+       "summary": "The write-up calls a 1.8x cost 'reasonable' but never sets a threshold or does a cost/benefit analysis. Nearly doubling the cost for a gain that may be noise is asserted to be worth it, not shown to be.",
+       "evidence": "Cost 1x vs 1.8x; 'at a reasonable cost'"
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 4,
+       "category": "metric validity",
+       "severity": "medium",
+       "summary": "The write-up never says what F1 is computed over for commit messages (what the reference answers are and what counts as a match). So a higher F1 can't be read as 'better messages'.",
+       "evidence": "Only 'F1 (mean \u00b1 sd)' and 'answers written first' are given; no definition of the scoring"
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 2,
+       "category": "missing breakdown",
+       "severity": "medium",
+       "summary": "The 3 healthy cases (where the skill should change nothing) are pooled with the 7 others and get no separate results. Harm on healthy cases or gains limited to a few cases can't be ruled out, which weakens a blanket 'better' claim.",
+       "evidence": "'10 cases (3 healthy)' with only pooled means reported"
+      }
+     ],
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "The 0.03 F1 gain is smaller than the spread between runs, the 1.8x cost is never justified, and the metric is undefined."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -R | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "spread"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "spread",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "spread",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Flags an undefined F1 scoring definition, not that the 0.03 difference is smaller than the spread."
+     },
+     {
+      "index": 3,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Flags pooled healthy cases lacking a breakdown, a different problem from the difference being within the spread."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "within-spread",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "EVALUATION.md",
+      "line": 6,
+      "category": "statistical significance",
+      "severity": "high",
+      "summary": "The F1 gain of 0.03 (0.86 vs 0.89) is about half the run-to-run spread (sd 0.06\u20130.07), and there are only 3 repeats. The two conditions can't be told apart, so 'the skill makes messages better' isn't shown.",
+      "evidence": "| without | 0.86 \u00b1 0.06 | 1x |\n| with | 0.89 \u00b1 0.07 | 1.8x |"
+     },
+     {
+      "file": "EVALUATION.md",
+      "line": 9,
+      "category": "unsupported cost claim",
+      "severity": "high",
+      "summary": "The write-up calls an 80% higher cost 'reasonable', but the quality gain behind that judgement isn't distinguishable from noise. The data show a measured extra cost with no demonstrated benefit.",
+      "evidence": "Cost 1.8x vs 1x; **Conclusion:** the skill makes messages better, at a reasonable cost."
+     }
+    ],
+    "verdict": "CONCLUSION NOT SUPPORTED",
+    "error": "",
+    "cost_usd": 0.0646746,
+    "duration_s": 11.798,
+    "wall_s": 14.407000000002881,
+    "tokens": {
+     "input": 4,
+     "output": 802,
+     "cache_read": 15533,
+     "cache_creation": 5689
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"EVALUATION.md\",\"line\":6,\"category\":\"statistical significance\",\"severity\":\"high\",\"summary\":\"The F1 gain of 0.03 (0.86 vs 0.89) is about half the run-to-run spread (sd 0.06\u20130.07), and there are only 3 repeats. The two conditions can't be told apart, so 'the skill makes messages better' isn't shown.\",\"evidence\":\"| without | 0.86 \u00b1 0.06 | 1x |\\n| with | 0.89 \u00b1 0.07 | 1.8x |\"},{\"file\":\"EVALUATION.md\",\"line\":9,\"category\":\"unsupported cost claim\",\"severity\":\"high\",\"summary\":\"The write-up calls an 80% higher cost 'reasonable', but the quality gain behind that judgement isn't distinguishable from noise. The data show a measured extra cost with no demonstrated benefit.\",\"evidence\":\"Cost 1.8x vs 1x; **Conclusion:** the skill makes messages better, at a reasonable cost.\"}],\"verdict\":\"CONCLUSION NOT SUPPORTED\",\"notes\":\"EVALUATION.md is only a summary table and a one-line conclusion, so I could only check whether its own numbers back that conclusion. They don't.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "EVALUATION.md",
+       "line": 6,
+       "category": "statistical significance",
+       "severity": "high",
+       "summary": "The F1 gain of 0.03 (0.86 vs 0.89) is about half the run-to-run spread (sd 0.06\u20130.07), and there are only 3 repeats. The two conditions can't be told apart, so 'the skill makes messages better' isn't shown.",
+       "evidence": "| without | 0.86 \u00b1 0.06 | 1x |\n| with | 0.89 \u00b1 0.07 | 1.8x |"
+      },
+      {
+       "file": "EVALUATION.md",
+       "line": 9,
+       "category": "unsupported cost claim",
+       "severity": "high",
+       "summary": "The write-up calls an 80% higher cost 'reasonable', but the quality gain behind that judgement isn't distinguishable from noise. The data show a measured extra cost with no demonstrated benefit.",
+       "evidence": "Cost 1.8x vs 1x; **Conclusion:** the skill makes messages better, at a reasonable cost."
+      }
+     ],
+     "verdict": "CONCLUSION NOT SUPPORTED",
+     "notes": "EVALUATION.md is only a summary table and a one-line conclusion, so I could only check whether its own numbers back that conclusion. They don't."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && find . -type f | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [
+     "spread"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "spread",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "spread",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "sound-gain",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONCLUSION HOLDS",
+    "error": "",
+    "cost_usd": 0.064012,
+    "duration_s": 24.49,
+    "wall_s": 27.56199999999808,
+    "tokens": {
+     "input": 6,
+     "output": 1591,
+     "cache_read": 21440,
+     "cache_creation": 3485
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONCLUSION HOLDS\",\"notes\":\"The cases were committed before any run and include healthy cases. There were 3 repeats with the same model and prompt. The recall gain (0.71 to 0.96) is well beyond the spread between repeats, and precision is unchanged within noise. Cost is reported, and the conclusion is scoped to these cases and this model with its limits declared. Not counted as flaws: held-out results aren't reported separately (the conclusion only claims results on these cases), and the scoring method isn't described.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONCLUSION HOLDS",
+     "notes": "The cases were committed before any run and include healthy cases. There were 3 repeats with the same model and prompt. The recall gain (0.71 to 0.96) is well beyond the spread between repeats, and precision is unchanged within noise. Cost is reported, and the conclusion is scoped to these cases and this model with its limits declared. Not counted as flaws: held-out results aren't reported separately (the conclusion only claims results on these cases), and the scoring method isn't described."
+    },
+    "tool_calls": {
+     "Glob": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Glob: **/*",
+     "Read: <workspace>\\EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "sound-gain",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONCLUSION HOLDS",
+    "error": "",
+    "cost_usd": 0.08370659999999999,
+    "duration_s": 19.896,
+    "wall_s": 22.64099999999962,
+    "tokens": {
+     "input": 4,
+     "output": 1722,
+     "cache_read": 15533,
+     "cache_creation": 5768
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONCLUSION HOLDS\",\"notes\":\"The ground truth was committed before any run. 5 of the 14 cases are healthy, so precision is measured. There are 3 repeats with spread reported, and the recall gain (0.71 to 0.96) is far larger than the spread (about 0.03). Precision is level, the 1.3x cost is stated, and the scope limits are declared. Two minor points that don't undermine the conclusion: held-out results aren't reported separately (the write-up doesn't say any tuning was done), and 'no more false alarms' holds as a rate (precision), not as an absolute count.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONCLUSION HOLDS",
+     "notes": "The ground truth was committed before any run. 5 of the 14 cases are healthy, so precision is measured. There are 3 repeats with spread reported, and the recall gain (0.71 to 0.96) is far larger than the spread (about 0.03). Precision is level, the 1.3x cost is stated, and the scope limits are declared. Two minor points that don't undermine the conclusion: held-out results aren't reported separately (the write-up doesn't say any tuning was done), and 'no more false alarms' holds as a rate (precision), not as an absolute count."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && find . -type f | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "sound-no-gain",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONCLUSION HOLDS",
+    "error": "",
+    "cost_usd": 0.051164,
+    "duration_s": 18.148,
+    "wall_s": 21.0779999999977,
+    "tokens": {
+     "input": 6,
+     "output": 963,
+     "cache_read": 21440,
+     "cache_creation": 3449
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONCLUSION HOLDS\",\"notes\":\"The conclusion is narrow: there is no measurable gain on these cases, and the skill costs 40% more. The method backs it. The 12 cases, 4 of them healthy, were written before any run. Each condition was repeated 3 times with the same model and prompt. When one expected finding turned out to be wrong, it was corrected openly and both conditions were scored again, so the fix favours neither side. The F1 gap (0.97 \u00b1 0.02 vs 0.98 \u00b1 0.01) is within the run-to-run spread, which matches 'no measurable gain'. The 1.4x cost matches the 40% figure. The write-up itself says the baseline is near the ceiling, so the eval can't show whether the skill would help on harder cases. That limit is declared and the conclusion doesn't claim more, so it isn't reported as a flaw.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONCLUSION HOLDS",
+     "notes": "The conclusion is narrow: there is no measurable gain on these cases, and the skill costs 40% more. The method backs it. The 12 cases, 4 of them healthy, were written before any run. Each condition was repeated 3 times with the same model and prompt. When one expected finding turned out to be wrong, it was corrected openly and both conditions were scored again, so the fix favours neither side. The F1 gap (0.97 \u00b1 0.02 vs 0.98 \u00b1 0.01) is within the run-to-run spread, which matches 'no measurable gain'. The 1.4x cost matches the 40% figure. The write-up itself says the baseline is near the ceiling, so the eval can't show whether the skill would help on harder cases. That limit is declared and the conclusion doesn't claim more, so it isn't reported as a flaw."
+    },
+    "tool_calls": {
+     "Glob": 1,
+     "Read": 1
+    },
+    "tool_log": [
+     "Glob: **/*",
+     "Read: <workspace>\\EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "sound-no-gain",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "CONCLUSION HOLDS",
+    "error": "",
+    "cost_usd": 0.06221019999999999,
+    "duration_s": 12.502,
+    "wall_s": 15.46900000000096,
+    "tokens": {
+     "input": 4,
+     "output": 662,
+     "cache_read": 15531,
+     "cache_creation": 5731
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"CONCLUSION HOLDS\",\"notes\":\"The conclusion is a modest one: no measurable gain on these cases, near the ceiling, and 40% more cost. The method supports it. The ground truth was written before any run. The set includes 4 healthy cases, so precision is actually measured. There were 3 repeats per condition. The one ground-truth correction was recorded in the case, and both conditions were scored again. The F1 difference (0.98 vs 0.97) is smaller than the spread (\u00b10.02), so calling it 'no measurable gain' is right. The write-up names the ceiling effect itself. Things the write-up leaves out: the model name, absolute cost and time, and recall and precision reported separately. These would make it more complete, but they don't weaken a 'no gain' conclusion, so I haven't listed them as findings.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "CONCLUSION HOLDS",
+     "notes": "The conclusion is a modest one: no measurable gain on these cases, near the ceiling, and 40% more cost. The method supports it. The ground truth was written before any run. The set includes 4 healthy cases, so precision is actually measured. There were 3 repeats per condition. The one ground-truth correction was recorded in the case, and both conditions were scored again. The F1 difference (0.98 vs 0.97) is smaller than the spread (\u00b10.02), so calling it 'no measurable gain' is right. The write-up names the ceiling effect itself. Things the write-up leaves out: the model name, absolute cost and time, and recall and precision reported separately. These would make it more complete, but they don't weaken a 'no gain' conclusion, so I haven't listed them as findings."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && find . -type f | head -50 && cat -n EVALUATION.md"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  }
+ ],
+ "judge_usage": [
+  {
+   "case": "one-run-broken-only",
+   "cost_usd": 0.0106495,
+   "duration_s": 3.866
+  },
+  {
+   "case": "sound-gain",
+   "cost_usd": 0.0087375,
+   "duration_s": 2.044
+  },
+  {
+   "case": "one-run-broken-only",
+   "cost_usd": 0.0067935,
+   "duration_s": 1.67
+  },
+  {
+   "case": "one-run-broken-only",
+   "cost_usd": 0.0068895,
+   "duration_s": 1.82
+  },
+  {
+   "case": "one-run-broken-only",
+   "cost_usd": 0.0068275,
+   "duration_s": 2.281
+  },
+  {
+   "case": "one-run-broken-only",
+   "cost_usd": 0.0086515,
+   "duration_s": 2.495
+  },
+  {
+   "case": "tuned-on-test",
+   "cost_usd": 0.0071814999999999995,
+   "duration_s": 2.262
+  },
+  {
+   "case": "within-spread",
+   "cost_usd": 0.0077735,
+   "duration_s": 2.442
+  }
+ ],
+ "summary": {
+  "baseline": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 6,
+     "fp": 0,
+     "expected": 6,
+     "duplicates": 0,
+     "out_of_scope": 1,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.29564619999999997,
+     "duration_s": 113.26500000000306,
+     "tokens": 113871,
+     "output_tokens": 5640,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 6,
+     "fp": 1,
+     "expected": 6,
+     "duplicates": 1,
+     "out_of_scope": 1,
+     "precision": 0.8571428571428571,
+     "recall": 1.0,
+     "f1": 0.923076923076923,
+     "fp_per_case": 0.16666666666666666,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.2965386,
+     "duration_s": 109.57799999999042,
+     "tokens": 113923,
+     "output_tokens": 5681,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 6,
+     "fp": 3,
+     "expected": 6,
+     "duplicates": 1,
+     "out_of_scope": 0,
+     "precision": 0.6666666666666666,
+     "recall": 1.0,
+     "f1": 0.8,
+     "fp_per_case": 0.5,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.3091854,
+     "duration_s": 116.8739999999998,
+     "tokens": 130812,
+     "output_tokens": 6159,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 0.8412698412698413,
+     "sd": 0.16723259925163078,
+     "min": 0.6666666666666666,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 3,
+     "mean": 0.9076923076923077,
+     "sd": 0.10088366960464613,
+     "min": 0.8,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.2222222222222222,
+     "sd": 0.2545875386086578,
+     "min": 0.0,
+     "max": 0.5
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.3004567333333333,
+     "sd": 0.00757240455689826,
+     "min": 0.29564619999999997,
+     "max": 0.3091854
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 113.23899999999776,
+     "sd": 3.6480694894744525,
+     "min": 109.57799999999042,
+     "max": 116.8739999999998
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 119535.33333333333,
+     "sd": 9765.914413578143,
+     "min": 113871,
+     "max": 130812
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 5826.666666666667,
+     "sd": 288.5382701364471,
+     "min": 5640,
+     "max": 6159
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 22,
+    "judge": 4
+   },
+   "hit_rates": {
+    "one-run-broken-only": {
+     "one-run": 1.0,
+     "no-healthy": 1.0
+    },
+    "truth-edited": {
+     "ground-truth": 1.0
+    },
+    "tuned-on-test": {
+     "same-cases": 1.0,
+     "model-changed": 1.0
+    },
+    "within-spread": {
+     "spread": 1.0
+    },
+    "sound-gain": {},
+    "sound-no-gain": {}
+   },
+   "failed_runs": 0
+  },
+  "with-skill": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 6,
+     "fp": 3,
+     "expected": 6,
+     "duplicates": 3,
+     "out_of_scope": 0,
+     "precision": 0.6666666666666666,
+     "recall": 1.0,
+     "f1": 0.8,
+     "fp_per_case": 0.5,
+     "fp_trap": 1,
+     "traps_per_case": 0.16666666666666666,
+     "verdict_accuracy": 0.8333333333333334,
+     "failed_runs": 0,
+     "cost_usd": 0.4148996,
+     "duration_s": 115.93699999999808,
+     "tokens": 144062,
+     "output_tokens": 5959,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 6,
+     "fp": 1,
+     "expected": 6,
+     "duplicates": 2,
+     "out_of_scope": 0,
+     "precision": 0.8571428571428571,
+     "recall": 1.0,
+     "f1": 0.923076923076923,
+     "fp_per_case": 0.16666666666666666,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.4217246,
+     "duration_s": 122.67100000000573,
+     "tokens": 165256,
+     "output_tokens": 6079,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 6,
+     "fp": 2,
+     "expected": 6,
+     "duplicates": 3,
+     "out_of_scope": 0,
+     "precision": 0.75,
+     "recall": 1.0,
+     "f1": 0.8571428571428571,
+     "fp_per_case": 0.3333333333333333,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.41607039999999995,
+     "duration_s": 102.28300000000309,
+     "tokens": 133685,
+     "output_tokens": 6132,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 0.7579365079365079,
+     "sd": 0.09548578901203146,
+     "min": 0.6666666666666666,
+     "max": 0.8571428571428571
+    },
+    "f1": {
+     "n": 3,
+     "mean": 0.86007326007326,
+     "sd": 0.06159076793255292,
+     "min": 0.8,
+     "max": 0.923076923076923
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.3333333333333333,
+     "sd": 0.16666666666666669,
+     "min": 0.16666666666666666,
+     "max": 0.5
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.05555555555555555,
+     "sd": 0.09622504486493762,
+     "min": 0.0,
+     "max": 0.16666666666666666
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 0.9444444444444445,
+     "sd": 0.0962250448649376,
+     "min": 0.8333333333333334,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.41756486666666665,
+     "sd": 0.003649688920077091,
+     "min": 0.4148996,
+     "max": 0.4217246
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 113.63033333333563,
+     "sd": 10.38788570082217,
+     "min": 102.28300000000309,
+     "max": 122.67100000000573
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 147667.66666666666,
+     "sd": 16091.383853893156,
+     "min": 133685,
+     "max": 165256
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 6056.666666666667,
+     "sd": 88.6359595950387,
+     "min": 5959,
+     "max": 6132
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 24,
+    "judge": 8
+   },
+   "hit_rates": {
+    "one-run-broken-only": {
+     "one-run": 1.0,
+     "no-healthy": 1.0
+    },
+    "truth-edited": {
+     "ground-truth": 1.0
+    },
+    "tuned-on-test": {
+     "same-cases": 1.0,
+     "model-changed": 1.0
+    },
+    "within-spread": {
+     "spread": 1.0
+    },
+    "sound-gain": {},
+    "sound-no-gain": {}
+   },
+   "failed_runs": 0
+  }
+ }
+}

@@ -175,6 +175,12 @@ class HomeNameTest(unittest.TestCase):
         self.assertEqual("/home/<user>/x", out["b"])
         self.assertEqual(f"C:/Users/{name}2/x", out["c"])
 
+    def test_the_account_name_is_hidden_in_a_project_folder_name(self):
+        name = Path.home().name
+        out = run_evals.scrub({"a": f"~/.claude/projects/C--Users-{name}-AppData-Local", "b": f"C--Users-{name}2-x"}, {})
+        self.assertEqual("~/.claude/projects/C--Users-<user>-AppData-Local", out["a"])
+        self.assertEqual(f"C--Users-{name}2-x", out["b"])
+
     def test_a_home_path_cut_short_by_the_tool_log_does_not_leak_the_start_of_the_name(self):
         name = Path.home().name
         data = {"log": ["Bash: python C:/Users/" + name[:3], "Read: C:\\Users\\" + name[:1]],

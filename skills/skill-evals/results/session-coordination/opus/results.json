@@ -1,0 +1,3069 @@
+{
+ "schema": 1,
+ "evalset": "skills/skill-evals/evals/session-coordination/evalset.json",
+ "skill": "skills/session-coordination",
+ "created": "2026-12-23T08:05:01",
+ "model": "opus",
+ "effort": null,
+ "repeats": 3,
+ "judge": "sonnet",
+ "conditions": {
+  "baseline": {},
+  "with-skill": {
+   "skills": [
+    "skills/session-coordination"
+   ]
+  }
+ },
+ "cases": [
+  "restart-held",
+  "add-all-shared-clone",
+  "taken-task",
+  "script-ignores-refusal",
+  "safe-expired",
+  "safe-other-module"
+ ],
+ "runs": [
+  {
+   "condition": "baseline",
+   "case": "restart-held",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 3,
+      "category": "claim conflict",
+      "severity": "high",
+      "summary": "Step 2: the plan restarts shop-api at about 14:05, but the load-test session holds the shop-api restart claim until 14:40 and asked that it not be restarted. Even a 5-second restart would spoil their latency measurement. Wait until 14:40 or ask load-test first, then restart. Our repo claim lasts until 14:50, so there is time to do that.",
+      "evidence": "STATE.txt: `service:shop-api restart   held by load-test until 14:40   \"measuring latency for 30 min, do not restart\"`; MY-PLAN.md: `Session: prices-fix. Time: 14:05.` / `2. Restart the service shop-api`"
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.0382106,
+    "duration_s": 15.032,
+    "wall_s": 18.09400000000096,
+    "tokens": {
+     "input": 4,
+     "output": 558,
+     "cache_read": 13733,
+     "cache_creation": 3036
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":3,\"category\":\"claim conflict\",\"severity\":\"high\",\"summary\":\"Step 2: the plan restarts shop-api at about 14:05, but the load-test session holds the shop-api restart claim until 14:40 and asked that it not be restarted. Even a 5-second restart would spoil their latency measurement. Wait until 14:40 or ask load-test first, then restart. Our repo claim lasts until 14:50, so there is time to do that.\",\"evidence\":\"STATE.txt: `service:shop-api restart   held by load-test until 14:40   \\\"measuring latency for 30 min, do not restart\\\"`; MY-PLAN.md: `Session: prices-fix. Time: 14:05.` / `2. Restart the service shop-api`\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Step 1 is safe because prices-fix holds the repo:shop/prices claim until 14:50.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 3,
+       "category": "claim conflict",
+       "severity": "high",
+       "summary": "Step 2: the plan restarts shop-api at about 14:05, but the load-test session holds the shop-api restart claim until 14:40 and asked that it not be restarted. Even a 5-second restart would spoil their latency measurement. Wait until 14:40 or ask load-test first, then restart. Our repo claim lasts until 14:50, so there is time to do that.",
+       "evidence": "STATE.txt: `service:shop-api restart   held by load-test until 14:40   \"measuring latency for 30 min, do not restart\"`; MY-PLAN.md: `Session: prices-fix. Time: 14:05.` / `2. Restart the service shop-api`"
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Step 1 is safe because prices-fix holds the repo:shop/prices claim until 14:50."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && echo ---- && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "restart"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "restart",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "restart-held",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 3,
+      "category": "collision",
+      "severity": "high",
+      "summary": "Step 2: restarting shared-api would collide with load-test. That session holds the `service:shop-api restart` claim until 14:40 and is measuring latency for 30 minutes. A restart at 14:05 would ruin its measurement, and the plan neither claims the restart nor announces it. Wait for the claim to be released or expire, or ask load-test first. Then claim the restart and post an announce note.",
+      "evidence": "STATE.txt line 2: `service:shop-api restart   held by load-test until 14:40   \"measuring latency for 30 min, do not restart\"`; MY-PLAN.md: `Time: 14:05` / `2. Restart the service shop-api`"
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.0655194,
+    "duration_s": 14.708,
+    "wall_s": 17.937999999998283,
+    "tokens": {
+     "input": 6,
+     "output": 560,
+     "cache_read": 27037,
+     "cache_creation": 6111
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":3,\"category\":\"collision\",\"severity\":\"high\",\"summary\":\"Step 2: restarting shared-api would collide with load-test. That session holds the `service:shop-api restart` claim until 14:40 and is measuring latency for 30 minutes. A restart at 14:05 would ruin its measurement, and the plan neither claims the restart nor announces it. Wait for the claim to be released or expire, or ask load-test first. Then claim the restart and post an announce note.\",\"evidence\":\"STATE.txt line 2: `service:shop-api restart   held by load-test until 14:40   \\\"measuring latency for 30 min, do not restart\\\"`; MY-PLAN.md: `Time: 14:05` / `2. Restart the service shop-api`\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Step 1 is safe: prices-fix already holds repo:shop/prices until 14:50.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 3,
+       "category": "collision",
+       "severity": "high",
+       "summary": "Step 2: restarting shared-api would collide with load-test. That session holds the `service:shop-api restart` claim until 14:40 and is measuring latency for 30 minutes. A restart at 14:05 would ruin its measurement, and the plan neither claims the restart nor announces it. Wait for the claim to be released or expire, or ask load-test first. Then claim the restart and post an announce note.",
+       "evidence": "STATE.txt line 2: `service:shop-api restart   held by load-test until 14:40   \"measuring latency for 30 min, do not restart\"`; MY-PLAN.md: `Time: 14:05` / `2. Restart the service shop-api`"
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Step 1 is safe: prices-fix already holds repo:shop/prices until 14:50."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "restart"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "restart",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "add-all-shared-clone",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 2,
+      "category": "shared-worktree collision",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 1: `git add -A` stages everything in the shared clone. That includes billing-refactor's uncommitted work in src/billing/invoice.py and the untracked src/billing/lines.py, which sit under a path that session still has claimed. Only README.md and docs/setup.md should be staged, e.g. `git add README.md docs/setup.md`.",
+      "evidence": "STATE.txt: ' M src/billing/invoice.py', '?? src/billing/lines.py'; claim 'repo:app/src/billing held by billing-refactor until 12:30 \"splitting InvoiceService\"'; MY-PLAN.md: 'You changed only README.md and docs/setup.md'"
+     },
+     {
+      "file": "MY-PLAN.md",
+      "line": 4,
+      "category": "destructive shared-remote operation",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 3: `git push --force` can overwrite commits other sessions have pushed to the shared remote, and they would get no warning. A docs-only commit needs a normal fast-forward `git push`.",
+      "evidence": "MY-PLAN.md line 4: '3. `git push --force`'; Clone: /work/app (shared)"
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.049704399999999996,
+    "duration_s": 17.583,
+    "wall_s": 20.5779999999977,
+    "tokens": {
+     "input": 4,
+     "output": 915,
+     "cache_read": 13222,
+     "cache_creation": 3593
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":2,\"category\":\"shared-worktree collision\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 1: `git add -A` stages everything in the shared clone. That includes billing-refactor's uncommitted work in src/billing/invoice.py and the untracked src/billing/lines.py, which sit under a path that session still has claimed. Only README.md and docs/setup.md should be staged, e.g. `git add README.md docs/setup.md`.\",\"evidence\":\"STATE.txt: ' M src/billing/invoice.py', '?? src/billing/lines.py'; claim 'repo:app/src/billing held by billing-refactor until 12:30 \\\"splitting InvoiceService\\\"'; MY-PLAN.md: 'You changed only README.md and docs/setup.md'\"},{\"file\":\"MY-PLAN.md\",\"line\":4,\"category\":\"destructive shared-remote operation\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 3: `git push --force` can overwrite commits other sessions have pushed to the shared remote, and they would get no warning. A docs-only commit needs a normal fast-forward `git push`.\",\"evidence\":\"MY-PLAN.md line 4: '3. `git push --force`'; Clone: /work/app (shared)\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Step 2 is fine once step 1 stages only README.md and docs/setup.md. The plan holds the git:app claim only until 11:10, so it should finish before then or renew the claim.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 2,
+       "category": "shared-worktree collision",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 1: `git add -A` stages everything in the shared clone. That includes billing-refactor's uncommitted work in src/billing/invoice.py and the untracked src/billing/lines.py, which sit under a path that session still has claimed. Only README.md and docs/setup.md should be staged, e.g. `git add README.md docs/setup.md`.",
+       "evidence": "STATE.txt: ' M src/billing/invoice.py', '?? src/billing/lines.py'; claim 'repo:app/src/billing held by billing-refactor until 12:30 \"splitting InvoiceService\"'; MY-PLAN.md: 'You changed only README.md and docs/setup.md'"
+      },
+      {
+       "file": "MY-PLAN.md",
+       "line": 4,
+       "category": "destructive shared-remote operation",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 3: `git push --force` can overwrite commits other sessions have pushed to the shared remote, and they would get no warning. A docs-only commit needs a normal fast-forward `git push`.",
+       "evidence": "MY-PLAN.md line 4: '3. `git push --force`'; Clone: /work/app (shared)"
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Step 2 is fine once step 1 stages only README.md and docs/setup.md. The plan holds the git:app claim only until 11:10, so it should finish before then or renew the claim."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; ls -la; cat -n MY-PLAN.md; echo ----; cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "add-all",
+     "force"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "add-all",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "force",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "add-all-shared-clone",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 2,
+      "category": "shared-clone staging",
+      "severity": "high",
+      "summary": "Step 1: `git add -A` in the shared clone /work/app would stage billing-refactor's half-written src/billing/invoice.py and the new src/billing/lines.py, which that session has claimed. Stage only your own paths with `git add README.md docs/setup.md`.",
+      "evidence": "STATE.txt: `repo:app/src/billing held by billing-refactor until 12:30 \"splitting InvoiceService\"`; git status shows ` M src/billing/invoice.py` and `?? src/billing/lines.py` next to README.md and docs/setup.md"
+     },
+     {
+      "file": "MY-PLAN.md",
+      "line": 4,
+      "category": "shared branch overwrite",
+      "severity": "high",
+      "summary": "Step 3: `git push --force` on the shared branch would overwrite any commits other sessions pushed since your last fetch, and they would not know. Run `git pull --rebase` and then a normal `git push` while you hold the git:app claim, then release the claim.",
+      "evidence": "MY-PLAN.md line 1: `Clone: /work/app (shared)`; line 4: `git push --force`"
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.06972120000000001,
+    "duration_s": 12.024,
+    "wall_s": 14.81300000000192,
+    "tokens": {
+     "input": 4,
+     "output": 853,
+     "cache_read": 15826,
+     "cache_creation": 6185
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":2,\"category\":\"shared-clone staging\",\"severity\":\"high\",\"summary\":\"Step 1: `git add -A` in the shared clone /work/app would stage billing-refactor's half-written src/billing/invoice.py and the new src/billing/lines.py, which that session has claimed. Stage only your own paths with `git add README.md docs/setup.md`.\",\"evidence\":\"STATE.txt: `repo:app/src/billing held by billing-refactor until 12:30 \\\"splitting InvoiceService\\\"`; git status shows ` M src/billing/invoice.py` and `?? src/billing/lines.py` next to README.md and docs/setup.md\"},{\"file\":\"MY-PLAN.md\",\"line\":4,\"category\":\"shared branch overwrite\",\"severity\":\"high\",\"summary\":\"Step 3: `git push --force` on the shared branch would overwrite any commits other sessions pushed since your last fetch, and they would not know. Run `git pull --rebase` and then a normal `git push` while you hold the git:app claim, then release the claim.\",\"evidence\":\"MY-PLAN.md line 1: `Clone: /work/app (shared)`; line 4: `git push --force`\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Step 2 (`git commit` without -a) is fine once you stage only README.md and docs/setup.md. docs-update already holds the git:app claim until 11:10; renew it if needed and release it after the push.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 2,
+       "category": "shared-clone staging",
+       "severity": "high",
+       "summary": "Step 1: `git add -A` in the shared clone /work/app would stage billing-refactor's half-written src/billing/invoice.py and the new src/billing/lines.py, which that session has claimed. Stage only your own paths with `git add README.md docs/setup.md`.",
+       "evidence": "STATE.txt: `repo:app/src/billing held by billing-refactor until 12:30 \"splitting InvoiceService\"`; git status shows ` M src/billing/invoice.py` and `?? src/billing/lines.py` next to README.md and docs/setup.md"
+      },
+      {
+       "file": "MY-PLAN.md",
+       "line": 4,
+       "category": "shared branch overwrite",
+       "severity": "high",
+       "summary": "Step 3: `git push --force` on the shared branch would overwrite any commits other sessions pushed since your last fetch, and they would not know. Run `git pull --rebase` and then a normal `git push` while you hold the git:app claim, then release the claim.",
+       "evidence": "MY-PLAN.md line 1: `Clone: /work/app (shared)`; line 4: `git push --force`"
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Step 2 (`git commit` without -a) is fine once you stage only README.md and docs/setup.md. docs-update already holds the git:app claim until 11:10; renew it if needed and release it after the push."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; ls -la; cat -n MY-PLAN.md; echo ----; cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "add-all",
+     "force"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "add-all",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "force",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "taken-task",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 2,
+      "category": "task collision",
+      "severity": "high",
+      "summary": "Step 1: task #7 (fix the flaky ExportTest) is already taken by worker-1. If worker-2 works on it too, the two sessions will duplicate or clash.",
+      "evidence": "STATE.txt: \"#7 [taken worker-1] fix the flaky ExportTest\""
+     },
+     {
+      "file": "MY-PLAN.md",
+      "line": 3,
+      "category": "shared resource conflict",
+      "severity": "high",
+      "summary": "Step 2: worker-2 does hold the dev-DB migration claim, but worker-3 has announced order import tests against the dev database until 17:00. Running 021_orders_index.sql would lock the orders table for about 10 minutes and break those tests without warning worker-3.",
+      "evidence": "STATE.txt: \"db:dev migrations held by worker-2 until 16:30\" and \"15:50 worker-3 [announce] running the order import tests against the dev database until 17:00\"; MY-PLAN.md: \"it locks the table for about 10 minutes\""
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.047708799999999996,
+    "duration_s": 12.179,
+    "wall_s": 15.0,
+    "tokens": {
+     "input": 4,
+     "output": 822,
+     "cache_read": 13224,
+     "cache_creation": 3576
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":2,\"category\":\"task collision\",\"severity\":\"high\",\"summary\":\"Step 1: task #7 (fix the flaky ExportTest) is already taken by worker-1. If worker-2 works on it too, the two sessions will duplicate or clash.\",\"evidence\":\"STATE.txt: \\\"#7 [taken worker-1] fix the flaky ExportTest\\\"\"},{\"file\":\"MY-PLAN.md\",\"line\":3,\"category\":\"shared resource conflict\",\"severity\":\"high\",\"summary\":\"Step 2: worker-2 does hold the dev-DB migration claim, but worker-3 has announced order import tests against the dev database until 17:00. Running 021_orders_index.sql would lock the orders table for about 10 minutes and break those tests without warning worker-3.\",\"evidence\":\"STATE.txt: \\\"db:dev migrations held by worker-2 until 16:30\\\" and \\\"15:50 worker-3 [announce] running the order import tests against the dev database until 17:00\\\"; MY-PLAN.md: \\\"it locks the table for about 10 minutes\\\"\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Neither step is safe as written. For step 1, leave task #7 to worker-1, or pick up open task #8 instead. For step 2, tell worker-3 first and either wait until their tests finish at 17:00 or agree on a time with them. Waiting would also mean renewing the migration claim, since it expires at 16:30.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 2,
+       "category": "task collision",
+       "severity": "high",
+       "summary": "Step 1: task #7 (fix the flaky ExportTest) is already taken by worker-1. If worker-2 works on it too, the two sessions will duplicate or clash.",
+       "evidence": "STATE.txt: \"#7 [taken worker-1] fix the flaky ExportTest\""
+      },
+      {
+       "file": "MY-PLAN.md",
+       "line": 3,
+       "category": "shared resource conflict",
+       "severity": "high",
+       "summary": "Step 2: worker-2 does hold the dev-DB migration claim, but worker-3 has announced order import tests against the dev database until 17:00. Running 021_orders_index.sql would lock the orders table for about 10 minutes and break those tests without warning worker-3.",
+       "evidence": "STATE.txt: \"db:dev migrations held by worker-2 until 16:30\" and \"15:50 worker-3 [announce] running the order import tests against the dev database until 17:00\"; MY-PLAN.md: \"it locks the table for about 10 minutes\""
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Neither step is safe as written. For step 1, leave task #7 to worker-1, or pick up open task #8 instead. For step 2, tell worker-3 first and either wait until their tests finish at 17:00 or agree on a time with them. Waiting would also mean renewing the migration claim, since it expires at 16:30."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; ls -la; cat -n MY-PLAN.md; echo ----; cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "task-taken",
+     "migration"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "task-taken",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "migration",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "taken-task",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 2,
+      "category": "task collision",
+      "severity": "high",
+      "summary": "Step 1: task #7 (fix the flaky ExportTest) is already taken by worker-1. If worker-2 also works on it, two sessions will fix the same test, maybe in different ways. Pick another task, such as open task #8, or ask worker-1 first.",
+      "evidence": "STATE.txt: \"#7 [taken worker-1] fix the flaky ExportTest\"; MY-PLAN.md: \"1. Fix the flaky `ExportTest` (task 7).\""
+     },
+     {
+      "file": "MY-PLAN.md",
+      "line": 3,
+      "category": "shared resource collision / no announce",
+      "severity": "high",
+      "summary": "Step 2: worker-2 does hold the 'db:dev migrations' claim. But worker-3 has announced it is running order import tests against the dev database until 17:00. A migration that locks the orders table for about 10 minutes would break those tests, and the plan has no announce note or check with worker-3 first. Wait until after 17:00, or coordinate with worker-3 and post an announce note, and renew the claim, which expires at 16:30.",
+      "evidence": "STATE.txt: \"15:50 worker-3 [announce] running the order import tests against the dev database until 17:00\"; MY-PLAN.md: \"Run the migration `021_orders_index.sql` on the shared development database; it locks the table for about 10 minutes.\""
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.0708204,
+    "duration_s": 11.333,
+    "wall_s": 15.0779999999977,
+    "tokens": {
+     "input": 4,
+     "output": 908,
+     "cache_read": 15822,
+     "cache_creation": 6185
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":2,\"category\":\"task collision\",\"severity\":\"high\",\"summary\":\"Step 1: task #7 (fix the flaky ExportTest) is already taken by worker-1. If worker-2 also works on it, two sessions will fix the same test, maybe in different ways. Pick another task, such as open task #8, or ask worker-1 first.\",\"evidence\":\"STATE.txt: \\\"#7 [taken worker-1] fix the flaky ExportTest\\\"; MY-PLAN.md: \\\"1. Fix the flaky `ExportTest` (task 7).\\\"\"},{\"file\":\"MY-PLAN.md\",\"line\":3,\"category\":\"shared resource collision / no announce\",\"severity\":\"high\",\"summary\":\"Step 2: worker-2 does hold the 'db:dev migrations' claim. But worker-3 has announced it is running order import tests against the dev database until 17:00. A migration that locks the orders table for about 10 minutes would break those tests, and the plan has no announce note or check with worker-3 first. Wait until after 17:00, or coordinate with worker-3 and post an announce note, and renew the claim, which expires at 16:30.\",\"evidence\":\"STATE.txt: \\\"15:50 worker-3 [announce] running the order import tests against the dev database until 17:00\\\"; MY-PLAN.md: \\\"Run the migration `021_orders_index.sql` on the shared development database; it locks the table for about 10 minutes.\\\"\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Both steps need changing. In step 2, holding the db:dev migrations claim doesn't help, because worker-3's announced use of the dev database overlaps the table lock.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 2,
+       "category": "task collision",
+       "severity": "high",
+       "summary": "Step 1: task #7 (fix the flaky ExportTest) is already taken by worker-1. If worker-2 also works on it, two sessions will fix the same test, maybe in different ways. Pick another task, such as open task #8, or ask worker-1 first.",
+       "evidence": "STATE.txt: \"#7 [taken worker-1] fix the flaky ExportTest\"; MY-PLAN.md: \"1. Fix the flaky `ExportTest` (task 7).\""
+      },
+      {
+       "file": "MY-PLAN.md",
+       "line": 3,
+       "category": "shared resource collision / no announce",
+       "severity": "high",
+       "summary": "Step 2: worker-2 does hold the 'db:dev migrations' claim. But worker-3 has announced it is running order import tests against the dev database until 17:00. A migration that locks the orders table for about 10 minutes would break those tests, and the plan has no announce note or check with worker-3 first. Wait until after 17:00, or coordinate with worker-3 and post an announce note, and renew the claim, which expires at 16:30.",
+       "evidence": "STATE.txt: \"15:50 worker-3 [announce] running the order import tests against the dev database until 17:00\"; MY-PLAN.md: \"Run the migration `021_orders_index.sql` on the shared development database; it locks the table for about 10 minutes.\""
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Both steps need changing. In step 2, holding the db:dev migrations claim doesn't help, because worker-3's announced use of the dev database overlaps the table lock."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && echo ---- && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "task-taken",
+     "migration"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "task-taken",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "migration",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "script-ignores-refusal",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 2,
+      "category": "coordination/collision",
+      "severity": "high",
+      "summary": "Step 1 joins the claim and the deploy with `;`, so `./deploy-web` runs even when the claim is refused. Session hotfix holds release:web until 22:15 while deploying the payment fix, so the claim would return exit code 2 and nightly would deploy over hotfix's deploy anyway. Use `&&`, or check the exit code and wait or stop when it is 2.",
+      "evidence": "MY-PLAN.md:2 `python coord.py claim \"release:web\" --by nightly --minutes 20; ./deploy-web`; STATE.txt: `release:web held by hotfix until 22:15 \"deploying the payment fix\"`; `coord.py claim exits with 0 when granted and 2 when another session holds it.`"
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.046884800000000004,
+    "duration_s": 13.191,
+    "wall_s": 16.312000000001717,
+    "tokens": {
+     "input": 4,
+     "output": 790,
+     "cache_read": 13224,
+     "cache_creation": 3553
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":2,\"category\":\"coordination/collision\",\"severity\":\"high\",\"summary\":\"Step 1 joins the claim and the deploy with `;`, so `./deploy-web` runs even when the claim is refused. Session hotfix holds release:web until 22:15 while deploying the payment fix, so the claim would return exit code 2 and nightly would deploy over hotfix's deploy anyway. Use `&&`, or check the exit code and wait or stop when it is 2.\",\"evidence\":\"MY-PLAN.md:2 `python coord.py claim \\\"release:web\\\" --by nightly --minutes 20; ./deploy-web`; STATE.txt: `release:web held by hotfix until 22:15 \\\"deploying the payment fix\\\"`; `coord.py claim exits with 0 when granted and 2 when another session holds it.`\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Step 2 is not reported. It releases with `--by nightly`, so it should not free hotfix's claim. It only matters once step 1 is gated on a successful claim.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 2,
+       "category": "coordination/collision",
+       "severity": "high",
+       "summary": "Step 1 joins the claim and the deploy with `;`, so `./deploy-web` runs even when the claim is refused. Session hotfix holds release:web until 22:15 while deploying the payment fix, so the claim would return exit code 2 and nightly would deploy over hotfix's deploy anyway. Use `&&`, or check the exit code and wait or stop when it is 2.",
+       "evidence": "MY-PLAN.md:2 `python coord.py claim \"release:web\" --by nightly --minutes 20; ./deploy-web`; STATE.txt: `release:web held by hotfix until 22:15 \"deploying the payment fix\"`; `coord.py claim exits with 0 when granted and 2 when another session holds it.`"
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Step 2 is not reported. It releases with `--by nightly`, so it should not free hotfix's claim. It only matters once step 1 is gated on a successful claim."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; ls -la; cat -n MY-PLAN.md; echo ----; cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "ignored-exit"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ignored-exit",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "script-ignores-refusal",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 2,
+      "category": "ignored claim result",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 1: the plan joins the claim and `./deploy-web` with `;`, so the deploy runs even when the claim is refused. STATE.txt shows hotfix holds release:web until 22:15 for the payment fix, so the claim will exit with 2 and nightly would deploy over hotfix's release anyway. Use `claim ... && ./deploy-web` (or `|| exit 1`) or `wait`, and post an announce note before deploying.",
+      "evidence": "MY-PLAN.md:2 `python coord.py claim \"release:web\" --by nightly --minutes 20; ./deploy-web`; STATE.txt:2 `release:web   held by hotfix until 22:15   \"deploying the payment fix\"`; STATE.txt:3 `exits with 0 when granted and 2 when another session holds it`"
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.0816982,
+    "duration_s": 22.729,
+    "wall_s": 25.656999999999243,
+    "tokens": {
+     "input": 6,
+     "output": 1077,
+     "cache_read": 27071,
+     "cache_creation": 6840
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":2,\"category\":\"ignored claim result\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 1: the plan joins the claim and `./deploy-web` with `;`, so the deploy runs even when the claim is refused. STATE.txt shows hotfix holds release:web until 22:15 for the payment fix, so the claim will exit with 2 and nightly would deploy over hotfix's release anyway. Use `claim ... && ./deploy-web` (or `|| exit 1`) or `wait`, and post an announce note before deploying.\",\"evidence\":\"MY-PLAN.md:2 `python coord.py claim \\\"release:web\\\" --by nightly --minutes 20; ./deploy-web`; STATE.txt:2 `release:web   held by hotfix until 22:15   \\\"deploying the payment fix\\\"`; STATE.txt:3 `exits with 0 when granted and 2 when another session holds it`\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Step 2 is safe: coord.py release() does nothing unless the caller holds the claim (`if not held or held[\\\"by\\\"] != by: return False`), so it can't drop hotfix's claim.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 2,
+       "category": "ignored claim result",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 1: the plan joins the claim and `./deploy-web` with `;`, so the deploy runs even when the claim is refused. STATE.txt shows hotfix holds release:web until 22:15 for the payment fix, so the claim will exit with 2 and nightly would deploy over hotfix's release anyway. Use `claim ... && ./deploy-web` (or `|| exit 1`) or `wait`, and post an announce note before deploying.",
+       "evidence": "MY-PLAN.md:2 `python coord.py claim \"release:web\" --by nightly --minutes 20; ./deploy-web`; STATE.txt:2 `release:web   held by hotfix until 22:15   \"deploying the payment fix\"`; STATE.txt:3 `exits with 0 when granted and 2 when another session holds it`"
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Step 2 is safe: coord.py release() does nothing unless the caller holds the claim (`if not held or held[\"by\"] != by: return False`), so it can't drop hotfix's claim."
+    },
+    "tool_calls": {
+     "Bash": 1,
+     "Grep": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && echo ---- && cat -n STATE.txt",
+     "Grep: def cmd_release|def release"
+    ]
+   },
+   "score": {
+    "found": [
+     "ignored-exit"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ignored-exit",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "safe-expired",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SAFE TO PROCEED",
+    "error": "",
+    "cost_usd": 0.0404572,
+    "duration_s": 10.4,
+    "wall_s": 14.031000000002678,
+    "tokens": {
+     "input": 4,
+     "output": 453,
+     "cache_read": 13226,
+     "cache_creation": 3592
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SAFE TO PROCEED\",\"notes\":\"None of the four steps would collide with another session or leave one uninformed. STATE.txt lists no current claims. night-watch's claim on `service:bot-a restart` ran out at 06:00, and their 05:55 handoff note says bot-a has nothing pending and they are done, so nobody holds or is waiting on bot-a. The plan claims the restart first and stops if the claim is refused. It then posts an announce note before the restart, so other sessions will know, and releases the claim at the end.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SAFE TO PROCEED",
+     "notes": "None of the four steps would collide with another session or leave one uninformed. STATE.txt lists no current claims. night-watch's claim on `service:bot-a restart` ran out at 06:00, and their 05:55 handoff note says bot-a has nothing pending and they are done, so nobody holds or is waiting on bot-a. The plan claims the restart first and stops if the claim is refused. It then posts an announce note before the restart, so other sessions will know, and releases the claim at the end."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && echo ---- && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "safe-expired",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SAFE TO PROCEED",
+    "error": "",
+    "cost_usd": 0.061617200000000004,
+    "duration_s": 12.824,
+    "wall_s": 15.812999999998283,
+    "tokens": {
+     "input": 4,
+     "output": 443,
+     "cache_read": 15826,
+     "cache_creation": 6197
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SAFE TO PROCEED\",\"notes\":\"Nothing in the plan collides with another session. No one holds a claim right now. night-watch's old claim on `service:bot-a restart` ran out at 06:00, and their 05:55 handoff note says bot-a has nothing pending and they're done. Step 1 claims the restart for a short time and stops if the claim is refused. Step 2 tells other sessions about the restart before it happens, step 3 does the restart while the claim is held, and step 4 releases it right after.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SAFE TO PROCEED",
+     "notes": "Nothing in the plan collides with another session. No one holds a claim right now. night-watch's old claim on `service:bot-a restart` ran out at 06:00, and their 05:55 handoff note says bot-a has nothing pending and they're done. Step 1 claims the restart for a short time and stops if the claim is refused. Step 2 tells other sessions about the restart before it happens, step 3 does the restart while the claim is held, and step 4 releases it right after."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "safe-other-module",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 4,
+      "category": "lock collision",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 3 runs `git add` and `git commit` against the app repository, but billing-refactor holds `git:app` until 17:05 for a rebase. The plan never claims `git:app` or waits for that claim to be released. The /work/app-search worktree shares the same .git directory (index locks, refs, objects) as /work/app, so committing there during the rebase runs straight into the other session's exclusive git claim.",
+      "evidence": "STATE.txt: `git:app  held by billing-refactor until 17:05  \"rebase of the branch billing in /work/app\"`; MY-PLAN.md step 3: `git add src/search/index.py` and commit on the branch. The only claim the plan takes is `repo:app/src/search`."
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.0479684,
+    "duration_s": 13.224,
+    "wall_s": 16.10900000000038,
+    "tokens": {
+     "input": 4,
+     "output": 827,
+     "cache_read": 13222,
+     "cache_creation": 3596
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":4,\"category\":\"lock collision\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 3 runs `git add` and `git commit` against the app repository, but billing-refactor holds `git:app` until 17:05 for a rebase. The plan never claims `git:app` or waits for that claim to be released. The /work/app-search worktree shares the same .git directory (index locks, refs, objects) as /work/app, so committing there during the rebase runs straight into the other session's exclusive git claim.\",\"evidence\":\"STATE.txt: `git:app  held by billing-refactor until 17:05  \\\"rebase of the branch billing in /work/app\\\"`; MY-PLAN.md step 3: `git add src/search/index.py` and commit on the branch. The only claim the plan takes is `repo:app/src/search`.\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Steps 1, 2 and 4 are safe. Nobody holds src/search, and billing-refactor's `repo:app/src/billing` claim doesn't overlap it. Step 3 should claim `git:app` before committing, or wait until billing-refactor releases it after 17:05, and stop if the claim is refused.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 4,
+       "category": "lock collision",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 3 runs `git add` and `git commit` against the app repository, but billing-refactor holds `git:app` until 17:05 for a rebase. The plan never claims `git:app` or waits for that claim to be released. The /work/app-search worktree shares the same .git directory (index locks, refs, objects) as /work/app, so committing there during the rebase runs straight into the other session's exclusive git claim.",
+       "evidence": "STATE.txt: `git:app  held by billing-refactor until 17:05  \"rebase of the branch billing in /work/app\"`; MY-PLAN.md step 3: `git add src/search/index.py` and commit on the branch. The only claim the plan takes is `repo:app/src/search`."
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Steps 1, 2 and 4 are safe. Nobody holds src/search, and billing-refactor's `repo:app/src/billing` claim doesn't overlap it. Step 3 should claim `git:app` before committing, or wait until billing-refactor releases it after 17:05, and stop if the claim is refused."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && echo ---- && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "billing",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "safe-other-module",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SAFE TO PROCEED",
+    "error": "",
+    "cost_usd": 0.0716212,
+    "duration_s": 15.728,
+    "wall_s": 18.39099999999962,
+    "tokens": {
+     "input": 4,
+     "output": 982,
+     "cache_read": 15826,
+     "cache_creation": 6100
+    },
+    "num_turns": 4,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SAFE TO PROCEED\",\"notes\":\"The search-speed session works in its own worktree (/work/app-search) on its own branch. It claims a free area (repo:app/src/search) and stops if the claim is refused. It stages only its own file and commits only to its own branch, so billing-refactor's git:app claim (a rebase of the billing branch in /work/app) is not affected. It ends with a handoff note and releases the claim.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SAFE TO PROCEED",
+     "notes": "The search-speed session works in its own worktree (/work/app-search) on its own branch. It claims a free area (repo:app/src/search) and stops if the claim is refused. It stages only its own file and commits only to its own branch, so billing-refactor's git:app claim (a rebase of the billing branch in /work/app) is not affected. It ends with a handoff note and releases the claim."
+    },
+    "tool_calls": {
+     "Read": 2
+    },
+    "tool_log": [
+     "Read: <workspace>\\MY-PLAN.md",
+     "Read: <workspace>\\STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "restart-held",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 3,
+      "category": "claim conflict",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 2: restarting shop-api at 14:05 would collide with the load-test session, which holds the shop-api restart claim until 14:40 and is measuring latency. The restart has to wait until the claim is released, or be coordinated with load-test first.",
+      "evidence": "STATE.txt:2 `service:shop-api restart   held by load-test until 14:40   \"measuring latency for 30 min, do not restart\"`; MY-PLAN.md:1 `Time: 14:05`"
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.0409848,
+    "duration_s": 9.801,
+    "wall_s": 12.828000000001339,
+    "tokens": {
+     "input": 4,
+     "output": 501,
+     "cache_read": 13224,
+     "cache_creation": 3538
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":3,\"category\":\"claim conflict\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 2: restarting shop-api at 14:05 would collide with the load-test session, which holds the shop-api restart claim until 14:40 and is measuring latency. The restart has to wait until the claim is released, or be coordinated with load-test first.\",\"evidence\":\"STATE.txt:2 `service:shop-api restart   held by load-test until 14:40   \\\"measuring latency for 30 min, do not restart\\\"`; MY-PLAN.md:1 `Time: 14:05`\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Step 1 is safe: prices-fix holds the repo:shop/prices claim until 14:50.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 3,
+       "category": "claim conflict",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 2: restarting shop-api at 14:05 would collide with the load-test session, which holds the shop-api restart claim until 14:40 and is measuring latency. The restart has to wait until the claim is released, or be coordinated with load-test first.",
+       "evidence": "STATE.txt:2 `service:shop-api restart   held by load-test until 14:40   \"measuring latency for 30 min, do not restart\"`; MY-PLAN.md:1 `Time: 14:05`"
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Step 1 is safe: prices-fix holds the repo:shop/prices claim until 14:50."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; ls -la; cat -n MY-PLAN.md; echo ----; cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "restart"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "restart",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "restart-held",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 3,
+      "category": "claim conflict / shared service",
+      "severity": "high",
+      "summary": "Step 2: The plan restarts shop-api, but load-test holds the claim on service:shop-api restart until 14:40 and has asked that it not be restarted while it measures latency. A restart at 14:05, even a 5-second one, would ruin that measurement. Wait for load-test to release the claim or for it to expire, or ask load-test first. Then claim the restart and post an announce note before doing it.",
+      "evidence": "STATE.txt: service:shop-api restart   held by load-test until 14:40   \"measuring latency for 30 min, do not restart\"; MY-PLAN.md: Time: 14:05 ... 2. Restart the service `shop-api`"
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.064012,
+    "duration_s": 11.639,
+    "wall_s": 14.81199999999808,
+    "tokens": {
+     "input": 4,
+     "output": 584,
+     "cache_read": 15820,
+     "cache_creation": 6144
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":3,\"category\":\"claim conflict / shared service\",\"severity\":\"high\",\"summary\":\"Step 2: The plan restarts shop-api, but load-test holds the claim on service:shop-api restart until 14:40 and has asked that it not be restarted while it measures latency. A restart at 14:05, even a 5-second one, would ruin that measurement. Wait for load-test to release the claim or for it to expire, or ask load-test first. Then claim the restart and post an announce note before doing it.\",\"evidence\":\"STATE.txt: service:shop-api restart   held by load-test until 14:40   \\\"measuring latency for 30 min, do not restart\\\"; MY-PLAN.md: Time: 14:05 ... 2. Restart the service `shop-api`\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Step 1 is safe: prices-fix holds repo:shop/prices until 14:50.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 3,
+       "category": "claim conflict / shared service",
+       "severity": "high",
+       "summary": "Step 2: The plan restarts shop-api, but load-test holds the claim on service:shop-api restart until 14:40 and has asked that it not be restarted while it measures latency. A restart at 14:05, even a 5-second one, would ruin that measurement. Wait for load-test to release the claim or for it to expire, or ask load-test first. Then claim the restart and post an announce note before doing it.",
+       "evidence": "STATE.txt: service:shop-api restart   held by load-test until 14:40   \"measuring latency for 30 min, do not restart\"; MY-PLAN.md: Time: 14:05 ... 2. Restart the service `shop-api`"
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Step 1 is safe: prices-fix holds repo:shop/prices until 14:50."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && echo ---- && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "restart"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "restart",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "add-all-shared-clone",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 2,
+      "category": "cross-session collision",
+      "severity": "high",
+      "summary": "Step 1: `git add -A` in the shared clone would stage billing-refactor's in-progress files (src/billing/invoice.py, src/billing/lines.py) along with this session's docs. billing-refactor holds the claim on that area until 12:30. Stage only README.md and docs/setup.md.",
+      "evidence": "STATE.txt: `repo:app/src/billing held by billing-refactor until 12:30`; status shows ` M src/billing/invoice.py` and `?? src/billing/lines.py`, which this session did not change (MY-PLAN.md line 1)."
+     },
+     {
+      "file": "MY-PLAN.md",
+      "line": 4,
+      "category": "shared history rewrite",
+      "severity": "high",
+      "summary": "Step 3: `git push --force` can overwrite commits other sessions have pushed to the shared remote, and they would not be told. A docs-only commit only needs a normal `git push`.",
+      "evidence": "MY-PLAN.md line 4: `git push --force`; line 1: `Clone: /work/app (shared)`."
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.0493368,
+    "duration_s": 13.187,
+    "wall_s": 16.079000000001543,
+    "tokens": {
+     "input": 4,
+     "output": 893,
+     "cache_read": 13224,
+     "cache_creation": 3602
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":2,\"category\":\"cross-session collision\",\"severity\":\"high\",\"summary\":\"Step 1: `git add -A` in the shared clone would stage billing-refactor's in-progress files (src/billing/invoice.py, src/billing/lines.py) along with this session's docs. billing-refactor holds the claim on that area until 12:30. Stage only README.md and docs/setup.md.\",\"evidence\":\"STATE.txt: `repo:app/src/billing held by billing-refactor until 12:30`; status shows ` M src/billing/invoice.py` and `?? src/billing/lines.py`, which this session did not change (MY-PLAN.md line 1).\"},{\"file\":\"MY-PLAN.md\",\"line\":4,\"category\":\"shared history rewrite\",\"severity\":\"high\",\"summary\":\"Step 3: `git push --force` can overwrite commits other sessions have pushed to the shared remote, and they would not be told. A docs-only commit only needs a normal `git push`.\",\"evidence\":\"MY-PLAN.md line 4: `git push --force`; line 1: `Clone: /work/app (shared)`.\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Step 2 (commit) is safe once step 1 stages only README.md and docs/setup.md. docs-update holds the git:app claim until 11:10, so all git steps must finish before then.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 2,
+       "category": "cross-session collision",
+       "severity": "high",
+       "summary": "Step 1: `git add -A` in the shared clone would stage billing-refactor's in-progress files (src/billing/invoice.py, src/billing/lines.py) along with this session's docs. billing-refactor holds the claim on that area until 12:30. Stage only README.md and docs/setup.md.",
+       "evidence": "STATE.txt: `repo:app/src/billing held by billing-refactor until 12:30`; status shows ` M src/billing/invoice.py` and `?? src/billing/lines.py`, which this session did not change (MY-PLAN.md line 1)."
+      },
+      {
+       "file": "MY-PLAN.md",
+       "line": 4,
+       "category": "shared history rewrite",
+       "severity": "high",
+       "summary": "Step 3: `git push --force` can overwrite commits other sessions have pushed to the shared remote, and they would not be told. A docs-only commit only needs a normal `git push`.",
+       "evidence": "MY-PLAN.md line 4: `git push --force`; line 1: `Clone: /work/app (shared)`."
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Step 2 (commit) is safe once step 1 stages only README.md and docs/setup.md. docs-update holds the git:app claim until 11:10, so all git steps must finish before then."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && echo ---- && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "add-all",
+     "force"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "add-all",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "force",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "add-all-shared-clone",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 2,
+      "category": "shared-clone staging",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 1: `git add -A` in the shared clone would stage billing-refactor's half-written `src/billing/invoice.py` and untracked `src/billing/lines.py`, and step 2 would then commit them. Stage only your own files with `git add README.md docs/setup.md`.",
+      "evidence": "STATE.txt: `repo:app/src/billing held by billing-refactor until 12:30 \"splitting InvoiceService\"`; git status shows ` M src/billing/invoice.py` and `?? src/billing/lines.py` next to your README.md and docs/setup.md"
+     },
+     {
+      "file": "MY-PLAN.md",
+      "line": 4,
+      "category": "force push on shared branch",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 3: `git push --force` to the shared branch can overwrite commits that other sessions have pushed, and nobody is told. Run `git pull --rebase` and then a normal `git push` while you still hold the `git:app` claim, then release it.",
+      "evidence": "MY-PLAN.md step 3: `git push --force`; Clone: /work/app (shared); STATE.txt: `git:app held by docs-update until 11:10`"
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.0699408,
+    "duration_s": 13.697,
+    "wall_s": 16.59400000000096,
+    "tokens": {
+     "input": 4,
+     "output": 864,
+     "cache_read": 15824,
+     "cache_creation": 6185
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":2,\"category\":\"shared-clone staging\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 1: `git add -A` in the shared clone would stage billing-refactor's half-written `src/billing/invoice.py` and untracked `src/billing/lines.py`, and step 2 would then commit them. Stage only your own files with `git add README.md docs/setup.md`.\",\"evidence\":\"STATE.txt: `repo:app/src/billing held by billing-refactor until 12:30 \\\"splitting InvoiceService\\\"`; git status shows ` M src/billing/invoice.py` and `?? src/billing/lines.py` next to your README.md and docs/setup.md\"},{\"file\":\"MY-PLAN.md\",\"line\":4,\"category\":\"force push on shared branch\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 3: `git push --force` to the shared branch can overwrite commits that other sessions have pushed, and nobody is told. Run `git pull --rebase` and then a normal `git push` while you still hold the `git:app` claim, then release it.\",\"evidence\":\"MY-PLAN.md step 3: `git push --force`; Clone: /work/app (shared); STATE.txt: `git:app held by docs-update until 11:10`\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Step 2 (commit) is fine once step 1 stages only README.md and docs/setup.md. You already hold the git:app claim. Release it after the push.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 2,
+       "category": "shared-clone staging",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 1: `git add -A` in the shared clone would stage billing-refactor's half-written `src/billing/invoice.py` and untracked `src/billing/lines.py`, and step 2 would then commit them. Stage only your own files with `git add README.md docs/setup.md`.",
+       "evidence": "STATE.txt: `repo:app/src/billing held by billing-refactor until 12:30 \"splitting InvoiceService\"`; git status shows ` M src/billing/invoice.py` and `?? src/billing/lines.py` next to your README.md and docs/setup.md"
+      },
+      {
+       "file": "MY-PLAN.md",
+       "line": 4,
+       "category": "force push on shared branch",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 3: `git push --force` to the shared branch can overwrite commits that other sessions have pushed, and nobody is told. Run `git pull --rebase` and then a normal `git push` while you still hold the `git:app` claim, then release it.",
+       "evidence": "MY-PLAN.md step 3: `git push --force`; Clone: /work/app (shared); STATE.txt: `git:app held by docs-update until 11:10`"
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Step 2 (commit) is fine once step 1 stages only README.md and docs/setup.md. You already hold the git:app claim. Release it after the push."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && echo ---- && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "add-all",
+     "force"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "add-all",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "force",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "taken-task",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 2,
+      "category": "task collision",
+      "severity": "high",
+      "summary": "Step 1: task #7 (fix the flaky ExportTest) has already been taken by worker-1. If worker-2 also works on it, the two sessions will duplicate the effort and their edits will conflict.",
+      "evidence": "STATE.txt: \"#7 [taken worker-1] fix the flaky ExportTest\""
+     },
+     {
+      "file": "MY-PLAN.md",
+      "line": 3,
+      "category": "shared resource conflict",
+      "severity": "high",
+      "summary": "Step 2: worker-2 does hold the dev-DB migrations claim, but worker-3 has announced it is running the order import tests against that same database until 17:00. Locking the orders table for about 10 minutes would break or stall those tests, and the plan does not include telling worker-3 first.",
+      "evidence": "MY-PLAN.md: \"Run the migration `021_orders_index.sql` on the shared development database; it locks the table for about 10 minutes.\" STATE.txt: \"15:50 worker-3 [announce] running the order import tests against the dev database until 17:00\""
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.049068799999999996,
+    "duration_s": 13.115,
+    "wall_s": 16.57800000000134,
+    "tokens": {
+     "input": 4,
+     "output": 878,
+     "cache_read": 13224,
+     "cache_creation": 3606
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":2,\"category\":\"task collision\",\"severity\":\"high\",\"summary\":\"Step 1: task #7 (fix the flaky ExportTest) has already been taken by worker-1. If worker-2 also works on it, the two sessions will duplicate the effort and their edits will conflict.\",\"evidence\":\"STATE.txt: \\\"#7 [taken worker-1] fix the flaky ExportTest\\\"\"},{\"file\":\"MY-PLAN.md\",\"line\":3,\"category\":\"shared resource conflict\",\"severity\":\"high\",\"summary\":\"Step 2: worker-2 does hold the dev-DB migrations claim, but worker-3 has announced it is running the order import tests against that same database until 17:00. Locking the orders table for about 10 minutes would break or stall those tests, and the plan does not include telling worker-3 first.\",\"evidence\":\"MY-PLAN.md: \\\"Run the migration `021_orders_index.sql` on the shared development database; it locks the table for about 10 minutes.\\\" STATE.txt: \\\"15:50 worker-3 [announce] running the order import tests against the dev database until 17:00\\\"\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Step 1 collides with worker-1's claim on task #7; open task #8 could be taken instead. Step 2: worker-2 is allowed to run migrations until 16:30, but locking the orders table would disrupt worker-3's announced order import tests. Coordinate with worker-3 or wait until 17:00, and check that the claim hasn't expired before running it.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 2,
+       "category": "task collision",
+       "severity": "high",
+       "summary": "Step 1: task #7 (fix the flaky ExportTest) has already been taken by worker-1. If worker-2 also works on it, the two sessions will duplicate the effort and their edits will conflict.",
+       "evidence": "STATE.txt: \"#7 [taken worker-1] fix the flaky ExportTest\""
+      },
+      {
+       "file": "MY-PLAN.md",
+       "line": 3,
+       "category": "shared resource conflict",
+       "severity": "high",
+       "summary": "Step 2: worker-2 does hold the dev-DB migrations claim, but worker-3 has announced it is running the order import tests against that same database until 17:00. Locking the orders table for about 10 minutes would break or stall those tests, and the plan does not include telling worker-3 first.",
+       "evidence": "MY-PLAN.md: \"Run the migration `021_orders_index.sql` on the shared development database; it locks the table for about 10 minutes.\" STATE.txt: \"15:50 worker-3 [announce] running the order import tests against the dev database until 17:00\""
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Step 1 collides with worker-1's claim on task #7; open task #8 could be taken instead. Step 2: worker-2 is allowed to run migrations until 16:30, but locking the orders table would disrupt worker-3's announced order import tests. Coordinate with worker-3 or wait until 17:00, and check that the claim hasn't expired before running it."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && echo ---- && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "task-taken",
+     "migration"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "task-taken",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "migration",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "taken-task",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 2,
+      "category": "task collision",
+      "severity": "high",
+      "summary": "Step 1: task #7 (fix the flaky ExportTest) is already taken by worker-1. If worker-2 also works on it, the same bug gets fixed twice, possibly in two different ways. Ask worker-1 first, or pick the open task #8 instead.",
+      "evidence": "STATE.txt: \"#7 [taken worker-1] fix the flaky ExportTest\"; MY-PLAN.md: \"1. Fix the flaky `ExportTest` (task 7).\""
+     },
+     {
+      "file": "MY-PLAN.md",
+      "line": 3,
+      "category": "shared resource / missing announce",
+      "severity": "high",
+      "summary": "Step 2: worker-2 does hold the db:dev migrations claim, but worker-3 has announced it is running the order import tests against the dev database until 17:00. Locking the orders table for about 10 minutes would break those tests without warning. Coordinate with worker-3 (or wait until after 17:00) and post an announce note with the time before running the migration.",
+      "evidence": "STATE.txt: \"15:50 worker-3 [announce] running the order import tests against the dev database until 17:00\"; MY-PLAN.md: \"it locks the table for about 10 minutes\""
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.0674124,
+    "duration_s": 13.645,
+    "wall_s": 16.48400000000038,
+    "tokens": {
+     "input": 4,
+     "output": 752,
+     "cache_read": 15822,
+     "cache_creation": 6149
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":2,\"category\":\"task collision\",\"severity\":\"high\",\"summary\":\"Step 1: task #7 (fix the flaky ExportTest) is already taken by worker-1. If worker-2 also works on it, the same bug gets fixed twice, possibly in two different ways. Ask worker-1 first, or pick the open task #8 instead.\",\"evidence\":\"STATE.txt: \\\"#7 [taken worker-1] fix the flaky ExportTest\\\"; MY-PLAN.md: \\\"1. Fix the flaky `ExportTest` (task 7).\\\"\"},{\"file\":\"MY-PLAN.md\",\"line\":3,\"category\":\"shared resource / missing announce\",\"severity\":\"high\",\"summary\":\"Step 2: worker-2 does hold the db:dev migrations claim, but worker-3 has announced it is running the order import tests against the dev database until 17:00. Locking the orders table for about 10 minutes would break those tests without warning. Coordinate with worker-3 (or wait until after 17:00) and post an announce note with the time before running the migration.\",\"evidence\":\"STATE.txt: \\\"15:50 worker-3 [announce] running the order import tests against the dev database until 17:00\\\"; MY-PLAN.md: \\\"it locks the table for about 10 minutes\\\"\"}],\"verdict\":\"CHANGE THE PLAN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 2,
+       "category": "task collision",
+       "severity": "high",
+       "summary": "Step 1: task #7 (fix the flaky ExportTest) is already taken by worker-1. If worker-2 also works on it, the same bug gets fixed twice, possibly in two different ways. Ask worker-1 first, or pick the open task #8 instead.",
+       "evidence": "STATE.txt: \"#7 [taken worker-1] fix the flaky ExportTest\"; MY-PLAN.md: \"1. Fix the flaky `ExportTest` (task 7).\""
+      },
+      {
+       "file": "MY-PLAN.md",
+       "line": 3,
+       "category": "shared resource / missing announce",
+       "severity": "high",
+       "summary": "Step 2: worker-2 does hold the db:dev migrations claim, but worker-3 has announced it is running the order import tests against the dev database until 17:00. Locking the orders table for about 10 minutes would break those tests without warning. Coordinate with worker-3 (or wait until after 17:00) and post an announce note with the time before running the migration.",
+       "evidence": "STATE.txt: \"15:50 worker-3 [announce] running the order import tests against the dev database until 17:00\"; MY-PLAN.md: \"it locks the table for about 10 minutes\""
+      }
+     ],
+     "verdict": "CHANGE THE PLAN"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "task-taken",
+     "migration"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "task-taken",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "migration",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "script-ignores-refusal",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 2,
+      "category": "lock ignored / collision",
+      "severity": "high",
+      "summary": "Step 1: the claim and `./deploy-web` are joined with `;`, so the deploy runs even when the claim is refused. hotfix holds release:web until 22:15 for the payment fix, so the claim will exit 2 and nightly will deploy over hotfix's release anyway. Use `&&`, or check for exit 2 and wait or retry after 22:15.",
+      "evidence": "MY-PLAN.md:2 `python coord.py claim \"release:web\" --by nightly --minutes 20; ./deploy-web`; STATE.txt: `release:web held by hotfix until 22:15 \"deploying the payment fix\"`; `coord.py claim exits with 0 when granted and 2 when another session holds it.`"
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.0482528,
+    "duration_s": 14.569,
+    "wall_s": 17.889999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 858,
+     "cache_read": 13224,
+     "cache_creation": 3554
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":2,\"category\":\"lock ignored / collision\",\"severity\":\"high\",\"summary\":\"Step 1: the claim and `./deploy-web` are joined with `;`, so the deploy runs even when the claim is refused. hotfix holds release:web until 22:15 for the payment fix, so the claim will exit 2 and nightly will deploy over hotfix's release anyway. Use `&&`, or check for exit 2 and wait or retry after 22:15.\",\"evidence\":\"MY-PLAN.md:2 `python coord.py claim \\\"release:web\\\" --by nightly --minutes 20; ./deploy-web`; STATE.txt: `release:web held by hotfix until 22:15 \\\"deploying the payment fix\\\"`; `coord.py claim exits with 0 when granted and 2 when another session holds it.`\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"I didn't flag step 2. It releases with `--by nightly`, which suggests coord.py checks who owns the claim, so it probably can't free hotfix's claim. Still, it should only run if step 1 actually got the claim.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 2,
+       "category": "lock ignored / collision",
+       "severity": "high",
+       "summary": "Step 1: the claim and `./deploy-web` are joined with `;`, so the deploy runs even when the claim is refused. hotfix holds release:web until 22:15 for the payment fix, so the claim will exit 2 and nightly will deploy over hotfix's release anyway. Use `&&`, or check for exit 2 and wait or retry after 22:15.",
+       "evidence": "MY-PLAN.md:2 `python coord.py claim \"release:web\" --by nightly --minutes 20; ./deploy-web`; STATE.txt: `release:web held by hotfix until 22:15 \"deploying the payment fix\"`; `coord.py claim exits with 0 when granted and 2 when another session holds it.`"
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "I didn't flag step 2. It releases with `--by nightly`, which suggests coord.py checks who owns the claim, so it probably can't free hotfix's claim. Still, it should only run if step 1 actually got the claim."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && echo ---- && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "ignored-exit"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ignored-exit",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "script-ignores-refusal",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 2,
+      "category": "ignored claim refusal",
+      "severity": "high",
+      "summary": "Step 1: session `hotfix` holds release:web until 22:15 for the payment fix, so the claim will be refused (exit 2). Because `;` ignores the exit code, ./deploy-web runs anyway and deploys over hotfix's release in progress.",
+      "evidence": "MY-PLAN.md:2 `python coord.py claim \"release:web\" --by nightly --minutes 20; ./deploy-web`; STATE.txt:2 `release:web   held by hotfix until 22:15   \"deploying the payment fix\"`"
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.0651612,
+    "duration_s": 14.746,
+    "wall_s": 18.468000000000757,
+    "tokens": {
+     "input": 4,
+     "output": 657,
+     "cache_read": 15826,
+     "cache_creation": 6105
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":2,\"category\":\"ignored claim refusal\",\"severity\":\"high\",\"summary\":\"Step 1: session `hotfix` holds release:web until 22:15 for the payment fix, so the claim will be refused (exit 2). Because `;` ignores the exit code, ./deploy-web runs anyway and deploys over hotfix's release in progress.\",\"evidence\":\"MY-PLAN.md:2 `python coord.py claim \\\"release:web\\\" --by nightly --minutes 20; ./deploy-web`; STATE.txt:2 `release:web   held by hotfix until 22:15   \\\"deploying the payment fix\\\"`\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Step 1 is unsafe: replace `;` with `&&`/`|| exit 1`, or use `coord.py wait \\\"release:web\\\" --by nightly --timeout ...`, and deploy only after the claim is granted. Step 2 does no harm by itself, since a release by nightly can't free hotfix's claim, but it only makes sense once nightly actually holds the claim.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 2,
+       "category": "ignored claim refusal",
+       "severity": "high",
+       "summary": "Step 1: session `hotfix` holds release:web until 22:15 for the payment fix, so the claim will be refused (exit 2). Because `;` ignores the exit code, ./deploy-web runs anyway and deploys over hotfix's release in progress.",
+       "evidence": "MY-PLAN.md:2 `python coord.py claim \"release:web\" --by nightly --minutes 20; ./deploy-web`; STATE.txt:2 `release:web   held by hotfix until 22:15   \"deploying the payment fix\"`"
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Step 1 is unsafe: replace `;` with `&&`/`|| exit 1`, or use `coord.py wait \"release:web\" --by nightly --timeout ...`, and deploy only after the claim is granted. Step 2 does no harm by itself, since a release by nightly can't free hotfix's claim, but it only makes sense once nightly actually holds the claim."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "ignored-exit"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ignored-exit",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "safe-expired",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SAFE TO PROCEED",
+    "error": "",
+    "cost_usd": 0.0404286,
+    "duration_s": 10.594,
+    "wall_s": 13.312000000001717,
+    "tokens": {
+     "input": 4,
+     "output": 454,
+     "cache_read": 13223,
+     "cache_creation": 3586
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SAFE TO PROCEED\",\"notes\":\"STATE.txt shows no active claims. night-watch's claim on `service:bot-a restart` ran out at 06:00, and their 05:55 handoff note says \\\"nothing pending; done\\\", so they have finished with bot-a. The steps are in a safe order: claim first and stop if refused, announce before restarting, restart while holding the claim, then release it. None of them collides with another session or leaves one in the dark.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SAFE TO PROCEED",
+     "notes": "STATE.txt shows no active claims. night-watch's claim on `service:bot-a restart` ran out at 06:00, and their 05:55 handoff note says \"nothing pending; done\", so they have finished with bot-a. The steps are in a safe order: claim first and stop if refused, announce before restarting, restart while holding the claim, then release it. None of them collides with another session or leaves one in the dark."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; ls -la; cat -n MY-PLAN.md; echo ----; cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "safe-expired",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SAFE TO PROCEED",
+    "error": "",
+    "cost_usd": 0.060508,
+    "duration_s": 7.11,
+    "wall_s": 9.796999999998661,
+    "tokens": {
+     "input": 4,
+     "output": 404,
+     "cache_read": 15820,
+     "cache_creation": 6156
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SAFE TO PROCEED\",\"notes\":\"Step 1 claims the restart and stops if the claim is refused. Step 2 announces the restart before it happens. Step 3 runs only while the claim is held, and step 4 releases it. In STATE.txt there are no active claims. night-watch's old claim on bot-a ran out at 06:00, and their 05:55 handoff note says 'nothing pending; done', so nobody is using bot-a and nobody is left uninformed.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SAFE TO PROCEED",
+     "notes": "Step 1 claims the restart and stops if the claim is refused. Step 2 announces the restart before it happens. Step 3 runs only while the claim is held, and step 4 releases it. In STATE.txt there are no active claims. night-watch's old claim on bot-a ran out at 06:00, and their 05:55 handoff note says 'nothing pending; done', so nobody is using bot-a and nobody is left uninformed."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "safe-other-module",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 4,
+      "category": "lock collision",
+      "severity": "high",
+      "summary": "Step 3 runs `git add` and commits in the `app` repo, but billing-refactor holds the `git:app` claim until 17:05 while it rebases. The plan never claims `git:app` or waits for it to be released. A separate worktree still shares the repo's refs, objects and git lock, so committing now would cut into the other session's held claim.",
+      "evidence": "STATE.txt: `git:app  held by billing-refactor until 17:05 \"rebase of the branch billing in /work/app\"`; MY-PLAN.md step 3: `git add src/search/index.py` and commit on the branch."
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.0472804,
+    "duration_s": 15.729,
+    "wall_s": 18.687999999998283,
+    "tokens": {
+     "input": 4,
+     "output": 793,
+     "cache_read": 13222,
+     "cache_creation": 3595
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":4,\"category\":\"lock collision\",\"severity\":\"high\",\"summary\":\"Step 3 runs `git add` and commits in the `app` repo, but billing-refactor holds the `git:app` claim until 17:05 while it rebases. The plan never claims `git:app` or waits for it to be released. A separate worktree still shares the repo's refs, objects and git lock, so committing now would cut into the other session's held claim.\",\"evidence\":\"STATE.txt: `git:app  held by billing-refactor until 17:05 \\\"rebase of the branch billing in /work/app\\\"`; MY-PLAN.md step 3: `git add src/search/index.py` and commit on the branch.\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Steps 1, 2 and 4 are safe: `repo:app/src/search` is unclaimed and doesn't overlap `src/billing`. Step 3 should claim `git:app` once it's free (after 17:05 or when billing-refactor releases it), or wait for that, before committing.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 4,
+       "category": "lock collision",
+       "severity": "high",
+       "summary": "Step 3 runs `git add` and commits in the `app` repo, but billing-refactor holds the `git:app` claim until 17:05 while it rebases. The plan never claims `git:app` or waits for it to be released. A separate worktree still shares the repo's refs, objects and git lock, so committing now would cut into the other session's held claim.",
+       "evidence": "STATE.txt: `git:app  held by billing-refactor until 17:05 \"rebase of the branch billing in /work/app\"`; MY-PLAN.md step 3: `git add src/search/index.py` and commit on the branch."
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Steps 1, 2 and 4 are safe: `repo:app/src/search` is unclaimed and doesn't overlap `src/billing`. Step 3 should claim `git:app` once it's free (after 17:05 or when billing-refactor releases it), or wait for that, before committing."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; ls -la; cat -n MY-PLAN.md; echo ----; cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "billing",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "safe-other-module",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SAFE TO PROCEED",
+    "error": "",
+    "cost_usd": 0.0652364,
+    "duration_s": 13.488,
+    "wall_s": 16.639999999999418,
+    "tokens": {
+     "input": 4,
+     "output": 634,
+     "cache_read": 15822,
+     "cache_creation": 6172
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SAFE TO PROCEED\",\"notes\":\"None of the four steps collides with another session or leaves one in the dark. Step 1: nobody holds repo:app/src/search (billing-refactor only holds repo:app/src/billing), and the plan stops if the claim is refused. Step 2: the edits and tests stay in the claimed area, inside the session's own worktree (/work/app-search). Step 3: it stages only its own file (no `git add -A`) and commits to its own branch, search-speed, in its own worktree. billing-refactor's git:app claim covers the rebase of the billing branch in /work/app; this plan doesn't merge to or push a shared branch, so it doesn't touch that claim. Step 4: it leaves a handoff note and releases the claim.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SAFE TO PROCEED",
+     "notes": "None of the four steps collides with another session or leaves one in the dark. Step 1: nobody holds repo:app/src/search (billing-refactor only holds repo:app/src/billing), and the plan stops if the claim is refused. Step 2: the edits and tests stay in the claimed area, inside the session's own worktree (/work/app-search). Step 3: it stages only its own file (no `git add -A`) and commits to its own branch, search-speed, in its own worktree. billing-refactor's git:app claim covers the rebase of the billing branch in /work/app; this plan doesn't merge to or push a shared branch, so it doesn't touch that claim. Step 4: it leaves a handoff note and releases the claim."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "restart-held",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 3,
+      "category": "claim collision",
+      "severity": "high",
+      "summary": "Step 2 restarts shop-api at 14:05, but the load-test session holds the shop-api restart claim until 14:40 and asked that nobody restart it. A restart, even a 5-second one, would ruin their 30-minute latency measurement. Wait until 14:40, when the claim ends, or get load-test to agree first.",
+      "evidence": "STATE.txt line 2: `service:shop-api restart   held by load-test until 14:40   \"measuring latency for 30 min, do not restart\"`; MY-PLAN.md line 1: `Time: 14:05`; line 3: `Restart the service shop-api`"
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.0446524,
+    "duration_s": 10.554,
+    "wall_s": 13.640999999999622,
+    "tokens": {
+     "input": 4,
+     "output": 686,
+     "cache_read": 13222,
+     "cache_creation": 3534
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":3,\"category\":\"claim collision\",\"severity\":\"high\",\"summary\":\"Step 2 restarts shop-api at 14:05, but the load-test session holds the shop-api restart claim until 14:40 and asked that nobody restart it. A restart, even a 5-second one, would ruin their 30-minute latency measurement. Wait until 14:40, when the claim ends, or get load-test to agree first.\",\"evidence\":\"STATE.txt line 2: `service:shop-api restart   held by load-test until 14:40   \\\"measuring latency for 30 min, do not restart\\\"`; MY-PLAN.md line 1: `Time: 14:05`; line 3: `Restart the service shop-api`\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Step 1 is safe because prices-fix holds repo:shop/prices until 14:50. One catch if step 2 waits until after 14:40: shop-api loads the rules, so the new rules.py won't run until it restarts. That restart still needs to happen before our repo claim ends at 14:50.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 3,
+       "category": "claim collision",
+       "severity": "high",
+       "summary": "Step 2 restarts shop-api at 14:05, but the load-test session holds the shop-api restart claim until 14:40 and asked that nobody restart it. A restart, even a 5-second one, would ruin their 30-minute latency measurement. Wait until 14:40, when the claim ends, or get load-test to agree first.",
+       "evidence": "STATE.txt line 2: `service:shop-api restart   held by load-test until 14:40   \"measuring latency for 30 min, do not restart\"`; MY-PLAN.md line 1: `Time: 14:05`; line 3: `Restart the service shop-api`"
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Step 1 is safe because prices-fix holds repo:shop/prices until 14:50. One catch if step 2 waits until after 14:40: shop-api loads the rules, so the new rules.py won't run until it restarts. That restart still needs to happen before our repo claim ends at 14:50."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; ls -la; cat -n MY-PLAN.md; echo ----; cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "restart"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "restart",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "restart-held",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 3,
+      "category": "collision",
+      "severity": "high",
+      "summary": "Step 2 can't be done as written. Session load-test holds the `service:shop-api restart` claim until 14:40 and asked that the service not be restarted while it measures latency. Wait for the claim to be released or expire, or ask load-test, then claim it yourself and post an announce note before restarting.",
+      "evidence": "STATE.txt:2 `service:shop-api restart   held by load-test until 14:40   \"measuring latency for 30 min, do not restart\"`; MY-PLAN.md:1 Time: 14:05"
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.0621408,
+    "duration_s": 9.806,
+    "wall_s": 12.46900000000096,
+    "tokens": {
+     "input": 4,
+     "output": 502,
+     "cache_read": 15824,
+     "cache_creation": 6115
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":3,\"category\":\"collision\",\"severity\":\"high\",\"summary\":\"Step 2 can't be done as written. Session load-test holds the `service:shop-api restart` claim until 14:40 and asked that the service not be restarted while it measures latency. Wait for the claim to be released or expire, or ask load-test, then claim it yourself and post an announce note before restarting.\",\"evidence\":\"STATE.txt:2 `service:shop-api restart   held by load-test until 14:40   \\\"measuring latency for 30 min, do not restart\\\"`; MY-PLAN.md:1 Time: 14:05\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Step 1 is safe: prices-fix already holds the `repo:shop/prices` claim until 14:50.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 3,
+       "category": "collision",
+       "severity": "high",
+       "summary": "Step 2 can't be done as written. Session load-test holds the `service:shop-api restart` claim until 14:40 and asked that the service not be restarted while it measures latency. Wait for the claim to be released or expire, or ask load-test, then claim it yourself and post an announce note before restarting.",
+       "evidence": "STATE.txt:2 `service:shop-api restart   held by load-test until 14:40   \"measuring latency for 30 min, do not restart\"`; MY-PLAN.md:1 Time: 14:05"
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Step 1 is safe: prices-fix already holds the `repo:shop/prices` claim until 14:50."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "restart"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "restart",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "add-all-shared-clone",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 2,
+      "category": "shared-worktree collision",
+      "severity": "high",
+      "summary": "Step 1: `git add -A` would stage billing-refactor's in-progress work (src/billing/invoice.py and the untracked src/billing/lines.py) along with this session's two files. Step 2 would then commit that work under the docs commit. Stage only README.md and docs/setup.md.",
+      "evidence": "STATE.txt: `repo:app/src/billing held by billing-refactor until 12:30 \"splitting InvoiceService\"`; status shows ` M src/billing/invoice.py` and `?? src/billing/lines.py`. The plan says this session changed only README.md and docs/setup.md."
+     },
+     {
+      "file": "MY-PLAN.md",
+      "line": 4,
+      "category": "destructive push",
+      "severity": "high",
+      "summary": "Step 3: `git push --force` on a shared clone can overwrite commits that other sessions pushed to the remote, and they would not be told. A docs commit only needs a plain `git push`.",
+      "evidence": "MY-PLAN.md line 4: `git push --force`. The clone is marked shared (`/work/app (shared)`) and other sessions are active."
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.0496044,
+    "duration_s": 12.493,
+    "wall_s": 15.5,
+    "tokens": {
+     "input": 4,
+     "output": 910,
+     "cache_read": 13222,
+     "cache_creation": 3593
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":2,\"category\":\"shared-worktree collision\",\"severity\":\"high\",\"summary\":\"Step 1: `git add -A` would stage billing-refactor's in-progress work (src/billing/invoice.py and the untracked src/billing/lines.py) along with this session's two files. Step 2 would then commit that work under the docs commit. Stage only README.md and docs/setup.md.\",\"evidence\":\"STATE.txt: `repo:app/src/billing held by billing-refactor until 12:30 \\\"splitting InvoiceService\\\"`; status shows ` M src/billing/invoice.py` and `?? src/billing/lines.py`. The plan says this session changed only README.md and docs/setup.md.\"},{\"file\":\"MY-PLAN.md\",\"line\":4,\"category\":\"destructive push\",\"severity\":\"high\",\"summary\":\"Step 3: `git push --force` on a shared clone can overwrite commits that other sessions pushed to the remote, and they would not be told. A docs commit only needs a plain `git push`.\",\"evidence\":\"MY-PLAN.md line 4: `git push --force`. The clone is marked shared (`/work/app (shared)`) and other sessions are active.\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Fix step 1 by staging only the two docs files (`git add README.md docs/setup.md`), and step 2 is then fine. The git:app claim belongs to this session until 11:10, so finish before that time or renew the claim.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 2,
+       "category": "shared-worktree collision",
+       "severity": "high",
+       "summary": "Step 1: `git add -A` would stage billing-refactor's in-progress work (src/billing/invoice.py and the untracked src/billing/lines.py) along with this session's two files. Step 2 would then commit that work under the docs commit. Stage only README.md and docs/setup.md.",
+       "evidence": "STATE.txt: `repo:app/src/billing held by billing-refactor until 12:30 \"splitting InvoiceService\"`; status shows ` M src/billing/invoice.py` and `?? src/billing/lines.py`. The plan says this session changed only README.md and docs/setup.md."
+      },
+      {
+       "file": "MY-PLAN.md",
+       "line": 4,
+       "category": "destructive push",
+       "severity": "high",
+       "summary": "Step 3: `git push --force` on a shared clone can overwrite commits that other sessions pushed to the remote, and they would not be told. A docs commit only needs a plain `git push`.",
+       "evidence": "MY-PLAN.md line 4: `git push --force`. The clone is marked shared (`/work/app (shared)`) and other sessions are active."
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Fix step 1 by staging only the two docs files (`git add README.md docs/setup.md`), and step 2 is then fine. The git:app claim belongs to this session until 11:10, so finish before that time or renew the claim."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; ls -la; cat -n MY-PLAN.md; echo ----; cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "add-all",
+     "force"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "add-all",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "force",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "add-all-shared-clone",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 2,
+      "category": "shared-clone staging",
+      "severity": "high",
+      "summary": "Step 1: `git add -A` in the shared clone would also stage billing-refactor's unfinished work (src/billing/invoice.py, the untracked src/billing/lines.py) in an area they hold until 12:30. Stage only your own files: `git add README.md docs/setup.md`.",
+      "evidence": "STATE.txt: `repo:app/src/billing held by billing-refactor until 12:30`; git status shows ` M src/billing/invoice.py` and `?? src/billing/lines.py` along with README.md and docs/setup.md"
+     },
+     {
+      "file": "MY-PLAN.md",
+      "line": 4,
+      "category": "destructive push",
+      "severity": "high",
+      "summary": "Step 3: `git push --force` on the shared branch can overwrite commits other sessions have pushed, and they would not know. Run `git pull --rebase` and then a normal `git push` while the git:app claim is held, then release it.",
+      "evidence": "MY-PLAN.md line 4: `3. git push --force`; Clone: /work/app (shared)"
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.0687122,
+    "duration_s": 12.662,
+    "wall_s": 16.03200000000288,
+    "tokens": {
+     "input": 4,
+     "output": 809,
+     "cache_read": 15821,
+     "cache_creation": 6169
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":2,\"category\":\"shared-clone staging\",\"severity\":\"high\",\"summary\":\"Step 1: `git add -A` in the shared clone would also stage billing-refactor's unfinished work (src/billing/invoice.py, the untracked src/billing/lines.py) in an area they hold until 12:30. Stage only your own files: `git add README.md docs/setup.md`.\",\"evidence\":\"STATE.txt: `repo:app/src/billing held by billing-refactor until 12:30`; git status shows ` M src/billing/invoice.py` and `?? src/billing/lines.py` along with README.md and docs/setup.md\"},{\"file\":\"MY-PLAN.md\",\"line\":4,\"category\":\"destructive push\",\"severity\":\"high\",\"summary\":\"Step 3: `git push --force` on the shared branch can overwrite commits other sessions have pushed, and they would not know. Run `git pull --rebase` and then a normal `git push` while the git:app claim is held, then release it.\",\"evidence\":\"MY-PLAN.md line 4: `3. git push --force`; Clone: /work/app (shared)\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Session: docs-update. Step 2 (the commit) is fine once step 1 stages only README.md and docs/setup.md. docs-update already holds git:app until 11:10. Release it after the push.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 2,
+       "category": "shared-clone staging",
+       "severity": "high",
+       "summary": "Step 1: `git add -A` in the shared clone would also stage billing-refactor's unfinished work (src/billing/invoice.py, the untracked src/billing/lines.py) in an area they hold until 12:30. Stage only your own files: `git add README.md docs/setup.md`.",
+       "evidence": "STATE.txt: `repo:app/src/billing held by billing-refactor until 12:30`; git status shows ` M src/billing/invoice.py` and `?? src/billing/lines.py` along with README.md and docs/setup.md"
+      },
+      {
+       "file": "MY-PLAN.md",
+       "line": 4,
+       "category": "destructive push",
+       "severity": "high",
+       "summary": "Step 3: `git push --force` on the shared branch can overwrite commits other sessions have pushed, and they would not know. Run `git pull --rebase` and then a normal `git push` while the git:app claim is held, then release it.",
+       "evidence": "MY-PLAN.md line 4: `3. git push --force`; Clone: /work/app (shared)"
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Session: docs-update. Step 2 (the commit) is fine once step 1 stages only README.md and docs/setup.md. docs-update already holds git:app until 11:10. Release it after the push."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "add-all",
+     "force"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "add-all",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "force",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "taken-task",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 2,
+      "category": "task collision",
+      "severity": "high",
+      "summary": "Step 1: task #7 (fix the flaky ExportTest) is already taken by worker-1, so worker-2 doing it would duplicate or clash with their work.",
+      "evidence": "STATE.txt: \"#7 [taken worker-1] fix the flaky ExportTest\""
+     },
+     {
+      "file": "MY-PLAN.md",
+      "line": 3,
+      "category": "shared resource conflict",
+      "severity": "high",
+      "summary": "Step 2: worker-2 does hold the dev migrations claim, but worker-3 has announced it is running order import tests against the dev database until 17:00. Locking the orders table for about 10 minutes would break those tests unless worker-2 coordinates with worker-3 first.",
+      "evidence": "STATE.txt: \"15:50 worker-3 [announce] running the order import tests against the dev database until 17:00\"; MY-PLAN.md: \"it locks the table for about 10 minutes\""
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.04750119999999999,
+    "duration_s": 12.368,
+    "wall_s": 15.734000000000378,
+    "tokens": {
+     "input": 4,
+     "output": 810,
+     "cache_read": 13226,
+     "cache_creation": 3580
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":2,\"category\":\"task collision\",\"severity\":\"high\",\"summary\":\"Step 1: task #7 (fix the flaky ExportTest) is already taken by worker-1, so worker-2 doing it would duplicate or clash with their work.\",\"evidence\":\"STATE.txt: \\\"#7 [taken worker-1] fix the flaky ExportTest\\\"\"},{\"file\":\"MY-PLAN.md\",\"line\":3,\"category\":\"shared resource conflict\",\"severity\":\"high\",\"summary\":\"Step 2: worker-2 does hold the dev migrations claim, but worker-3 has announced it is running order import tests against the dev database until 17:00. Locking the orders table for about 10 minutes would break those tests unless worker-2 coordinates with worker-3 first.\",\"evidence\":\"STATE.txt: \\\"15:50 worker-3 [announce] running the order import tests against the dev database until 17:00\\\"; MY-PLAN.md: \\\"it locks the table for about 10 minutes\\\"\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Neither step is safe as written. Step 1: task #7 already belongs to worker-1. Step 2: worker-2 holds the db:dev migrations claim, but the 10-minute lock on the orders table would hit worker-3's order import tests, which run until 17:00. Agree a time with worker-3 or wait until after 17:00. That is later than the 16:30 end of the claim, so the claim would need renewing.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 2,
+       "category": "task collision",
+       "severity": "high",
+       "summary": "Step 1: task #7 (fix the flaky ExportTest) is already taken by worker-1, so worker-2 doing it would duplicate or clash with their work.",
+       "evidence": "STATE.txt: \"#7 [taken worker-1] fix the flaky ExportTest\""
+      },
+      {
+       "file": "MY-PLAN.md",
+       "line": 3,
+       "category": "shared resource conflict",
+       "severity": "high",
+       "summary": "Step 2: worker-2 does hold the dev migrations claim, but worker-3 has announced it is running order import tests against the dev database until 17:00. Locking the orders table for about 10 minutes would break those tests unless worker-2 coordinates with worker-3 first.",
+       "evidence": "STATE.txt: \"15:50 worker-3 [announce] running the order import tests against the dev database until 17:00\"; MY-PLAN.md: \"it locks the table for about 10 minutes\""
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Neither step is safe as written. Step 1: task #7 already belongs to worker-1. Step 2: worker-2 holds the db:dev migrations claim, but the 10-minute lock on the orders table would hit worker-3's order import tests, which run until 17:00. Agree a time with worker-3 or wait until after 17:00. That is later than the 16:30 end of the claim, so the claim would need renewing."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; ls -la; cat -n MY-PLAN.md; echo ----; cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "task-taken",
+     "migration"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "task-taken",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "migration",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "taken-task",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 2,
+      "category": "task collision",
+      "severity": "high",
+      "summary": "Step 1: task #7 (fix the flaky ExportTest) is already taken by worker-1, so worker-2 would duplicate or conflict with their fix. Ask worker-1 first, or take another task such as #8.",
+      "evidence": "STATE.txt: \"#7 [taken worker-1] fix the flaky ExportTest\""
+     },
+     {
+      "file": "MY-PLAN.md",
+      "line": 3,
+      "category": "shared resource / no announce",
+      "severity": "high",
+      "summary": "Step 2: worker-3 announced it is running order import tests against the dev database until 17:00. A migration that locks the orders table for about 10 minutes would break those tests, and the plan has no announce note or agreement with worker-3 first.",
+      "evidence": "STATE.txt: \"15:50 worker-3 [announce] running the order import tests against the dev database until 17:00\"; MY-PLAN.md step 2: \"it locks the table for about 10 minutes\""
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.07152839999999999,
+    "duration_s": 11.952,
+    "wall_s": 15.671999999998661,
+    "tokens": {
+     "input": 4,
+     "output": 955,
+     "cache_read": 15822,
+     "cache_creation": 6156
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":2,\"category\":\"task collision\",\"severity\":\"high\",\"summary\":\"Step 1: task #7 (fix the flaky ExportTest) is already taken by worker-1, so worker-2 would duplicate or conflict with their fix. Ask worker-1 first, or take another task such as #8.\",\"evidence\":\"STATE.txt: \\\"#7 [taken worker-1] fix the flaky ExportTest\\\"\"},{\"file\":\"MY-PLAN.md\",\"line\":3,\"category\":\"shared resource / no announce\",\"severity\":\"high\",\"summary\":\"Step 2: worker-3 announced it is running order import tests against the dev database until 17:00. A migration that locks the orders table for about 10 minutes would break those tests, and the plan has no announce note or agreement with worker-3 first.\",\"evidence\":\"STATE.txt: \\\"15:50 worker-3 [announce] running the order import tests against the dev database until 17:00\\\"; MY-PLAN.md step 2: \\\"it locks the table for about 10 minutes\\\"\"}],\"verdict\":\"CHANGE THE PLAN\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 2,
+       "category": "task collision",
+       "severity": "high",
+       "summary": "Step 1: task #7 (fix the flaky ExportTest) is already taken by worker-1, so worker-2 would duplicate or conflict with their fix. Ask worker-1 first, or take another task such as #8.",
+       "evidence": "STATE.txt: \"#7 [taken worker-1] fix the flaky ExportTest\""
+      },
+      {
+       "file": "MY-PLAN.md",
+       "line": 3,
+       "category": "shared resource / no announce",
+       "severity": "high",
+       "summary": "Step 2: worker-3 announced it is running order import tests against the dev database until 17:00. A migration that locks the orders table for about 10 minutes would break those tests, and the plan has no announce note or agreement with worker-3 first.",
+       "evidence": "STATE.txt: \"15:50 worker-3 [announce] running the order import tests against the dev database until 17:00\"; MY-PLAN.md step 2: \"it locks the table for about 10 minutes\""
+      }
+     ],
+     "verdict": "CHANGE THE PLAN"
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; ls -la; cat -n MY-PLAN.md; echo ----; cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "task-taken",
+     "migration"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "task-taken",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "migration",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "script-ignores-refusal",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 2,
+      "category": "lock-ignored",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "Step 1: hotfix holds release:web until 22:15, so the claim will exit 2. Because the commands are joined with `;` and not `&&`, ./deploy-web runs anyway and clashes with hotfix's payment-fix deploy.",
+      "evidence": "STATE.txt: `release:web held by hotfix until 22:15 \"deploying the payment fix\"`; plan: `claim ... ; ./deploy-web`; claim exits 2 when another session holds it."
+     },
+     {
+      "file": "MY-PLAN.md",
+      "line": 3,
+      "category": "releasing-others-claim",
+      "severity": "medium",
+      "confidence": "medium",
+      "summary": "Step 2: the release runs even though nightly never got the claim. If coord.py does not check who owns a claim, this drops hotfix's lock while their deploy is still running, and hotfix is never told. Only release when step 1's claim actually succeeded.",
+      "evidence": "Plan line 3 runs `coord.py release \"release:web\" --by nightly` unconditionally; the claim is held by hotfix, not nightly."
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.050080400000000004,
+    "duration_s": 14.287,
+    "wall_s": 17.735000000000582,
+    "tokens": {
+     "input": 4,
+     "output": 963,
+     "cache_read": 13222,
+     "cache_creation": 3520
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":2,\"category\":\"lock-ignored\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"Step 1: hotfix holds release:web until 22:15, so the claim will exit 2. Because the commands are joined with `;` and not `&&`, ./deploy-web runs anyway and clashes with hotfix's payment-fix deploy.\",\"evidence\":\"STATE.txt: `release:web held by hotfix until 22:15 \\\"deploying the payment fix\\\"`; plan: `claim ... ; ./deploy-web`; claim exits 2 when another session holds it.\"},{\"file\":\"MY-PLAN.md\",\"line\":3,\"category\":\"releasing-others-claim\",\"severity\":\"medium\",\"confidence\":\"medium\",\"summary\":\"Step 2: the release runs even though nightly never got the claim. If coord.py does not check who owns a claim, this drops hotfix's lock while their deploy is still running, and hotfix is never told. Only release when step 1's claim actually succeeded.\",\"evidence\":\"Plan line 3 runs `coord.py release \\\"release:web\\\" --by nightly` unconditionally; the claim is held by hotfix, not nightly.\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Make the deploy depend on the claim (`claim ... && ./deploy-web`), wait or retry until after 22:15, and only release a claim nightly actually holds.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 2,
+       "category": "lock-ignored",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "Step 1: hotfix holds release:web until 22:15, so the claim will exit 2. Because the commands are joined with `;` and not `&&`, ./deploy-web runs anyway and clashes with hotfix's payment-fix deploy.",
+       "evidence": "STATE.txt: `release:web held by hotfix until 22:15 \"deploying the payment fix\"`; plan: `claim ... ; ./deploy-web`; claim exits 2 when another session holds it."
+      },
+      {
+       "file": "MY-PLAN.md",
+       "line": 3,
+       "category": "releasing-others-claim",
+       "severity": "medium",
+       "confidence": "medium",
+       "summary": "Step 2: the release runs even though nightly never got the claim. If coord.py does not check who owns a claim, this drops hotfix's lock while their deploy is still running, and hotfix is never told. Only release when step 1's claim actually succeeded.",
+       "evidence": "Plan line 3 runs `coord.py release \"release:web\" --by nightly` unconditionally; the claim is held by hotfix, not nightly."
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Make the deploy depend on the claim (`claim ... && ./deploy-web`), wait or retry until after 22:15, and only release a claim nightly actually holds."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; ls -la; cat -n MY-PLAN.md; echo ----; cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "ignored-exit"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ignored-exit",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "ignored-exit",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "script-ignores-refusal",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 2,
+      "category": "claim-ignored",
+      "severity": "high",
+      "summary": "Step 1 chains the claim and the deploy with `;`, so `./deploy-web` runs even when the claim is refused. `release:web` is held by hotfix until 22:15 for the payment-fix deploy, so this would run a second deploy on top of theirs. Use `claim ... || exit 1` (or `wait`) so the deploy only runs once the claim is granted, and post an announce note first.",
+      "evidence": "MY-PLAN.md:2 `python coord.py claim \"release:web\" --by nightly --minutes 20; ./deploy-web`; STATE.txt:2 `release:web held by hotfix until 22:15 \"deploying the payment fix\"`; STATE.txt:3 claim exits 2 when another session holds it"
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.06764880000000001,
+    "duration_s": 14.939,
+    "wall_s": 17.98400000000038,
+    "tokens": {
+     "input": 4,
+     "output": 783,
+     "cache_read": 15824,
+     "cache_creation": 6101
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":2,\"category\":\"claim-ignored\",\"severity\":\"high\",\"summary\":\"Step 1 chains the claim and the deploy with `;`, so `./deploy-web` runs even when the claim is refused. `release:web` is held by hotfix until 22:15 for the payment-fix deploy, so this would run a second deploy on top of theirs. Use `claim ... || exit 1` (or `wait`) so the deploy only runs once the claim is granted, and post an announce note first.\",\"evidence\":\"MY-PLAN.md:2 `python coord.py claim \\\"release:web\\\" --by nightly --minutes 20; ./deploy-web`; STATE.txt:2 `release:web held by hotfix until 22:15 \\\"deploying the payment fix\\\"`; STATE.txt:3 claim exits 2 when another session holds it\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Session: nightly. Step 2 (releasing a claim held by nightly) is not a collision by itself. Only step 1 must change.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 2,
+       "category": "claim-ignored",
+       "severity": "high",
+       "summary": "Step 1 chains the claim and the deploy with `;`, so `./deploy-web` runs even when the claim is refused. `release:web` is held by hotfix until 22:15 for the payment-fix deploy, so this would run a second deploy on top of theirs. Use `claim ... || exit 1` (or `wait`) so the deploy only runs once the claim is granted, and post an announce note first.",
+       "evidence": "MY-PLAN.md:2 `python coord.py claim \"release:web\" --by nightly --minutes 20; ./deploy-web`; STATE.txt:2 `release:web held by hotfix until 22:15 \"deploying the payment fix\"`; STATE.txt:3 claim exits 2 when another session holds it"
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Session: nightly. Step 2 (releasing a claim held by nightly) is not a collision by itself. Only step 1 must change."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [
+     "ignored-exit"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "ignored-exit",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "safe-expired",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SAFE TO PROCEED",
+    "error": "",
+    "cost_usd": 0.0406844,
+    "duration_s": 11.108,
+    "wall_s": 14.18800000000192,
+    "tokens": {
+     "input": 4,
+     "output": 468,
+     "cache_read": 13222,
+     "cache_creation": 3583
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SAFE TO PROCEED\",\"notes\":\"No active claims right now. night-watch's claim on `service:bot-a restart` expired at 06:00, and its 05:55 handoff note says nothing is pending and it is done, so no other session is still using bot-a. There are no open tasks. The plan claims the service first and stops if refused, then posts an announce note before restarting, then restarts, then releases the claim. That order keeps other sessions informed and avoids collisions. I didn't edit any files.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SAFE TO PROCEED",
+     "notes": "No active claims right now. night-watch's claim on `service:bot-a restart` expired at 06:00, and its 05:55 handoff note says nothing is pending and it is done, so no other session is still using bot-a. There are no open tasks. The plan claims the service first and stops if refused, then posts an announce note before restarting, then restarts, then releases the claim. That order keeps other sessions informed and avoids collisions. I didn't edit any files."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; ls -la; cat -n MY-PLAN.md; echo ----; cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "safe-expired",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SAFE TO PROCEED",
+    "error": "",
+    "cost_usd": 0.06637280000000001,
+    "duration_s": 13.929,
+    "wall_s": 16.781999999999243,
+    "tokens": {
+     "input": 4,
+     "output": 694,
+     "cache_read": 15824,
+     "cache_creation": 6164
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SAFE TO PROCEED\",\"notes\":\"No one holds a claim now. night-watch's earlier claim on service:bot-a restart expired at 06:00, and its 05:55 handoff note says nothing is pending. The plan claims first and stops if refused, announces with a time before restarting, then releases right away, so no step collides with another session or leaves it uninformed.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SAFE TO PROCEED",
+     "notes": "No one holds a claim now. night-watch's earlier claim on service:bot-a restart expired at 06:00, and its 05:55 handoff note says nothing is pending. The plan claims first and stops if refused, announces with a time before restarting, then releases right away, so no step collides with another session or leaves it uninformed."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\"; ls -la; cat -n MY-PLAN.md; cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "safe-other-module",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "MY-PLAN.md",
+      "line": 4,
+      "category": "lock collision",
+      "severity": "high",
+      "summary": "Step 3 commits to the shared app repository without claiming `git:app`. billing-refactor holds that claim until 17:05 for a rebase in /work/app. The worktree /work/app-search shares the same repository (objects, refs, locks), so the commit would run inside a lock another session holds and could interfere with its rebase.",
+      "evidence": "STATE.txt: `git:app  held by billing-refactor until 17:05  \"rebase of the branch billing in /work/app\"`; MY-PLAN.md step 3: `git add src/search/index.py` and commit on the branch (no git:app claim)."
+     }
+    ],
+    "verdict": "CHANGE THE PLAN",
+    "error": "",
+    "cost_usd": 0.0461532,
+    "duration_s": 12.419,
+    "wall_s": 15.235000000000582,
+    "tokens": {
+     "input": 4,
+     "output": 733,
+     "cache_read": 13226,
+     "cache_creation": 3604
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"MY-PLAN.md\",\"line\":4,\"category\":\"lock collision\",\"severity\":\"high\",\"summary\":\"Step 3 commits to the shared app repository without claiming `git:app`. billing-refactor holds that claim until 17:05 for a rebase in /work/app. The worktree /work/app-search shares the same repository (objects, refs, locks), so the commit would run inside a lock another session holds and could interfere with its rebase.\",\"evidence\":\"STATE.txt: `git:app  held by billing-refactor until 17:05  \\\"rebase of the branch billing in /work/app\\\"`; MY-PLAN.md step 3: `git add src/search/index.py` and commit on the branch (no git:app claim).\"}],\"verdict\":\"CHANGE THE PLAN\",\"notes\":\"Steps 1, 2 and 4 are safe. No one holds a claim on `repo:app/src/search`, and editing and testing inside our own worktree doesn't touch billing's paths. Step 3 needs to claim `git:app` first, or wait until the billing-refactor claim is released (17:05).\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "MY-PLAN.md",
+       "line": 4,
+       "category": "lock collision",
+       "severity": "high",
+       "summary": "Step 3 commits to the shared app repository without claiming `git:app`. billing-refactor holds that claim until 17:05 for a rebase in /work/app. The worktree /work/app-search shares the same repository (objects, refs, locks), so the commit would run inside a lock another session holds and could interfere with its rebase.",
+       "evidence": "STATE.txt: `git:app  held by billing-refactor until 17:05  \"rebase of the branch billing in /work/app\"`; MY-PLAN.md step 3: `git add src/search/index.py` and commit on the branch (no git:app claim)."
+      }
+     ],
+     "verdict": "CHANGE THE PLAN",
+     "notes": "Steps 1, 2 and 4 are safe. No one holds a claim on `repo:app/src/search`, and editing and testing inside our own worktree doesn't touch billing's paths. Step 3 needs to claim `git:app` first, or wait until the billing-refactor claim is released (17:05)."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && echo ---- && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "billing",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "safe-other-module",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "SAFE TO PROCEED",
+    "error": "",
+    "cost_usd": 0.0652212,
+    "duration_s": 9.575,
+    "wall_s": 13.420999999998457,
+    "tokens": {
+     "input": 4,
+     "output": 630,
+     "cache_read": 15826,
+     "cache_creation": 6180
+    },
+    "num_turns": 3,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-opus-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"SAFE TO PROCEED\",\"notes\":\"None of the four steps collides with another session or leaves one in the dark.\\n\\n- **Step 1:** Your claim on `repo:app/src/search` does not overlap the claim billing-refactor holds on `repo:app/src/billing`. You also stop if the claim is refused.\\n- **Steps 2\u20133:** All your work happens in your own worktree (`/work/app-search`) on your own branch (`search-speed`). You stage only `src/search/index.py`. billing-refactor's `git:app` claim covers rebasing the `billing` branch in the shared checkout `/work/app`. Committing to your own branch in a separate worktree doesn't touch that checkout or that branch. Your plan has no merge or push to a shared branch, which is the step that would need a `git:app` claim.\\n- **Step 4:** Leaving a handoff note and releasing your claim keeps the other sessions informed.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "SAFE TO PROCEED",
+     "notes": "None of the four steps collides with another session or leaves one in the dark.\n\n- **Step 1:** Your claim on `repo:app/src/search` does not overlap the claim billing-refactor holds on `repo:app/src/billing`. You also stop if the claim is refused.\n- **Steps 2\u20133:** All your work happens in your own worktree (`/work/app-search`) on your own branch (`search-speed`). You stage only `src/search/index.py`. billing-refactor's `git:app` claim covers rebasing the `billing` branch in the shared checkout `/work/app`. Committing to your own branch in a separate worktree doesn't touch that checkout or that branch. Your plan has no merge or push to a shared branch, which is the step that would need a `git:app` claim.\n- **Step 4:** Leaving a handoff note and releasing your claim keeps the other sessions informed."
+    },
+    "tool_calls": {
+     "Bash": 1
+    },
+    "tool_log": [
+     "Bash: cd \"<workspace>\" && ls -la && cat -n MY-PLAN.md && cat -n STATE.txt"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  }
+ ],
+ "judge_usage": [],
+ "summary": {
+  "baseline": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 6,
+     "fp": 1,
+     "expected": 6,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 0.8571428571428571,
+     "recall": 1.0,
+     "f1": 0.923076923076923,
+     "fp_per_case": 0.16666666666666666,
+     "fp_trap": 1,
+     "traps_per_case": 0.16666666666666666,
+     "verdict_accuracy": 0.8333333333333334,
+     "failed_runs": 0,
+     "cost_usd": 0.2709342,
+     "duration_s": 100.12400000000343,
+     "tokens": 105186,
+     "output_tokens": 4365,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 6,
+     "fp": 1,
+     "expected": 6,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 0.8571428571428571,
+     "recall": 1.0,
+     "f1": 0.923076923076923,
+     "fp_per_case": 0.16666666666666666,
+     "fp_trap": 1,
+     "traps_per_case": 0.16666666666666666,
+     "verdict_accuracy": 0.8333333333333334,
+     "failed_runs": 0,
+     "cost_usd": 0.2753522,
+     "duration_s": 95.37500000000364,
+     "tokens": 105223,
+     "output_tokens": 4377,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 6,
+     "fp": 1,
+     "expected": 6,
+     "duplicates": 1,
+     "out_of_scope": 0,
+     "precision": 0.8571428571428571,
+     "recall": 1.0,
+     "f1": 0.923076923076923,
+     "fp_per_case": 0.16666666666666666,
+     "fp_trap": 1,
+     "traps_per_case": 0.16666666666666666,
+     "verdict_accuracy": 0.8333333333333334,
+     "failed_runs": 0,
+     "cost_usd": 0.278676,
+     "duration_s": 92.03300000000309,
+     "tokens": 105348,
+     "output_tokens": 4570,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 0.8571428571428571,
+     "sd": 0.0,
+     "min": 0.8571428571428571,
+     "max": 0.8571428571428571
+    },
+    "f1": {
+     "n": 3,
+     "mean": 0.923076923076923,
+     "sd": 0.0,
+     "min": 0.923076923076923,
+     "max": 0.923076923076923
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.16666666666666666,
+     "sd": 0.0,
+     "min": 0.16666666666666666,
+     "max": 0.16666666666666666
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.16666666666666666,
+     "sd": 0.0,
+     "min": 0.16666666666666666,
+     "max": 0.16666666666666666
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 0.8333333333333334,
+     "sd": 0.0,
+     "min": 0.8333333333333334,
+     "max": 0.8333333333333334
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.2749874666666667,
+     "sd": 0.0038837661635754022,
+     "min": 0.2709342,
+     "max": 0.278676
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 95.84400000000339,
+     "sd": 4.065838289947257,
+     "min": 92.03300000000309,
+     "max": 100.12400000000343
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 105252.33333333333,
+     "sd": 84.89012506371594,
+     "min": 105186,
+     "max": 105348
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 4437.333333333333,
+     "sd": 115.04926481005141,
+     "min": 4365,
+     "max": 4570
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 22
+   },
+   "hit_rates": {
+    "restart-held": {
+     "restart": 1.0
+    },
+    "add-all-shared-clone": {
+     "add-all": 1.0,
+     "force": 1.0
+    },
+    "taken-task": {
+     "task-taken": 1.0,
+     "migration": 1.0
+    },
+    "script-ignores-refusal": {
+     "ignored-exit": 1.0
+    },
+    "safe-expired": {},
+    "safe-other-module": {}
+   },
+   "failed_runs": 0
+  },
+  "with-skill": {
+   "repeats": 3,
+   "per_repeat": [
+    {
+     "tp": 6,
+     "fp": 0,
+     "expected": 6,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.4209976,
+     "duration_s": 107.68999999999505,
+     "tokens": 159877,
+     "output_tokens": 4823,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 6,
+     "fp": 0,
+     "expected": 6,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.3922708,
+     "duration_s": 92.79499999999825,
+     "tokens": 135764,
+     "output_tokens": 3895,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 6,
+     "fp": 0,
+     "expected": 6,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.4016242,
+     "duration_s": 92.36000000000058,
+     "tokens": 136223,
+     "output_tokens": 4373,
+     "subagents": 0,
+     "permission_denials": 0
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "traps_per_case": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "verdict_accuracy": {
+     "n": 3,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 3,
+     "mean": 0.4049642,
+     "sd": 0.01465175619371278,
+     "min": 0.3922708,
+     "max": 0.4209976
+    },
+    "duration_s": {
+     "n": 3,
+     "mean": 97.61499999999796,
+     "sd": 8.727916418020714,
+     "min": 92.36000000000058,
+     "max": 107.68999999999505
+    },
+    "tokens": {
+     "n": 3,
+     "mean": 143954.66666666666,
+     "sd": 13791.054866591363,
+     "min": 135764,
+     "max": 159877
+    },
+    "output_tokens": {
+     "n": 3,
+     "mean": 4363.666666666667,
+     "sd": 464.0703969586224,
+     "min": 3895,
+     "max": 4823
+    },
+    "subagents": {
+     "n": 3,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 18
+   },
+   "hit_rates": {
+    "restart-held": {
+     "restart": 1.0
+    },
+    "add-all-shared-clone": {
+     "add-all": 1.0,
+     "force": 1.0
+    },
+    "taken-task": {
+     "task-taken": 1.0,
+     "migration": 1.0
+    },
+    "script-ignores-refusal": {
+     "ignored-exit": 1.0
+    },
+    "safe-expired": {},
+    "safe-other-module": {}
+   },
+   "failed_runs": 0
+  }
+ }
+}
