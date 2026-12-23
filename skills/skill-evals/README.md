@@ -33,7 +33,7 @@ flowchart LR
 | [`evals/adversarial-review/`](evals/adversarial-review/evalset.json) | 3 Python changes with runnable tests: real bugs plus the classic false alarms (injection through an enum, race under a lock, non-atomic write inside a transaction…). |
 | [`evals/structural-review/`](evals/structural-review/evalset.json) | 10 small changes (Python, Kotlin, TypeScript): a helper the codebase already has, a special case beside a lookup table, a flag plus an optional field, domain logic in a controller, a pass-through wrapper, two transactions where one is needed, a swallowed error, `any`-typed contracts, a shared utility that learns a feature, a function past the size and nesting thresholds — and two healthy changes. |
 | [`evals/adversarial-review-hard/`](evals/adversarial-review-hard/evalset.json) | 8 Python changes built to make a single reviewer raise false alarms (a guard in another module, a CHECK or NOT NULL constraint, a type that cannot be empty, a documented precondition, an idempotency key, a single event loop), 3 of them with one real bug each. |
-| [`evals/`](evals/) | One set for each of the other skills too; the twelve added on 2026-12-22 are summed up in the [main README](../../README.md#measuring-skills). |
+| [`evals/`](evals/) | One set for each of the other skills too; the twelve added on 2026-12-22 are summed up in the [main README](../../README.md#the-numbers). |
 | [`results/`](results/) | The real runs quoted below, with every raw output and match decision. |
 
 Python 3.10+, **standard library only**. The only external program is the Claude Code CLI.
@@ -251,7 +251,7 @@ python scripts/tune.py evals/hexagonal-check/evalset.json --before results/hexag
 
 ### Tested
 
-`python -m unittest` in `scripts/` — **71 tests**, no CLI calls (fake agent outputs): path normalisation and
+`python -m unittest` in `scripts/` — **73 tests**, no CLI calls (fake agent outputs): path normalisation and
 segment matching, keyword groups, every outcome and who decided it, judge placement (only for unplaced findings,
 duplicates, unknown ids), verdict labels, micro metrics, spread, hit rates, eval-set validation and fixture
 materialisation (no path escapes), the seed sets' ground truth pointing at real fixture files, CLI output parsing
