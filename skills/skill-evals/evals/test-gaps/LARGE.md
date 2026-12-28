@@ -44,3 +44,38 @@ Same runs (Sonnet and Haiku, 5 repeats) and **same rule**. This is the version t
 
 What we expect, because we have already seen the first round: with the skill, Sonnet raises fewer false alarms and is more likely to miss the yearly gap, because "all mutants killed" looks like
 a proof. As we know it beforehand, it is a check of something seen and not an independent discovery.
+
+## What happened with the second version (28/12/2026)
+
+**The ground truth was wrong again, and again the model was the one who noticed.** The description now said that after 28 February a renewal stays on the 28th, and no test checks it: going back to the
+starting day leaves every test green, in both versions. So there is a second correction ([`evalset-large-v2-corrected.json`](evalset-large-v2-corrected.json)), scored on the same answers. The decision is the same with
+either ground truth:
+
+| Second version, 5 repeats | Recall | False positives / case | Verdict | The rule says |
+|---|---|---|---|---|
+| Sonnet, as planned, without → with | 0.88 → 0.76 | 0.5 → 0.3 | 0.60 → 1.00 | withdraw |
+| Sonnet, corrected | 0.83 → 0.54 | 0.0 → 0.3 | 0.90 → 0.50 | withdraw |
+| Haiku, as planned | 0.84 → 0.84 | 1.5 → 1.0 | 0.50 → 0.50 | stays, just (a fall of exactly 0.5) |
+| Haiku, corrected | 0.89 → 0.86 | 0.6 → 0.1 | 1.00 → 1.00 | stays, just (a fall of 0.5) |
+
+### What the two rounds say together
+
+Gaps found, adding both rounds with the corrected ground truths. "In reach" are the four a classic mutation shows (a boundary, a function only mocked, a path never run, a call nobody checks). "Out of reach" are the three it cannot
+show (nobody bills a year, nobody checks what a renewal does when the bank does not answer, nobody renews twice):
+
+| | Without the skill | With the skill |
+|---|---|---|
+| Sonnet, in reach of the mutation | 40 of 40 | 39 of 40 |
+| Sonnet, **out of reach** | **17 of 35** | **0 of 35** |
+| Haiku, in reach | 40 of 40 | 40 of 40 |
+| Haiku, out of reach | 21 of 35 | 15 of 35 |
+
+The skill did not find anything the models did not find alone, and with it Sonnet stopped seeing what the tool does not see. The likely reason is that "188 of 189 mutants killed" reads like a proof; we have not tested that
+explanation.
+
+### What not to conclude
+
+- It is one invented change, in Python, and two rounds of the same one: the 35 are not 35 independent cases.
+- The three gaps out of reach were written into the ground truth *after* reading the answers. They were checked by breaking the code by hand, but whoever raises more remarks has more chances of being right that way.
+- The version called adequate was not adequate, twice. So there is no good measure of false alarms here.
+- It says nothing about mutation testing in general, only about this skill as it is written.
