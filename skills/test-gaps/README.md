@@ -163,7 +163,20 @@ one of them with an equivalent mutant. Each fixture was checked with `mutate_dif
 | Sonnet | baseline · with skill | 1.00 · 1.00 | 1.00 · 1.00 | 0 · 0 | $0.07 · $0.10 |
 | Haiku | baseline · with skill | 1.00 · 1.00 | 0.78 · **1.00** | 0.7 · **0** | $0.01 · $0.01 |
 
-What the numbers say - and do not say:
+**Set 3 - [one large change](../skill-evals/evals/test-gaps/LARGE.md)** (28/12/2026): 17 source files, the gaps spread among good tests, with the rule to withdraw the skill
+written before the first run. Two versions, 5 repeats each, both with the ground truth corrected afterwards: the models had found real gaps in it.
+
+| Gaps found, both rounds | Without the skill | With the skill |
+|---|---|---|
+| Sonnet, in reach of the mutation check | 40 of 40 | 39 of 40 |
+| Sonnet, **out of its reach** | **17 of 35** | **0 of 35** |
+| Haiku, in reach | 40 of 40 | 40 of 40 |
+| Haiku, out of reach | 21 of 35 | 15 of 35 |
+
+**By that rule the skill is withdrawn for Sonnet**, and stays for Haiku by the narrowest margin. A clean mutation report is not proof that nothing is missing. It is one invented change, so
+the 35 are not independent cases; [what not to conclude](../skill-evals/evals/test-gaps/LARGE.md#what-not-to-conclude).
+
+What the first two sets say - and do not say:
 
 - **Sonnet: no gain, at about twice the cost.** Without the skill Sonnet already finds every planted gap on both
   sets and gets every verdict right - the sets sit at its ceiling. With the skill it ran both scripts in all 20 runs
@@ -229,3 +242,6 @@ deja pasar la batería de tests. Después revisa lo que ningún script ve (aserc
 prueban el mock, casos que faltan, tests frágiles por `sleep` o el reloj real) y termina con cada hueco, el test más
 pequeño que lo cierra y un veredicto **ADEQUATE** o **GAPS**. Python estándar, sin dependencias; Python, Java,
 Kotlin, C#, JavaScript y TypeScript.
+
+**No recomendada con Sonnet** (28/12/2026): en un cambio grande encontró 17 de los 35 huecos que la mutación no puede enseñar sin la skill, y ninguno con ella. Con Haiku se queda por poco. El plan, los errores de
+nuestra propia referencia y los resultados están en [LARGE.md](../skill-evals/evals/test-gaps/LARGE.md).
