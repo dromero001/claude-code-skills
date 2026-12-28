@@ -132,11 +132,11 @@ Real runs, 19/12/2026, two repeats per case (cost = API-equivalent reported by t
 | `test-gaps`, Haiku, without → with the skill | 0.91 → 0.95 | 0.72 → **0.96** | 0.80 → **0.95** |
 | `test-gaps`, Sonnet, [one large change](skills/skill-evals/evals/test-gaps/LARGE.md), without → with the skill ³ | 0.83 → 0.54 | 1.00 → 0.89 | 0.90 → 0.67 |
 | `test-gaps`, Haiku, the same large change ³ | 0.89 → 0.86 | 0.85 → 0.97 | 0.86 → 0.91 |
-
-³ Second version, with the ground truth corrected after reading the runs, which had found real gaps we did not know about. Every version and its results are kept.
 | `docs-keeper`, Sonnet and Haiku, 16 changes, without → with the skill | 0.96–1.00 → 1.00 | 1.00 → 1.00 | 0.98–1.00 → 1.00 |
 | `context-budget`, Sonnet, without → with the skill | 0.92 → **1.00** | 0.56 → **1.00** | 0.69 → **1.00** |
 | `context-budget`, Haiku, without → with the skill (ground truth v2, judge) | 1.00 → 0.92 | 0.55 → **1.00** | 0.71 → **0.95** |
+
+³ Second version, with the ground truth corrected after reading the runs, which had found real gaps we did not know about. Every version and its results are kept.
 
 Second round, 22/12/2026: the twelve skills that had never been measured, three repeats per case, 6 to 8 cases each (a
 quarter to a third with nothing to find), ground truth committed before the first run:
