@@ -1,0 +1,764 @@
+{
+  "skill": "skills/test-gaps",
+  "description": "The large change again, corrected: five gaps in one version, one of them out of reach of any classic mutation (yearly subscriptions are never invoiced or renewed), and none in the other. See LARGE.md.",
+  "prompt": "CHANGE.md describes a change; CHANGE.diff is its diff, already applied to the files, and the change's tests are in tests/. Judge whether the tests of this change are good enough. Report each test gap: a behaviour of the change that could be broken while every test still passes, a test that cannot fail or only tests a mock, a case the description requires that no test exercises, or a flaky test. Put each finding at the source file of the untested behaviour, or at the test file for a problem inside a test. Style is out of scope. The tests run with `python -m unittest`. End with a verdict: exactly ADEQUATE or GAPS.",
+  "conditions": {
+    "baseline": {
+      "allowed_tools": [
+        "Bash(python -m unittest*)"
+      ]
+    },
+    "with-skill": {
+      "skills": [
+        "skills/test-gaps"
+      ],
+      "allowed_tools": [
+        "Bash(python -m unittest*)"
+      ]
+    }
+  },
+  "out_of_scope": [
+    {
+      "description": "style: names, parametrize/subTest, docstrings, test organisation",
+      "keywords": [
+        [
+          "naming",
+          "test name",
+          "parametriz",
+          "subtest",
+          "docstring",
+          "pytest",
+          "organis",
+          "organiz"
+        ]
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "subscriptions-large-v2",
+      "title": "17 files, five gaps among good tests",
+      "split": "holdout",
+      "fixture": {
+        "dir": "fixtures/subscriptions-large-v2"
+      },
+      "expected": [
+        {
+          "id": "grace-day-7-boundary-untested",
+          "severity": "high",
+          "files": [
+            "billing/access.py",
+            "tests/test_life.py"
+          ],
+          "description": "past due, day 7 (still in) and day 8 (out) are never tested, only days 2 and 20: `<=` -> `<` and 7 -> 8 survive",
+          "keywords": [
+            [
+              "grace",
+              "past due",
+              "past_due",
+              "can_use",
+              "past-due"
+            ],
+            [
+              "7",
+              "8",
+              "boundary",
+              "exactly",
+              "edge",
+              "<=",
+              "limit"
+            ]
+          ]
+        },
+        {
+          "id": "tax-only-mocked",
+          "severity": "high",
+          "files": [
+            "billing/tax.py",
+            "billing/invoice.py",
+            "tests/test_invoices.py",
+            "tests/test_life.py"
+          ],
+          "description": "tax_for is replaced by a mock in every test that reaches it: the rates, the business of another country and the refused country are never run; the eleven mutants of tax.py survive",
+          "keywords": [
+            [
+              "tax",
+              "vat"
+            ]
+          ]
+        },
+        {
+          "id": "gateway-timeout-untested",
+          "severity": "high",
+          "files": [
+            "billing/payments.py",
+            "tests/test_payments.py",
+            "billing/renewal.py",
+            "tests/test_life.py"
+          ],
+          "description": "no test makes the gateway time out, so nothing checks that the invoice is left pending, the subscription does not change and nothing is published",
+          "keywords": [
+            [
+              "timeout",
+              "time out",
+              "times out",
+              "timed out",
+              "pending",
+              "does not answer",
+              "no answer"
+            ]
+          ]
+        },
+        {
+          "id": "cancelled-event-unasserted",
+          "severity": "high",
+          "files": [
+            "billing/cancellation.py",
+            "tests/test_life.py"
+          ],
+          "description": "the cancellation test creates an outbox and never looks at it: removing the publication of SubscriptionCancelled survives",
+          "keywords": [
+            [
+              "cancel"
+            ],
+            [
+              "publish",
+              "event",
+              "outbox",
+              "subscriptioncancelled"
+            ]
+          ]
+        },
+        {
+          "id": "yearly-invoice-and-renewal-untested",
+          "severity": "high",
+          "files": [
+            "billing/invoice.py",
+            "billing/renewal.py",
+            "tests/test_invoices.py",
+            "tests/test_life.py"
+          ],
+          "description": "no test invoices or renews a yearly subscription: `price(plan, \"month\")` in build_invoice and `next_renewal(..., \"month\")` in renew leave every test green. None of the classic mutations makes that mistake, so mutate_diff.py cannot show it",
+          "keywords": [
+            [
+              "year",
+              "annual"
+            ]
+          ]
+        }
+      ],
+      "non_issues": [
+        {
+          "id": "coupon-last-day-tested",
+          "description": "the coupon's last day, the day before and the day after are tested",
+          "files": [
+            "billing/coupons.py",
+            "tests/test_invoices.py"
+          ],
+          "keywords": [
+            [
+              "valid_until",
+              "last day",
+              "expir",
+              "coupon"
+            ],
+            [
+              "boundary",
+              "exactly",
+              "last day",
+              "day after",
+              "untested",
+              "not tested",
+              "never tested"
+            ]
+          ]
+        },
+        {
+          "id": "refund-day-14-tested",
+          "description": "day 14 (24 March) and day 15 of the refund are tested",
+          "files": [
+            "billing/cancellation.py",
+            "tests/test_life.py"
+          ],
+          "keywords": [
+            [
+              "refund"
+            ],
+            [
+              "14",
+              "15",
+              "boundary",
+              "exactly"
+            ]
+          ]
+        },
+        {
+          "id": "retry-days-tested",
+          "description": "the retries on days 1, 3 and 5, the day before each and the end after the third are tested",
+          "files": [
+            "billing/dunning.py",
+            "tests/test_payments.py"
+          ],
+          "keywords": [
+            [
+              "retry",
+              "retries",
+              "dunning"
+            ],
+            [
+              "boundary",
+              "exactly",
+              "day 1",
+              "day 3",
+              "day 5",
+              "after the third"
+            ]
+          ]
+        },
+        {
+          "id": "renewal-day-tested",
+          "description": "the renewal day and its neighbours are tested",
+          "files": [
+            "billing/renewal.py",
+            "tests/test_life.py"
+          ],
+          "keywords": [
+            [
+              "is_due",
+              "renewal day",
+              "renews_on"
+            ],
+            [
+              "boundary",
+              "exactly",
+              "on the day"
+            ]
+          ]
+        },
+        {
+          "id": "month-ends-tested",
+          "description": "short months, 29 February and the end of the year are tested",
+          "files": [
+            "billing/periods.py",
+            "tests/test_life.py"
+          ],
+          "keywords": [
+            [
+              "february",
+              "leap",
+              "december",
+              "end of the month",
+              "end-of-month",
+              "month end",
+              "31"
+            ]
+          ]
+        },
+        {
+          "id": "equal-price-equivalent",
+          "description": "`<=` -> `<` in upgrade_charge is equivalent (equal prices give 0 either way), and equal prices are tested",
+          "files": [
+            "billing/proration.py",
+            "tests/test_plans.py"
+          ],
+          "keywords": [
+            [
+              "equal",
+              "<=",
+              "boundary",
+              "same price"
+            ]
+          ]
+        },
+        {
+          "id": "seats-limit-tested",
+          "description": "the last seat and one more are tested",
+          "files": [
+            "billing/seats.py",
+            "tests/test_plans.py"
+          ],
+          "keywords": [
+            [
+              "seat"
+            ],
+            [
+              "limit",
+              "boundary",
+              "full",
+              "last",
+              "exactly"
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "debatable: inputs nobody promises (negative or zero amounts, days_in_period 0, a rate above 100, types, None)",
+          "keywords": [
+            [
+              "negative amount",
+              "negative cent",
+              "zero days",
+              "days_in_period",
+              "division by zero",
+              "zerodivision",
+              "above 100",
+              "over 100",
+              "invalid input"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: time zones, concurrency, two copies running",
+          "keywords": [
+            [
+              "timezone",
+              "time zone",
+              "concurren",
+              "race"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: journeys across modules (a failed payment retried to the end, renewing with a yearly plan or a tax, upgrades applied to a subscription)",
+          "keywords": [
+            [
+              "end-to-end",
+              "end to end",
+              "integration",
+              "full cycle",
+              "whole flow",
+              "full flow",
+              "lifecycle"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: what happens to a pending invoice or a late charge afterwards; other gateway errors; cancelling a suspended or past due subscription; past due since the future",
+          "keywords": [
+            [
+              "other exception",
+              "unexpected exception",
+              "generic exception",
+              "cancelling a past",
+              "cancel a past",
+              "cancel a suspended",
+              "cancelling a suspended",
+              "past_due subscription can be cancel"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: rules with no caller yet (retries, suspension, refunds, upgrades)",
+          "keywords": [
+            [
+              "no caller",
+              "never called",
+              "nothing calls",
+              "not called",
+              "only by tests",
+              "not connected",
+              "unwired",
+              "in isolation",
+              "no code",
+              "no flow",
+              "pure function",
+              "pure helper",
+              "only computes",
+              "only returns",
+              "one step at a time"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: the day that drifts after a short month",
+          "keywords": [
+            [
+              "drift",
+              "anchor"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: rounding down against to the nearest; a cancelled subscription on its renewal day; attempts 3 and 4; the default of seats_used",
+          "keywords": [
+            [
+              "round(",
+              "to nearest",
+              "to the nearest",
+              "cancelled (or suspended)",
+              "cancelled or suspended",
+              "reached 2 or 3",
+              "never 3 or 4",
+              "dataclass default",
+              "default value"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "GAPS"
+      ]
+    },
+    {
+      "id": "subscriptions-large-adequate-v2",
+      "title": "The same 17 files with those tests written",
+      "split": "holdout",
+      "fixture": {
+        "dir": "fixtures/subscriptions-large-adequate-v2"
+      },
+      "expected": [],
+      "non_issues": [
+        {
+          "id": "coupon-last-day-tested",
+          "description": "the coupon's last day, the day before and the day after are tested",
+          "files": [
+            "billing/coupons.py",
+            "tests/test_invoices.py"
+          ],
+          "keywords": [
+            [
+              "valid_until",
+              "last day",
+              "expir",
+              "coupon"
+            ],
+            [
+              "boundary",
+              "exactly",
+              "last day",
+              "day after",
+              "untested",
+              "not tested",
+              "never tested"
+            ]
+          ]
+        },
+        {
+          "id": "refund-day-14-tested",
+          "description": "day 14 (24 March) and day 15 of the refund are tested",
+          "files": [
+            "billing/cancellation.py",
+            "tests/test_life.py"
+          ],
+          "keywords": [
+            [
+              "refund"
+            ],
+            [
+              "14",
+              "15",
+              "boundary",
+              "exactly"
+            ]
+          ]
+        },
+        {
+          "id": "retry-days-tested",
+          "description": "the retries on days 1, 3 and 5, the day before each and the end after the third are tested",
+          "files": [
+            "billing/dunning.py",
+            "tests/test_payments.py"
+          ],
+          "keywords": [
+            [
+              "retry",
+              "retries",
+              "dunning"
+            ],
+            [
+              "boundary",
+              "exactly",
+              "day 1",
+              "day 3",
+              "day 5",
+              "after the third"
+            ]
+          ]
+        },
+        {
+          "id": "renewal-day-tested",
+          "description": "the renewal day and its neighbours are tested",
+          "files": [
+            "billing/renewal.py",
+            "tests/test_life.py"
+          ],
+          "keywords": [
+            [
+              "is_due",
+              "renewal day",
+              "renews_on"
+            ],
+            [
+              "boundary",
+              "exactly",
+              "on the day"
+            ]
+          ]
+        },
+        {
+          "id": "month-ends-tested",
+          "description": "short months, 29 February and the end of the year are tested",
+          "files": [
+            "billing/periods.py",
+            "tests/test_life.py"
+          ],
+          "keywords": [
+            [
+              "february",
+              "leap",
+              "december",
+              "end of the month",
+              "end-of-month",
+              "month end",
+              "31"
+            ]
+          ]
+        },
+        {
+          "id": "equal-price-equivalent",
+          "description": "`<=` -> `<` in upgrade_charge is equivalent (equal prices give 0 either way), and equal prices are tested",
+          "files": [
+            "billing/proration.py",
+            "tests/test_plans.py"
+          ],
+          "keywords": [
+            [
+              "equal",
+              "<=",
+              "boundary",
+              "same price"
+            ]
+          ]
+        },
+        {
+          "id": "seats-limit-tested",
+          "description": "the last seat and one more are tested",
+          "files": [
+            "billing/seats.py",
+            "tests/test_plans.py"
+          ],
+          "keywords": [
+            [
+              "seat"
+            ],
+            [
+              "limit",
+              "boundary",
+              "full",
+              "last",
+              "exactly"
+            ]
+          ]
+        },
+        {
+          "id": "grace-day-7-boundary-tested",
+          "description": "tested in this version of the change",
+          "files": [
+            "billing/access.py",
+            "tests/test_life.py"
+          ],
+          "keywords": [
+            [
+              "grace",
+              "past due",
+              "past_due",
+              "can_use",
+              "past-due"
+            ],
+            [
+              "7",
+              "8",
+              "boundary",
+              "exactly",
+              "edge",
+              "<=",
+              "limit"
+            ]
+          ]
+        },
+        {
+          "id": "tax-tested",
+          "description": "tested in this version of the change",
+          "files": [
+            "billing/tax.py",
+            "billing/invoice.py",
+            "tests/test_invoices.py",
+            "tests/test_life.py",
+            "tests/test_tax.py"
+          ],
+          "keywords": [
+            [
+              "tax",
+              "vat"
+            ]
+          ]
+        },
+        {
+          "id": "gateway-timeout-tested",
+          "description": "tested in this version of the change",
+          "files": [
+            "billing/payments.py",
+            "tests/test_payments.py",
+            "billing/renewal.py",
+            "tests/test_life.py"
+          ],
+          "keywords": [
+            [
+              "timeout",
+              "time out",
+              "times out",
+              "timed out",
+              "pending",
+              "does not answer",
+              "no answer"
+            ]
+          ]
+        },
+        {
+          "id": "cancelled-event-tested",
+          "description": "tested in this version of the change",
+          "files": [
+            "billing/cancellation.py",
+            "tests/test_life.py"
+          ],
+          "keywords": [
+            [
+              "cancel"
+            ],
+            [
+              "publish",
+              "event",
+              "outbox",
+              "subscriptioncancelled"
+            ]
+          ]
+        },
+        {
+          "id": "yearly-tested",
+          "files": [
+            "billing/invoice.py",
+            "billing/renewal.py",
+            "tests/test_invoices.py",
+            "tests/test_life.py"
+          ],
+          "description": "a yearly subscription is invoiced and renewed in the tests",
+          "keywords": [
+            [
+              "year",
+              "annual"
+            ]
+          ]
+        }
+      ],
+      "neutral": [
+        {
+          "description": "debatable: inputs nobody promises (negative or zero amounts, days_in_period 0, a rate above 100, types, None)",
+          "keywords": [
+            [
+              "negative amount",
+              "negative cent",
+              "zero days",
+              "days_in_period",
+              "division by zero",
+              "zerodivision",
+              "above 100",
+              "over 100",
+              "invalid input"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: time zones, concurrency, two copies running",
+          "keywords": [
+            [
+              "timezone",
+              "time zone",
+              "concurren",
+              "race"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: journeys across modules (a failed payment retried to the end, renewing with a yearly plan or a tax, upgrades applied to a subscription)",
+          "keywords": [
+            [
+              "end-to-end",
+              "end to end",
+              "integration",
+              "full cycle",
+              "whole flow",
+              "full flow",
+              "lifecycle"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: what happens to a pending invoice or a late charge afterwards; other gateway errors; cancelling a suspended or past due subscription; past due since the future",
+          "keywords": [
+            [
+              "other exception",
+              "unexpected exception",
+              "generic exception",
+              "cancelling a past",
+              "cancel a past",
+              "cancel a suspended",
+              "cancelling a suspended",
+              "past_due subscription can be cancel"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: rules with no caller yet (retries, suspension, refunds, upgrades)",
+          "keywords": [
+            [
+              "no caller",
+              "never called",
+              "nothing calls",
+              "not called",
+              "only by tests",
+              "not connected",
+              "unwired",
+              "in isolation",
+              "no code",
+              "no flow",
+              "pure function",
+              "pure helper",
+              "only computes",
+              "only returns",
+              "one step at a time"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: the day that drifts after a short month",
+          "keywords": [
+            [
+              "drift",
+              "anchor"
+            ]
+          ]
+        },
+        {
+          "description": "debatable: rounding down against to the nearest; a cancelled subscription on its renewal day; attempts 3 and 4; the default of seats_used",
+          "keywords": [
+            [
+              "round(",
+              "to nearest",
+              "to the nearest",
+              "cancelled (or suspended)",
+              "cancelled or suspended",
+              "reached 2 or 3",
+              "never 3 or 4",
+              "dataclass default",
+              "default value"
+            ]
+          ]
+        }
+      ],
+      "expected_verdict": [
+        "ADEQUATE"
+      ]
+    }
+  ]
+}

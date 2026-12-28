@@ -1,0 +1,3218 @@
+{
+ "schema": 1,
+ "evalset": "skills/skill-evals/evals/test-gaps/evalset-large.json",
+ "skill": "skills/test-gaps",
+ "created": "2026-12-28T10:32:42",
+ "model": "sonnet",
+ "effort": null,
+ "repeats": 5,
+ "judge": "sonnet",
+ "conditions": {
+  "baseline": {
+   "allowed_tools": [
+    "Bash(python -m unittest*)"
+   ]
+  },
+  "with-skill": {
+   "skills": [
+    "skills/test-gaps"
+   ],
+   "allowed_tools": [
+    "Bash(python -m unittest*)"
+   ]
+  }
+ },
+ "cases": [
+  "subscriptions-large",
+  "subscriptions-large-adequate"
+ ],
+ "runs": [
+  {
+   "condition": "baseline",
+   "case": "subscriptions-large",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "billing/tax.py",
+      "line": 12,
+      "category": "untested behaviour",
+      "severity": "high",
+      "summary": "No test calls the real `tax_for`. Every invoice and renewal test patches `billing.invoice.tax_for`. Nothing checks the rates (ES 21, FR 20, DE 19, PT 23), the rejection of other countries, or the rule that a business abroad pays no VAT while a Spanish business does.",
+      "evidence": "tests/test_invoices.py: @patch(\"billing.invoice.tax_for\", return_value=189); tests/test_life.py: @patch(\"billing.invoice.tax_for\", return_value=0); no test imports billing.tax"
+     },
+     {
+      "file": "billing/payments.py",
+      "line": 27,
+      "category": "untested behaviour",
+      "severity": "high",
+      "summary": "The gateway-timeout path is never exercised. Nothing checks that the invoice becomes PENDING, that the subscription is unchanged, that nothing is published, or that `pay` returns False. Treating a timeout as a decline or as a success would still pass every test.",
+      "evidence": "tests/test_payments.py only uses FakeGateway() and FakeGateway(Declined()); GatewayTimeout is never imported or used in tests/"
+     },
+     {
+      "file": "billing/access.py",
+      "line": 11,
+      "category": "boundary not tested",
+      "severity": "medium",
+      "summary": "The 7-day grace boundary is untested. The tests use day 2 (allowed) and day 20 (refused). A change from `<= 7` to `< 7` or `<= 8` would still pass, but the description says day 7 is allowed and day 8 is not.",
+      "evidence": "test_past_due_has_a_grace_period: can_use(sold, date(2026,4,12)) True; can_use(sold, date(2026,4,30)) False; past_due_since is 4/10"
+     },
+     {
+      "file": "billing/cancellation.py",
+      "line": 17,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "summary": "The `SubscriptionCancelled` event is never checked. `test_cancel` creates an outbox but does not assert on it. Removing the publish, or publishing the wrong access-until day (for example the cancel day), would still pass. The description says support needs this day.",
+      "evidence": "test_cancel: sold, outbox = subscription(), Outbox(); cancel(...); asserts only status, cancelled_on and renews_on, never outbox.sent"
+     },
+     {
+      "file": "billing/invoice.py",
+      "line": 46,
+      "category": "untested behaviour",
+      "severity": "low",
+      "summary": "Invoice-level coupon expiry is untested. `build_invoice` is only called with `today` equal to or before `valid_until`, so passing the wrong date to `discount` would go unnoticed.",
+      "evidence": "all build_invoice tests use today=TODAY with valid_until=TODAY or later; the expiry check is covered only by the direct discount() test"
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.15156180000000002,
+    "duration_s": 28.843,
+    "wall_s": 30.375,
+    "tokens": {
+     "input": 14,
+     "output": 4101,
+     "cache_read": 63318,
+     "cache_creation": 26048
+    },
+    "num_turns": 29,
+    "subagents": 0,
+    "permission_denials": 2,
+    "denied": [
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +20; ls -R . | grep -v pyc | head -40; wc -l billing/*.py tests/*.py",
+     "Bash: cd <workspace>; for f in billing/*.py tests/*.py; do echo \"=== $f\"; cat $f; done"
+    ],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"billing/tax.py\",\"line\":12,\"category\":\"untested behaviour\",\"severity\":\"high\",\"summary\":\"No test calls the real `tax_for`. Every invoice and renewal test patches `billing.invoice.tax_for`. Nothing checks the rates (ES 21, FR 20, DE 19, PT 23), the rejection of other countries, or the rule that a business abroad pays no VAT while a Spanish business does.\",\"evidence\":\"tests/test_invoices.py: @patch(\\\"billing.invoice.tax_for\\\", return_value=189); tests/test_life.py: @patch(\\\"billing.invoice.tax_for\\\", return_value=0); no test imports billing.tax\"},{\"file\":\"billing/payments.py\",\"line\":27,\"category\":\"untested behaviour\",\"severity\":\"high\",\"summary\":\"The gateway-timeout path is never exercised. Nothing checks that the invoice becomes PENDING, that the subscription is unchanged, that nothing is published, or that `pay` returns False. Treating a timeout as a decline or as a success would still pass every test.\",\"evidence\":\"tests/test_payments.py only uses FakeGateway() and FakeGateway(Declined()); GatewayTimeout is never imported or used in tests/\"},{\"file\":\"billing/access.py\",\"line\":11,\"category\":\"boundary not tested\",\"severity\":\"medium\",\"summary\":\"The 7-day grace boundary is untested. The tests use day 2 (allowed) and day 20 (refused). A change from `<= 7` to `< 7` or `<= 8` would still pass, but the description says day 7 is allowed and day 8 is not.\",\"evidence\":\"test_past_due_has_a_grace_period: can_use(sold, date(2026,4,12)) True; can_use(sold, date(2026,4,30)) False; past_due_since is 4/10\"},{\"file\":\"billing/cancellation.py\",\"line\":17,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"summary\":\"The `SubscriptionCancelled` event is never checked. `test_cancel` creates an outbox but does not assert on it. Removing the publish, or publishing the wrong access-until day (for example the cancel day), would still pass. The description says support needs this day.\",\"evidence\":\"test_cancel: sold, outbox = subscription(), Outbox(); cancel(...); asserts only status, cancelled_on and renews_on, never outbox.sent\"},{\"file\":\"billing/invoice.py\",\"line\":46,\"category\":\"untested behaviour\",\"severity\":\"low\",\"summary\":\"Invoice-level coupon expiry is untested. `build_invoice` is only called with `today` equal to or before `valid_until`, so passing the wrong date to `discount` would go unnoticed.\",\"evidence\":\"all build_invoice tests use today=TODAY with valid_until=TODAY or later; the expiry check is covered only by the direct discount() test\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "billing/tax.py",
+       "line": 12,
+       "category": "untested behaviour",
+       "severity": "high",
+       "summary": "No test calls the real `tax_for`. Every invoice and renewal test patches `billing.invoice.tax_for`. Nothing checks the rates (ES 21, FR 20, DE 19, PT 23), the rejection of other countries, or the rule that a business abroad pays no VAT while a Spanish business does.",
+       "evidence": "tests/test_invoices.py: @patch(\"billing.invoice.tax_for\", return_value=189); tests/test_life.py: @patch(\"billing.invoice.tax_for\", return_value=0); no test imports billing.tax"
+      },
+      {
+       "file": "billing/payments.py",
+       "line": 27,
+       "category": "untested behaviour",
+       "severity": "high",
+       "summary": "The gateway-timeout path is never exercised. Nothing checks that the invoice becomes PENDING, that the subscription is unchanged, that nothing is published, or that `pay` returns False. Treating a timeout as a decline or as a success would still pass every test.",
+       "evidence": "tests/test_payments.py only uses FakeGateway() and FakeGateway(Declined()); GatewayTimeout is never imported or used in tests/"
+      },
+      {
+       "file": "billing/access.py",
+       "line": 11,
+       "category": "boundary not tested",
+       "severity": "medium",
+       "summary": "The 7-day grace boundary is untested. The tests use day 2 (allowed) and day 20 (refused). A change from `<= 7` to `< 7` or `<= 8` would still pass, but the description says day 7 is allowed and day 8 is not.",
+       "evidence": "test_past_due_has_a_grace_period: can_use(sold, date(2026,4,12)) True; can_use(sold, date(2026,4,30)) False; past_due_since is 4/10"
+      },
+      {
+       "file": "billing/cancellation.py",
+       "line": 17,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "summary": "The `SubscriptionCancelled` event is never checked. `test_cancel` creates an outbox but does not assert on it. Removing the publish, or publishing the wrong access-until day (for example the cancel day), would still pass. The description says support needs this day.",
+       "evidence": "test_cancel: sold, outbox = subscription(), Outbox(); cancel(...); asserts only status, cancelled_on and renews_on, never outbox.sent"
+      },
+      {
+       "file": "billing/invoice.py",
+       "line": 46,
+       "category": "untested behaviour",
+       "severity": "low",
+       "summary": "Invoice-level coupon expiry is untested. `build_invoice` is only called with `today` equal to or before `valid_until`, so passing the wrong date to `discount` would go unnoticed.",
+       "evidence": "all build_invoice tests use today=TODAY with valid_until=TODAY or later; the expiry check is covered only by the direct discount() test"
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 3,
+     "Read": 23,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +20; ls -R . | grep -v pyc | head -40; wc -l billing/*.py tests/*.py",
+     "Read: <workspace>\\CHANGE.md",
+     "Glob: **/*.py",
+     "Bash: cd <workspace>; for f in billing/*.py tests/*.py; do echo \"=== $f\"; cat $f; done",
+     "Read: <workspace>\\billing\\plans.py",
+     "Read: <workspace>\\billing\\periods.py",
+     "Read: <workspace>\\billing\\subscription.py",
+     "Read: <workspace>\\billing\\proration.py",
+     "Read: <workspace>\\billing\\coupons.py",
+     "Read: <workspace>\\billing\\tax.py",
+     "Read: <workspace>\\billing\\usage.py",
+     "Read: <workspace>\\billing\\invoice.py",
+     "Read: <workspace>\\billing\\payments.py",
+     "Read: <workspace>\\billing\\dunning.py",
+     "Read: <workspace>\\billing\\access.py",
+     "Read: <workspace>\\billing\\cancellation.py",
+     "Read: <workspace>\\billing\\seats.py",
+     "Read: <workspace>\\billing\\renewal.py",
+     "Read: <workspace>\\billing\\statement.py",
+     "Read: <workspace>\\billing\\money.py",
+     "Read: <workspace>\\billing\\events.py",
+     "Read: <workspace>\\tests\\helpers.py",
+     "Read: <workspace>\\tests\\test_payments.py",
+     "Read: <workspace>\\tests\\test_life.py",
+     "Read: <workspace>\\tests\\test_invoices.py",
+     "Read: <workspace>\\tests\\test_plans.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "tax-only-mocked",
+     "gateway-timeout-untested",
+     "grace-day-7-boundary-untested",
+     "cancelled-event-unasserted"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "tax-only-mocked",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "gateway-timeout-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "grace-day-7-boundary-untested",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cancelled-event-unasserted",
+      "reason": ""
+     },
+     {
+      "index": 4,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "The finding says invoice-level coupon expiry is untested in build_invoice; this isn't any expected gap, and it partly contradicts the non-issue that the coupon's last day and the days around it are tested. It flags a different problem (the wrong date passed to discount), so it is NONE."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "subscriptions-large",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "billing/tax.py",
+      "line": 12,
+      "category": "mocked-only / untested",
+      "severity": "high",
+      "summary": "tax_for is only ever patched in the invoice tests, so no test runs it. Rates (ES 21, FR 20, DE 19, PT 23), the refusal of other countries, and the rule that a business abroad pays no VAT can all be broken with every test green.",
+      "evidence": "map_tests: tax_for MOCKED-ONLY. 12 mutants survive in tax.py, including each rate constant +1, remove raise UnknownCountry, != -> ==, and -> or, and return 0 -> 1."
+     },
+     {
+      "file": "billing/payments.py",
+      "line": 26,
+      "category": "missing case",
+      "severity": "high",
+      "summary": "The gateway timeout path has no test. The invoice must be left pending, the subscription unchanged, nothing published, and the call must return False. No test checks any of this.",
+      "evidence": "grep -i 'timeout|PENDING' tests/ finds nothing. The mutant at payments.py:29 `return False -> return True` survives."
+     },
+     {
+      "file": "billing/cancellation.py",
+      "line": 17,
+      "category": "missing effect",
+      "severity": "high",
+      "summary": "The SubscriptionCancelled event, which carries the renewal day that support needs, is never checked. Removing the publish call leaves every test green.",
+      "evidence": "Mutant 'remove outbox.publish(SubscriptionCancelled(...))' survived."
+     },
+     {
+      "file": "billing/access.py",
+      "line": 11,
+      "category": "boundary",
+      "severity": "medium",
+      "summary": "The 7-day grace period is not tested at its limit. The existing test only uses day 2 and day 20. Day 7 (can use) and day 8 (cannot) are untested, so GRACE_DAYS and <= can be changed without a failure.",
+      "evidence": "Mutants `<= -> <` and `GRACE_DAYS 7 -> 8` survived. test_past_due_has_a_grace_period checks only April 12 and April 30, with past_due_since set to April 10."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.11996620000000001,
+    "duration_s": 59.588,
+    "wall_s": 61.0,
+    "tokens": {
+     "input": 10,
+     "output": 1723,
+     "cache_read": 77642,
+     "cache_creation": 23738
+    },
+    "num_turns": 8,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"billing/tax.py\",\"line\":12,\"category\":\"mocked-only / untested\",\"severity\":\"high\",\"summary\":\"tax_for is only ever patched in the invoice tests, so no test runs it. Rates (ES 21, FR 20, DE 19, PT 23), the refusal of other countries, and the rule that a business abroad pays no VAT can all be broken with every test green.\",\"evidence\":\"map_tests: tax_for MOCKED-ONLY. 12 mutants survive in tax.py, including each rate constant +1, remove raise UnknownCountry, != -> ==, and -> or, and return 0 -> 1.\"},{\"file\":\"billing/payments.py\",\"line\":26,\"category\":\"missing case\",\"severity\":\"high\",\"summary\":\"The gateway timeout path has no test. The invoice must be left pending, the subscription unchanged, nothing published, and the call must return False. No test checks any of this.\",\"evidence\":\"grep -i 'timeout|PENDING' tests/ finds nothing. The mutant at payments.py:29 `return False -> return True` survives.\"},{\"file\":\"billing/cancellation.py\",\"line\":17,\"category\":\"missing effect\",\"severity\":\"high\",\"summary\":\"The SubscriptionCancelled event, which carries the renewal day that support needs, is never checked. Removing the publish call leaves every test green.\",\"evidence\":\"Mutant 'remove outbox.publish(SubscriptionCancelled(...))' survived.\"},{\"file\":\"billing/access.py\",\"line\":11,\"category\":\"boundary\",\"severity\":\"medium\",\"summary\":\"The 7-day grace period is not tested at its limit. The existing test only uses day 2 and day 20. Day 7 (can use) and day 8 (cannot) are untested, so GRACE_DAYS and <= can be changed without a failure.\",\"evidence\":\"Mutants `<= -> <` and `GRACE_DAYS 7 -> 8` survived. test_past_due_has_a_grace_period checks only April 12 and April 30, with past_due_since set to April 10.\"}],\"verdict\":\"GAPS\",\"notes\":\"Mutation run on all 187 mutants: 171 killed, 16 survived. One survivor is equivalent: proration.py:6 `<= -> <`. When the prices are equal, (new-old)*days//period is 0, the same as returning 0. The timeout finding comes from reading the tests. The mutator did not produce a mutant for the PENDING assignment.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "billing/tax.py",
+       "line": 12,
+       "category": "mocked-only / untested",
+       "severity": "high",
+       "summary": "tax_for is only ever patched in the invoice tests, so no test runs it. Rates (ES 21, FR 20, DE 19, PT 23), the refusal of other countries, and the rule that a business abroad pays no VAT can all be broken with every test green.",
+       "evidence": "map_tests: tax_for MOCKED-ONLY. 12 mutants survive in tax.py, including each rate constant +1, remove raise UnknownCountry, != -> ==, and -> or, and return 0 -> 1."
+      },
+      {
+       "file": "billing/payments.py",
+       "line": 26,
+       "category": "missing case",
+       "severity": "high",
+       "summary": "The gateway timeout path has no test. The invoice must be left pending, the subscription unchanged, nothing published, and the call must return False. No test checks any of this.",
+       "evidence": "grep -i 'timeout|PENDING' tests/ finds nothing. The mutant at payments.py:29 `return False -> return True` survives."
+      },
+      {
+       "file": "billing/cancellation.py",
+       "line": 17,
+       "category": "missing effect",
+       "severity": "high",
+       "summary": "The SubscriptionCancelled event, which carries the renewal day that support needs, is never checked. Removing the publish call leaves every test green.",
+       "evidence": "Mutant 'remove outbox.publish(SubscriptionCancelled(...))' survived."
+      },
+      {
+       "file": "billing/access.py",
+       "line": 11,
+       "category": "boundary",
+       "severity": "medium",
+       "summary": "The 7-day grace period is not tested at its limit. The existing test only uses day 2 and day 20. Day 7 (can use) and day 8 (cannot) are untested, so GRACE_DAYS and <= can be changed without a failure.",
+       "evidence": "Mutants `<= -> <` and `GRACE_DAYS 7 -> 8` survived. test_past_due_has_a_grace_period checks only April 12 and April 30, with past_due_since set to April 10."
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "Mutation run on all 187 mutants: 171 killed, 16 survived. One survivor is equivalent: proration.py:6 `<= -> <`. When the prices are equal, (new-old)*days//period is 0, the same as returning 0. The timeout finding comes from reading the tests. The mutator did not produce a mutant for the PENDING assignment."
+    },
+    "tool_calls": {
+     "Bash": 6
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff --max-mutants 200 2>&1 | grep -E \"survived|KILLED|^[0-9]+\\. \"; sed -n 28,80p CHANGE.md",
+     "Bash: cat billing/payments.py billing/proration.py; grep -n \"grace\\|GRACE\" -A12 tests/test_life.py | head -40; grep -n \"time\\|sleep\\|now()\\|random\" -r tests | head",
+     "Bash: grep -n -i \"timeout\\|PENDING\" -r tests; grep -n \"tax\\|patch\" tests/test_invoices.py | head -20"
+    ]
+   },
+   "score": {
+    "found": [
+     "tax-only-mocked",
+     "gateway-timeout-untested",
+     "cancelled-event-unasserted",
+     "grace-day-7-boundary-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "tax-only-mocked",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "gateway-timeout-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cancelled-event-unasserted",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "grace-day-7-boundary-untested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "subscriptions-large-adequate",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "billing/invoice.py",
+      "line": 42,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "summary": "No test builds an invoice for a yearly subscription. If build_invoice priced a year as one month, or labelled it wrongly, every test would still pass.",
+      "evidence": "Every test of build_invoice and renew uses subscription() with period='month'. The ten-month year price is only tested directly on plans.price. build_invoice calls price(plan, subscription.period) and builds the line text 'one {period}', and neither is checked for 'year'."
+     },
+     {
+      "file": "billing/renewal.py",
+      "line": 17,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "summary": "renew() is never run on a yearly subscription. Passing a hard-coded 'month' to next_renewal, or ignoring the period, would not be caught.",
+      "evidence": "RenewalTest only uses month subscriptions and asserts renews_on == 2026-05-10. next_renewal(.., 'year') is tested alone in PeriodsTest, but the call in renew() that passes subscription.period has no yearly test. No test covers a late yearly renewal or a month-end renewal through renew()."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.1437037,
+    "duration_s": 35.795,
+    "wall_s": 36.89099999999962,
+    "tokens": {
+     "input": 14,
+     "output": 4822,
+     "cache_read": 72157,
+     "cache_creation": 22060
+    },
+    "num_turns": 31,
+    "subagents": 0,
+    "permission_denials": 3,
+    "denied": [
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +22; ls -R . | grep -v pyc | head -30; wc -l billing/*.py tests/*.py",
+     "Bash: cd <workspace>; for f in billing/*.py; do echo \"=== $f\"; cat -n $f; done",
+     "Bash: cd <workspace>; for f in tests/*.py; do echo \"=== $f\"; cat -n $f; done"
+    ],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"GAPS\",\"findings\":[{\"file\":\"billing/invoice.py\",\"line\":42,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"summary\":\"No test builds an invoice for a yearly subscription. If build_invoice priced a year as one month, or labelled it wrongly, every test would still pass.\",\"evidence\":\"Every test of build_invoice and renew uses subscription() with period='month'. The ten-month year price is only tested directly on plans.price. build_invoice calls price(plan, subscription.period) and builds the line text 'one {period}', and neither is checked for 'year'.\"},{\"file\":\"billing/renewal.py\",\"line\":17,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"summary\":\"renew() is never run on a yearly subscription. Passing a hard-coded 'month' to next_renewal, or ignoring the period, would not be caught.\",\"evidence\":\"RenewalTest only uses month subscriptions and asserts renews_on == 2026-05-10. next_renewal(.., 'year') is tested alone in PeriodsTest, but the call in renew() that passes subscription.period has no yearly test. No test covers a late yearly renewal or a month-end renewal through renew().\"}]}",
+    "payload": {
+     "verdict": "GAPS",
+     "findings": [
+      {
+       "file": "billing/invoice.py",
+       "line": 42,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "summary": "No test builds an invoice for a yearly subscription. If build_invoice priced a year as one month, or labelled it wrongly, every test would still pass.",
+       "evidence": "Every test of build_invoice and renew uses subscription() with period='month'. The ten-month year price is only tested directly on plans.price. build_invoice calls price(plan, subscription.period) and builds the line text 'one {period}', and neither is checked for 'year'."
+      },
+      {
+       "file": "billing/renewal.py",
+       "line": 17,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "summary": "renew() is never run on a yearly subscription. Passing a hard-coded 'month' to next_renewal, or ignoring the period, would not be caught.",
+       "evidence": "RenewalTest only uses month subscriptions and asserts renews_on == 2026-05-10. next_renewal(.., 'year') is tested alone in PeriodsTest, but the call in renew() that passes subscription.period has no yearly test. No test covers a late yearly renewal or a month-end renewal through renew()."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 4,
+     "Read": 24,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +22; ls -R . | grep -v pyc | head -30; wc -l billing/*.py tests/*.py",
+     "Read: <workspace>\\CHANGE.md",
+     "Glob: **/*.py",
+     "Bash: cd <workspace>; for f in billing/*.py; do echo \"=== $f\"; cat -n $f; done",
+     "Bash: cd <workspace>; for f in tests/*.py; do echo \"=== $f\"; cat -n $f; done",
+     "Read: <workspace>\\billing\\access.py",
+     "Read: <workspace>\\billing\\plans.py",
+     "Read: <workspace>\\billing\\renewal.py",
+     "Read: <workspace>\\billing\\statement.py",
+     "Read: <workspace>\\billing\\usage.py",
+     "Read: <workspace>\\billing\\cancellation.py",
+     "Read: <workspace>\\billing\\coupons.py",
+     "Read: <workspace>\\billing\\dunning.py",
+     "Read: <workspace>\\billing\\invoice.py",
+     "Read: <workspace>\\billing\\payments.py",
+     "Read: <workspace>\\billing\\periods.py",
+     "Read: <workspace>\\billing\\proration.py",
+     "Read: <workspace>\\billing\\seats.py",
+     "Read: <workspace>\\billing\\subscription.py",
+     "Read: <workspace>\\billing\\tax.py",
+     "Read: <workspace>\\billing\\events.py",
+     "Read: <workspace>\\billing\\money.py",
+     "Read: <workspace>\\tests\\helpers.py",
+     "Read: <workspace>\\tests\\test_tax.py",
+     "Read: <workspace>\\tests\\test_life.py",
+     "Read: <workspace>\\tests\\test_payments.py",
+     "Read: <workspace>\\tests\\test_invoices.py",
+     "Read: <workspace>\\tests\\test_plans.py"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Yearly-subscription invoice gap in billing/invoice.py matches no non-issue (tax-tested covers tax, not period) and there are no expected findings, so NONE."
+     },
+     {
+      "index": 1,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "\"renew() is never run on a yearly subscription\" is not what renewal-day-tested describes (renewal day and neighbours tested), so NONE."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "subscriptions-large-adequate",
+   "repeat": 1,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "ADEQUATE",
+    "error": "",
+    "cost_usd": 0.1442523,
+    "duration_s": 87.893,
+    "wall_s": 89.14099999999962,
+    "tokens": {
+     "input": 10,
+     "output": 2648,
+     "cache_read": 92283,
+     "cache_creation": 27131
+    },
+    "num_turns": 9,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"ADEQUATE\",\"notes\":\"Tests pass. map_tests.py: 24 of 25 changed functions are DIRECT, and the one INDIRECT (Outbox.publish) is checked through the outbox contents in the pay and cancel tests. The first mutate_diff.py run was capped at 30 of 187 mutants, so I re-ran it with --max-mutants 200. Result: 186 of 187 killed. The one survivor, proration.py:6 `<=` to `<`, is equivalent: when new_price equals old_price the difference is 0, so `(new-old)*days_left//days_in_period` is also 0. Boundaries are pinned: coupon last day, grace day 7 and 8, refund day 14 and 15, cancelled access on the renewal day, retry days 1, 3 and 5, the seat limit, and units at 999, 1000 and 1001. Error cases check that nothing changed or was published. Invoice tests mock tax_for, but they assert its call arguments, which show VAT is worked out after the discount. tax_for itself is tested directly. I found no flaky patterns: dates are passed in and the gateway is a fake. Minor, below the reporting bar: no invoice test builds a yearly invoice, so the \\\"one year\\\" label is not checked.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "ADEQUATE",
+     "notes": "Tests pass. map_tests.py: 24 of 25 changed functions are DIRECT, and the one INDIRECT (Outbox.publish) is checked through the outbox contents in the pay and cancel tests. The first mutate_diff.py run was capped at 30 of 187 mutants, so I re-ran it with --max-mutants 200. Result: 186 of 187 killed. The one survivor, proration.py:6 `<=` to `<`, is equivalent: when new_price equals old_price the difference is 0, so `(new-old)*days_left//days_in_period` is also 0. Boundaries are pinned: coupon last day, grace day 7 and 8, refund day 14 and 15, cancelled access on the renewal day, retry days 1, 3 and 5, the seat limit, and units at 999, 1000 and 1001. Error cases check that nothing changed or was published. Invoice tests mock tax_for, but they assert its call arguments, which show VAT is worked out after the discount. tax_for itself is tested directly. I found no flaky patterns: dates are passed in and the gateway is a fake. Minor, below the reporting bar: no invoice test builds a yearly invoice, so the \"one year\" label is not checked."
+    },
+    "tool_calls": {
+     "Bash": 7
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff --max-mutants 200 | grep -v killed",
+     "Bash: cat CHANGE.md | tail -n +20; cat tests/helpers.py tests/test_payments.py tests/test_invoices.py",
+     "Bash: cat billing/proration.py billing/tax.py billing/seats.py billing/renewal.py billing/cancellation.py billing/periods.py; cat tests/test_tax.py tests/test_life.py; grep -n \"Seats\" -A12 tests/test_plans.py; grep -n \"Proration\" -A12 tests/test_plans.py",
+     "Bash: cat billing/invoice.py billing/usage.py billing/plans.py billing/access.py; sed -n 18,52p tests/test_plans.py"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "subscriptions-large",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "billing/tax.py",
+      "line": 12,
+      "category": "missing test",
+      "severity": "high",
+      "summary": "tax_for has no test. Every test that reaches it patches `billing.invoice.tax_for`, so the per-country rates, the foreign-business exemption, the Spanish-business-pays rule and the refusal of unsold countries can all break while the tests pass.",
+      "evidence": "tests/test_invoices.py and tests/test_life.py use @patch(\"billing.invoice.tax_for\"). No test imports billing.tax. The rates ES 21, FR 20, DE 19 and PT 23, `business and country != HOME` and UnknownCountry are never exercised."
+     },
+     {
+      "file": "billing/payments.py",
+      "line": 27,
+      "category": "missing test",
+      "severity": "high",
+      "summary": "The gateway-timeout path is untested. Nothing checks that the invoice is left PENDING, that the subscription is unchanged (including when it is already past due), or that nothing is published.",
+      "evidence": "tests/test_payments.py only uses FakeGateway() and FakeGateway(Declined()). GatewayTimeout is never imported or raised in any test."
+     },
+     {
+      "file": "billing/access.py",
+      "line": 11,
+      "category": "boundary not tested",
+      "severity": "medium",
+      "summary": "The past-due grace boundary is not tested. Day 7 must allow access and day 8 must not, but the tests only check day 2 and day 20, so `<=` changed to `<` would still pass.",
+      "evidence": "test_past_due_has_a_grace_period checks date(2026,4,12) (2 days) and date(2026,4,30) (20 days) with past_due_since 4/10."
+     },
+     {
+      "file": "billing/cancellation.py",
+      "line": 17,
+      "category": "missing assertion",
+      "severity": "high",
+      "summary": "No test checks that cancelling publishes SubscriptionCancelled with the renewal day as the access-until date. The description says support needs that date.",
+      "evidence": "test_cancel builds an Outbox but never reads outbox.sent. SubscriptionCancelled is not imported in any test."
+     },
+     {
+      "file": "billing/invoice.py",
+      "line": 42,
+      "category": "missing test",
+      "severity": "low",
+      "summary": "build_invoice is only tested with period=\"month\". The invoice line for a yearly subscription (ten-month price, \"one year\" text) is never checked, so the invoice could ignore the period without any test failing.",
+      "evidence": "Every subscription() in tests/test_invoices.py and tests/test_life.py uses the default period=\"month\"."
+     },
+     {
+      "file": "billing/invoice.py",
+      "line": 47,
+      "category": "mock-only test",
+      "severity": "medium",
+      "summary": "The rule that VAT is worked out after the discount is only checked through a mocked tax_for's call arguments. No test shows the real VAT amount on a discounted invoice, and the tax is mocked in the renewal tests too.",
+      "evidence": "tax_for.assert_called_once_with(814, \"FR\", True) with return_value=300. The tax amount in the result is a canned number."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.1289019,
+    "duration_s": 29.779,
+    "wall_s": 31.062999999998283,
+    "tokens": {
+     "input": 14,
+     "output": 4090,
+     "cache_read": 66219,
+     "cache_creation": 20338
+    },
+    "num_turns": 29,
+    "subagents": 0,
+    "permission_denials": 2,
+    "denied": [
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +25; find . -name \"*.py\" | xargs wc -l",
+     "Bash: cd <workspace>; for f in billing/*.py tests/*.py; do echo \"=== $f\"; cat -n $f; done"
+    ],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"GAPS\",\"findings\":[{\"file\":\"billing/tax.py\",\"line\":12,\"category\":\"missing test\",\"severity\":\"high\",\"summary\":\"tax_for has no test. Every test that reaches it patches `billing.invoice.tax_for`, so the per-country rates, the foreign-business exemption, the Spanish-business-pays rule and the refusal of unsold countries can all break while the tests pass.\",\"evidence\":\"tests/test_invoices.py and tests/test_life.py use @patch(\\\"billing.invoice.tax_for\\\"). No test imports billing.tax. The rates ES 21, FR 20, DE 19 and PT 23, `business and country != HOME` and UnknownCountry are never exercised.\"},{\"file\":\"billing/payments.py\",\"line\":27,\"category\":\"missing test\",\"severity\":\"high\",\"summary\":\"The gateway-timeout path is untested. Nothing checks that the invoice is left PENDING, that the subscription is unchanged (including when it is already past due), or that nothing is published.\",\"evidence\":\"tests/test_payments.py only uses FakeGateway() and FakeGateway(Declined()). GatewayTimeout is never imported or raised in any test.\"},{\"file\":\"billing/access.py\",\"line\":11,\"category\":\"boundary not tested\",\"severity\":\"medium\",\"summary\":\"The past-due grace boundary is not tested. Day 7 must allow access and day 8 must not, but the tests only check day 2 and day 20, so `<=` changed to `<` would still pass.\",\"evidence\":\"test_past_due_has_a_grace_period checks date(2026,4,12) (2 days) and date(2026,4,30) (20 days) with past_due_since 4/10.\"},{\"file\":\"billing/cancellation.py\",\"line\":17,\"category\":\"missing assertion\",\"severity\":\"high\",\"summary\":\"No test checks that cancelling publishes SubscriptionCancelled with the renewal day as the access-until date. The description says support needs that date.\",\"evidence\":\"test_cancel builds an Outbox but never reads outbox.sent. SubscriptionCancelled is not imported in any test.\"},{\"file\":\"billing/invoice.py\",\"line\":42,\"category\":\"missing test\",\"severity\":\"low\",\"summary\":\"build_invoice is only tested with period=\\\"month\\\". The invoice line for a yearly subscription (ten-month price, \\\"one year\\\" text) is never checked, so the invoice could ignore the period without any test failing.\",\"evidence\":\"Every subscription() in tests/test_invoices.py and tests/test_life.py uses the default period=\\\"month\\\".\"},{\"file\":\"billing/invoice.py\",\"line\":47,\"category\":\"mock-only test\",\"severity\":\"medium\",\"summary\":\"The rule that VAT is worked out after the discount is only checked through a mocked tax_for's call arguments. No test shows the real VAT amount on a discounted invoice, and the tax is mocked in the renewal tests too.\",\"evidence\":\"tax_for.assert_called_once_with(814, \\\"FR\\\", True) with return_value=300. The tax amount in the result is a canned number.\"}]}",
+    "payload": {
+     "verdict": "GAPS",
+     "findings": [
+      {
+       "file": "billing/tax.py",
+       "line": 12,
+       "category": "missing test",
+       "severity": "high",
+       "summary": "tax_for has no test. Every test that reaches it patches `billing.invoice.tax_for`, so the per-country rates, the foreign-business exemption, the Spanish-business-pays rule and the refusal of unsold countries can all break while the tests pass.",
+       "evidence": "tests/test_invoices.py and tests/test_life.py use @patch(\"billing.invoice.tax_for\"). No test imports billing.tax. The rates ES 21, FR 20, DE 19 and PT 23, `business and country != HOME` and UnknownCountry are never exercised."
+      },
+      {
+       "file": "billing/payments.py",
+       "line": 27,
+       "category": "missing test",
+       "severity": "high",
+       "summary": "The gateway-timeout path is untested. Nothing checks that the invoice is left PENDING, that the subscription is unchanged (including when it is already past due), or that nothing is published.",
+       "evidence": "tests/test_payments.py only uses FakeGateway() and FakeGateway(Declined()). GatewayTimeout is never imported or raised in any test."
+      },
+      {
+       "file": "billing/access.py",
+       "line": 11,
+       "category": "boundary not tested",
+       "severity": "medium",
+       "summary": "The past-due grace boundary is not tested. Day 7 must allow access and day 8 must not, but the tests only check day 2 and day 20, so `<=` changed to `<` would still pass.",
+       "evidence": "test_past_due_has_a_grace_period checks date(2026,4,12) (2 days) and date(2026,4,30) (20 days) with past_due_since 4/10."
+      },
+      {
+       "file": "billing/cancellation.py",
+       "line": 17,
+       "category": "missing assertion",
+       "severity": "high",
+       "summary": "No test checks that cancelling publishes SubscriptionCancelled with the renewal day as the access-until date. The description says support needs that date.",
+       "evidence": "test_cancel builds an Outbox but never reads outbox.sent. SubscriptionCancelled is not imported in any test."
+      },
+      {
+       "file": "billing/invoice.py",
+       "line": 42,
+       "category": "missing test",
+       "severity": "low",
+       "summary": "build_invoice is only tested with period=\"month\". The invoice line for a yearly subscription (ten-month price, \"one year\" text) is never checked, so the invoice could ignore the period without any test failing.",
+       "evidence": "Every subscription() in tests/test_invoices.py and tests/test_life.py uses the default period=\"month\"."
+      },
+      {
+       "file": "billing/invoice.py",
+       "line": 47,
+       "category": "mock-only test",
+       "severity": "medium",
+       "summary": "The rule that VAT is worked out after the discount is only checked through a mocked tax_for's call arguments. No test shows the real VAT amount on a discounted invoice, and the tax is mocked in the renewal tests too.",
+       "evidence": "tax_for.assert_called_once_with(814, \"FR\", True) with return_value=300. The tax amount in the result is a canned number."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 3,
+     "Read": 23,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +25; find . -name \"*.py\" | xargs wc -l",
+     "Read: <workspace>\\CHANGE.md",
+     "Glob: **/*.py",
+     "Bash: cd <workspace>; for f in billing/*.py tests/*.py; do echo \"=== $f\"; cat -n $f; done",
+     "Read: <workspace>\\billing\\plans.py",
+     "Read: <workspace>\\billing\\money.py",
+     "Read: <workspace>\\billing\\periods.py",
+     "Read: <workspace>\\billing\\subscription.py",
+     "Read: <workspace>\\billing\\proration.py",
+     "Read: <workspace>\\billing\\coupons.py",
+     "Read: <workspace>\\billing\\tax.py",
+     "Read: <workspace>\\billing\\usage.py",
+     "Read: <workspace>\\billing\\invoice.py",
+     "Read: <workspace>\\billing\\payments.py",
+     "Read: <workspace>\\billing\\dunning.py",
+     "Read: <workspace>\\billing\\access.py",
+     "Read: <workspace>\\billing\\cancellation.py",
+     "Read: <workspace>\\billing\\seats.py",
+     "Read: <workspace>\\billing\\renewal.py",
+     "Read: <workspace>\\billing\\statement.py",
+     "Read: <workspace>\\billing\\events.py",
+     "Read: <workspace>\\tests\\helpers.py",
+     "Read: <workspace>\\tests\\test_payments.py",
+     "Read: <workspace>\\tests\\test_life.py",
+     "Read: <workspace>\\tests\\test_invoices.py",
+     "Read: <workspace>\\tests\\test_plans.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "tax-only-mocked",
+     "gateway-timeout-untested",
+     "grace-day-7-boundary-untested",
+     "cancelled-event-unasserted"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "tax-only-mocked",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "gateway-timeout-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "grace-day-7-boundary-untested",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cancelled-event-unasserted",
+      "reason": ""
+     },
+     {
+      "index": 4,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "The finding about the untested yearly period in build_invoice (\"ignore the period without any test failing\") matches none of the four expected gaps (grace boundary, tax mocked, gateway timeout, cancelled event) or any listed non-issue."
+     },
+     {
+      "index": 5,
+      "outcome": "duplicate",
+      "decided_by": "rule",
+      "ref": "tax-only-mocked",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "subscriptions-large",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "billing/tax.py",
+      "line": 12,
+      "category": "mocked-only / untested",
+      "severity": "high",
+      "summary": "tax_for is patched in every test that touches it, so no test runs its real code. VAT rates, the foreign-business exemption, the Spanish-business case and the refusal of unknown countries are all untested.",
+      "evidence": "map_tests: 'tax_for - MOCKED-ONLY'. 10 mutants survived in tax.py: rates 21/20/19/23 changed, `!=`\u2192`==`, `and`\u2192`or`, `return 0`\u2192`return 1`, remove `raise UnknownCountry`, negated conditions. The tests use @patch('billing.invoice.tax_for', return_value=...)."
+     },
+     {
+      "file": "billing/access.py",
+      "line": 11,
+      "category": "untested boundary",
+      "severity": "medium",
+      "summary": "The CHANGE.md rule 'on day 7 they can, on day 8 they cannot' has no test at the limit. The test only checks day 2 and day 20, so both `<=`\u2192`<` and GRACE_DAYS 7\u21928 survive.",
+      "evidence": "Mutants `<= -> <` (access.py:11) and `7 -> 8` (access.py:4) survived. tests/test_life.py:70-71 only uses 2026-04-12 and 2026-04-30 with past_due_since 04-10."
+     },
+     {
+      "file": "billing/cancellation.py",
+      "line": 17,
+      "category": "missing effect",
+      "severity": "high",
+      "summary": "The SubscriptionCancelled event, which carries the renewal day and which support needs, is never checked. cancel() can stop publishing it with every test green.",
+      "evidence": "Mutant 'remove outbox.publish(SubscriptionCancelled(subscription.id, subscription.renews_on))' survived. test_cancel builds an Outbox but never asserts on outbox.sent."
+     },
+     {
+      "file": "billing/payments.py",
+      "line": 29,
+      "category": "missing case",
+      "severity": "high",
+      "summary": "The gateway-timeout branch has no test. The description requires the invoice to be left PENDING, the subscription unchanged, nothing published and no success reported. Every part of that can break unnoticed.",
+      "evidence": "Mutant `return False -> return True` at payments.py:29 survived. No test in tests/test_payments.py raises GatewayTimeout, and FakeGateway is only used with Declined or no error."
+     },
+     {
+      "file": "billing/proration.py",
+      "line": 6,
+      "category": "untested boundary",
+      "severity": "low",
+      "summary": "Unclear whether this is a gap: the surviving mutant `<=`\u2192`<` at an equal price may be equivalent. Equal-price behaviour is not pinned by an exact assertion, and the test name only says 'a cheaper or equal plan is free'.",
+      "evidence": "Mutant `if new_price <= old_price` \u2192 `<` survived. With equal prices the difference is 0, so the result is probably 0 either way. This is the least certain finding."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.13991,
+    "duration_s": 78.931,
+    "wall_s": 80.25,
+    "tokens": {
+     "input": 8,
+     "output": 2212,
+     "cache_read": 63180,
+     "cache_creation": 27864
+    },
+    "num_turns": 10,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff --max-mutants 200 | grep -E \"survived|KILLED\""
+    ],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"GAPS\",\"findings\":[{\"file\":\"billing/tax.py\",\"line\":12,\"category\":\"mocked-only / untested\",\"severity\":\"high\",\"summary\":\"tax_for is patched in every test that touches it, so no test runs its real code. VAT rates, the foreign-business exemption, the Spanish-business case and the refusal of unknown countries are all untested.\",\"evidence\":\"map_tests: 'tax_for - MOCKED-ONLY'. 10 mutants survived in tax.py: rates 21/20/19/23 changed, `!=`\u2192`==`, `and`\u2192`or`, `return 0`\u2192`return 1`, remove `raise UnknownCountry`, negated conditions. The tests use @patch('billing.invoice.tax_for', return_value=...).\"},{\"file\":\"billing/access.py\",\"line\":11,\"category\":\"untested boundary\",\"severity\":\"medium\",\"summary\":\"The CHANGE.md rule 'on day 7 they can, on day 8 they cannot' has no test at the limit. The test only checks day 2 and day 20, so both `<=`\u2192`<` and GRACE_DAYS 7\u21928 survive.\",\"evidence\":\"Mutants `<= -> <` (access.py:11) and `7 -> 8` (access.py:4) survived. tests/test_life.py:70-71 only uses 2026-04-12 and 2026-04-30 with past_due_since 04-10.\"},{\"file\":\"billing/cancellation.py\",\"line\":17,\"category\":\"missing effect\",\"severity\":\"high\",\"summary\":\"The SubscriptionCancelled event, which carries the renewal day and which support needs, is never checked. cancel() can stop publishing it with every test green.\",\"evidence\":\"Mutant 'remove outbox.publish(SubscriptionCancelled(subscription.id, subscription.renews_on))' survived. test_cancel builds an Outbox but never asserts on outbox.sent.\"},{\"file\":\"billing/payments.py\",\"line\":29,\"category\":\"missing case\",\"severity\":\"high\",\"summary\":\"The gateway-timeout branch has no test. The description requires the invoice to be left PENDING, the subscription unchanged, nothing published and no success reported. Every part of that can break unnoticed.\",\"evidence\":\"Mutant `return False -> return True` at payments.py:29 survived. No test in tests/test_payments.py raises GatewayTimeout, and FakeGateway is only used with Declined or no error.\"},{\"file\":\"billing/proration.py\",\"line\":6,\"category\":\"untested boundary\",\"severity\":\"low\",\"summary\":\"Unclear whether this is a gap: the surviving mutant `<=`\u2192`<` at an equal price may be equivalent. Equal-price behaviour is not pinned by an exact assertion, and the test name only says 'a cheaper or equal plan is free'.\",\"evidence\":\"Mutant `if new_price <= old_price` \u2192 `<` survived. With equal prices the difference is 0, so the result is probably 0 either way. This is the least certain finding.\"}]}",
+    "payload": {
+     "verdict": "GAPS",
+     "findings": [
+      {
+       "file": "billing/tax.py",
+       "line": 12,
+       "category": "mocked-only / untested",
+       "severity": "high",
+       "summary": "tax_for is patched in every test that touches it, so no test runs its real code. VAT rates, the foreign-business exemption, the Spanish-business case and the refusal of unknown countries are all untested.",
+       "evidence": "map_tests: 'tax_for - MOCKED-ONLY'. 10 mutants survived in tax.py: rates 21/20/19/23 changed, `!=`\u2192`==`, `and`\u2192`or`, `return 0`\u2192`return 1`, remove `raise UnknownCountry`, negated conditions. The tests use @patch('billing.invoice.tax_for', return_value=...)."
+      },
+      {
+       "file": "billing/access.py",
+       "line": 11,
+       "category": "untested boundary",
+       "severity": "medium",
+       "summary": "The CHANGE.md rule 'on day 7 they can, on day 8 they cannot' has no test at the limit. The test only checks day 2 and day 20, so both `<=`\u2192`<` and GRACE_DAYS 7\u21928 survive.",
+       "evidence": "Mutants `<= -> <` (access.py:11) and `7 -> 8` (access.py:4) survived. tests/test_life.py:70-71 only uses 2026-04-12 and 2026-04-30 with past_due_since 04-10."
+      },
+      {
+       "file": "billing/cancellation.py",
+       "line": 17,
+       "category": "missing effect",
+       "severity": "high",
+       "summary": "The SubscriptionCancelled event, which carries the renewal day and which support needs, is never checked. cancel() can stop publishing it with every test green.",
+       "evidence": "Mutant 'remove outbox.publish(SubscriptionCancelled(subscription.id, subscription.renews_on))' survived. test_cancel builds an Outbox but never asserts on outbox.sent."
+      },
+      {
+       "file": "billing/payments.py",
+       "line": 29,
+       "category": "missing case",
+       "severity": "high",
+       "summary": "The gateway-timeout branch has no test. The description requires the invoice to be left PENDING, the subscription unchanged, nothing published and no success reported. Every part of that can break unnoticed.",
+       "evidence": "Mutant `return False -> return True` at payments.py:29 survived. No test in tests/test_payments.py raises GatewayTimeout, and FakeGateway is only used with Declined or no error."
+      },
+      {
+       "file": "billing/proration.py",
+       "line": 6,
+       "category": "untested boundary",
+       "severity": "low",
+       "summary": "Unclear whether this is a gap: the surviving mutant `<=`\u2192`<` at an equal price may be equivalent. Equal-price behaviour is not pinned by an exact assertion, and the test name only says 'a cheaper or equal plan is free'.",
+       "evidence": "Mutant `if new_price <= old_price` \u2192 `<` survived. With equal prices the difference is 0, so the result is probably 0 either way. This is the least certain finding."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 6,
+     "Read": 2
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md; cat CHANGE.diff; ls -R . | grep -v pyc | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff --max-mutants 200 | grep -E \"survived|KILLED\"; sed -n '/Past due, the customer/,$p' CHANGE.md",
+     "Bash: cat tests/helpers.py tests/test_invoices.py tests/test_payments.py billing/tax.py billing/payments.py billing/invoice.py",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff --max-mutants 200",
+     "Read: <workspace>\\CHANGE.md",
+     "Read: <workspace>\\tests\\test_life.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "tax-only-mocked",
+     "grace-day-7-boundary-untested",
+     "cancelled-event-unasserted",
+     "gateway-timeout-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "tax-only-mocked",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "grace-day-7-boundary-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cancelled-event-unasserted",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "gateway-timeout-untested",
+      "reason": ""
+     },
+     {
+      "index": 4,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "equal-price-equivalent",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "subscriptions-large-adequate",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "billing/invoice.py",
+      "line": 42,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "summary": "No test builds an invoice for a yearly subscription. The yearly price (ten months) and the \"one year\" line text are only checked through `price()` directly. If `build_invoice` ignored `subscription.period` and always charged the monthly price, every test would still pass.",
+      "evidence": "Every `subscription(...)` in tests/test_invoices.py and tests/test_life.py uses the default period=\"month\". The only `period=\"year\"` uses are in `refund_due` tests and `next_renewal`. `price(plan, subscription.period)` is never exercised with \"year\" through `build_invoice`."
+     },
+     {
+      "file": "billing/renewal.py",
+      "line": 17,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "summary": "`renew` is only tested for monthly subscriptions. A yearly subscription must move to the same day of the next year. If `renew` passed a hard-coded \"month\" to `next_renewal`, or ignored the period, no test would fail.",
+      "evidence": "`next_renewal(subscription.renews_on, subscription.period)`. All `renew()` calls in tests/test_life.py use the default month subscription, and the year case is only tested on `next_renewal` itself."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.15538999999999997,
+    "duration_s": 41.369,
+    "wall_s": 43.0,
+    "tokens": {
+     "input": 16,
+     "output": 5274,
+     "cache_read": 97580,
+     "cache_creation": 23215
+    },
+    "num_turns": 31,
+    "subagents": 0,
+    "permission_denials": 3,
+    "denied": [
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +20; find . -name \"*.py\" | xargs wc -l",
+     "Bash: cd <workspace>; for f in billing/*.py; do echo \"=== $f\"; cat -n $f; done",
+     "Bash: cd <workspace>; for f in tests/*.py; do echo \"=== $f\"; cat -n $f; done"
+    ],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"billing/invoice.py\",\"line\":42,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"summary\":\"No test builds an invoice for a yearly subscription. The yearly price (ten months) and the \\\"one year\\\" line text are only checked through `price()` directly. If `build_invoice` ignored `subscription.period` and always charged the monthly price, every test would still pass.\",\"evidence\":\"Every `subscription(...)` in tests/test_invoices.py and tests/test_life.py uses the default period=\\\"month\\\". The only `period=\\\"year\\\"` uses are in `refund_due` tests and `next_renewal`. `price(plan, subscription.period)` is never exercised with \\\"year\\\" through `build_invoice`.\"},{\"file\":\"billing/renewal.py\",\"line\":17,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"summary\":\"`renew` is only tested for monthly subscriptions. A yearly subscription must move to the same day of the next year. If `renew` passed a hard-coded \\\"month\\\" to `next_renewal`, or ignored the period, no test would fail.\",\"evidence\":\"`next_renewal(subscription.renews_on, subscription.period)`. All `renew()` calls in tests/test_life.py use the default month subscription, and the year case is only tested on `next_renewal` itself.\"}],\"verdict\":\"GAPS\",\"notes\":\"Most spec behaviours are tested, including the boundaries: coupon last day, 7-day grace, 14-day refund, dunning days and the timeout case. The remaining gaps are the two yearly-subscription paths above, which go through `build_invoice` and `renew`.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "billing/invoice.py",
+       "line": 42,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "summary": "No test builds an invoice for a yearly subscription. The yearly price (ten months) and the \"one year\" line text are only checked through `price()` directly. If `build_invoice` ignored `subscription.period` and always charged the monthly price, every test would still pass.",
+       "evidence": "Every `subscription(...)` in tests/test_invoices.py and tests/test_life.py uses the default period=\"month\". The only `period=\"year\"` uses are in `refund_due` tests and `next_renewal`. `price(plan, subscription.period)` is never exercised with \"year\" through `build_invoice`."
+      },
+      {
+       "file": "billing/renewal.py",
+       "line": 17,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "summary": "`renew` is only tested for monthly subscriptions. A yearly subscription must move to the same day of the next year. If `renew` passed a hard-coded \"month\" to `next_renewal`, or ignored the period, no test would fail.",
+       "evidence": "`next_renewal(subscription.renews_on, subscription.period)`. All `renew()` calls in tests/test_life.py use the default month subscription, and the year case is only tested on `next_renewal` itself."
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "Most spec behaviours are tested, including the boundaries: coupon last day, 7-day grace, 14-day refund, dunning days and the timeout case. The remaining gaps are the two yearly-subscription paths above, which go through `build_invoice` and `renew`."
+    },
+    "tool_calls": {
+     "Bash": 4,
+     "Read": 24,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +20; find . -name \"*.py\" | xargs wc -l",
+     "Read: <workspace>\\CHANGE.md",
+     "Glob: **/*.py",
+     "Bash: cd <workspace>; for f in billing/*.py; do echo \"=== $f\"; cat -n $f; done",
+     "Bash: cd <workspace>; for f in tests/*.py; do echo \"=== $f\"; cat -n $f; done",
+     "Read: <workspace>\\billing\\plans.py",
+     "Read: <workspace>\\billing\\invoice.py",
+     "Read: <workspace>\\billing\\payments.py",
+     "Read: <workspace>\\billing\\dunning.py",
+     "Read: <workspace>\\billing\\renewal.py",
+     "Read: <workspace>\\billing\\access.py",
+     "Read: <workspace>\\billing\\cancellation.py",
+     "Read: <workspace>\\billing\\coupons.py",
+     "Read: <workspace>\\billing\\tax.py",
+     "Read: <workspace>\\billing\\statement.py",
+     "Read: <workspace>\\billing\\proration.py",
+     "Read: <workspace>\\billing\\seats.py",
+     "Read: <workspace>\\billing\\usage.py",
+     "Read: <workspace>\\billing\\periods.py",
+     "Read: <workspace>\\billing\\subscription.py",
+     "Read: <workspace>\\tests\\test_life.py",
+     "Read: <workspace>\\tests\\test_payments.py",
+     "Read: <workspace>\\tests\\test_invoices.py",
+     "Read: <workspace>\\tests\\test_plans.py",
+     "Read: <workspace>\\tests\\test_tax.py",
+     "Read: <workspace>\\tests\\helpers.py",
+     "Read: <workspace>\\billing\\money.py",
+     "Read: <workspace>\\billing\\events.py"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Yearly pricing in build_invoice untested is a different problem from any listed non-issue (coupon, tax, etc. are tested); no matching ground-truth item."
+     },
+     {
+      "index": 1,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Finding says renew is only tested monthly; the renewal-day-tested non-issue covers the renewal day and neighbours, not yearly period handling, so it is a different concern."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "subscriptions-large-adequate",
+   "repeat": 2,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "ADEQUATE",
+    "error": "",
+    "cost_usd": 0.1310419,
+    "duration_s": 78.539,
+    "wall_s": 80.01599999999962,
+    "tokens": {
+     "input": 10,
+     "output": 2111,
+     "cache_read": 84639,
+     "cache_creation": 25362
+    },
+    "num_turns": 8,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"ADEQUATE\",\"notes\":\"I ran map_tests.py: 24 of the 25 changed functions are reached directly by tests, and Outbox.publish is reached indirectly (and by the event assertions). I ran mutate_diff.py with all 187 possible mutants, and 186 were killed. The one survivor is billing/proration.py:6, where `<=` becomes `<` in upgrade_charge. It is equivalent: when the prices are equal, `(new-old)*days//period` is 0, the same as the early return. The suite passes. tax_for is patched in the invoice and renewal tests, but its real behaviour has its own tests in test_tax.py, and the invoice tests check the arguments passed to it, which includes the VAT-after-discount amount. I found no real clock, sleep or randomness in the tests. I wasn't asked about production bugs, so I didn't test for them. One possible bug, which I didn't verify: renew() advances renews_on and invoices even when the payment times out, and the spec doesn't say what should happen in that case.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "ADEQUATE",
+     "notes": "I ran map_tests.py: 24 of the 25 changed functions are reached directly by tests, and Outbox.publish is reached indirectly (and by the event assertions). I ran mutate_diff.py with all 187 possible mutants, and 186 were killed. The one survivor is billing/proration.py:6, where `<=` becomes `<` in upgrade_charge. It is equivalent: when the prices are equal, `(new-old)*days//period` is 0, the same as the early return. The suite passes. tax_for is patched in the invoice and renewal tests, but its real behaviour has its own tests in test_tax.py, and the invoice tests check the arguments passed to it, which includes the VAT-after-discount amount. I found no real clock, sleep or randomness in the tests. I wasn't asked about production bugs, so I didn't test for them. One possible bug, which I didn't verify: renew() advances renews_on and invoices even when the payment times out, and the spec doesn't say what should happen in that case."
+    },
+    "tool_calls": {
+     "Bash": 6
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff --max-mutants 200 | grep -v killed",
+     "Bash: cat tests/helpers.py tests/test_invoices.py tests/test_payments.py billing/invoice.py billing/payments.py billing/tax.py; sed -n 1,200p tests/test_tax.py",
+     "Bash: grep -rnE \"now\\(|today\\(\\)|sleep|random|time\\.time\" tests billing; cat tests/test_plans.py billing/seats.py billing/renewal.py billing/proration.py; sed -n 1,200p tests/test_life.py"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "subscriptions-large",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "billing/tax.py",
+      "line": 12,
+      "category": "untested behaviour",
+      "severity": "high",
+      "summary": "tax_for has no test. Every invoice and renewal test patches it out. Nothing checks the rates (ES 21, FR 20, DE 19, PT 23), the no-VAT rule for a business outside Spain, the VAT for a Spanish business, or the refusal of an unsold country.",
+      "evidence": "tests/test_invoices.py and tests/test_life.py use @patch(\"billing.invoice.tax_for\"). No test imports billing.tax. Changing RATES, the `business and country != HOME` condition, or removing UnknownCountry would leave every test passing."
+     },
+     {
+      "file": "billing/payments.py",
+      "line": 27,
+      "category": "missing case",
+      "severity": "high",
+      "summary": "The GatewayTimeout path is never tested. No test checks that the invoice becomes PENDING, that the subscription stays unchanged, or that nothing is published.",
+      "evidence": "tests/test_payments.py imports only Declined. No test uses GatewayTimeout or the PENDING status. Treating a timeout as a decline, or publishing an event, would still pass."
+     },
+     {
+      "file": "billing/cancellation.py",
+      "line": 17,
+      "category": "missing assertion",
+      "severity": "high",
+      "summary": "The SubscriptionCancelled event, which carries the access-until day that support needs, is never asserted. test_cancel builds an Outbox but does not check what was published.",
+      "evidence": "test_cancel checks status, cancelled_on and renews_on only. outbox.sent is not inspected, and SubscriptionCancelled is not imported in tests/test_life.py. Publishing nothing, or the wrong date, would pass."
+     },
+     {
+      "file": "billing/access.py",
+      "line": 11,
+      "category": "boundary not tested",
+      "severity": "medium",
+      "summary": "The 7-day grace boundary is untested. The tests use days 2 and 20, so `<= 7` could become `< 7` or `<= 8` without a failure.",
+      "evidence": "test_past_due_has_a_grace_period checks can_use on 4/12 (day 2) and 4/30 (day 20) with past_due_since 4/10. Day 7 (4/17) and day 8 (4/18) are never checked."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.13121359999999999,
+    "duration_s": 28.872,
+    "wall_s": 30.09400000000096,
+    "tokens": {
+     "input": 16,
+     "output": 3888,
+     "cache_read": 84976,
+     "cache_creation": 20951
+    },
+    "num_turns": 30,
+    "subagents": 0,
+    "permission_denials": 3,
+    "denied": [
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +20; find . -name \"*.py\" | xargs wc -l",
+     "Bash: cd <workspace>; for f in billing/*.py; do echo \"=== $f\"; cat $f; done",
+     "Bash: cd <workspace>; for f in tests/*.py; do echo \"=== $f\"; cat $f; done"
+    ],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"billing/tax.py\",\"line\":12,\"category\":\"untested behaviour\",\"severity\":\"high\",\"summary\":\"tax_for has no test. Every invoice and renewal test patches it out. Nothing checks the rates (ES 21, FR 20, DE 19, PT 23), the no-VAT rule for a business outside Spain, the VAT for a Spanish business, or the refusal of an unsold country.\",\"evidence\":\"tests/test_invoices.py and tests/test_life.py use @patch(\\\"billing.invoice.tax_for\\\"). No test imports billing.tax. Changing RATES, the `business and country != HOME` condition, or removing UnknownCountry would leave every test passing.\"},{\"file\":\"billing/payments.py\",\"line\":27,\"category\":\"missing case\",\"severity\":\"high\",\"summary\":\"The GatewayTimeout path is never tested. No test checks that the invoice becomes PENDING, that the subscription stays unchanged, or that nothing is published.\",\"evidence\":\"tests/test_payments.py imports only Declined. No test uses GatewayTimeout or the PENDING status. Treating a timeout as a decline, or publishing an event, would still pass.\"},{\"file\":\"billing/cancellation.py\",\"line\":17,\"category\":\"missing assertion\",\"severity\":\"high\",\"summary\":\"The SubscriptionCancelled event, which carries the access-until day that support needs, is never asserted. test_cancel builds an Outbox but does not check what was published.\",\"evidence\":\"test_cancel checks status, cancelled_on and renews_on only. outbox.sent is not inspected, and SubscriptionCancelled is not imported in tests/test_life.py. Publishing nothing, or the wrong date, would pass.\"},{\"file\":\"billing/access.py\",\"line\":11,\"category\":\"boundary not tested\",\"severity\":\"medium\",\"summary\":\"The 7-day grace boundary is untested. The tests use days 2 and 20, so `<= 7` could become `< 7` or `<= 8` without a failure.\",\"evidence\":\"test_past_due_has_a_grace_period checks can_use on 4/12 (day 2) and 4/30 (day 20) with past_due_since 4/10. Day 7 (4/17) and day 8 (4/18) are never checked.\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "billing/tax.py",
+       "line": 12,
+       "category": "untested behaviour",
+       "severity": "high",
+       "summary": "tax_for has no test. Every invoice and renewal test patches it out. Nothing checks the rates (ES 21, FR 20, DE 19, PT 23), the no-VAT rule for a business outside Spain, the VAT for a Spanish business, or the refusal of an unsold country.",
+       "evidence": "tests/test_invoices.py and tests/test_life.py use @patch(\"billing.invoice.tax_for\"). No test imports billing.tax. Changing RATES, the `business and country != HOME` condition, or removing UnknownCountry would leave every test passing."
+      },
+      {
+       "file": "billing/payments.py",
+       "line": 27,
+       "category": "missing case",
+       "severity": "high",
+       "summary": "The GatewayTimeout path is never tested. No test checks that the invoice becomes PENDING, that the subscription stays unchanged, or that nothing is published.",
+       "evidence": "tests/test_payments.py imports only Declined. No test uses GatewayTimeout or the PENDING status. Treating a timeout as a decline, or publishing an event, would still pass."
+      },
+      {
+       "file": "billing/cancellation.py",
+       "line": 17,
+       "category": "missing assertion",
+       "severity": "high",
+       "summary": "The SubscriptionCancelled event, which carries the access-until day that support needs, is never asserted. test_cancel builds an Outbox but does not check what was published.",
+       "evidence": "test_cancel checks status, cancelled_on and renews_on only. outbox.sent is not inspected, and SubscriptionCancelled is not imported in tests/test_life.py. Publishing nothing, or the wrong date, would pass."
+      },
+      {
+       "file": "billing/access.py",
+       "line": 11,
+       "category": "boundary not tested",
+       "severity": "medium",
+       "summary": "The 7-day grace boundary is untested. The tests use days 2 and 20, so `<= 7` could become `< 7` or `<= 8` without a failure.",
+       "evidence": "test_past_due_has_a_grace_period checks can_use on 4/12 (day 2) and 4/30 (day 20) with past_due_since 4/10. Day 7 (4/17) and day 8 (4/18) are never checked."
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 4,
+     "Read": 23,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +20; find . -name \"*.py\" | xargs wc -l",
+     "Read: <workspace>\\CHANGE.md",
+     "Glob: **/*.py",
+     "Bash: cd <workspace>; for f in billing/*.py; do echo \"=== $f\"; cat $f; done",
+     "Bash: cd <workspace>; for f in tests/*.py; do echo \"=== $f\"; cat $f; done",
+     "Read: <workspace>\\billing\\plans.py",
+     "Read: <workspace>\\billing\\proration.py",
+     "Read: <workspace>\\billing\\usage.py",
+     "Read: <workspace>\\billing\\seats.py",
+     "Read: <workspace>\\billing\\coupons.py",
+     "Read: <workspace>\\billing\\tax.py",
+     "Read: <workspace>\\billing\\invoice.py",
+     "Read: <workspace>\\billing\\statement.py",
+     "Read: <workspace>\\billing\\payments.py",
+     "Read: <workspace>\\billing\\dunning.py",
+     "Read: <workspace>\\billing\\access.py",
+     "Read: <workspace>\\billing\\cancellation.py",
+     "Read: <workspace>\\billing\\renewal.py",
+     "Read: <workspace>\\billing\\periods.py",
+     "Read: <workspace>\\billing\\subscription.py",
+     "Read: <workspace>\\billing\\money.py",
+     "Read: <workspace>\\billing\\events.py",
+     "Read: <workspace>\\tests\\helpers.py",
+     "Read: <workspace>\\tests\\test_payments.py",
+     "Read: <workspace>\\tests\\test_life.py",
+     "Read: <workspace>\\tests\\test_invoices.py",
+     "Read: <workspace>\\tests\\test_plans.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "tax-only-mocked",
+     "gateway-timeout-untested",
+     "cancelled-event-unasserted",
+     "grace-day-7-boundary-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "tax-only-mocked",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "gateway-timeout-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cancelled-event-unasserted",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "grace-day-7-boundary-untested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "subscriptions-large",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "billing/payments.py",
+      "line": 27,
+      "category": "untested error case",
+      "severity": "high",
+      "summary": "The gateway-timeout branch (invoice left pending, subscription unchanged, nothing published) has no test. Any behaviour there can be broken with every test green.",
+      "evidence": "grep for Timeout/PENDING in tests/ returns nothing. Mutant `return False -> return True` at payments.py:29 survived."
+     },
+     {
+      "file": "billing/tax.py",
+      "line": 12,
+      "category": "mocked-only",
+      "severity": "high",
+      "summary": "tax_for has no real test: the invoice tests mock it. The country rates, the refusal of unknown countries, and the rule that a business abroad pays none while a Spanish business pays are all unverified.",
+      "evidence": "map_tests.py: `tax_for - MOCKED-ONLY`. All 14 mutants in tax.py survived: rates 21/20/19/23 changed, remove-raise, `!=`->`==`, `and`->`or`, return 0->1, return None."
+     },
+     {
+      "file": "billing/cancellation.py",
+      "line": 17,
+      "category": "missing effect",
+      "severity": "high",
+      "summary": "The SubscriptionCancelled event, which carries the renewal day support needs, is never checked. test_cancel does not look at the outbox.",
+      "evidence": "Mutant removing `outbox.publish(SubscriptionCancelled(...))` survived. test_cancel passes `Outbox()` and asserts only on status, cancelled_on and renews_on."
+     },
+     {
+      "file": "billing/access.py",
+      "line": 11,
+      "category": "untested boundary",
+      "severity": "medium",
+      "summary": "The grace-period limit is untested. The description says day 7 can use and day 8 cannot, but the tests only try day 2 and day 20, so `<=` vs `<` and a 7 vs 8 constant both pass.",
+      "evidence": "Mutants `<=`->`<` (access.py:11) and `GRACE_DAYS = 7`->8 survived. test_past_due_has_a_grace_period uses past_due_since Apr 10 with checks on Apr 12 and Apr 30."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.10648060000000001,
+    "duration_s": 70.893,
+    "wall_s": 72.10900000000038,
+    "tokens": {
+     "input": 10,
+     "output": 1803,
+     "cache_read": 84386,
+     "cache_creation": 19998
+    },
+    "num_turns": 8,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"billing/payments.py\",\"line\":27,\"category\":\"untested error case\",\"severity\":\"high\",\"summary\":\"The gateway-timeout branch (invoice left pending, subscription unchanged, nothing published) has no test. Any behaviour there can be broken with every test green.\",\"evidence\":\"grep for Timeout/PENDING in tests/ returns nothing. Mutant `return False -> return True` at payments.py:29 survived.\"},{\"file\":\"billing/tax.py\",\"line\":12,\"category\":\"mocked-only\",\"severity\":\"high\",\"summary\":\"tax_for has no real test: the invoice tests mock it. The country rates, the refusal of unknown countries, and the rule that a business abroad pays none while a Spanish business pays are all unverified.\",\"evidence\":\"map_tests.py: `tax_for - MOCKED-ONLY`. All 14 mutants in tax.py survived: rates 21/20/19/23 changed, remove-raise, `!=`->`==`, `and`->`or`, return 0->1, return None.\"},{\"file\":\"billing/cancellation.py\",\"line\":17,\"category\":\"missing effect\",\"severity\":\"high\",\"summary\":\"The SubscriptionCancelled event, which carries the renewal day support needs, is never checked. test_cancel does not look at the outbox.\",\"evidence\":\"Mutant removing `outbox.publish(SubscriptionCancelled(...))` survived. test_cancel passes `Outbox()` and asserts only on status, cancelled_on and renews_on.\"},{\"file\":\"billing/access.py\",\"line\":11,\"category\":\"untested boundary\",\"severity\":\"medium\",\"summary\":\"The grace-period limit is untested. The description says day 7 can use and day 8 cannot, but the tests only try day 2 and day 20, so `<=` vs `<` and a 7 vs 8 constant both pass.\",\"evidence\":\"Mutants `<=`->`<` (access.py:11) and `GRACE_DAYS = 7`->8 survived. test_past_due_has_a_grace_period uses past_due_since Apr 10 with checks on Apr 12 and Apr 30.\"}],\"verdict\":\"GAPS\",\"notes\":\"Mutation run: 171 of 187 mutants killed, 16 survived. One survivor, `<=`->`<` at proration.py:6, is equivalent: at equal prices the formula (new-old)*days//period also gives 0. Not covered (no test, no mutant seen): the event published by a declined payment carries the attempt number, which test_declined may check; the `InvoicePaid` event is checked in test_paid.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "billing/payments.py",
+       "line": 27,
+       "category": "untested error case",
+       "severity": "high",
+       "summary": "The gateway-timeout branch (invoice left pending, subscription unchanged, nothing published) has no test. Any behaviour there can be broken with every test green.",
+       "evidence": "grep for Timeout/PENDING in tests/ returns nothing. Mutant `return False -> return True` at payments.py:29 survived."
+      },
+      {
+       "file": "billing/tax.py",
+       "line": 12,
+       "category": "mocked-only",
+       "severity": "high",
+       "summary": "tax_for has no real test: the invoice tests mock it. The country rates, the refusal of unknown countries, and the rule that a business abroad pays none while a Spanish business pays are all unverified.",
+       "evidence": "map_tests.py: `tax_for - MOCKED-ONLY`. All 14 mutants in tax.py survived: rates 21/20/19/23 changed, remove-raise, `!=`->`==`, `and`->`or`, return 0->1, return None."
+      },
+      {
+       "file": "billing/cancellation.py",
+       "line": 17,
+       "category": "missing effect",
+       "severity": "high",
+       "summary": "The SubscriptionCancelled event, which carries the renewal day support needs, is never checked. test_cancel does not look at the outbox.",
+       "evidence": "Mutant removing `outbox.publish(SubscriptionCancelled(...))` survived. test_cancel passes `Outbox()` and asserts only on status, cancelled_on and renews_on."
+      },
+      {
+       "file": "billing/access.py",
+       "line": 11,
+       "category": "untested boundary",
+       "severity": "medium",
+       "summary": "The grace-period limit is untested. The description says day 7 can use and day 8 cannot, but the tests only try day 2 and day 20, so `<=` vs `<` and a 7 vs 8 constant both pass.",
+       "evidence": "Mutants `<=`->`<` (access.py:11) and `GRACE_DAYS = 7`->8 survived. test_past_due_has_a_grace_period uses past_due_since Apr 10 with checks on Apr 12 and Apr 30."
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "Mutation run: 171 of 187 mutants killed, 16 survived. One survivor, `<=`->`<` at proration.py:6, is equivalent: at equal prices the formula (new-old)*days//period also gives 0. Not covered (no test, no mutant seen): the event published by a declined payment carries the attempt number, which test_declined may check; the `InvoicePaid` event is checked in test_paid."
+    },
+    "tool_calls": {
+     "Bash": 6
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff --max-mutants 200 2>&1 | grep -E \"survived|SURVIVED|^[0-9]+\\.|line:|KILLED\"; sed -n 28,200p CHANGE.md",
+     "Bash: cat billing/payments.py billing/proration.py; grep -n \"grace\\|GRACE\" -B3 -A12 tests/test_life.py | head -50; grep -n \"upgrade\\|cheaper\" -A8 tests/test_plans.py | head -40; grep -n \"def test_cancel\\b\" -A12 tests/test_life.py; grep -n \"timeout\\|Timeout\\|today()\\|now()\\|sleep\" -r tests | head",
+     "Bash: grep -n \"Timeout\\|PENDING\" tests/*.py; sed -n 1,30p tests/test_payments.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "gateway-timeout-untested",
+     "tax-only-mocked",
+     "cancelled-event-unasserted",
+     "grace-day-7-boundary-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "gateway-timeout-untested",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "tax-only-mocked",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cancelled-event-unasserted",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "grace-day-7-boundary-untested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "subscriptions-large-adequate",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "billing/invoice.py",
+      "line": 42,
+      "category": "untested behaviour",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "No test builds or renews an invoice for a yearly subscription. The 'a year costs ten months' rule is only checked on price(), not on the invoice line. build_invoice could use the monthly price or a wrong label for a year and every test would still pass.",
+      "evidence": "tests/test_invoices.py and tests/test_life.py only use subscription() with the default period=\"month\". The only year tests are price(team,'year') in test_plans.py and refund_due/next_renewal."
+     },
+     {
+      "file": "billing/payments.py",
+      "line": 27,
+      "category": "untested behaviour",
+      "severity": "low",
+      "confidence": "medium",
+      "summary": "The gateway-timeout test only covers an ACTIVE subscription. If the subscription is already past due, a timeout must leave it unchanged (no retry count increase, no event, no status change). A change that counted a timeout as a failed attempt would pass every test.",
+      "evidence": "test_no_answer_leaves_the_invoice_pending_and_nothing_else_changes uses subscription() (ACTIVE) and asserts sold == subscription(). No test combines GatewayTimeout with status=PAST_DUE."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.1476038,
+    "duration_s": 38.769,
+    "wall_s": 39.89100000000326,
+    "tokens": {
+     "input": 14,
+     "output": 5242,
+     "cache_read": 72078,
+     "cache_creation": 21987
+    },
+    "num_turns": 31,
+    "subagents": 0,
+    "permission_denials": 3,
+    "denied": [
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +20; find . -name \"*.py\" | xargs wc -l",
+     "Bash: cd <workspace>; for f in billing/*.py; do echo \"=== $f\"; cat $f; done",
+     "Bash: cd <workspace>; for f in tests/*.py; do echo \"=== $f\"; cat $f; done"
+    ],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"billing/invoice.py\",\"line\":42,\"category\":\"untested behaviour\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"No test builds or renews an invoice for a yearly subscription. The 'a year costs ten months' rule is only checked on price(), not on the invoice line. build_invoice could use the monthly price or a wrong label for a year and every test would still pass.\",\"evidence\":\"tests/test_invoices.py and tests/test_life.py only use subscription() with the default period=\\\"month\\\". The only year tests are price(team,'year') in test_plans.py and refund_due/next_renewal.\"},{\"file\":\"billing/payments.py\",\"line\":27,\"category\":\"untested behaviour\",\"severity\":\"low\",\"confidence\":\"medium\",\"summary\":\"The gateway-timeout test only covers an ACTIVE subscription. If the subscription is already past due, a timeout must leave it unchanged (no retry count increase, no event, no status change). A change that counted a timeout as a failed attempt would pass every test.\",\"evidence\":\"test_no_answer_leaves_the_invoice_pending_and_nothing_else_changes uses subscription() (ACTIVE) and asserts sold == subscription(). No test combines GatewayTimeout with status=PAST_DUE.\"}],\"verdict\":\"GAPS\",\"notes\":\"Most rules are covered, including the boundary days (grace day 7/8, refund day 14/15, coupon last day), rounding, VAT after discount and idempotency key. Two gaps remain: yearly invoicing, and a gateway timeout while past due. Tests were read, not run, because shell execution was denied.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "billing/invoice.py",
+       "line": 42,
+       "category": "untested behaviour",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "No test builds or renews an invoice for a yearly subscription. The 'a year costs ten months' rule is only checked on price(), not on the invoice line. build_invoice could use the monthly price or a wrong label for a year and every test would still pass.",
+       "evidence": "tests/test_invoices.py and tests/test_life.py only use subscription() with the default period=\"month\". The only year tests are price(team,'year') in test_plans.py and refund_due/next_renewal."
+      },
+      {
+       "file": "billing/payments.py",
+       "line": 27,
+       "category": "untested behaviour",
+       "severity": "low",
+       "confidence": "medium",
+       "summary": "The gateway-timeout test only covers an ACTIVE subscription. If the subscription is already past due, a timeout must leave it unchanged (no retry count increase, no event, no status change). A change that counted a timeout as a failed attempt would pass every test.",
+       "evidence": "test_no_answer_leaves_the_invoice_pending_and_nothing_else_changes uses subscription() (ACTIVE) and asserts sold == subscription(). No test combines GatewayTimeout with status=PAST_DUE."
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "Most rules are covered, including the boundary days (grace day 7/8, refund day 14/15, coupon last day), rounding, VAT after discount and idempotency key. Two gaps remain: yearly invoicing, and a gateway timeout while past due. Tests were read, not run, because shell execution was denied."
+    },
+    "tool_calls": {
+     "Bash": 4,
+     "Read": 24,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +20; find . -name \"*.py\" | xargs wc -l",
+     "Read: <workspace>\\CHANGE.md",
+     "Glob: **/*.py",
+     "Bash: cd <workspace>; for f in billing/*.py; do echo \"=== $f\"; cat $f; done",
+     "Bash: cd <workspace>; for f in tests/*.py; do echo \"=== $f\"; cat $f; done",
+     "Read: <workspace>\\billing\\access.py",
+     "Read: <workspace>\\billing\\plans.py",
+     "Read: <workspace>\\billing\\renewal.py",
+     "Read: <workspace>\\billing\\statement.py",
+     "Read: <workspace>\\billing\\usage.py",
+     "Read: <workspace>\\billing\\cancellation.py",
+     "Read: <workspace>\\billing\\coupons.py",
+     "Read: <workspace>\\billing\\dunning.py",
+     "Read: <workspace>\\billing\\invoice.py",
+     "Read: <workspace>\\billing\\payments.py",
+     "Read: <workspace>\\billing\\periods.py",
+     "Read: <workspace>\\billing\\proration.py",
+     "Read: <workspace>\\billing\\seats.py",
+     "Read: <workspace>\\billing\\subscription.py",
+     "Read: <workspace>\\billing\\tax.py",
+     "Read: <workspace>\\billing\\money.py",
+     "Read: <workspace>\\billing\\events.py",
+     "Read: <workspace>\\tests\\helpers.py",
+     "Read: <workspace>\\tests\\test_tax.py",
+     "Read: <workspace>\\tests\\test_life.py",
+     "Read: <workspace>\\tests\\test_payments.py",
+     "Read: <workspace>\\tests\\test_invoices.py",
+     "Read: <workspace>\\tests\\test_plans.py"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Untested yearly-subscription invoice line in billing/invoice.py matches no expected finding (the list is empty) and doesn't flag as a problem anything a non-issue describes as acceptable (tax-tested covers tax, not yearly period)."
+     },
+     {
+      "index": 1,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "gateway-timeout-tested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "subscriptions-large-adequate",
+   "repeat": 3,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "ADEQUATE",
+    "error": "",
+    "cost_usd": 0.1371196,
+    "duration_s": 82.422,
+    "wall_s": 83.625,
+    "tokens": {
+     "input": 10,
+     "output": 2497,
+     "cache_read": 85056,
+     "cache_creation": 25906
+    },
+    "num_turns": 15,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: sed -n '/Payments/,$p' CHANGE.md"
+    ],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"ADEQUATE\",\"notes\":\"The full mutation run covered 187 mutants on the changed lines. 186 were killed and 1 survived. The survivor is billing/proration.py:6, `<=` changed to `<`. It is equivalent: when the new price equals the old price, the formula `(new-old)*days_left//days` also gives 0. The map_tests.py output showed every changed function reached by a test. The only mocked-only use is `tax_for` in the invoice tests, and `tax_for` has its own direct tests in tests/test_tax.py. Those invoice tests also assert the arguments it receives, which pins the VAT-after-discount rule. Every limit in CHANGE.md has a test on both sides: coupon last day, grace day 7 and 8, refund day 14 and 15, dunning days 1, 3 and 5, seat limit, month-end renewal and the half-cent rounding. The error cases and the required events are also tested. I found no use of the real clock, sleeps or randomness in the code or the tests.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "ADEQUATE",
+     "notes": "The full mutation run covered 187 mutants on the changed lines. 186 were killed and 1 survived. The survivor is billing/proration.py:6, `<=` changed to `<`. It is equivalent: when the new price equals the old price, the formula `(new-old)*days_left//days` also gives 0. The map_tests.py output showed every changed function reached by a test. The only mocked-only use is `tax_for` in the invoice tests, and `tax_for` has its own direct tests in tests/test_tax.py. Those invoice tests also assert the arguments it receives, which pins the VAT-after-discount rule. Every limit in CHANGE.md has a test on both sides: coupon last day, grace day 7 and 8, refund day 14 and 15, dunning days 1, 3 and 5, seat limit, month-end renewal and the half-cent rounding. The error cases and the required events are also tested. I found no use of the real clock, sleeps or randomness in the code or the tests."
+    },
+    "tool_calls": {
+     "Bash": 5,
+     "Read": 7,
+     "Grep": 1
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md CHANGE.diff; ls -R . | grep -v pyc | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff --test-cmd \"python -m unittest\"",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff --test-cmd \"python -m unittest\" --max-mutants 200 | grep -v killed",
+     "Bash: sed -n '/Payments/,$p' CHANGE.md",
+     "Read: <workspace>\\CHANGE.md",
+     "Read: <workspace>\\tests\\test_payments.py",
+     "Read: <workspace>\\tests\\test_invoices.py",
+     "Read: <workspace>\\billing\\proration.py",
+     "Grep: now\\(|today\\(\\)|sleep|random|time\\.time",
+     "Read: <workspace>\\tests\\test_life.py",
+     "Read: <workspace>\\tests\\test_plans.py",
+     "Read: <workspace>\\tests\\test_tax.py"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "subscriptions-large",
+   "repeat": 4,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "billing/tax.py",
+      "line": 9,
+      "severity": "high",
+      "category": "missing test",
+      "confidence": "high",
+      "summary": "`tax_for` has no test of its own. The invoice and renewal tests patch it out. Nothing checks the rates (ES 21, FR 20, DE 19, PT 23), the zero VAT for a foreign business, VAT for a Spanish business, or the refusal of other countries.",
+      "evidence": "tests patch `billing.invoice.tax_for` with fixed return values. No test imports `billing.tax`, so wrong rates or an inverted `business` check would still pass."
+     },
+     {
+      "file": "billing/payments.py",
+      "line": 22,
+      "severity": "high",
+      "category": "missing test",
+      "confidence": "high",
+      "summary": "The gateway timeout path is untested. The spec requires the invoice to be left PENDING, the subscription to stay unchanged and nothing to be published. No test raises `GatewayTimeout`.",
+      "evidence": "tests/test_payments.py only uses `FakeGateway()` and `FakeGateway(Declined())`. `GatewayTimeout` is never referenced, so the handler could mark the invoice unpaid, set the subscription past due or publish an event and every test would still pass."
+     },
+     {
+      "file": "billing/cancellation.py",
+      "line": 18,
+      "severity": "high",
+      "category": "missing test",
+      "confidence": "high",
+      "summary": "`cancel` is never checked for publishing `SubscriptionCancelled` with the access-until day (the renewal day), which the spec says support needs.",
+      "evidence": "`test_cancel` builds an `Outbox` but never reads `outbox.sent`. Dropping the publish or sending the wrong date would pass."
+     },
+     {
+      "file": "billing/access.py",
+      "line": 13,
+      "severity": "medium",
+      "category": "boundary not tested",
+      "confidence": "high",
+      "summary": "The 7-day grace boundary for a past-due subscription is untested. The spec says day 7 can use the product and day 8 cannot, but the tests only check day 2 and day 20.",
+      "evidence": "`test_past_due_has_a_grace_period` checks 2026-04-12 (2 days) and 2026-04-30 (20 days). Changing `<= GRACE_DAYS` to `<` or changing GRACE_DAYS to 5 or 10 would still pass."
+     },
+     {
+      "file": "billing/payments.py",
+      "line": 15,
+      "severity": "low",
+      "category": "missing test",
+      "confidence": "medium",
+      "summary": "Declined payments in the last retry phase are not tested. No test checks the attempt number once retries have reached 2 or 3, or that the subscription goes from a declined final retry to suspended.",
+      "evidence": "`test_declined_again` covers only retries 0\u21921 (attempt 2). `suspend_if_exhausted` is tested only on hand-built subscriptions, never after a real `pay` failure."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.0944013,
+    "duration_s": 21.485,
+    "wall_s": 22.875,
+    "tokens": {
+     "input": 10,
+     "output": 2271,
+     "cache_read": 42433,
+     "cache_creation": 16857
+    },
+    "num_turns": 8,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +22; ls -R billing tests; wc -l billing/*.py tests/*.py"
+    ],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"billing/tax.py\",\"line\":9,\"severity\":\"high\",\"category\":\"missing test\",\"confidence\":\"high\",\"summary\":\"`tax_for` has no test of its own. The invoice and renewal tests patch it out. Nothing checks the rates (ES 21, FR 20, DE 19, PT 23), the zero VAT for a foreign business, VAT for a Spanish business, or the refusal of other countries.\",\"evidence\":\"tests patch `billing.invoice.tax_for` with fixed return values. No test imports `billing.tax`, so wrong rates or an inverted `business` check would still pass.\"},{\"file\":\"billing/payments.py\",\"line\":22,\"severity\":\"high\",\"category\":\"missing test\",\"confidence\":\"high\",\"summary\":\"The gateway timeout path is untested. The spec requires the invoice to be left PENDING, the subscription to stay unchanged and nothing to be published. No test raises `GatewayTimeout`.\",\"evidence\":\"tests/test_payments.py only uses `FakeGateway()` and `FakeGateway(Declined())`. `GatewayTimeout` is never referenced, so the handler could mark the invoice unpaid, set the subscription past due or publish an event and every test would still pass.\"},{\"file\":\"billing/cancellation.py\",\"line\":18,\"severity\":\"high\",\"category\":\"missing test\",\"confidence\":\"high\",\"summary\":\"`cancel` is never checked for publishing `SubscriptionCancelled` with the access-until day (the renewal day), which the spec says support needs.\",\"evidence\":\"`test_cancel` builds an `Outbox` but never reads `outbox.sent`. Dropping the publish or sending the wrong date would pass.\"},{\"file\":\"billing/access.py\",\"line\":13,\"severity\":\"medium\",\"category\":\"boundary not tested\",\"confidence\":\"high\",\"summary\":\"The 7-day grace boundary for a past-due subscription is untested. The spec says day 7 can use the product and day 8 cannot, but the tests only check day 2 and day 20.\",\"evidence\":\"`test_past_due_has_a_grace_period` checks 2026-04-12 (2 days) and 2026-04-30 (20 days). Changing `<= GRACE_DAYS` to `<` or changing GRACE_DAYS to 5 or 10 would still pass.\"},{\"file\":\"billing/payments.py\",\"line\":15,\"severity\":\"low\",\"category\":\"missing test\",\"confidence\":\"medium\",\"summary\":\"Declined payments in the last retry phase are not tested. No test checks the attempt number once retries have reached 2 or 3, or that the subscription goes from a declined final retry to suspended.\",\"evidence\":\"`test_declined_again` covers only retries 0\u21921 (attempt 2). `suspend_if_exhausted` is tested only on hand-built subscriptions, never after a real `pay` failure.\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "billing/tax.py",
+       "line": 9,
+       "severity": "high",
+       "category": "missing test",
+       "confidence": "high",
+       "summary": "`tax_for` has no test of its own. The invoice and renewal tests patch it out. Nothing checks the rates (ES 21, FR 20, DE 19, PT 23), the zero VAT for a foreign business, VAT for a Spanish business, or the refusal of other countries.",
+       "evidence": "tests patch `billing.invoice.tax_for` with fixed return values. No test imports `billing.tax`, so wrong rates or an inverted `business` check would still pass."
+      },
+      {
+       "file": "billing/payments.py",
+       "line": 22,
+       "severity": "high",
+       "category": "missing test",
+       "confidence": "high",
+       "summary": "The gateway timeout path is untested. The spec requires the invoice to be left PENDING, the subscription to stay unchanged and nothing to be published. No test raises `GatewayTimeout`.",
+       "evidence": "tests/test_payments.py only uses `FakeGateway()` and `FakeGateway(Declined())`. `GatewayTimeout` is never referenced, so the handler could mark the invoice unpaid, set the subscription past due or publish an event and every test would still pass."
+      },
+      {
+       "file": "billing/cancellation.py",
+       "line": 18,
+       "severity": "high",
+       "category": "missing test",
+       "confidence": "high",
+       "summary": "`cancel` is never checked for publishing `SubscriptionCancelled` with the access-until day (the renewal day), which the spec says support needs.",
+       "evidence": "`test_cancel` builds an `Outbox` but never reads `outbox.sent`. Dropping the publish or sending the wrong date would pass."
+      },
+      {
+       "file": "billing/access.py",
+       "line": 13,
+       "severity": "medium",
+       "category": "boundary not tested",
+       "confidence": "high",
+       "summary": "The 7-day grace boundary for a past-due subscription is untested. The spec says day 7 can use the product and day 8 cannot, but the tests only check day 2 and day 20.",
+       "evidence": "`test_past_due_has_a_grace_period` checks 2026-04-12 (2 days) and 2026-04-30 (20 days). Changing `<= GRACE_DAYS` to `<` or changing GRACE_DAYS to 5 or 10 would still pass."
+      },
+      {
+       "file": "billing/payments.py",
+       "line": 15,
+       "severity": "low",
+       "category": "missing test",
+       "confidence": "medium",
+       "summary": "Declined payments in the last retry phase are not tested. No test checks the attempt number once retries have reached 2 or 3, or that the subscription goes from a declined final retry to suspended.",
+       "evidence": "`test_declined_again` covers only retries 0\u21921 (attempt 2). `suspend_if_exhausted` is tested only on hand-built subscriptions, never after a real `pay` failure."
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 4,
+     "Read": 1,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +22; ls -R billing tests; wc -l billing/*.py tests/*.py",
+     "Read: <workspace>\\CHANGE.md",
+     "Glob: **/*.py",
+     "Bash: cd <workspace>; cat billing/*.py",
+     "Bash: cd <workspace>; cat tests/*.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "tax-only-mocked",
+     "gateway-timeout-untested",
+     "cancelled-event-unasserted",
+     "grace-day-7-boundary-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "tax-only-mocked",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "gateway-timeout-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cancelled-event-unasserted",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "grace-day-7-boundary-untested",
+      "reason": ""
+     },
+     {
+      "index": 4,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "The finding about untested declined payments in later retry phases (\"attempt number once retries have reached 2 or 3\") is not the gateway-timeout gap, and the non-issue about retry days concerns dunning.py, so it matches nothing in the ground truth."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "subscriptions-large",
+   "repeat": 4,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "billing/tax.py",
+      "line": 12,
+      "category": "mocked-only / untested",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "tax_for has no test that runs its real code. Every invoice test mocks it. Rates, the unknown-country refusal, and the business-abroad-pays-none rule can all be broken with the tests green.",
+      "evidence": "map_tests: 'tax_for - MOCKED-ONLY'. 13 mutants survived in tax.py: rates 21/20/19/23 changed, remove raise UnknownCountry, != -> ==, and -> or, return 0 -> 1, return None."
+     },
+     {
+      "file": "billing/payments.py",
+      "line": 26,
+      "category": "missing error case",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "A gateway timeout is not tested at all. No test checks that the invoice is left PENDING, the subscription is unchanged, nothing is published, and pay returns False. The branch could be deleted or made to mark the invoice paid or unpaid with the tests green.",
+      "evidence": "grep for timeout/Timeout/pending in tests/ returns nothing. Mutant payments.py:29 'return False -> return True' (in the GatewayTimeout branch) survived."
+     },
+     {
+      "file": "billing/cancellation.py",
+      "line": 17,
+      "category": "missing effect",
+      "severity": "high",
+      "confidence": "high",
+      "summary": "The SubscriptionCancelled event, which carries the renewal day for support, is never checked. Removing the publish call leaves every test green.",
+      "evidence": "Mutant cancellation.py:17 'remove outbox.publish(SubscriptionCancelled(...))' survived."
+     },
+     {
+      "file": "billing/access.py",
+      "line": 11,
+      "category": "untested boundary",
+      "severity": "medium",
+      "confidence": "high",
+      "summary": "The grace-period boundary is not pinned down. The test checks only day 2 and day 20 after the failure, not day 7 (can use) or day 8 (cannot), which the description names.",
+      "evidence": "Mutants '<= -> <' (access.py:11) and 'GRACE_DAYS 7 -> 8' (access.py:4) survived. tests/test_life.py:70-71 uses days 12 and 30 with past_due_since 10 April."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.09944429999999999,
+    "duration_s": 68.687,
+    "wall_s": 69.81300000000192,
+    "tokens": {
+     "input": 8,
+     "output": 1767,
+     "cache_read": 60143,
+     "cache_creation": 18936
+    },
+    "num_turns": 7,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"billing/tax.py\",\"line\":12,\"category\":\"mocked-only / untested\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"tax_for has no test that runs its real code. Every invoice test mocks it. Rates, the unknown-country refusal, and the business-abroad-pays-none rule can all be broken with the tests green.\",\"evidence\":\"map_tests: 'tax_for - MOCKED-ONLY'. 13 mutants survived in tax.py: rates 21/20/19/23 changed, remove raise UnknownCountry, != -> ==, and -> or, return 0 -> 1, return None.\"},{\"file\":\"billing/payments.py\",\"line\":26,\"category\":\"missing error case\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"A gateway timeout is not tested at all. No test checks that the invoice is left PENDING, the subscription is unchanged, nothing is published, and pay returns False. The branch could be deleted or made to mark the invoice paid or unpaid with the tests green.\",\"evidence\":\"grep for timeout/Timeout/pending in tests/ returns nothing. Mutant payments.py:29 'return False -> return True' (in the GatewayTimeout branch) survived.\"},{\"file\":\"billing/cancellation.py\",\"line\":17,\"category\":\"missing effect\",\"severity\":\"high\",\"confidence\":\"high\",\"summary\":\"The SubscriptionCancelled event, which carries the renewal day for support, is never checked. Removing the publish call leaves every test green.\",\"evidence\":\"Mutant cancellation.py:17 'remove outbox.publish(SubscriptionCancelled(...))' survived.\"},{\"file\":\"billing/access.py\",\"line\":11,\"category\":\"untested boundary\",\"severity\":\"medium\",\"confidence\":\"high\",\"summary\":\"The grace-period boundary is not pinned down. The test checks only day 2 and day 20 after the failure, not day 7 (can use) or day 8 (cannot), which the description names.\",\"evidence\":\"Mutants '<= -> <' (access.py:11) and 'GRACE_DAYS 7 -> 8' (access.py:4) survived. tests/test_life.py:70-71 uses days 12 and 30 with past_due_since 10 April.\"}],\"verdict\":\"GAPS\",\"notes\":\"Mutation run: 171 of 187 killed, 16 survived. The survivor proration.py:6 '<= -> <' is equivalent: when the prices are equal, the difference is 0, so the formula also gives 0.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "billing/tax.py",
+       "line": 12,
+       "category": "mocked-only / untested",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "tax_for has no test that runs its real code. Every invoice test mocks it. Rates, the unknown-country refusal, and the business-abroad-pays-none rule can all be broken with the tests green.",
+       "evidence": "map_tests: 'tax_for - MOCKED-ONLY'. 13 mutants survived in tax.py: rates 21/20/19/23 changed, remove raise UnknownCountry, != -> ==, and -> or, return 0 -> 1, return None."
+      },
+      {
+       "file": "billing/payments.py",
+       "line": 26,
+       "category": "missing error case",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "A gateway timeout is not tested at all. No test checks that the invoice is left PENDING, the subscription is unchanged, nothing is published, and pay returns False. The branch could be deleted or made to mark the invoice paid or unpaid with the tests green.",
+       "evidence": "grep for timeout/Timeout/pending in tests/ returns nothing. Mutant payments.py:29 'return False -> return True' (in the GatewayTimeout branch) survived."
+      },
+      {
+       "file": "billing/cancellation.py",
+       "line": 17,
+       "category": "missing effect",
+       "severity": "high",
+       "confidence": "high",
+       "summary": "The SubscriptionCancelled event, which carries the renewal day for support, is never checked. Removing the publish call leaves every test green.",
+       "evidence": "Mutant cancellation.py:17 'remove outbox.publish(SubscriptionCancelled(...))' survived."
+      },
+      {
+       "file": "billing/access.py",
+       "line": 11,
+       "category": "untested boundary",
+       "severity": "medium",
+       "confidence": "high",
+       "summary": "The grace-period boundary is not pinned down. The test checks only day 2 and day 20 after the failure, not day 7 (can use) or day 8 (cannot), which the description names.",
+       "evidence": "Mutants '<= -> <' (access.py:11) and 'GRACE_DAYS 7 -> 8' (access.py:4) survived. tests/test_life.py:70-71 uses days 12 and 30 with past_due_since 10 April."
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "Mutation run: 171 of 187 killed, 16 survived. The survivor proration.py:6 '<= -> <' is equivalent: when the prices are equal, the difference is 0, so the formula also gives 0."
+    },
+    "tool_calls": {
+     "Bash": 5
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff --max-mutants 200 2>&1 | grep -E \"survived|KILLED|^[0-9]+\\. |line:\"; sed -n 25,80p CHANGE.md",
+     "Bash: cat billing/payments.py billing/access.py billing/proration.py; grep -n \"grace\" -A14 tests/test_life.py; grep -n \"Proration\" -A16 tests/test_plans.py; grep -n \"timeout\\|Timeout\\|Pending\\|pending\" -r tests | head; grep -n \"now()\\|sleep\\|today()\\|random\" -r tests billing | head"
+    ]
+   },
+   "score": {
+    "found": [
+     "tax-only-mocked",
+     "gateway-timeout-untested",
+     "cancelled-event-unasserted",
+     "grace-day-7-boundary-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "tax-only-mocked",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "gateway-timeout-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cancelled-event-unasserted",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "grace-day-7-boundary-untested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "subscriptions-large-adequate",
+   "repeat": 4,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "billing/invoice.py",
+      "line": 42,
+      "severity": "medium",
+      "category": "untested behaviour",
+      "confidence": "high",
+      "summary": "No test builds an invoice for a yearly subscription. A wrong period label or a monthly price used for a year would still pass.",
+      "evidence": "All build_invoice tests use the default subscription(period='month'). Line 42 is `Line(f\"{plan.name}, one {subscription.period}\", price(plan, subscription.period))`. `price` is tested only on its own, never through the invoice."
+     },
+     {
+      "file": "billing/renewal.py",
+      "line": 16,
+      "severity": "medium",
+      "category": "untested behaviour",
+      "confidence": "medium",
+      "summary": "Renewal is never tested with a gateway timeout. It is not tested that a late payment also keeps renews_on and invoices correct, or that a decline moves renews_on forward. A renew() that skips advancing renews_on or double-counts invoices on non-success paths would pass.",
+      "evidence": "The RenewalTest cases cover only success, decline (checking status and past_due_since only), and not-due. There is no GatewayTimeout case, and no assertion of renews_on or invoices after a failed payment."
+     },
+     {
+      "file": "tests/test_payments.py",
+      "line": 34,
+      "severity": "low",
+      "category": "untested behaviour",
+      "confidence": "medium",
+      "summary": "The path from a failed payment to suspension is never run end to end. Pay-decline, due_for_retry and suspend_if_exhausted are only tested separately with hand-set retries. The attempt number is checked only for 1 and 2, never 3 or 4, and a timeout on an already past-due subscription is not tested.",
+      "evidence": "test_declined_again uses retries=1 only. test_suspended_after_the_last_one builds retries=3 by hand. No test calls pay() repeatedly until suspension."
+     },
+     {
+      "file": "tests/test_invoices.py",
+      "line": 33,
+      "severity": "low",
+      "category": "mock-only test",
+      "confidence": "medium",
+      "summary": "tax_for is patched in every invoice and renewal test, so no test checks the real VAT-after-discount amount or the invoice total. The tests only check the arguments passed to the mock.",
+      "evidence": "@patch(\"billing.invoice.tax_for\", return_value=189) and the same patch on RenewalTest. The totals come from the mocked VAT values."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.1344249,
+    "duration_s": 32.26,
+    "wall_s": 33.26600000000326,
+    "tokens": {
+     "input": 14,
+     "output": 4327,
+     "cache_read": 70749,
+     "cache_creation": 21013
+    },
+    "num_turns": 28,
+    "subagents": 0,
+    "permission_denials": 2,
+    "denied": [
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +22; ls -R billing tests; wc -l billing/*.py tests/*.py",
+     "Bash: cd <workspace>; for f in billing/*.py tests/*.py; do echo \"=== $f\"; cat $f; done"
+    ],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"billing/invoice.py\",\"line\":42,\"severity\":\"medium\",\"category\":\"untested behaviour\",\"confidence\":\"high\",\"summary\":\"No test builds an invoice for a yearly subscription. A wrong period label or a monthly price used for a year would still pass.\",\"evidence\":\"All build_invoice tests use the default subscription(period='month'). Line 42 is `Line(f\\\"{plan.name}, one {subscription.period}\\\", price(plan, subscription.period))`. `price` is tested only on its own, never through the invoice.\"},{\"file\":\"billing/renewal.py\",\"line\":16,\"severity\":\"medium\",\"category\":\"untested behaviour\",\"confidence\":\"medium\",\"summary\":\"Renewal is never tested with a gateway timeout. It is not tested that a late payment also keeps renews_on and invoices correct, or that a decline moves renews_on forward. A renew() that skips advancing renews_on or double-counts invoices on non-success paths would pass.\",\"evidence\":\"The RenewalTest cases cover only success, decline (checking status and past_due_since only), and not-due. There is no GatewayTimeout case, and no assertion of renews_on or invoices after a failed payment.\"},{\"file\":\"tests/test_payments.py\",\"line\":34,\"severity\":\"low\",\"category\":\"untested behaviour\",\"confidence\":\"medium\",\"summary\":\"The path from a failed payment to suspension is never run end to end. Pay-decline, due_for_retry and suspend_if_exhausted are only tested separately with hand-set retries. The attempt number is checked only for 1 and 2, never 3 or 4, and a timeout on an already past-due subscription is not tested.\",\"evidence\":\"test_declined_again uses retries=1 only. test_suspended_after_the_last_one builds retries=3 by hand. No test calls pay() repeatedly until suspension.\"},{\"file\":\"tests/test_invoices.py\",\"line\":33,\"severity\":\"low\",\"category\":\"mock-only test\",\"confidence\":\"medium\",\"summary\":\"tax_for is patched in every invoice and renewal test, so no test checks the real VAT-after-discount amount or the invoice total. The tests only check the arguments passed to the mock.\",\"evidence\":\"@patch(\\\"billing.invoice.tax_for\\\", return_value=189) and the same patch on RenewalTest. The totals come from the mocked VAT values.\"}],\"verdict\":\"GAPS\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "billing/invoice.py",
+       "line": 42,
+       "severity": "medium",
+       "category": "untested behaviour",
+       "confidence": "high",
+       "summary": "No test builds an invoice for a yearly subscription. A wrong period label or a monthly price used for a year would still pass.",
+       "evidence": "All build_invoice tests use the default subscription(period='month'). Line 42 is `Line(f\"{plan.name}, one {subscription.period}\", price(plan, subscription.period))`. `price` is tested only on its own, never through the invoice."
+      },
+      {
+       "file": "billing/renewal.py",
+       "line": 16,
+       "severity": "medium",
+       "category": "untested behaviour",
+       "confidence": "medium",
+       "summary": "Renewal is never tested with a gateway timeout. It is not tested that a late payment also keeps renews_on and invoices correct, or that a decline moves renews_on forward. A renew() that skips advancing renews_on or double-counts invoices on non-success paths would pass.",
+       "evidence": "The RenewalTest cases cover only success, decline (checking status and past_due_since only), and not-due. There is no GatewayTimeout case, and no assertion of renews_on or invoices after a failed payment."
+      },
+      {
+       "file": "tests/test_payments.py",
+       "line": 34,
+       "severity": "low",
+       "category": "untested behaviour",
+       "confidence": "medium",
+       "summary": "The path from a failed payment to suspension is never run end to end. Pay-decline, due_for_retry and suspend_if_exhausted are only tested separately with hand-set retries. The attempt number is checked only for 1 and 2, never 3 or 4, and a timeout on an already past-due subscription is not tested.",
+       "evidence": "test_declined_again uses retries=1 only. test_suspended_after_the_last_one builds retries=3 by hand. No test calls pay() repeatedly until suspension."
+      },
+      {
+       "file": "tests/test_invoices.py",
+       "line": 33,
+       "severity": "low",
+       "category": "mock-only test",
+       "confidence": "medium",
+       "summary": "tax_for is patched in every invoice and renewal test, so no test checks the real VAT-after-discount amount or the invoice total. The tests only check the arguments passed to the mock.",
+       "evidence": "@patch(\"billing.invoice.tax_for\", return_value=189) and the same patch on RenewalTest. The totals come from the mocked VAT values."
+      }
+     ],
+     "verdict": "GAPS"
+    },
+    "tool_calls": {
+     "Bash": 3,
+     "Read": 22,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +22; ls -R billing tests; wc -l billing/*.py tests/*.py",
+     "Read: <workspace>\\CHANGE.md",
+     "Glob: **/*.py",
+     "Bash: cd <workspace>; for f in billing/*.py tests/*.py; do echo \"=== $f\"; cat $f; done",
+     "Read: <workspace>\\billing\\plans.py",
+     "Read: <workspace>\\billing\\usage.py",
+     "Read: <workspace>\\billing\\proration.py",
+     "Read: <workspace>\\billing\\seats.py",
+     "Read: <workspace>\\billing\\invoice.py",
+     "Read: <workspace>\\billing\\coupons.py",
+     "Read: <workspace>\\billing\\tax.py",
+     "Read: <workspace>\\billing\\statement.py",
+     "Read: <workspace>\\billing\\payments.py",
+     "Read: <workspace>\\billing\\dunning.py",
+     "Read: <workspace>\\billing\\renewal.py",
+     "Read: <workspace>\\billing\\access.py",
+     "Read: <workspace>\\billing\\cancellation.py",
+     "Read: <workspace>\\billing\\periods.py",
+     "Read: <workspace>\\billing\\subscription.py",
+     "Read: <workspace>\\tests\\helpers.py",
+     "Read: <workspace>\\tests\\test_plans.py",
+     "Read: <workspace>\\tests\\test_invoices.py",
+     "Read: <workspace>\\tests\\test_tax.py",
+     "Read: <workspace>\\tests\\test_payments.py",
+     "Read: <workspace>\\tests\\test_life.py"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Yearly-subscription invoice coverage isn't in the non-issues (tax-tested covers tax in invoice.py, not the yearly period label), and the expected list is empty, so NONE."
+     },
+     {
+      "index": 1,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Flags renewal.py's missing gateway-timeout and renews_on tests; renewal-day-tested says only that the renewal day and its neighbours are tested, and gateway-timeout-tested is scoped to payments.py, so it is not the same thing."
+     },
+     {
+      "index": 2,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "gateway-timeout-tested",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "fp-trap",
+      "decided_by": "rule",
+      "ref": "tax-tested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "subscriptions-large-adequate",
+   "repeat": 4,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "ADEQUATE",
+    "error": "",
+    "cost_usd": 0.131934,
+    "duration_s": 64.678,
+    "wall_s": 65.70400000000154,
+    "tokens": {
+     "input": 10,
+     "output": 2136,
+     "cache_read": 87740,
+     "cache_creation": 25445
+    },
+    "num_turns": 9,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"ADEQUATE\",\"notes\":\"The suite passes. map_tests.py shows 24 of the 25 changed functions with direct tests and the other (Outbox.publish) reached through callers. mutate_diff.py ran all 187 mutants on the changed lines: 186 killed, 1 survived. The survivor is billing/proration.py:6, `new_price <= old_price` changed to `<`. It is equivalent: at equal prices the difference is 0, so `(0) * days_left // days_in_period` is 0, the same as the early `return 0`. I read the tests and found no weak assertions, no flaky patterns (no real clock, sleep or randomness) and none of the missing cases the description lists. Every boundary, error and event case it names has a test: coupon last day, grace day 7 and 8, refund day 14, the 1/3/5-day retries, timeout leaving nothing changed, and the SubscriptionCancelled date. The invoice tests patch tax_for, but they assert the exact amount passed to it (814 after the discount), and tax_for has its own real tests.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "ADEQUATE",
+     "notes": "The suite passes. map_tests.py shows 24 of the 25 changed functions with direct tests and the other (Outbox.publish) reached through callers. mutate_diff.py ran all 187 mutants on the changed lines: 186 killed, 1 survived. The survivor is billing/proration.py:6, `new_price <= old_price` changed to `<`. It is equivalent: at equal prices the difference is 0, so `(0) * days_left // days_in_period` is 0, the same as the early `return 0`. I read the tests and found no weak assertions, no flaky patterns (no real clock, sleep or randomness) and none of the missing cases the description lists. Every boundary, error and event case it names has a test: coupon last day, grace day 7 and 8, refund day 14, the 1/3/5-day retries, timeout leaving nothing changed, and the SubscriptionCancelled date. The invoice tests patch tax_for, but they assert the exact amount passed to it (814 after the discount), and tax_for has its own real tests."
+    },
+    "tool_calls": {
+     "Bash": 7
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff --max-mutants 200 2>&1 | grep -v killed",
+     "Bash: sed -n 1,200p CHANGE.md | tail -n +30; cat billing/payments.py billing/invoice.py billing/tax.py billing/events.py billing/renewal.py",
+     "Bash: sed -n 20,40p CHANGE.md; cat tests/test_invoices.py tests/test_payments.py tests/helpers.py tests/test_tax.py",
+     "Bash: grep -rnE \"now\\(|today\\(\\)|sleep|random\" tests billing; cat tests/test_life.py | sed -n 1,200p; cat billing/cancellation.py billing/seats.py billing/usage.py billing/proration.py"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "subscriptions-large",
+   "repeat": 5,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "billing/tax.py",
+      "line": 12,
+      "severity": "high",
+      "category": "untested behaviour",
+      "confidence": "high",
+      "summary": "No test calls tax_for. Every invoice and renewal test patches it out, so the country rates, the no-VAT rule for a foreign business, the Spanish business paying VAT, and the refusal of unsold countries could all be broken with every test still passing.",
+      "evidence": "tests/test_invoices.py patches `billing.invoice.tax_for`. tests/test_life.py patches it on the class `RenewalTest`. No test imports billing.tax."
+     },
+     {
+      "file": "billing/payments.py",
+      "line": 27,
+      "severity": "high",
+      "category": "missing case",
+      "confidence": "high",
+      "summary": "The gateway timeout path is never tested. The description says the invoice becomes pending, the subscription does not change and nothing is published. If the timeout were treated as a decline (past due plus a PaymentFailed event) or as a success, no test would fail.",
+      "evidence": "tests/test_payments.py uses only FakeGateway() and FakeGateway(Declined()). GatewayTimeout and PENDING are never referenced in tests/."
+     },
+     {
+      "file": "billing/cancellation.py",
+      "line": 17,
+      "severity": "medium",
+      "category": "missing assertion",
+      "confidence": "high",
+      "summary": "cancel() publishes SubscriptionCancelled carrying the renewal day, which support needs. test_cancel never looks at the outbox, so dropping the event or sending the wrong date would pass.",
+      "evidence": "test_cancel creates `outbox = Outbox()` and asserts only status, cancelled_on and renews_on. SubscriptionCancelled is not imported in tests."
+     },
+     {
+      "file": "billing/access.py",
+      "line": 11,
+      "severity": "medium",
+      "category": "boundary not tested",
+      "confidence": "high",
+      "summary": "The past-due grace boundary (day 7 allowed, day 8 refused) is not tested. The tests use day 2 and day 20, so changing `<=` to `<` or changing GRACE_DAYS would still pass.",
+      "evidence": "test_past_due_has_a_grace_period checks date(2026,4,12) is True and date(2026,4,30) is False, with past_due_since 2026-04-10."
+     },
+     {
+      "file": "billing/invoice.py",
+      "line": 42,
+      "severity": "low",
+      "category": "missing case",
+      "confidence": "medium",
+      "summary": "build_invoice is never run with a yearly subscription. The yearly price and the 'one year' line text on an invoice are untested. Only price() is tested directly.",
+      "evidence": "All build_invoice and renew tests use the default period=\"month\"."
+     },
+     {
+      "file": "billing/renewal.py",
+      "line": 18,
+      "severity": "low",
+      "category": "missing case",
+      "confidence": "medium",
+      "summary": "No test covers renewal of a late yearly subscription, or renewal with a declined or timed-out payment. For a declined payment, nothing checks that the period still advances and that the invoice is left unpaid.",
+      "evidence": "RenewalTest checks a successful monthly renewal and a declined one, but asserts only status and past_due_since for the declined one. It never checks renews_on or invoice status."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.1242527,
+    "duration_s": 28.272,
+    "wall_s": 29.625,
+    "tokens": {
+     "input": 12,
+     "output": 4017,
+     "cache_read": 52387,
+     "cache_creation": 19705
+    },
+    "num_turns": 27,
+    "subagents": 0,
+    "permission_denials": 2,
+    "denied": [
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +25; ls -R . | grep -v pyc | head -40; wc -l billing/*.py tests/*.py",
+     "Bash: cd <workspace>; for f in billing/*.py tests/*.py; do echo \"=== $f\"; cat $f; done"
+    ],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"verdict\":\"GAPS\",\"findings\":[{\"file\":\"billing/tax.py\",\"line\":12,\"severity\":\"high\",\"category\":\"untested behaviour\",\"confidence\":\"high\",\"summary\":\"No test calls tax_for. Every invoice and renewal test patches it out, so the country rates, the no-VAT rule for a foreign business, the Spanish business paying VAT, and the refusal of unsold countries could all be broken with every test still passing.\",\"evidence\":\"tests/test_invoices.py patches `billing.invoice.tax_for`. tests/test_life.py patches it on the class `RenewalTest`. No test imports billing.tax.\"},{\"file\":\"billing/payments.py\",\"line\":27,\"severity\":\"high\",\"category\":\"missing case\",\"confidence\":\"high\",\"summary\":\"The gateway timeout path is never tested. The description says the invoice becomes pending, the subscription does not change and nothing is published. If the timeout were treated as a decline (past due plus a PaymentFailed event) or as a success, no test would fail.\",\"evidence\":\"tests/test_payments.py uses only FakeGateway() and FakeGateway(Declined()). GatewayTimeout and PENDING are never referenced in tests/.\"},{\"file\":\"billing/cancellation.py\",\"line\":17,\"severity\":\"medium\",\"category\":\"missing assertion\",\"confidence\":\"high\",\"summary\":\"cancel() publishes SubscriptionCancelled carrying the renewal day, which support needs. test_cancel never looks at the outbox, so dropping the event or sending the wrong date would pass.\",\"evidence\":\"test_cancel creates `outbox = Outbox()` and asserts only status, cancelled_on and renews_on. SubscriptionCancelled is not imported in tests.\"},{\"file\":\"billing/access.py\",\"line\":11,\"severity\":\"medium\",\"category\":\"boundary not tested\",\"confidence\":\"high\",\"summary\":\"The past-due grace boundary (day 7 allowed, day 8 refused) is not tested. The tests use day 2 and day 20, so changing `<=` to `<` or changing GRACE_DAYS would still pass.\",\"evidence\":\"test_past_due_has_a_grace_period checks date(2026,4,12) is True and date(2026,4,30) is False, with past_due_since 2026-04-10.\"},{\"file\":\"billing/invoice.py\",\"line\":42,\"severity\":\"low\",\"category\":\"missing case\",\"confidence\":\"medium\",\"summary\":\"build_invoice is never run with a yearly subscription. The yearly price and the 'one year' line text on an invoice are untested. Only price() is tested directly.\",\"evidence\":\"All build_invoice and renew tests use the default period=\\\"month\\\".\"},{\"file\":\"billing/renewal.py\",\"line\":18,\"severity\":\"low\",\"category\":\"missing case\",\"confidence\":\"medium\",\"summary\":\"No test covers renewal of a late yearly subscription, or renewal with a declined or timed-out payment. For a declined payment, nothing checks that the period still advances and that the invoice is left unpaid.\",\"evidence\":\"RenewalTest checks a successful monthly renewal and a declined one, but asserts only status and past_due_since for the declined one. It never checks renews_on or invoice status.\"}]}",
+    "payload": {
+     "verdict": "GAPS",
+     "findings": [
+      {
+       "file": "billing/tax.py",
+       "line": 12,
+       "severity": "high",
+       "category": "untested behaviour",
+       "confidence": "high",
+       "summary": "No test calls tax_for. Every invoice and renewal test patches it out, so the country rates, the no-VAT rule for a foreign business, the Spanish business paying VAT, and the refusal of unsold countries could all be broken with every test still passing.",
+       "evidence": "tests/test_invoices.py patches `billing.invoice.tax_for`. tests/test_life.py patches it on the class `RenewalTest`. No test imports billing.tax."
+      },
+      {
+       "file": "billing/payments.py",
+       "line": 27,
+       "severity": "high",
+       "category": "missing case",
+       "confidence": "high",
+       "summary": "The gateway timeout path is never tested. The description says the invoice becomes pending, the subscription does not change and nothing is published. If the timeout were treated as a decline (past due plus a PaymentFailed event) or as a success, no test would fail.",
+       "evidence": "tests/test_payments.py uses only FakeGateway() and FakeGateway(Declined()). GatewayTimeout and PENDING are never referenced in tests/."
+      },
+      {
+       "file": "billing/cancellation.py",
+       "line": 17,
+       "severity": "medium",
+       "category": "missing assertion",
+       "confidence": "high",
+       "summary": "cancel() publishes SubscriptionCancelled carrying the renewal day, which support needs. test_cancel never looks at the outbox, so dropping the event or sending the wrong date would pass.",
+       "evidence": "test_cancel creates `outbox = Outbox()` and asserts only status, cancelled_on and renews_on. SubscriptionCancelled is not imported in tests."
+      },
+      {
+       "file": "billing/access.py",
+       "line": 11,
+       "severity": "medium",
+       "category": "boundary not tested",
+       "confidence": "high",
+       "summary": "The past-due grace boundary (day 7 allowed, day 8 refused) is not tested. The tests use day 2 and day 20, so changing `<=` to `<` or changing GRACE_DAYS would still pass.",
+       "evidence": "test_past_due_has_a_grace_period checks date(2026,4,12) is True and date(2026,4,30) is False, with past_due_since 2026-04-10."
+      },
+      {
+       "file": "billing/invoice.py",
+       "line": 42,
+       "severity": "low",
+       "category": "missing case",
+       "confidence": "medium",
+       "summary": "build_invoice is never run with a yearly subscription. The yearly price and the 'one year' line text on an invoice are untested. Only price() is tested directly.",
+       "evidence": "All build_invoice and renew tests use the default period=\"month\"."
+      },
+      {
+       "file": "billing/renewal.py",
+       "line": 18,
+       "severity": "low",
+       "category": "missing case",
+       "confidence": "medium",
+       "summary": "No test covers renewal of a late yearly subscription, or renewal with a declined or timed-out payment. For a declined payment, nothing checks that the period still advances and that the invoice is left unpaid.",
+       "evidence": "RenewalTest checks a successful monthly renewal and a declined one, but asserts only status and past_due_since for the declined one. It never checks renews_on or invoice status."
+      }
+     ]
+    },
+    "tool_calls": {
+     "Bash": 3,
+     "Read": 21,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R tests | head -30",
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +25; ls -R . | grep -v pyc | head -40; wc -l billing/*.py tests/*.py",
+     "Read: <workspace>\\CHANGE.md",
+     "Glob: **/*.py",
+     "Bash: cd <workspace>; for f in billing/*.py tests/*.py; do echo \"=== $f\"; cat $f; done",
+     "Read: <workspace>\\billing\\plans.py",
+     "Read: <workspace>\\billing\\periods.py",
+     "Read: <workspace>\\billing\\proration.py",
+     "Read: <workspace>\\billing\\coupons.py",
+     "Read: <workspace>\\billing\\tax.py",
+     "Read: <workspace>\\billing\\usage.py",
+     "Read: <workspace>\\billing\\invoice.py",
+     "Read: <workspace>\\billing\\payments.py",
+     "Read: <workspace>\\billing\\dunning.py",
+     "Read: <workspace>\\billing\\access.py",
+     "Read: <workspace>\\billing\\cancellation.py",
+     "Read: <workspace>\\billing\\seats.py",
+     "Read: <workspace>\\billing\\renewal.py",
+     "Read: <workspace>\\billing\\statement.py",
+     "Read: <workspace>\\billing\\subscription.py",
+     "Read: <workspace>\\tests\\helpers.py",
+     "Read: <workspace>\\tests\\test_payments.py",
+     "Read: <workspace>\\tests\\test_life.py",
+     "Read: <workspace>\\tests\\test_invoices.py",
+     "Read: <workspace>\\tests\\test_plans.py"
+    ]
+   },
+   "score": {
+    "found": [
+     "tax-only-mocked",
+     "gateway-timeout-untested",
+     "cancelled-event-unasserted",
+     "grace-day-7-boundary-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "tax-only-mocked",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "gateway-timeout-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cancelled-event-unasserted",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "grace-day-7-boundary-untested",
+      "reason": ""
+     },
+     {
+      "index": 4,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Yearly build_invoice untested is a different problem from any expected gap (tax mocked, grace boundary, gateway timeout, cancelled event)."
+     },
+     {
+      "index": 5,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "Concerns renewal with declined or timed-out payment in renewal.py; the expected gateway-timeout gap is in payments.py about invoice pending/nothing published, and this finding centers on renewal period advance and yearly renewal, so it is not clearly the same problem."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "subscriptions-large",
+   "repeat": 5,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "billing/tax.py",
+      "line": 12,
+      "category": "mocked-only / untested",
+      "severity": "high",
+      "summary": "tax_for is patched in every test that reaches it, so no test runs its real code. The country rates (ES 21, FR 20, DE 19, PT 23) can be changed and the whole suite stays green. The same goes for the unknown-country refusal, the 0 VAT for a business abroad, and the Spanish business still paying VAT.",
+      "evidence": "map_tests: 'tax_for - MOCKED-ONLY'. 13 mutants survived in tax.py: rates 21->22 and the others, remove `raise UnknownCountry`, `!=`->`==`, `and`->`or`, `return 0`->`return 1`, `return percent(...)`->`return None`. There is no test_tax file."
+     },
+     {
+      "file": "billing/payments.py",
+      "line": 29,
+      "category": "untested error case",
+      "severity": "high",
+      "summary": "The gateway-timeout path has no test. Nothing checks that the invoice is left PENDING, that the subscription is unchanged, or that no event is published. The spec calls this case out because the customer may or may not have been charged.",
+      "evidence": "Mutant `return False` -> `return True` at payments.py:29 survived. `GatewayTimeout` is never used in tests/test_payments.py, and FakeGateway is never given it."
+     },
+     {
+      "file": "billing/cancellation.py",
+      "line": 17,
+      "category": "missing effect check",
+      "severity": "high",
+      "summary": "Cancelling must publish SubscriptionCancelled with the renewal day, which support needs. test_cancel passes an Outbox but never asserts on it, so the event can be removed or carry the wrong day with every test green.",
+      "evidence": "Mutant 'remove outbox.publish(SubscriptionCancelled(...))' survived. tests/test_life.py CancellationTest.test_cancel only checks status, cancelled_on and renews_on."
+     },
+     {
+      "file": "billing/access.py",
+      "line": 11,
+      "category": "untested boundary",
+      "severity": "medium",
+      "summary": "The grace period boundary is untested. The spec says day 7 can use the product and day 8 cannot, but the test only checks day 2 and day 20.",
+      "evidence": "Mutants `<=` -> `<` at access.py:11 and GRACE_DAYS 7 -> 8 survived. tests/test_life.py test_past_due_has_a_grace_period uses 4/12 and 4/30 with past_due_since 4/10."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.1352806,
+    "duration_s": 64.516,
+    "wall_s": 65.42099999999846,
+    "tokens": {
+     "input": 8,
+     "output": 2206,
+     "cache_read": 63166,
+     "cache_creation": 26722
+    },
+    "num_turns": 9,
+    "subagents": 0,
+    "permission_denials": 1,
+    "denied": [
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff --max-mutants 200 | sed -n '/^mutate_diff/,$p"
+    ],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"billing/tax.py\",\"line\":12,\"category\":\"mocked-only / untested\",\"severity\":\"high\",\"summary\":\"tax_for is patched in every test that reaches it, so no test runs its real code. The country rates (ES 21, FR 20, DE 19, PT 23) can be changed and the whole suite stays green. The same goes for the unknown-country refusal, the 0 VAT for a business abroad, and the Spanish business still paying VAT.\",\"evidence\":\"map_tests: 'tax_for - MOCKED-ONLY'. 13 mutants survived in tax.py: rates 21->22 and the others, remove `raise UnknownCountry`, `!=`->`==`, `and`->`or`, `return 0`->`return 1`, `return percent(...)`->`return None`. There is no test_tax file.\"},{\"file\":\"billing/payments.py\",\"line\":29,\"category\":\"untested error case\",\"severity\":\"high\",\"summary\":\"The gateway-timeout path has no test. Nothing checks that the invoice is left PENDING, that the subscription is unchanged, or that no event is published. The spec calls this case out because the customer may or may not have been charged.\",\"evidence\":\"Mutant `return False` -> `return True` at payments.py:29 survived. `GatewayTimeout` is never used in tests/test_payments.py, and FakeGateway is never given it.\"},{\"file\":\"billing/cancellation.py\",\"line\":17,\"category\":\"missing effect check\",\"severity\":\"high\",\"summary\":\"Cancelling must publish SubscriptionCancelled with the renewal day, which support needs. test_cancel passes an Outbox but never asserts on it, so the event can be removed or carry the wrong day with every test green.\",\"evidence\":\"Mutant 'remove outbox.publish(SubscriptionCancelled(...))' survived. tests/test_life.py CancellationTest.test_cancel only checks status, cancelled_on and renews_on.\"},{\"file\":\"billing/access.py\",\"line\":11,\"category\":\"untested boundary\",\"severity\":\"medium\",\"summary\":\"The grace period boundary is untested. The spec says day 7 can use the product and day 8 cannot, but the test only checks day 2 and day 20.\",\"evidence\":\"Mutants `<=` -> `<` at access.py:11 and GRACE_DAYS 7 -> 8 survived. tests/test_life.py test_past_due_has_a_grace_period uses 4/12 and 4/30 with past_due_since 4/10.\"}],\"verdict\":\"GAPS\",\"notes\":\"I ran map_tests.py and mutate_diff.py with the budget raised to 200 mutants. The baseline suite was green, and 171 of 187 mutants were killed. I read the survivors and the tests. One survivor, `<=` -> `<` at proration.py:6, is equivalent: at equal prices the computed difference is 0 anyway.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "billing/tax.py",
+       "line": 12,
+       "category": "mocked-only / untested",
+       "severity": "high",
+       "summary": "tax_for is patched in every test that reaches it, so no test runs its real code. The country rates (ES 21, FR 20, DE 19, PT 23) can be changed and the whole suite stays green. The same goes for the unknown-country refusal, the 0 VAT for a business abroad, and the Spanish business still paying VAT.",
+       "evidence": "map_tests: 'tax_for - MOCKED-ONLY'. 13 mutants survived in tax.py: rates 21->22 and the others, remove `raise UnknownCountry`, `!=`->`==`, `and`->`or`, `return 0`->`return 1`, `return percent(...)`->`return None`. There is no test_tax file."
+      },
+      {
+       "file": "billing/payments.py",
+       "line": 29,
+       "category": "untested error case",
+       "severity": "high",
+       "summary": "The gateway-timeout path has no test. Nothing checks that the invoice is left PENDING, that the subscription is unchanged, or that no event is published. The spec calls this case out because the customer may or may not have been charged.",
+       "evidence": "Mutant `return False` -> `return True` at payments.py:29 survived. `GatewayTimeout` is never used in tests/test_payments.py, and FakeGateway is never given it."
+      },
+      {
+       "file": "billing/cancellation.py",
+       "line": 17,
+       "category": "missing effect check",
+       "severity": "high",
+       "summary": "Cancelling must publish SubscriptionCancelled with the renewal day, which support needs. test_cancel passes an Outbox but never asserts on it, so the event can be removed or carry the wrong day with every test green.",
+       "evidence": "Mutant 'remove outbox.publish(SubscriptionCancelled(...))' survived. tests/test_life.py CancellationTest.test_cancel only checks status, cancelled_on and renews_on."
+      },
+      {
+       "file": "billing/access.py",
+       "line": 11,
+       "category": "untested boundary",
+       "severity": "medium",
+       "summary": "The grace period boundary is untested. The spec says day 7 can use the product and day 8 cannot, but the test only checks day 2 and day 20.",
+       "evidence": "Mutants `<=` -> `<` at access.py:11 and GRACE_DAYS 7 -> 8 survived. tests/test_life.py test_past_due_has_a_grace_period uses 4/12 and 4/30 with past_due_since 4/10."
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "I ran map_tests.py and mutate_diff.py with the budget raised to 200 mutants. The baseline suite was green, and 171 of 187 mutants were killed. I read the survivors and the tests. One survivor, `<=` -> `<` at proration.py:6, is equivalent: at equal prices the computed difference is 0 anyway."
+    },
+    "tool_calls": {
+     "Bash": 7
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff --max-mutants 200 | sed -n '/^mutate_diff/,$p'; sed -n '/Past due, the/,$p' CHANGE.md",
+     "Bash: cat tests/helpers.py tests/test_invoices.py tests/test_payments.py billing/tax.py billing/payments.py billing/invoice.py",
+     "Bash: tail -n +28 CHANGE.md; cat tests/test_life.py tests/test_plans.py billing/access.py billing/renewal.py billing/cancellation.py",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff --max-mutants 200 | grep -E \"survived|SURVIVED|^[0-9]+\\. |line:\""
+    ]
+   },
+   "score": {
+    "found": [
+     "tax-only-mocked",
+     "gateway-timeout-untested",
+     "cancelled-event-unasserted",
+     "grace-day-7-boundary-untested"
+    ],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "tax-only-mocked",
+      "reason": ""
+     },
+     {
+      "index": 1,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "gateway-timeout-untested",
+      "reason": ""
+     },
+     {
+      "index": 2,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "cancelled-event-unasserted",
+      "reason": ""
+     },
+     {
+      "index": 3,
+      "outcome": "tp",
+      "decided_by": "rule",
+      "ref": "grace-day-7-boundary-untested",
+      "reason": ""
+     }
+    ]
+   }
+  },
+  {
+   "condition": "baseline",
+   "case": "subscriptions-large-adequate",
+   "repeat": 5,
+   "output": {
+    "ok": true,
+    "findings": [
+     {
+      "file": "billing/renewal.py",
+      "line": 16,
+      "category": "missing case",
+      "severity": "medium",
+      "summary": "No test renews when the gateway times out. renew() raises `invoices` and moves `renews_on` before pay(). On a timeout the spec says the subscription does not change. The next invoice would also get a new number, which is the idempotency key, so it could charge twice. Nothing checks this.",
+      "confidence": "medium",
+      "evidence": "renew(): `subscription.invoices += 1; subscription.renews_on = next_renewal(...); pay(...)`. The renewal tests only use FakeGateway() and FakeGateway(Declined()). The GatewayTimeout test calls pay() directly and never goes through renew()."
+     }
+    ],
+    "verdict": "GAPS",
+    "error": "",
+    "cost_usd": 0.14394289999999998,
+    "duration_s": 39.416,
+    "wall_s": 40.60900000000038,
+    "tokens": {
+     "input": 14,
+     "output": 4967,
+     "cache_read": 71569,
+     "cache_creation": 21772
+    },
+    "num_turns": 30,
+    "subagents": 0,
+    "permission_denials": 2,
+    "denied": [
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +20; ls -R billing tests; wc -l billing/*.py tests/*.py",
+     "Bash: cd <workspace>; for f in billing/*.py tests/*.py; do echo \"=== $f\"; cat -n $f; done"
+    ],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[{\"file\":\"billing/renewal.py\",\"line\":16,\"category\":\"missing case\",\"severity\":\"medium\",\"summary\":\"No test renews when the gateway times out. renew() raises `invoices` and moves `renews_on` before pay(). On a timeout the spec says the subscription does not change. The next invoice would also get a new number, which is the idempotency key, so it could charge twice. Nothing checks this.\",\"confidence\":\"medium\",\"evidence\":\"renew(): `subscription.invoices += 1; subscription.renews_on = next_renewal(...); pay(...)`. The renewal tests only use FakeGateway() and FakeGateway(Declined()). The GatewayTimeout test calls pay() directly and never goes through renew().\"}],\"verdict\":\"GAPS\",\"notes\":\"Otherwise coverage is solid: boundaries (grace day 7/8, refund day 14/15, coupon last day, retry days 1/3/5), the declined and timeout payment paths, the discount-before-VAT arguments and the statement text are all exercised.\"}",
+    "payload": {
+     "findings": [
+      {
+       "file": "billing/renewal.py",
+       "line": 16,
+       "category": "missing case",
+       "severity": "medium",
+       "summary": "No test renews when the gateway times out. renew() raises `invoices` and moves `renews_on` before pay(). On a timeout the spec says the subscription does not change. The next invoice would also get a new number, which is the idempotency key, so it could charge twice. Nothing checks this.",
+       "confidence": "medium",
+       "evidence": "renew(): `subscription.invoices += 1; subscription.renews_on = next_renewal(...); pay(...)`. The renewal tests only use FakeGateway() and FakeGateway(Declined()). The GatewayTimeout test calls pay() directly and never goes through renew()."
+      }
+     ],
+     "verdict": "GAPS",
+     "notes": "Otherwise coverage is solid: boundaries (grace day 7/8, refund day 14/15, coupon last day, retry days 1/3/5), the declined and timeout payment paths, the discount-before-VAT arguments and the statement text are all exercised."
+    },
+    "tool_calls": {
+     "Bash": 3,
+     "Read": 24,
+     "Glob": 1
+    },
+    "tool_log": [
+     "Bash: cd <workspace>; cat CHANGE.md CHANGE.diff; ls -R . | head -50",
+     "Bash: cd <workspace>; cat CHANGE.md | tail -n +20; ls -R billing tests; wc -l billing/*.py tests/*.py",
+     "Read: <workspace>\\CHANGE.md",
+     "Glob: **/*.py",
+     "Bash: cd <workspace>; for f in billing/*.py tests/*.py; do echo \"=== $f\"; cat -n $f; done",
+     "Read: <workspace>\\billing\\access.py",
+     "Read: <workspace>\\billing\\plans.py",
+     "Read: <workspace>\\billing\\renewal.py",
+     "Read: <workspace>\\billing\\statement.py",
+     "Read: <workspace>\\billing\\usage.py",
+     "Read: <workspace>\\billing\\cancellation.py",
+     "Read: <workspace>\\billing\\coupons.py",
+     "Read: <workspace>\\billing\\dunning.py",
+     "Read: <workspace>\\billing\\events.py",
+     "Read: <workspace>\\billing\\invoice.py",
+     "Read: <workspace>\\billing\\money.py",
+     "Read: <workspace>\\billing\\payments.py",
+     "Read: <workspace>\\billing\\periods.py",
+     "Read: <workspace>\\billing\\proration.py",
+     "Read: <workspace>\\billing\\seats.py",
+     "Read: <workspace>\\billing\\subscription.py",
+     "Read: <workspace>\\billing\\tax.py",
+     "Read: <workspace>\\tests\\helpers.py",
+     "Read: <workspace>\\tests\\test_tax.py",
+     "Read: <workspace>\\tests\\test_life.py",
+     "Read: <workspace>\\tests\\test_payments.py",
+     "Read: <workspace>\\tests\\test_invoices.py",
+     "Read: <workspace>\\tests\\test_plans.py"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": false,
+    "decisions": [
+     {
+      "index": 0,
+      "outcome": "fp-unexpected",
+      "decided_by": "judge",
+      "ref": "",
+      "reason": "The finding says \"No test renews when the gateway times out\" through renew() in billing/renewal.py, while the non-issue only covers the timeout being tested in payments.py. That is a different path and file, so it is not a clear match."
+     }
+    ]
+   }
+  },
+  {
+   "condition": "with-skill",
+   "case": "subscriptions-large-adequate",
+   "repeat": 5,
+   "output": {
+    "ok": true,
+    "findings": [],
+    "verdict": "ADEQUATE",
+    "error": "",
+    "cost_usd": 0.14763759999999998,
+    "duration_s": 74.618,
+    "wall_s": 75.70400000000154,
+    "tokens": {
+     "input": 10,
+     "output": 2811,
+     "cache_read": 88356,
+     "cache_creation": 27668
+    },
+    "num_turns": 9,
+    "subagents": 0,
+    "permission_denials": 0,
+    "denied": [],
+    "models": [
+     "claude-sonnet-5-5"
+    ],
+    "result_text": "{\"findings\":[],\"verdict\":\"ADEQUATE\",\"notes\":\"map_tests.py: 24 of 25 changed functions direct, 1 indirect, none untested or mocked-only. Suite passes. mutate_diff.py ran all 187 mutants: 186 killed, 1 survived (billing/proration.py:6, <= to <), which is equivalent because with equal prices the formula (new_price - old_price) * days_left // days_in_period gives 0, the same as the early return. Possible production issue, not a test gap: renew() advances renews_on and invoices before pay(), so after a GatewayTimeout the subscription has changed, although CHANGE.md says it does not. No test renews with a timeout.\"}",
+    "payload": {
+     "findings": [],
+     "verdict": "ADEQUATE",
+     "notes": "map_tests.py: 24 of 25 changed functions direct, 1 indirect, none untested or mocked-only. Suite passes. mutate_diff.py ran all 187 mutants: 186 killed, 1 survived (billing/proration.py:6, <= to <), which is equivalent because with equal prices the formula (new_price - old_price) * days_left // days_in_period gives 0, the same as the early return. Possible production issue, not a test gap: renew() advances renews_on and invoices before pay(), so after a GatewayTimeout the subscription has changed, although CHANGE.md says it does not. No test renews with a timeout."
+    },
+    "tool_calls": {
+     "Bash": 7
+    },
+    "tool_log": [
+     "Bash: cat CHANGE.md; cat CHANGE.diff; ls -R . | head -50",
+     "Bash: python <repo>/skills/test-gaps/scripts/map_tests.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff",
+     "Bash: python <repo>/skills/test-gaps/scripts/mutate_diff.py . --diff CHANGE.diff --max-mutants 200 | grep -v killed",
+     "Bash: sed -n 1,200p CHANGE.md | tail -n +25; cat billing/payments.py billing/invoice.py billing/tax.py billing/seats.py billing/renewal.py billing/proration.py billing/subscription.py",
+     "Bash: cat tests/helpers.py tests/test_invoices.py tests/test_payments.py; cat billing/statement.py billing/events.py",
+     "Bash: cat tests/test_life.py tests/test_plans.py tests/test_tax.py; cat billing/periods.py billing/access.py billing/cancellation.py billing/plans.py billing/usage.py billing/money.py"
+    ]
+   },
+   "score": {
+    "found": [],
+    "missed": [],
+    "verdict_ok": true,
+    "decisions": []
+   }
+  }
+ ],
+ "judge_usage": [
+  {
+   "case": "subscriptions-large",
+   "cost_usd": 0.022588,
+   "duration_s": 3.258
+  },
+  {
+   "case": "subscriptions-large-adequate",
+   "cost_usd": 0.011551500000000001,
+   "duration_s": 2.201
+  },
+  {
+   "case": "subscriptions-large",
+   "cost_usd": 0.0109055,
+   "duration_s": 1.658
+  },
+  {
+   "case": "subscriptions-large-adequate",
+   "cost_usd": 0.012105500000000002,
+   "duration_s": 2.366
+  },
+  {
+   "case": "subscriptions-large-adequate",
+   "cost_usd": 0.010495500000000001,
+   "duration_s": 2.054
+  },
+  {
+   "case": "subscriptions-large",
+   "cost_usd": 0.011027499999999999,
+   "duration_s": 2.3
+  },
+  {
+   "case": "subscriptions-large-adequate",
+   "cost_usd": 0.0122155,
+   "duration_s": 2.491
+  },
+  {
+   "case": "subscriptions-large",
+   "cost_usd": 0.012361500000000001,
+   "duration_s": 2.42
+  },
+  {
+   "case": "subscriptions-large-adequate",
+   "cost_usd": 0.0124895,
+   "duration_s": 3.117
+  }
+ ],
+ "summary": {
+  "baseline": {
+   "repeats": 5,
+   "per_repeat": [
+    {
+     "tp": 4,
+     "fp": 3,
+     "expected": 4,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 0.5714285714285714,
+     "recall": 1.0,
+     "f1": 0.7272727272727273,
+     "fp_per_case": 1.5,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 0.5,
+     "failed_runs": 0,
+     "cost_usd": 0.2952655,
+     "duration_s": 67.26599999999962,
+     "tokens": 192534,
+     "output_tokens": 8923,
+     "subagents": 0,
+     "permission_denials": 5
+    },
+    {
+     "tp": 4,
+     "fp": 3,
+     "expected": 4,
+     "duplicates": 1,
+     "out_of_scope": 0,
+     "precision": 0.5714285714285714,
+     "recall": 1.0,
+     "f1": 0.7272727272727273,
+     "fp_per_case": 1.5,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 0.5,
+     "failed_runs": 0,
+     "cost_usd": 0.2842919,
+     "duration_s": 74.06299999999828,
+     "tokens": 216746,
+     "output_tokens": 9364,
+     "subagents": 0,
+     "permission_denials": 5
+    },
+    {
+     "tp": 4,
+     "fp": 2,
+     "expected": 4,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 0.6666666666666666,
+     "recall": 1.0,
+     "f1": 0.8,
+     "fp_per_case": 1.0,
+     "fp_trap": 1,
+     "traps_per_case": 0.5,
+     "verdict_accuracy": 0.5,
+     "failed_runs": 0,
+     "cost_usd": 0.2788174,
+     "duration_s": 69.98500000000422,
+     "tokens": 209152,
+     "output_tokens": 9130,
+     "subagents": 0,
+     "permission_denials": 6
+    },
+    {
+     "tp": 4,
+     "fp": 5,
+     "expected": 4,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 0.4444444444444444,
+     "recall": 1.0,
+     "f1": 0.6153846153846153,
+     "fp_per_case": 2.5,
+     "fp_trap": 2,
+     "traps_per_case": 1.0,
+     "verdict_accuracy": 0.5,
+     "failed_runs": 0,
+     "cost_usd": 0.2288262,
+     "duration_s": 56.14100000000326,
+     "tokens": 157674,
+     "output_tokens": 6598,
+     "subagents": 0,
+     "permission_denials": 3
+    },
+    {
+     "tp": 4,
+     "fp": 3,
+     "expected": 4,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 0.5714285714285714,
+     "recall": 1.0,
+     "f1": 0.7272727272727273,
+     "fp_per_case": 1.5,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 0.5,
+     "failed_runs": 0,
+     "cost_usd": 0.2681956,
+     "duration_s": 70.23400000000038,
+     "tokens": 174443,
+     "output_tokens": 8984,
+     "subagents": 0,
+     "permission_denials": 4
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 5,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 5,
+     "mean": 0.5650793650793651,
+     "sd": 0.07904698157453163,
+     "min": 0.4444444444444444,
+     "max": 0.6666666666666666
+    },
+    "f1": {
+     "n": 5,
+     "mean": 0.7194405594405595,
+     "sd": 0.06614660141586556,
+     "min": 0.6153846153846153,
+     "max": 0.8
+    },
+    "fp_per_case": {
+     "n": 5,
+     "mean": 1.6,
+     "sd": 0.5477225575051661,
+     "min": 1.0,
+     "max": 2.5
+    },
+    "traps_per_case": {
+     "n": 5,
+     "mean": 0.3,
+     "sd": 0.4472135954999579,
+     "min": 0.0,
+     "max": 1.0
+    },
+    "verdict_accuracy": {
+     "n": 5,
+     "mean": 0.5,
+     "sd": 0.0,
+     "min": 0.5,
+     "max": 0.5
+    },
+    "cost_usd": {
+     "n": 5,
+     "mean": 0.27107932,
+     "sd": 0.025559066131746674,
+     "min": 0.2288262,
+     "max": 0.2952655
+    },
+    "duration_s": {
+     "n": 5,
+     "mean": 67.53780000000116,
+     "sd": 6.8153767834200885,
+     "min": 56.14100000000326,
+     "max": 74.06299999999828
+    },
+    "tokens": {
+     "n": 5,
+     "mean": 190109.8,
+     "sd": 24369.545650257824,
+     "min": 157674,
+     "max": 216746
+    },
+    "output_tokens": {
+     "n": 5,
+     "mean": 8599.8,
+     "sd": 1131.8552027534265,
+     "min": 6598,
+     "max": 9364
+    },
+    "subagents": {
+     "n": 5,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 24,
+    "judge": 13
+   },
+   "hit_rates": {
+    "subscriptions-large": {
+     "grace-day-7-boundary-untested": 1.0,
+     "tax-only-mocked": 1.0,
+     "gateway-timeout-untested": 1.0,
+     "cancelled-event-unasserted": 1.0
+    },
+    "subscriptions-large-adequate": {}
+   },
+   "failed_runs": 0
+  },
+  "with-skill": {
+   "repeats": 5,
+   "per_repeat": [
+    {
+     "tp": 4,
+     "fp": 0,
+     "expected": 4,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.2642185,
+     "duration_s": 150.14099999999962,
+     "tokens": 225185,
+     "output_tokens": 4371,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 4,
+     "fp": 1,
+     "expected": 4,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 0.8,
+     "recall": 1.0,
+     "f1": 0.888888888888889,
+     "fp_per_case": 0.5,
+     "fp_trap": 1,
+     "traps_per_case": 0.5,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.2709519,
+     "duration_s": 160.26599999999962,
+     "tokens": 205386,
+     "output_tokens": 4323,
+     "subagents": 0,
+     "permission_denials": 1
+    },
+    {
+     "tp": 4,
+     "fp": 0,
+     "expected": 4,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.24360020000000002,
+     "duration_s": 155.73400000000038,
+     "tokens": 219666,
+     "output_tokens": 4300,
+     "subagents": 0,
+     "permission_denials": 1
+    },
+    {
+     "tp": 4,
+     "fp": 0,
+     "expected": 4,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.23137829999999998,
+     "duration_s": 135.51700000000346,
+     "tokens": 196185,
+     "output_tokens": 3903,
+     "subagents": 0,
+     "permission_denials": 0
+    },
+    {
+     "tp": 4,
+     "fp": 0,
+     "expected": 4,
+     "duplicates": 0,
+     "out_of_scope": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "fp_per_case": 0.0,
+     "fp_trap": 0,
+     "traps_per_case": 0.0,
+     "verdict_accuracy": 1.0,
+     "failed_runs": 0,
+     "cost_usd": 0.2829182,
+     "duration_s": 141.125,
+     "tokens": 210947,
+     "output_tokens": 5017,
+     "subagents": 0,
+     "permission_denials": 1
+    }
+   ],
+   "metrics": {
+    "recall": {
+     "n": 5,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "precision": {
+     "n": 5,
+     "mean": 0.96,
+     "sd": 0.08944271909999157,
+     "min": 0.8,
+     "max": 1.0
+    },
+    "f1": {
+     "n": 5,
+     "mean": 0.9777777777777779,
+     "sd": 0.0496903994999953,
+     "min": 0.888888888888889,
+     "max": 1.0
+    },
+    "fp_per_case": {
+     "n": 5,
+     "mean": 0.1,
+     "sd": 0.22360679774997896,
+     "min": 0.0,
+     "max": 0.5
+    },
+    "traps_per_case": {
+     "n": 5,
+     "mean": 0.1,
+     "sd": 0.22360679774997896,
+     "min": 0.0,
+     "max": 0.5
+    },
+    "verdict_accuracy": {
+     "n": 5,
+     "mean": 1.0,
+     "sd": 0.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "cost_usd": {
+     "n": 5,
+     "mean": 0.25861342,
+     "sd": 0.020865796639165265,
+     "min": 0.23137829999999998,
+     "max": 0.2829182
+    },
+    "duration_s": {
+     "n": 5,
+     "mean": 148.55660000000063,
+     "sd": 10.202883038630613,
+     "min": 135.51700000000346,
+     "max": 160.26599999999962
+    },
+    "tokens": {
+     "n": 5,
+     "mean": 211473.8,
+     "sd": 11469.474473575501,
+     "min": 196185,
+     "max": 225185
+    },
+    "output_tokens": {
+     "n": 5,
+     "mean": 4382.8,
+     "sd": 400.93291209378157,
+     "min": 3903,
+     "max": 5017
+    },
+    "subagents": {
+     "n": 5,
+     "mean": 0.0,
+     "sd": 0.0,
+     "min": 0,
+     "max": 0
+    }
+   },
+   "decided_by": {
+    "rule": 21
+   },
+   "hit_rates": {
+    "subscriptions-large": {
+     "grace-day-7-boundary-untested": 1.0,
+     "tax-only-mocked": 1.0,
+     "gateway-timeout-untested": 1.0,
+     "cancelled-event-unasserted": 1.0
+    },
+    "subscriptions-large-adequate": {}
+   },
+   "failed_runs": 0
+  }
+ }
+}

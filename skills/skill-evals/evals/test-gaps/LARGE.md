@@ -20,3 +20,27 @@ is withdrawn too. The cost is published, but it does not decide.
 published. The ground truth is not touched after the first run; if it turns out to be wrong, the correction goes in a second version and both are kept.
 
 **What it will not show**: it is one change, in Python, invented, with tests that take milliseconds.
+
+---
+
+## What happened with the first version (28/12/2026)
+
+By the numbers, the skill won with Sonnet: false positives per case went from 1.6 to 0.1 and the verdict was right in 10 of 10 runs instead of 5. **It was not true: the ground truth
+was wrong.** Reading the false positives one by one:
+
+- Sonnet without the skill kept saying that no test invoices or renews a *yearly* subscription. It is right: charging a year at the price of a month, or renewing it every month, leaves
+  all the tests green, in the version we called adequate too. All 187 mutants had been checked, but none of the classic mutations makes that mistake.
+- It also found a real bug in the code: `renew()` moved the renewal day before charging, so a gateway that does not answer did change the subscription, against the description.
+
+As the plan says, that version is not touched. It stays with its results, and next to them the same answers scored against the corrected ground truth
+([`evalset-large-corrected.json`](evalset-large-corrected.json)), without running anything again.
+
+## The second version, written before running it
+
+[`evalset-large-v2.json`](evalset-large-v2.json): the bug fixed, the description clearer about what is not in the change, and every debatable point raised in the first round either tested or
+neutral. One version has **five** gaps: the four of before and the yearly subscriptions, which are out of reach of the mutation check. The other has tests for the five.
+
+Same runs (Sonnet and Haiku, 5 repeats) and **same rule**. This is the version that decides.
+
+What we expect, because we have already seen the first round: with the skill, Sonnet raises fewer false alarms and is more likely to miss the yearly gap, because "all mutants killed" looks like
+a proof. As we know it beforehand, it is a check of something seen and not an independent discovery.
