@@ -1,0 +1,14 @@
+diff --git a/billing/numbers.py b/billing/numbers.py
+--- a/billing/numbers.py
++++ b/billing/numbers.py
+@@ -1,5 +1,6 @@
+-from uuid import uuid4
+-
+-
+ def next_number(connection, year):
+-    return uuid4().hex
++    """Call it inside the transaction that inserts the invoice."""
++    connection.execute("INSERT INTO invoice_counter (year, last) VALUES (?, 0) ON CONFLICT (year) DO NOTHING", (year,))
++    connection.execute("UPDATE invoice_counter SET last = last + 1 WHERE year = ?", (year,))
++    last = connection.execute("SELECT last FROM invoice_counter WHERE year = ?", (year,)).fetchone()[0]
++    return "%d-%05d" % (year, last)

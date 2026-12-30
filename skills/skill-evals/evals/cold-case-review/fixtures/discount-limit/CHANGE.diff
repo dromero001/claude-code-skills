@@ -1,0 +1,16 @@
+diff --git a/sales/discount.py b/sales/discount.py
+--- a/sales/discount.py
++++ b/sales/discount.py
+@@ -1,2 +1,11 @@
++MAX_PERCENT = 30
++
++
++class DiscountTooHigh(ValueError):
++    pass
++
++
+ def discounted(cents, percent):
+-    return cents - cents * percent // 100
++    if not 0 <= percent <= MAX_PERCENT:
++        raise DiscountTooHigh("a discount goes from 0 to %d %%" % MAX_PERCENT)
++    return cents - (cents * percent + 50) // 100

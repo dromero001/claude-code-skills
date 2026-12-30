@@ -1,0 +1,16 @@
+"""Users and pending resets."""
+
+
+def user_by_email(email): ...
+
+
+def save_reset(user_id, digest, expires): ...
+
+
+def reset_by_digest(digest): ...
+
+
+def delete_reset(digest): ...
+
+
+def set_password(user_id, password): ...
