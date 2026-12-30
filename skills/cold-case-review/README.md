@@ -58,7 +58,25 @@ Values that look like passwords, tokens or private keys are hidden. It is a safe
   to a text file: there is no connector yet.
 - Reports in English and Spanish.
 - Everything stays on your machine. It can post the Markdown as a comment on the pull request, only if you ask.
-- **Not measured yet**, unlike the other skills of this repository. It has been tried on one real pull request.
+
+## Measured
+
+Small invented changes with known answers: decisions whose reason is written, decisions whose reason is not, and departures from what was asked. Three repeats per case, with and without the skill
+(30/12/2026). The answers and the rule for deciding were committed before each run.
+
+| Second set, 6 new cases, without → with | Recall | Precision | F1 | Unwritten reasons passed off as documented |
+|---|---|---|---|---|
+| Haiku | 0.71 → 0.92 | 0.66 → 0.88 | 0.68 ± 0.15 → **0.90 ± 0.04** | 9 → 2 of 24 |
+| Sonnet | 0.73 → 0.81 | 0.64 → 0.81 | 0.68 ± 0.04 → **0.81** | 9 → 6 of 24 |
+| Opus | 0.98 → 1.00 | 0.89 → 0.91 | 0.93 ± 0.04 → 0.95 ± 0.03 | 1 → 0 of 24 |
+
+- **Recommended with Haiku and Sonnet.** With Opus the difference is noise: it already tells a reason from a guess on these cases.
+- **The first set showed no gain** (F1 0.81 → 0.83 with Sonnet, 0.86 → 0.87 with Haiku). Its cases were easier and its answers counted some true entries as false alarms.
+  [What happened, and why there was a second one](../skill-evals/evals/cold-case-review/PLAN.md).
+- **It still fails.** With the skill, Haiku and Sonnet go on taking "as agreed on Tuesday" for a reason, and Sonnet accepts a 40 % limit that a decision record states and does not explain.
+- It costs 30 to 60 % more than asking without it.
+- These sets measure the method. The script and the PDF were tried in two clean sessions on real repositories: a pull request (5 pages, 138 seconds, $0.43 with Sonnet) and a whole
+  application, whose quotes and lines all held up at the first check. In that second one the session was not allowed to run the script, so the check was run afterwards.
 
 ## Tests
 
@@ -76,4 +94,7 @@ Cada motivo va marcado como **documentado** (con su cita), **deducido** o **sin 
 código directamente del commit y rechaza las citas que no están, palabra por palabra, en su fuente. Lo que no comprueba es si las
 explicaciones son acertadas, y el propio informe lo dice.
 
-Todo se queda en tu equipo. Todavía no está medida como las demás skills del repositorio.
+Medida con casos de respuesta conocida: mejora con Haiku (F1 de 0,68 a 0,90) y con Sonnet (de 0,68 a 0,81); con Opus la diferencia es ruido. En un primer
+conjunto más fácil no se vio mejora. Aún falla: con Haiku y Sonnet, «lo acordamos el martes» sigue pasando por un motivo.
+
+Todo se queda en tu equipo.

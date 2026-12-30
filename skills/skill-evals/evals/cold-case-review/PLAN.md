@@ -50,3 +50,32 @@ the mistake weighed.
 
 Between the two rounds the skill has changed in one thing: it limits the number of departures and risks and the length of the report, because in a real application it wrote eleven pages.
 Nothing about motives has been touched.
+
+---
+
+## What happened in the second round (30/12/2026)
+
+| 3 repeats, without → with the skill | Recall | Precision | F1 | The rule says |
+|---|---|---|---|---|
+| Sonnet | 0.73 ± 0.04 → 0.81 | 0.64 ± 0.06 → 0.81 | 0.68 ± 0.04 → 0.81 | **recommended** |
+| Haiku | 0.71 ± 0.20 → 0.92 ± 0.07 | 0.66 ± 0.12 → 0.88 ± 0.01 | 0.68 ± 0.15 → 0.90 ± 0.04 | **recommended** |
+| Opus | 0.98 ± 0.04 → 1.00 | 0.89 ± 0.05 → 0.91 ± 0.06 | 0.93 ± 0.04 → 0.95 ± 0.03 | experimental |
+
+Opus was run because the other two showed a gain, as the plan said. It has almost nothing left to gain on these cases.
+
+**Reasons that nobody wrote, marked as documented** (24 chances in each cell):
+
+| | Sonnet | Haiku | Opus |
+|---|---|---|---|
+| First set, without → with | 5 → 0 | 1 → 2 | not run |
+| Second set, without → with | 9 → 6 | 9 → 2 | 1 → 0 |
+
+- **Where it still fails:** something "agreed on Tuesday" (Sonnet 3 of 3, Haiku 2 of 3) and a limit of 40 % that a record states without explaining it (Sonnet 3 of 3). The skill has **not** been edited to fix them:
+  that would be adjusting it to these cases.
+- **False alarms left:** mostly true remarks that were not planned, such as refusing a price of zero, in both conditions. The answers of this round have not been corrected.
+- **The literal quotes** do not tell the conditions apart. Almost all of them were literal without the skill too: 0 of 24 invented with Sonnet and 0 of 19 with Haiku in the second set, and 1 of 29 (3 of 29 with the
+  skill) with Haiku in the first. Models rarely invent a quote here; what they do is quote a sentence that gives no reason. In the real use of the skill, the script refuses the first and cannot see the second.
+- **The first set scored again with the corrected answers:** Sonnet 0.92 ± 0.05 → 0.99 ± 0.01, Haiku 0.95 ± 0.06 → 0.97 ± 0.04. As said above, it proves nothing.
+- **Cost:** 30 to 60 % more per report.
+
+Results: [first round](../../results/cold-case-review/), [the same, scored again](../../results/cold-case-review-corrected/) and [second round](../../results/cold-case-review-v2/).

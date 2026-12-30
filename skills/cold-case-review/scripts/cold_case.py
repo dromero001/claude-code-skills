@@ -27,6 +27,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import unicodedata
 from pathlib import Path
 
 MAX_DECISIONS = {"change": 8, "application": 12}
@@ -262,6 +263,10 @@ class Case:
             if not any(code):
                 self.errors.append("%s: those lines are blank" % place)
                 continue
+            while not code[0]:
+                code, lines = code[1:], (lines[0] + 1, lines[1])
+            while not code[-1]:
+                code, lines = code[:-1], (lines[0], lines[1] - 1)
             indent = min(len(row) - len(row.lstrip()) for row in code if row)
             piece.update(_code="\n".join(row[indent:] for row in code), _path=path, _lines=lines, _side=side, _commit=commit)
             touches = touches or any(a <= lines[1] and lines[0] <= b for a, b in self.changed[side].get(path, []))
@@ -596,6 +601,7 @@ def print_pdf(page: Path, pdf: Path, browser: str | None) -> str | None:
 
 
 def slug(title: str) -> str:
+    title = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode("ascii")
     return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:60].strip("-") or "case"
 
 

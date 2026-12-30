@@ -11,12 +11,12 @@ pero funcionan igual aunque le hables en español.
 
 ## Qué incluye
 
-Todas las skills, menos la más nueva (`cold-case-review`), se han medido con y sin ella. **La mayoría aporta poco a los modelos grandes**, así que el repositorio está
+Todas las skills se han medido con y sin ella. **La mayoría aporta poco a los modelos grandes**, así que el repositorio está
 ordenado por lo que dicen los números, no por el orden en que se escribieron:
 
-- **[Recomendadas](#recomendadas)**: cuatro skills que dan al agente algo que no tiene.
+- **[Recomendadas](#recomendadas)**: cinco skills que dan al agente algo que no tiene.
 - **[Herramienta](#la-herramienta-skill-evals)**: `skill-evals`, el programa con el que se midieron todas.
-- **[Experimentales](#experimentales)**: las otras catorce, cada una con su F1 al lado. Sirven sobre todo con un modelo pequeño, o si
+- **[Experimentales](#experimentales)**: las otras trece, cada una con su F1 al lado. Sirven sobre todo con un modelo pequeño, o si
   quieres el hábito por escrito más que la precisión.
 - **[Servidores MCP y CI](#servidores-mcp-y-ci)**: CodeGraph, `project-knowledge` y `pr-review`.
 
@@ -28,10 +28,12 @@ F1 sin → con la skill:
 |---|---|---|---|---|
 | [`brief-scope`](skills/brief-scope/SKILL.md) | Un criterio que no puede adivinar: qué extras necesitan tu visto bueno, y que cada línea de una propuesta cite su fuente | 0,76 → 0,91 | 0,65 → 0,79 | 0,81 → **0,96** |
 | [`context-budget`](skills/context-budget/README.md) | Un programa que mide en qué se van los tokens | 0,71 → 0,95 | 0,69 → 1,00 | 0,76 → **0,91**, a una quinta parte del coste |
+| [`cold-case-review`](skills/cold-case-review/README.md) | Un programa que rechaza las citas inventadas, y la diferencia entre un motivo escrito y una suposición | 0,68 → **0,90** | 0,68 → **0,81** | 0,93 → 0,95 |
 | [`session-coordination`](skills/session-coordination/README.md) | Reservas, tablero de tareas y notas compartidas entre sesiones (`coord.py`) | 0,92 → 1,00 | 0,92 → 0,95 | 0,92 → 1,00 |
 | [`hexagonal-check`](skills/hexagonal-check/README.md) | Un analizador de dependencias para cinco lenguajes que hace fallar la CI | 0,87 → 0,86 | 0,80 → 1,00 | 0,97 → 0,99 |
 
-**Con el modelo más fuerte, solo las dos primeras marcan una diferencia clara.** Las otras dos están aquí por el programa que
+**Con el modelo más fuerte, solo las dos primeras marcan una diferencia clara.** `cold-case-review` la marca con Sonnet y Haiku; Opus ya resuelve bien solo sus casos,
+y [un primer conjunto más fácil](skills/skill-evals/evals/cold-case-review/PLAN.md) no mostró mejora con ninguno de los dos que lo probaron. Las dos últimas están aquí por el programa que
 traen, no por su F1: con Opus, la mejora de `session-coordination` sale de un solo caso discutible y la de
 `hexagonal-check` está dentro del ruido. `brief-scope` se corrigió después de haber leído sus casos, así que su cifra puede estar algo
 inflada. Haiku probó `hexagonal-check` antes de la mejora de `tune.py`.
@@ -42,6 +44,7 @@ inflada. Haiku probó `hexagonal-check` antes de la mejora de `tune.py`.
 |---|---|
 | [`brief-scope`](skills/brief-scope/SKILL.md) | Clasifica cada cosa propuesta como requerida, acordada, implícita, fuera de alcance, esperable en el dominio o extra, y obliga a que cada línea de una propuesta cite su fuente. Los extras se nombran y se dejan fuera hasta que los apruebes; lo que cualquier usuario del dominio espera se pregunta, nunca se descarta en silencio. |
 | [`context-budget`](skills/context-budget/README.md) | Mide en qué se van los tokens de Claude Code: lo que carga cada sesión (CLAUDE.md, índice de memoria, skills, MCP diferido o completo) y lo que muestran las transcripciones (caché reescrita tras pausas, resultados gigantes, relecturas, gasto de subagentes); propone cambios ordenados por ahorro y nunca toca la configuración sin preguntar. Medido: con Sonnet, falsas alarmas de 0,6 a 0 por caso y F1 de 0,69 a 1,00 a una quinta parte del coste. |
+| [`cold-case-review`](skills/cold-case-review/README.md) | Investiga una pull request, una merge request o una aplicación entera y escribe un expediente para sus **revisores humanos**, en un PDF corto y en Markdown: las decisiones con las líneas donde se ven, si su motivo está documentado, se deduce o no consta, los desvíos respecto al diseño o al ticket, los riesgos y las preguntas para el autor. No da veredicto. `cold_case.py` lee el código del commit y rechaza las citas que no están en su fuente. [Más detalles →](skills/cold-case-review/README.md) |
 | [`session-coordination`](skills/session-coordination/README.md) | Permite que varias sesiones de Claude Code (u otros agentes) compartan un equipo sin pisarse: mirar quién más trabaja al llegar, **reservar** los recursos compartidos antes de tocarlos (una zona del repositorio, el reinicio de un servicio, un fichero compartido, las migraciones) con reservas que caducan solas, repartir el trabajo en un **tablero** donde cada tarea la coge una sola sesión, **avisar** antes de algo que afecta a otras y dejar notas de **traspaso**. Trae `coord.py` (Python estándar, Windows/Mac/Linux, exclusivo con concurrencia: ocho procesos compitiendo, un ganador). [Más detalles →](skills/session-coordination/README.md) |
 | [`hexagonal-check`](skills/hexagonal-check/README.md) | Comprueba que un proyecto «hexagonal» (puertos y adaptadores) lo es de verdad: las dependencias apuntan hacia dentro, el dominio no usa frameworks ni E/S, los puertos los declara el núcleo, los adaptadores no se llaman entre sí y nada cruza los límites (entidades, DTO, anotaciones de framework, relojes estáticos). Trae un **analizador de dependencias para Java, Kotlin, TypeScript/JavaScript, Python y C#** (solo Python estándar, hallazgos con fichero y línea, falla en CI), un informe ordenado con veredicto y un test de arquitectura (ArchUnit, Konsist, dependency-cruiser, import-linter, NetArchTest) para que las reglas no se vuelvan a romper. [Más detalles →](skills/hexagonal-check/README.md) |
 
@@ -82,7 +85,6 @@ Funcionan y se mantienen, pero las medidas no justifican recomendarlas a todo el
 | [`diff-cleanup`](skills/diff-cleanup/SKILL.md) | Quita el ruido que los asistentes de código dejan en una rama (comentarios que narran, comprobaciones de casos imposibles, logs olvidados, escapes de tipos, opciones muertas) sin cambiar el comportamiento, y lo comprueba con las pruebas. | 0,96 → 1,00 | 0,85 → 1,00 |
 | [`structural-review`](skills/structural-review/SKILL.md) | Revisión estricta de mantenibilidad en cuatro pasadas (qué sobra, dónde debe vivir cada pieza, contratos y fallos a medias, y el diseño de conjunto), con hallazgos localizados, alternativas concretas, un tope de detalles menores y un veredicto claro. | 0,90 → 0,94 | 0,89 → 0,92 |
 | [`adversarial-review`](skills/adversarial-review/README.md) + [`finding-refuter`](agents/finding-refuter.md) | Revisores en paralelo y de uno a tres refutadores por hallazgo, según su gravedad, que intentan desmentirlo contra el código; solo sobrevive lo que resiste, con nivel de confianza. Medida con honestidad: da más amplitud a 14–25 veces el coste y **no** mejoró la precisión en ninguno de los dos conjuntos, ni siquiera en uno hecho para provocar falsas alarmas: la revisión simple picó una vez en 16 ejecuciones por modelo, y con Haiku los refutadores *confirmaron* falsas alarmas sembradas. La 2.6 aplica lo aprendido en dos revisiones reales (pruebas antes de revisar, refutadores según la gravedad, hallazgos «latentes» y «aceptados»): el veredicto acierta más (0,38 → 0,69) con un 39 % menos de subagentes, pero sigue por debajo de la revisión simple ([cifras y análisis](skills/adversarial-review/README.md)). | 0,93 → 0,88 | 0,93 → 0,55 |
-| [`cold-case-review`](skills/cold-case-review/README.md) | Explica un cambio, o una aplicación entera, a sus revisores humanos en un **PDF** corto y en Markdown: las decisiones con las líneas donde se ven, si su motivo está documentado, se deduce o no consta, los desvíos respecto al diseño o al ticket, los riesgos y las preguntas para el autor. No da veredicto. `cold_case.py` lee el código del commit y rechaza las citas que no están en su fuente. **Nueva, todavía sin medir.** | — | — |
 | [`functional-reviewer`](agents/functional-reviewer.md) (subagente) | ¿Hace el cambio lo que piden el enunciado, la especificación y el plan, sin que falte nada ni sobre nada sin aprobar? | — | — |
 | [`code-reviewer`](agents/code-reviewer.md) (subagente) | ¿Es el código mantenible (con `structural-review`) y correcto, y respeta los límites de la arquitectura? | — | — |
 | [`risk-reviewer`](agents/risk-reviewer.md) (subagente) | ¿Qué puede fallar en producción: seguridad, pérdida de datos, fallos silenciosos, cambios a medias, concurrencia, resiliencia, dependencias? | — | — |
@@ -94,6 +96,17 @@ problemas son locales y salen más baratos de arreglar pronto); la de riesgos, s
 de producción suelen estar *entre* tareas.
 
 ## Los números
+
+Cuarta ronda, 30/12/2026: `cold-case-review`, con 3 repeticiones por caso. Las respuestas y la regla para decidir se guardaron en git antes de cada
+ejecución, y [todo lo que salió mal](skills/skill-evals/evals/cold-case-review/PLAN.md) está escrito (en inglés):
+
+| `cold-case-review`, sin → con ella | Recall | Precisión | F1 | Lectura |
+|---|---|---|---|---|
+| Segundo conjunto, 6 casos nuevos: Haiku | 0,71 → **0,92** | 0,66 → **0,88** | 0,68 → **0,90** | mejora clara |
+| Segundo conjunto: Sonnet | 0,73 → 0,81 | 0,64 → **0,81** | 0,68 → **0,81** | mejora clara |
+| Segundo conjunto: Opus | 0,98 → 1,00 | 0,89 → 0,91 | 0,93 → 0,95 | ruido |
+| Primer conjunto, 8 casos: Haiku | 0,95 → 0,98 | 0,78 → 0,78 | 0,86 → 0,87 | ruido |
+| Primer conjunto: Sonnet | 0,95 → 1,00 | 0,71 → 0,71 | 0,81 → 0,83 | ruido |
 
 Tercera ronda, 23/12/2026: las seis skills más prometedoras con Opus, 3 repeticiones por caso y de 6 a 10 casos cada una (los
 mismos casos de las rondas anteriores):

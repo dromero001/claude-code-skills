@@ -8,12 +8,12 @@ before it merges.**
 
 ## What is inside
 
-Every skill here except the newest, `cold-case-review`, was measured with and without it. **Most of them turned out to add little to the larger models**, so
+Every skill here was measured with and without it. **Most of them turned out to add little to the larger models**, so
 the repository is ordered by what the numbers say, not by what was written first:
 
-- **[Recommended](#recommended)**: four skills that give the agent something it does not have.
+- **[Recommended](#recommended)**: five skills that give the agent something it does not have.
 - **[Tool](#the-tool-skill-evals)**: `skill-evals`, the harness that measured all of them.
-- **[Experimental](#experimental)**: the other fourteen, with their F1 next to each one. Mostly useful with a small model, or
+- **[Experimental](#experimental)**: the other thirteen, with their F1 next to each one. Mostly useful with a small model, or
   when you want the written habit rather than the accuracy.
 - **[MCP servers and CI](#mcp-servers-and-ci)**: CodeGraph, `project-knowledge` and `pr-review`.
 
@@ -25,10 +25,12 @@ F1 without → with the skill:
 |---|---|---|---|---|
 | [`brief-scope`](skills/brief-scope/SKILL.md) | A rule it cannot guess: which extras need your approval, and that each line of a proposal cites its source | 0.76 → 0.91 | 0.65 → 0.79 | 0.81 → **0.96** |
 | [`context-budget`](skills/context-budget/README.md) | A script that measures where the tokens go | 0.71 → 0.95 | 0.69 → 1.00 | 0.76 → **0.91**, at a fifth of the cost |
+| [`cold-case-review`](skills/cold-case-review/README.md) | A script that refuses invented quotes, and the line between a written reason and a guess | 0.68 → **0.90** | 0.68 → **0.81** | 0.93 → 0.95 |
 | [`session-coordination`](skills/session-coordination/README.md) | Claims, a task board and notes shared between sessions (`coord.py`) | 0.92 → 1.00 | 0.92 → 0.95 | 0.92 → 1.00 |
 | [`hexagonal-check`](skills/hexagonal-check/README.md) | A dependency scanner for five languages that fails the CI | 0.87 → 0.86 | 0.80 → 1.00 | 0.97 → 0.99 |
 
-**Only the first two make a clear difference with the strongest model.** The other two are here for the program they
+**Only the first two make a clear difference with the strongest model.** `cold-case-review` does with Sonnet and Haiku; Opus already does well alone
+on its cases, and [a first, easier set](skills/skill-evals/evals/cold-case-review/PLAN.md) showed no gain with the two that ran it. The last two are here for the program they
 ship, not for their F1: with Opus, `session-coordination`'s gain comes from a single debatable case, and
 `hexagonal-check`'s is within the run-to-run spread. `brief-scope` was edited after its cases had been read, so its number may be
 somewhat flattering. Haiku ran the version of `hexagonal-check` before the tuned edit.
@@ -39,6 +41,7 @@ somewhat flattering. Haiku ran the version of `hexagonal-check` before the tuned
 |---|---|
 | [`brief-scope`](skills/brief-scope/SKILL.md) | Classifies every proposed item as required, agreed, implied, non-goal, domain-expected or extra, and makes each line of a proposal cite its source. Extras are named and left out until you approve them; what any user of the domain expects is asked, never dropped silently. |
 | [`context-budget`](skills/context-budget/README.md) | Measures where Claude Code tokens go: what every session loads (CLAUDE.md chain, memory index, skills, MCP deferred vs upfront) and what the transcripts show (cache rebuilt after idle gaps, giant tool results, redundant re-reads, subagent share); proposes changes ranked by tokens saved and never edits configuration unasked. Measured: false alarms 0.6 → 0 per case with Sonnet, F1 0.69 → 1.00 at a fifth of the cost. |
+| [`cold-case-review`](skills/cold-case-review/README.md) | Investigates a pull request, a merge request or a whole application and writes a case file for its **human reviewers**, as a short PDF and Markdown: the decisions with the lines where each one shows, whether its motive is documented, inferred or unknown, the departures from the design or ticket, the risks and the questions for the author. It gives no verdict. `cold_case.py` reads the code from the commit and refuses any quote that is not in its source. [Read more →](skills/cold-case-review/README.md) |
 | [`session-coordination`](skills/session-coordination/README.md) | Lets several Claude Code sessions (or other agents) share one machine without stepping on each other: look around on arrival, **claim** shared resources before touching them (a repository area, a service restart, a shared file, migrations) with claims that expire on their own, split work on a shared **task board** where each task goes to one session only, **announce** disruptive actions and leave **handoff** notes. Ships `coord.py` (Python standard library, Windows/macOS/Linux, exclusive under concurrency — eight racing processes, one winner). [Read more →](skills/session-coordination/README.md) |
 | [`hexagonal-check`](skills/hexagonal-check/README.md) | Checks that a "hexagonal" (ports and adapters) project really is one: dependencies point inward, the domain is free of frameworks and I/O, ports belong to the inside, adapters never call each other, and nothing leaks across a boundary (entities, DTOs, framework annotations, static clocks). Ships a **dependency scanner for Java, Kotlin, TypeScript/JavaScript, Python and C#** (Python standard library only, file-and-line findings, fails CI), a ranked report with a verdict, and an architecture test (ArchUnit, Konsist, dependency-cruiser, import-linter, NetArchTest) so the rules cannot decay. [Read more →](skills/hexagonal-check/README.md) |
 
@@ -54,7 +57,7 @@ src/main/kotlin/com/bank/domain/Account.kt:3: [forbidden] domain imports jakarta
 
 | Skill | What it does |
 |---|---|
-| [`skill-evals`](skills/skill-evals/README.md) | Measures whether a skill actually helps: runs an agent headless on cases with known answers, **with and without the skill**, in throw-away copies with nothing installed, and scores recall, precision, F1, false positives, cost, tokens and time (mean ± spread over repeats; deterministic matching, optional LLM judge, every decision recorded). `tune.py` proposes an edit from the misses on training cases, re-runs everything including held-out cases, and keeps it only if it improves without regressions. Ships eval sets for the 18 skills, 73 tests, and real results. |
+| [`skill-evals`](skills/skill-evals/README.md) | Measures whether a skill actually helps: runs an agent headless on cases with known answers, **with and without the skill**, in throw-away copies with nothing installed, and scores recall, precision, F1, false positives, cost, tokens and time (mean ± spread over repeats; deterministic matching, optional LLM judge, every decision recorded). `tune.py` proposes an edit from the misses on training cases, re-runs everything including held-out cases, and keeps it only if it improves without regressions. Ships eval sets for the 19 skills, 73 tests, and real results. |
 
 ## Experimental
 
@@ -88,7 +91,6 @@ They work and they are maintained, but the measurements do not justify recommend
 | [`diff-cleanup`](skills/diff-cleanup/SKILL.md) | Removes the noise code assistants leave in a branch (narrating comments, impossible-case guards, leftover logging, type escapes, dead options) without changing behaviour, and proves it with the tests. | 0.96 → 1.00 | 0.85 → 1.00 |
 | [`structural-review`](skills/structural-review/SKILL.md) | A strict maintainability review in four passes — what could be removed, where each piece should live, contracts and partial failures, the overall design — with located findings, concrete alternatives, a cap on nits and a clear verdict. | 0.90 → 0.94 | 0.89 → 0.92 |
 | [`adversarial-review`](skills/adversarial-review/README.md) + [`finding-refuter`](agents/finding-refuter.md) (subagent) | Reviewers in parallel, then three refuters per finding try to disprove it against the code (find the guard, reproduce it, check the premise); a finding survives only with evidence, and a deterministic tally gives each one a confidence. Measured honestly: it adds breadth (a small model found a bug plain review missed) at 15–25× the tokens, and did **not** raise precision on our set — [the numbers and the analysis](skills/adversarial-review/README.md). | 0.93 → 0.88 | 0.93 → 0.55 |
-| [`cold-case-review`](skills/cold-case-review/README.md) | Explains a change, or a whole application, to its human reviewers in a short **PDF** and Markdown: the decisions behind the code with the lines where each one shows, whether its motive is documented, inferred or unknown, the departures from the design or ticket, the risks and the questions for the author. It gives no verdict. `cold_case.py` reads the code from the commit and refuses any quote that is not in its source. **New, not measured yet.** | — | — |
 | [`functional-reviewer`](agents/functional-reviewer.md) (subagent) | Does the change deliver what the brief, the specification and the plan ask, with nothing missing and no unapproved extra? | — | — |
 | [`code-reviewer`](agents/code-reviewer.md) (subagent) | Is the code maintainable (with `structural-review`) and correct, and does it respect the architecture's boundaries? | — | — |
 | [`risk-reviewer`](agents/risk-reviewer.md) (subagent) | What can go wrong in production: security, data loss, silent failures, half-applied state, concurrency, resilience, supply chain? | — | — |
@@ -99,6 +101,17 @@ of problem it finds. They only read and run commands, never edit, and end with `
 to fix early); risk review fits the whole plan, because operational risks usually live *between* tasks.
 
 ## The numbers
+
+Fourth round, 30/12/2026: `cold-case-review`, three repeats per case. The answers and the rule for deciding were committed before each run, and
+[everything that went wrong](skills/skill-evals/evals/cold-case-review/PLAN.md) is written down:
+
+| `cold-case-review`, without → with it | Recall | Precision | F1 | Reading |
+|---|---|---|---|---|
+| Second set, 6 new cases: Haiku | 0.71 → **0.92** | 0.66 → **0.88** | 0.68 → **0.90** | clear gain |
+| Second set: Sonnet | 0.73 → 0.81 | 0.64 → **0.81** | 0.68 → **0.81** | clear gain |
+| Second set: Opus | 0.98 → 1.00 | 0.89 → 0.91 | 0.93 → 0.95 | noise |
+| First set, 8 cases: Haiku | 0.95 → 0.98 | 0.78 → 0.78 | 0.86 → 0.87 | noise |
+| First set: Sonnet | 0.95 → 1.00 | 0.71 → 0.71 | 0.81 → 0.83 | noise |
 
 Third round, 23/12/2026: the six most promising skills with Opus, three repeats per case, 6 to 10 cases each (the
 same cases as the earlier rounds):

@@ -99,6 +99,13 @@ class ColdCaseTest(unittest.TestCase):
         piece = self.case().data["decisions"][0]["evidence"][0]
         self.assertEqual(piece["_code"], 'if t.age < LIMIT:\n    t.status = "cancelled"')
 
+    def test_blank_lines_at_the_ends_are_left_out(self):
+        piece = self.with_decision(evidence=[{"file": "bank.py", "lines": "3-8"}]).data["decisions"][0]["evidence"][0]
+        self.assertEqual((piece["_lines"], piece["_code"].split("\n")[0]), ((4, 6), "def cancel(t):"))
+
+    def test_the_name_of_the_files_keeps_the_letters_without_their_accents(self):
+        self.assertEqual(cc.slug("Métricas: año 2"), "metricas-ano-2")
+
     def test_the_base_is_where_the_branch_started(self):
         self.assertEqual(self.case().base, self.base)
 
