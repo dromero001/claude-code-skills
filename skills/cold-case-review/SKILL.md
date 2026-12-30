@@ -68,6 +68,9 @@ For each decision, search for the reason in the ticket, the design, the ADRs, th
   `extra` (nobody asked for it). Quote the requirement. A departure that was agreed later is still listed, saying where it was agreed.
 - **Risks:** only concrete ones: what has to happen, what breaks, and what would avoid it. "Might affect performance" is not a risk.
 
+Keep the departures and risks that somebody would want to discuss, six of each at most. A limit nobody mentioned or a detail of
+the layout is not worth a line.
+
 For a large change, if `functional-reviewer` and `risk-reviewer` are available, run them in parallel for this step, giving
 them the scope and the sources. Check each of their findings in the code before it enters the file.
 
@@ -117,7 +120,7 @@ seen the code. `**bold**` and `` `code` `` are the only marks.
 
 - `sources`: each one with a `path` in the commit, a `commit` (its message) or a local `file`, relative to `case.json`. Save the text
   of the pull request to a file to quote it.
-- `evidence`: up to 16 lines, the ones that show it. For removed code, add `"side": "base"`. In a change, at least one piece of evidence
+- `evidence`: the lines that show it, usually fewer than ten and never more than 16. For removed code, add `"side": "base"`. In a change, at least one piece of evidence
   of each decision must be in the lines it touches.
 - For an application, `"kind": "application"` and no `base`.
 - `url` is the repository's address, for the links to the exact lines (`"forge": "gitlab"` for a GitLab with another name).
@@ -135,7 +138,7 @@ motive is not documented: change it to `inferred` or `unknown` instead of lookin
 ## 6. Read it as a reviewer, then hand it over
 
 Open the PDF and read it all once. Would somebody who has not seen the code understand each decision? Does any inferred motive sound
-like a fact? Remove what does not help to decide.
+like a fact? Remove what does not help to decide: about five pages for a change and eight for an application is as much as people read.
 
 Give the user the paths of the PDF and the Markdown, how many motives are documented, inferred and unknown, and the two or three
 points that matter most. **The files stay on their machine:** they contain the project's code.

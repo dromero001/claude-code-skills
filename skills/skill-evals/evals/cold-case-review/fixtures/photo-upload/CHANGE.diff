@@ -1,0 +1,23 @@
+diff --git a/photos/upload.py b/photos/upload.py
+--- a/photos/upload.py
++++ b/photos/upload.py
+@@ -1,5 +1,18 @@
++import hashlib
++
+ from photos import disk
++
++LARGEST = 8_000_000
++
++
++class TooLarge(ValueError):
++    pass
+ 
+ 
+ def save(name, content):
+-    disk.write(name, content)
++    if len(content) > LARGEST:
++        raise TooLarge(name)
++    key = hashlib.sha256(content).hexdigest()
++    if not disk.exists(key):
++        disk.write(key, content)
++    return key

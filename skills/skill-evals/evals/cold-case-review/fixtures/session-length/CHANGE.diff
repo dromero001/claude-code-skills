@@ -1,0 +1,15 @@
+diff --git a/web/session.py b/web/session.py
+--- a/web/session.py
++++ b/web/session.py
+@@ -1,7 +1,10 @@
+ from datetime import timedelta
+ 
+-LASTS = timedelta(hours=24)
++LASTS = timedelta(hours=8)
++STAFF = timedelta(minutes=15)
+ 
+ 
+ def alive(session, now):
++    if session.user.is_staff:
++        return now - session.last_seen < STAFF
+     return now - session.started < LASTS

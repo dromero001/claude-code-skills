@@ -30,6 +30,7 @@ import time
 from pathlib import Path
 
 MAX_DECISIONS = {"change": 8, "application": 12}
+MAX_OTHERS = 6  # departures, and risks
 MAX_LINES = 16
 MIN_QUOTE = 12
 MAX_COMMENT = 65_000  # GitHub refuses comments over 65,536 characters
@@ -302,6 +303,9 @@ class Case:
                 self._needs(where + " motive", motive, "text")
             for reason in item.setdefault("contested", []):
                 self._one_of(where + " contested", reason, CONTESTED)
+        for key in ("deviations", "risks"):
+            if len(data[key]) > MAX_OTHERS:
+                self.errors.append('case: %d "%s"; keep the %d that people would want to discuss' % (len(data[key]), key, MAX_OTHERS))
         if data["deviations"] and not data["sources"]:
             self.errors.append("case: there are deviations but no source to deviate from")
         for n, item in enumerate(data["deviations"], 1):

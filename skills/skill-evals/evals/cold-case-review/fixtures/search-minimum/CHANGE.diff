@@ -1,0 +1,23 @@
+diff --git a/catalog/search.py b/catalog/search.py
+--- a/catalog/search.py
++++ b/catalog/search.py
+@@ -1,5 +1,18 @@
++import unicodedata
++
+ from catalog.db import find
++
++SHORTEST = 3
++MOST = 50
++
++
++def _plain(text):
++    text = unicodedata.normalize("NFD", text.lower())
++    return "".join(c for c in text if not unicodedata.combining(c))
+ 
+ 
+ def search(text):
+-    return find(text)
++    text = _plain(text.strip())
++    if len(text) < SHORTEST:
++        return []
++    return find(text)[:MOST]

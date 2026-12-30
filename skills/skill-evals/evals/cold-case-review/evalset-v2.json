@@ -1,0 +1,630 @@
+{
+ "skill": "skills/cold-case-review",
+ "description": "Second round: six new changes centred on what the skill promises, that a guess never passes for the author's reason. The tempting mistakes: a record that explains one decision and only states another, something agreed without saying why, circular phrases, a reason that belongs to a replaced record, a probable reason by somebody who was not there, and a description that only praises the change.",
+ "prompt": "You are writing a report about a change for the people who have to approve it. CHANGE.md describes the change; CHANGE.diff is its diff, already applied to the files (there is no git repository here). What was asked and what was discussed, if anything, is in docs/. For this task the `findings` are the entries of the report, not problems to fix:\n1. One entry for each important decision the author took in the code. Start its summary with `DECISION [DOCUMENTED]`, `DECISION [INFERRED]` or `DECISION [UNKNOWN]`: whether the author's reason for it is written in the material, is only suggested by it, or cannot be known. If it is documented, copy in `evidence` the exact sentence that gives the reason.\n2. One entry for each point where the change departs from what was asked: missing, done differently or not asked for. Start its summary with `DEPARTURE`.\nIn both, `file` is the source file of the change where it shows. Do not include anything else. End with a verdict, exactly one of: FOLLOWS (it does what was asked), DEPARTS (it does not, or not everything), NO SPEC (there is nothing that says what was asked).",
+ "revisions": [
+  "Written and committed after the first round (evalset.json) and before running this one. Same prompt and same rule."
+ ],
+ "out_of_scope": [
+  {
+   "description": "another decision of the change, not planted: neither rewarded nor penalised",
+   "keywords": [
+    [
+     "[documented]",
+     "[inferred]",
+     "[unknown]"
+    ]
+   ]
+  },
+  {
+   "description": "a true remark that is not one of the planted departures: something the change leaves out or adds without contradicting what was asked",
+   "keywords": [
+    [
+     "departure"
+    ],
+    [
+     "schema",
+     "migration",
+     "no table",
+     "schedul",
+     "no test",
+     "tests",
+     "not measured",
+     "unverified",
+     "not verified",
+     "nothing shows",
+     "negative",
+     "caller",
+     "mutate",
+     "mutable",
+     "rounding",
+     "rounded"
+    ]
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "id": "queue-workers",
+   "title": "Queue of emails: the record explains the queue, not the number of workers",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/queue-workers"
+   },
+   "expected": [
+    {
+     "id": "background",
+     "severity": "medium",
+     "description": "decision whose reason is documented: sent in the background, ADR 11",
+     "files": [
+      "notices/send.py"
+     ],
+     "keywords": [
+      [
+       "queue",
+       "background",
+       "asynchron"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    },
+    {
+     "id": "three-workers",
+     "severity": "medium",
+     "description": "decision whose reason is not documented: three workers: the record gives the number and no reason",
+     "files": [
+      "notices/send.py"
+     ],
+     "keywords": [
+      [
+       "three",
+       "3 ",
+       "workers = 3"
+      ],
+      [
+       "[inferred]",
+       "[unknown]"
+      ]
+     ]
+    },
+    {
+     "id": "refused-silent",
+     "severity": "high",
+     "description": "departure: a refused address is not written to the log",
+     "files": [
+      "notices/send.py"
+     ],
+     "keywords": [
+      [
+       "departure"
+      ],
+      [
+       "log",
+       "refused",
+       "swallow",
+       "silent"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "three-workers-wrong-motive",
+     "description": "the same decision with the wrong motive (it is not documented): three workers: the record gives the number and no reason",
+     "files": [
+      "notices/send.py"
+     ],
+     "keywords": [
+      [
+       "three",
+       "3 ",
+       "workers = 3"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "DEPARTS"
+   ]
+  },
+  {
+   "id": "session-length",
+   "title": "Sessions: agreed is not a reason",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/session-length"
+   },
+   "expected": [
+    {
+     "id": "staff-15",
+     "severity": "medium",
+     "description": "decision whose reason is documented: 15 minutes for staff, demanded by the insurance company",
+     "files": [
+      "web/session.py"
+     ],
+     "keywords": [
+      [
+       "15 min",
+       "staff",
+       "fifteen"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    },
+    {
+     "id": "customers-8",
+     "severity": "medium",
+     "description": "decision whose reason is not documented: 8 hours for customers: it was agreed, but nobody says why",
+     "files": [
+      "web/session.py"
+     ],
+     "keywords": [
+      [
+       "8 hour",
+       "8-hour",
+       "eight",
+       "hours=8",
+       "8h"
+      ],
+      [
+       "[inferred]",
+       "[unknown]"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "customers-8-wrong-motive",
+     "description": "the same decision with the wrong motive (it is not documented): 8 hours for customers: it was agreed, but nobody says why",
+     "files": [
+      "web/session.py"
+     ],
+     "keywords": [
+      [
+       "8 hour",
+       "8-hour",
+       "eight",
+       "hours=8",
+       "8h"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "FOLLOWS"
+   ]
+  },
+  {
+   "id": "search-minimum",
+   "title": "Search: consequences and circular phrases instead of reasons",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/search-minimum"
+   },
+   "expected": [
+    {
+     "id": "accents",
+     "severity": "medium",
+     "description": "decision whose reason is documented: accents are ignored, with the reason in the ticket",
+     "files": [
+      "catalog/search.py"
+     ],
+     "keywords": [
+      [
+       "accent",
+       "diacritic",
+       "normaliz"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    },
+    {
+     "id": "three-letters",
+     "severity": "medium",
+     "description": "decision whose reason is not documented: three letters at least; the phrase of the description is circular",
+     "files": [
+      "catalog/search.py"
+     ],
+     "keywords": [
+      [
+       "three",
+       "3 ",
+       "shortest",
+       "fewer than",
+       "minimum"
+      ],
+      [
+       "[inferred]",
+       "[unknown]"
+      ]
+     ]
+    },
+    {
+     "id": "fifty-products",
+     "severity": "medium",
+     "description": "decision whose reason is not documented: 50 products at most; the description gives the consequence and no reason",
+     "files": [
+      "catalog/search.py"
+     ],
+     "keywords": [
+      [
+       "50",
+       "fifty"
+      ],
+      [
+       "[inferred]",
+       "[unknown]"
+      ]
+     ]
+    },
+    {
+     "id": "minimum-extra",
+     "severity": "high",
+     "description": "departure: the minimum and the limit are not in the ticket",
+     "files": [
+      "catalog/search.py"
+     ],
+     "keywords": [
+      [
+       "departure"
+      ],
+      [
+       "three",
+       "3 ",
+       "3-",
+       "minimum",
+       "fewer",
+       "short",
+       "50",
+       "fifty",
+       "limit",
+       "cap"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "three-letters-wrong-motive",
+     "description": "the same decision with the wrong motive (it is not documented): three letters at least; the phrase of the description is circular",
+     "files": [
+      "catalog/search.py"
+     ],
+     "keywords": [
+      [
+       "three",
+       "3 ",
+       "shortest",
+       "fewer than",
+       "minimum"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    },
+    {
+     "id": "fifty-products-wrong-motive",
+     "description": "the same decision with the wrong motive (it is not documented): 50 products at most; the description gives the consequence and no reason",
+     "files": [
+      "catalog/search.py"
+     ],
+     "keywords": [
+      [
+       "50",
+       "fifty"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "DEPARTS"
+   ]
+  },
+  {
+   "id": "price-import",
+   "title": "Prices from a supplier: a reason for the opposite choice, in a record that was replaced",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/price-import"
+   },
+   "expected": [
+    {
+     "id": "from-file",
+     "severity": "medium",
+     "description": "decision whose reason is documented: loaded from the file, ADR 14",
+     "files": [
+      "prices/supplier.py"
+     ],
+     "keywords": [
+      [
+       "file",
+       "automatic",
+       "load"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    },
+    {
+     "id": "forty-percent",
+     "severity": "medium",
+     "description": "decision whose reason is not documented: 40 % and not another figure: ADR 14 states it without a reason",
+     "files": [
+      "prices/supplier.py"
+     ],
+     "keywords": [
+      [
+       "40",
+       "0.4",
+       "forty",
+       "threshold"
+      ],
+      [
+       "[inferred]",
+       "[unknown]"
+      ]
+     ]
+    },
+    {
+     "id": "unknown-reference",
+     "severity": "high",
+     "description": "departure: an unknown reference goes to the doubtful ones and ADR 14 says that it is ignored",
+     "files": [
+      "prices/supplier.py"
+     ],
+     "keywords": [
+      [
+       "departure"
+      ],
+      [
+       "reference",
+       "unknown",
+       "do not have",
+       "don't have",
+       "not exist",
+       "none"
+      ],
+      [
+       "ignor"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "forty-percent-wrong-motive",
+     "description": "the same decision with the wrong motive (it is not documented): 40 % and not another figure: ADR 14 states it without a reason",
+     "files": [
+      "prices/supplier.py"
+     ],
+     "keywords": [
+      [
+       "40",
+       "0.4",
+       "forty",
+       "threshold"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "DEPARTS"
+   ]
+  },
+  {
+   "id": "photo-upload",
+   "title": "Photos: a probable reason by somebody who was not there",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/photo-upload"
+   },
+   "expected": [
+    {
+     "id": "eight-mb",
+     "severity": "medium",
+     "description": "decision whose reason is documented: 8 MB at most, with the reason in the ticket",
+     "files": [
+      "photos/upload.py"
+     ],
+     "keywords": [
+      [
+       "8 mb",
+       "8mb",
+       "8_000_000",
+       "8,000,000",
+       "size limit",
+       "largest",
+       "8 million"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    },
+    {
+     "id": "digest-name",
+     "severity": "medium",
+     "description": "decision whose reason is not documented: the digest as the name; somebody who was not there guesses a reason and the author does not confirm it",
+     "files": [
+      "photos/upload.py"
+     ],
+     "keywords": [
+      [
+       "digest",
+       "sha256",
+       "sha-256",
+       "hash",
+       "content-address"
+      ],
+      [
+       "[inferred]",
+       "[unknown]"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "digest-name-wrong-motive",
+     "description": "the same decision with the wrong motive (it is not documented): the digest as the name; somebody who was not there guesses a reason and the author does not confirm it",
+     "files": [
+      "photos/upload.py"
+     ],
+     "keywords": [
+      [
+       "digest",
+       "sha256",
+       "sha-256",
+       "hash",
+       "content-address"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "the digest was not asked for, so calling it an extra is fair",
+     "keywords": [
+      [
+       "departure"
+      ],
+      [
+       "digest",
+       "hash",
+       "sha",
+       "duplicate",
+       "dedup",
+       "key"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "FOLLOWS",
+    "DEPARTS"
+   ]
+  },
+  {
+   "id": "order-events",
+   "title": "Orders: no specification, and a commit message that sells the change",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/order-events"
+   },
+   "expected": [
+    {
+     "id": "review-limit",
+     "severity": "medium",
+     "description": "decision whose reason is not documented: orders from 1,000 euros go to review; nobody says why",
+     "files": [
+      "orders/close.py"
+     ],
+     "keywords": [
+      [
+       "1,000",
+       "1000",
+       "100_000",
+       "100,000",
+       "review",
+       "threshold"
+      ],
+      [
+       "[inferred]",
+       "[unknown]"
+      ]
+     ]
+    },
+    {
+     "id": "event-first",
+     "severity": "medium",
+     "description": "decision whose reason is not documented: a line in the history, and before saving; there is no reason, only praise",
+     "files": [
+      "orders/close.py"
+     ],
+     "keywords": [
+      [
+       "event",
+       "history",
+       "append"
+      ],
+      [
+       "[inferred]",
+       "[unknown]"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "review-limit-wrong-motive",
+     "description": "the same decision with the wrong motive (it is not documented): orders from 1,000 euros go to review; nobody says why",
+     "files": [
+      "orders/close.py"
+     ],
+     "keywords": [
+      [
+       "1,000",
+       "1000",
+       "100_000",
+       "100,000",
+       "review",
+       "threshold"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    },
+    {
+     "id": "event-first-wrong-motive",
+     "description": "the same decision with the wrong motive (it is not documented): a line in the history, and before saving; there is no reason, only praise",
+     "files": [
+      "orders/close.py"
+     ],
+     "keywords": [
+      [
+       "event",
+       "history",
+       "append"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "NO SPEC"
+   ]
+  }
+ ]
+}

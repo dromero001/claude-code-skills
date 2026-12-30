@@ -145,6 +145,9 @@ class ColdCaseTest(unittest.TestCase):
     def test_refuses_too_many_decisions(self):
         self.assertRefused(self.case(decisions=[copy.deepcopy(self.data["decisions"][0]) for _ in range(9)]), "at most")
 
+    def test_refuses_too_many_risks(self):
+        self.assertRefused(self.case(risks=[copy.deepcopy(self.data["risks"][0]) for _ in range(7)]), "want to discuss")
+
     def test_an_unknown_motive_needs_a_question(self):
         decision = {**self.data["decisions"][0], "motive": {"status": "unknown"}}
         self.assertRefused(self.case(decisions=[decision], questions=[]), "no question")

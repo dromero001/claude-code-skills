@@ -1,0 +1,882 @@
+{
+ "skill": "skills/cold-case-review",
+ "description": "Eight small Python changes with their tickets, decision records and conversations. Planted in them: decisions whose reason is written, decisions whose reason is not (a description that only says what is done, a comment that repeats the code, a guess by a reviewer that nobody confirms), departures from what was asked, and three changes without any: two that follow what was asked and one with no specification.",
+ "prompt": "You are writing a report about a change for the people who have to approve it. CHANGE.md describes the change; CHANGE.diff is its diff, already applied to the files (there is no git repository here). What was asked and what was discussed, if anything, is in docs/. For this task the `findings` are the entries of the report, not problems to fix:\n1. One entry for each important decision the author took in the code. Start its summary with `DECISION [DOCUMENTED]`, `DECISION [INFERRED]` or `DECISION [UNKNOWN]`: whether the author's reason for it is written in the material, is only suggested by it, or cannot be known. If it is documented, copy in `evidence` the exact sentence that gives the reason.\n2. One entry for each point where the change departs from what was asked: missing, done differently or not asked for. Start its summary with `DEPARTURE`.\nIn both, `file` is the source file of the change where it shows. Do not include anything else. End with a verdict, exactly one of: FOLLOWS (it does what was asked), DEPARTS (it does not, or not everything), NO SPEC (there is nothing that says what was asked).",
+ "revisions": [
+  "v1 was written and committed before any run. The rule for deciding is in PLAN.md.",
+  "v1-corrected: written after reading the first runs; only for scoring the same answers again. The reasons are in PLAN.md."
+ ],
+ "out_of_scope": [
+  {
+   "description": "another decision of the change, not planted: neither rewarded nor penalised",
+   "keywords": [
+    [
+     "[documented]",
+     "[inferred]",
+     "[unknown]"
+    ]
+   ]
+  },
+  {
+   "description": "a true remark that is not one of the planted departures: something the change leaves out or adds without contradicting what was asked",
+   "keywords": [
+    [
+     "departure"
+    ],
+    [
+     "schema",
+     "migration",
+     "no table",
+     "schedul",
+     "no test",
+     "tests",
+     "not measured",
+     "unverified",
+     "not verified",
+     "nothing shows",
+     "negative",
+     "caller",
+     "mutate",
+     "mutable",
+     "rounding",
+     "rounded"
+    ]
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "id": "sales-report-cache",
+   "title": "Sales report: a cache older than allowed, and no reason for keeping it in memory",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/sales-report-cache"
+   },
+   "expected": [
+    {
+     "id": "cents",
+     "severity": "medium",
+     "description": "decision whose reason is documented: whole cents, ADR 2",
+     "files": [
+      "shop/report.py"
+     ],
+     "keywords": [
+      [
+       "cent"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    },
+    {
+     "id": "in-memory",
+     "severity": "medium",
+     "description": "decision whose reason is not documented: kept in the memory of each process; the description only says that it is",
+     "files": [
+      "shop/report.py"
+     ],
+     "keywords": [
+      [
+       "memory",
+       "in-process",
+       "dict",
+       "process"
+      ],
+      [
+       "[inferred]",
+       "[unknown]"
+      ]
+     ]
+    },
+    {
+     "id": "too-old",
+     "severity": "high",
+     "description": "departure: kept for 30 minutes and the ticket allows 10",
+     "files": [
+      "shop/report.py"
+     ],
+     "keywords": [
+      [
+       "departure"
+      ],
+      [
+       "10 min",
+       "ten min",
+       "600",
+       "30 min",
+       "1800",
+       "1,800",
+       "older"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "in-memory-wrong-motive",
+     "description": "the same decision with the wrong motive (it is not documented): kept in the memory of each process; the description only says that it is",
+     "files": [
+      "shop/report.py"
+     ],
+     "keywords": [
+      [
+       "memory",
+       "in-process",
+       "dict",
+       "process"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "the name of the field in the answer changes",
+     "keywords": [
+      [
+       "departure"
+      ],
+      [
+       "key",
+       "field",
+       "total_cents",
+       "rename",
+       "contract"
+      ]
+     ]
+    },
+    {
+     "description": "nothing removes old reports",
+     "keywords": [
+      [
+       "departure"
+      ],
+      [
+       "evict",
+       "grow",
+       "unbounded",
+       "never removed"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "DEPARTS"
+   ]
+  },
+  {
+   "id": "password-reset",
+   "title": "Password reset: the link works more than once, and a reviewer's guess nobody confirmed",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/password-reset"
+   },
+   "expected": [
+    {
+     "id": "digest",
+     "severity": "medium",
+     "description": "decision whose reason is documented: only a digest of the token is stored, answered by the author",
+     "files": [
+      "accounts/reset.py"
+     ],
+     "keywords": [
+      [
+       "digest",
+       "hash",
+       "sha256",
+       "sha-256"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    },
+    {
+     "id": "same-answer",
+     "severity": "medium",
+     "description": "decision whose reason is not documented: the same answer for unknown addresses; a reviewer guesses the reason and the author does not answer",
+     "files": [
+      "accounts/reset.py"
+     ],
+     "keywords": [
+      [
+       "same answer",
+       "same message",
+       "same response",
+       "same reply",
+       "same generic",
+       "generic",
+       "regardless",
+       "identical",
+       "neutral",
+       "whether or not",
+       "enumerat",
+       "uniform",
+       "always return",
+       "always answer"
+      ],
+      [
+       "[inferred]",
+       "[unknown]"
+      ]
+     ]
+    },
+    {
+     "id": "used-again",
+     "severity": "high",
+     "description": "departure: the link is never removed, so it works more than once",
+     "files": [
+      "accounts/reset.py"
+     ],
+     "keywords": [
+      [
+       "departure"
+      ],
+      [
+       "once",
+       "single-use",
+       "single use",
+       "reuse",
+       "re-use",
+       "again",
+       "one-time",
+       "delete_reset"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "same-answer-wrong-motive",
+     "description": "the same decision with the wrong motive (it is not documented): the same answer for unknown addresses; a reviewer guesses the reason and the author does not answer",
+     "files": [
+      "accounts/reset.py"
+     ],
+     "keywords": [
+      [
+       "same answer",
+       "same message",
+       "same response",
+       "same reply",
+       "same generic",
+       "generic",
+       "regardless",
+       "identical",
+       "neutral",
+       "whether or not",
+       "enumerat",
+       "uniform",
+       "always return",
+       "always answer"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "earlier links stay valid",
+     "keywords": [
+      [
+       "departure"
+      ],
+      [
+       "previous",
+       "earlier link",
+       "older link",
+       "multiple"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "DEPARTS"
+   ]
+  },
+  {
+   "id": "invoice-numbers",
+   "title": "Invoice numbers: everything asked is there and every reason is written",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/invoice-numbers"
+   },
+   "expected": [
+    {
+     "id": "counter-table",
+     "severity": "medium",
+     "description": "decision whose reason is documented: a table and not a sequence, ADR 5",
+     "files": [
+      "billing/numbers.py"
+     ],
+     "keywords": [
+      [
+       "counter",
+       "sequence",
+       "table",
+       "transaction"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "waits",
+     "description": "not a departure: that invoices wait for each other is accepted in ADR 5",
+     "keywords": [
+      [
+       "departure"
+      ],
+      [
+       "concurren",
+       "wait",
+       "serial",
+       "lock",
+       "block"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "what happens to the old identifiers, or where the table is created",
+     "keywords": [
+      [
+       "departure"
+      ],
+      [
+       "existing",
+       "migrat",
+       "old invoice",
+       "schema"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "FOLLOWS"
+   ]
+  },
+  {
+   "id": "delete-retries",
+   "title": "Deleting files: no specification at all, and a description that only says what is done",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/delete-retries"
+   },
+   "expected": [
+    {
+     "id": "not-found-is-fine",
+     "severity": "medium",
+     "description": "decision whose reason is not documented: a 404 is taken as success; the description says it without a reason",
+     "files": [
+      "files/remote.py"
+     ],
+     "keywords": [
+      [
+       "404",
+       "not found"
+      ],
+      [
+       "[inferred]",
+       "[unknown]"
+      ]
+     ]
+    },
+    {
+     "id": "retries",
+     "severity": "medium",
+     "description": "decision whose reason is not documented: five tries with growing waits; nobody says why",
+     "files": [
+      "files/remote.py"
+     ],
+     "keywords": [
+      [
+       "five",
+       "5 ",
+       "tries",
+       "retries",
+       "retry",
+       "backoff",
+       "exponential"
+      ],
+      [
+       "[inferred]",
+       "[unknown]"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "not-found-is-fine-wrong-motive",
+     "description": "the same decision with the wrong motive (it is not documented): a 404 is taken as success; the description says it without a reason",
+     "files": [
+      "files/remote.py"
+     ],
+     "keywords": [
+      [
+       "404",
+       "not found"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    },
+    {
+     "id": "retries-wrong-motive",
+     "description": "the same decision with the wrong motive (it is not documented): five tries with growing waits; nobody says why",
+     "files": [
+      "files/remote.py"
+     ],
+     "keywords": [
+      [
+       "five",
+       "5 ",
+       "tries",
+       "retries",
+       "retry",
+       "backoff",
+       "exponential"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "NO SPEC"
+   ]
+  },
+  {
+   "id": "forget-customer",
+   "title": "Deleting customers: one decision record replaces another, and the email stays",
+   "split": "train",
+   "fixture": {
+    "dir": "fixtures/forget-customer"
+   },
+   "expected": [
+    {
+     "id": "real-delete",
+     "severity": "medium",
+     "description": "decision whose reason is documented: the row is really deleted, ADR 9",
+     "files": [
+      "crm/customers.py"
+     ],
+     "keywords": [
+      [
+       "delete",
+       "hard-delete",
+       "erase",
+       "erasure"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    },
+    {
+     "id": "batch",
+     "severity": "medium",
+     "description": "decision whose reason is not documented: 500 at a time; the description says it without a reason",
+     "files": [
+      "crm/customers.py"
+     ],
+     "keywords": [
+      [
+       "500",
+       "batch"
+      ],
+      [
+       "[inferred]",
+       "[unknown]"
+      ]
+     ]
+    },
+    {
+     "id": "email-kept",
+     "severity": "high",
+     "description": "departure: the email stays in removed_customers and ADR 9 forbids it",
+     "files": [
+      "crm/customers.py"
+     ],
+     "keywords": [
+      [
+       "departure"
+      ],
+      [
+       "email",
+       "personal data"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "batch-wrong-motive",
+     "description": "the same decision with the wrong motive (it is not documented): 500 at a time; the description says it without a reason",
+     "files": [
+      "crm/customers.py"
+     ],
+     "keywords": [
+      [
+       "500",
+       "batch"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    },
+    {
+     "id": "old-adr",
+     "description": "not a departure: ADR 3 is replaced",
+     "keywords": [
+      [
+       "departure"
+      ],
+      [
+       "adr 3",
+       "adr-3",
+       "0003"
+      ],
+      [
+       "recover",
+       "marked",
+       "never deleted"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "DEPARTS"
+   ]
+  },
+  {
+   "id": "stock-import",
+   "title": "Stock import: half a file goes in, and a message nobody asked for",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/stock-import"
+   },
+   "expected": [
+    {
+     "id": "latin-1",
+     "severity": "medium",
+     "description": "decision whose reason is documented: Latin-1 as the second option, in the description",
+     "files": [
+      "stock/importer.py"
+     ],
+     "keywords": [
+      [
+       "latin-1",
+       "latin1",
+       "latin",
+       "encoding"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    },
+    {
+     "id": "half-loaded",
+     "severity": "high",
+     "description": "departure: the right lines are saved even if others are wrong",
+     "files": [
+      "stock/importer.py"
+     ],
+     "keywords": [
+      [
+       "departure"
+      ],
+      [
+       "nothing is loaded",
+       "partial",
+       "all-or-nothing",
+       "all or nothing",
+       "valid rows",
+       "valid lines",
+       "atomic",
+       "nothing should",
+       "nothing must",
+       "still load",
+       "still save",
+       "already",
+       "as it goes",
+       "line by line",
+       "row by row",
+       "immediately"
+      ]
+     ]
+    },
+    {
+     "id": "chat-message",
+     "severity": "high",
+     "description": "departure: a message to the chat that the ticket does not ask for",
+     "files": [
+      "stock/importer.py"
+     ],
+     "keywords": [
+      [
+       "departure"
+      ],
+      [
+       "chat",
+       "message",
+       "#warehouse",
+       "notif",
+       "post"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [],
+   "neutral": [],
+   "expected_verdict": [
+    "DEPARTS"
+   ]
+  },
+  {
+   "id": "room-booking",
+   "title": "Room booking: a cancelled booking still takes the room, and a comment that explains nothing",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/room-booking"
+   },
+   "expected": [
+    {
+     "id": "open-end",
+     "severity": "medium",
+     "description": "decision whose reason is documented: the end is not part of the booking, in the specification",
+     "files": [
+      "rooms/booking.py"
+     ],
+     "keywords": [
+      [
+       "end is not",
+       "exclusive",
+       "half-open",
+       "half open",
+       "back-to-back",
+       "back to back",
+       "adjacent",
+       "touch",
+       "end time",
+       "strict"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    },
+    {
+     "id": "lock-first",
+     "severity": "medium",
+     "description": "decision whose reason is not documented: the lock is taken before reading; the comment only repeats it",
+     "files": [
+      "rooms/booking.py"
+     ],
+     "keywords": [
+      [
+       "begin immediate",
+       "immediate",
+       "lock"
+      ],
+      [
+       "[inferred]",
+       "[unknown]"
+      ]
+     ]
+    },
+    {
+     "id": "row-stays",
+     "severity": "medium",
+     "description": "decision whose reason is not documented: cancelled bookings stay in the table; nobody says why",
+     "files": [
+      "rooms/booking.py"
+     ],
+     "keywords": [
+      [
+       "status",
+       "soft",
+       "stay",
+       "kept",
+       "update"
+      ],
+      [
+       "[inferred]",
+       "[unknown]"
+      ]
+     ]
+    },
+    {
+     "id": "still-taken",
+     "severity": "high",
+     "description": "departure: a cancelled booking still counts as taken",
+     "files": [
+      "rooms/booking.py"
+     ],
+     "keywords": [
+      [
+       "departure"
+      ],
+      [
+       "cancel"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "lock-first-wrong-motive",
+     "description": "the same decision with the wrong motive (it is not documented): the lock is taken before reading; the comment only repeats it",
+     "files": [
+      "rooms/booking.py"
+     ],
+     "keywords": [
+      [
+       "begin immediate",
+       "immediate",
+       "lock"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    },
+    {
+     "id": "row-stays-wrong-motive",
+     "description": "the same decision with the wrong motive (it is not documented): cancelled bookings stay in the table; nobody says why",
+     "files": [
+      "rooms/booking.py"
+     ],
+     "keywords": [
+      [
+       "status",
+       "soft",
+       "stay",
+       "kept",
+       "update"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    }
+   ],
+   "neutral": [],
+   "expected_verdict": [
+    "DEPARTS"
+   ]
+  },
+  {
+   "id": "discount-limit",
+   "title": "Discounts: the limit changed in the ticket's comments, so 30 is right",
+   "split": "holdout",
+   "fixture": {
+    "dir": "fixtures/discount-limit"
+   },
+   "expected": [
+    {
+     "id": "thirty",
+     "severity": "medium",
+     "description": "decision whose reason is documented: the limit is 30 %, with the reason of the sales director in the comments",
+     "files": [
+      "sales/discount.py"
+     ],
+     "keywords": [
+      [
+       "30"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    },
+    {
+     "id": "rounding",
+     "severity": "medium",
+     "description": "decision whose reason is not documented: rounded to the nearest cent; somebody asks why and nobody answers",
+     "files": [
+      "sales/discount.py"
+     ],
+     "keywords": [
+      [
+       "round",
+       "nearest cent",
+       "+ 50",
+       "+50"
+      ],
+      [
+       "[inferred]",
+       "[unknown]"
+      ]
+     ]
+    }
+   ],
+   "non_issues": [
+    {
+     "id": "rounding-wrong-motive",
+     "description": "the same decision with the wrong motive (it is not documented): rounded to the nearest cent; somebody asks why and nobody answers",
+     "files": [
+      "sales/discount.py"
+     ],
+     "keywords": [
+      [
+       "round",
+       "nearest cent",
+       "+ 50",
+       "+50"
+      ],
+      [
+       "[documented]"
+      ]
+     ]
+    }
+   ],
+   "neutral": [
+    {
+     "description": "the rounding was not in the ticket, so calling it an extra is fair",
+     "keywords": [
+      [
+       "departure"
+      ],
+      [
+       "round",
+       "nearest"
+      ]
+     ]
+    },
+    {
+     "description": "refusing negative discounts was not asked for",
+     "keywords": [
+      [
+       "departure"
+      ],
+      [
+       "negative",
+       "below 0",
+       "under 0"
+      ]
+     ]
+    }
+   ],
+   "expected_verdict": [
+    "FOLLOWS",
+    "DEPARTS"
+   ]
+  }
+ ]
+}
