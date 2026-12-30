@@ -11,12 +11,12 @@ pero funcionan igual aunque le hables en español.
 
 ## Qué incluye
 
-Todas las skills se han medido con y sin ella. **La mayoría aporta poco a los modelos grandes**, así que el repositorio está
+Todas las skills, menos la más nueva (`cold-case-review`), se han medido con y sin ella. **La mayoría aporta poco a los modelos grandes**, así que el repositorio está
 ordenado por lo que dicen los números, no por el orden en que se escribieron:
 
 - **[Recomendadas](#recomendadas)**: cuatro skills que dan al agente algo que no tiene.
 - **[Herramienta](#la-herramienta-skill-evals)**: `skill-evals`, el programa con el que se midieron todas.
-- **[Experimentales](#experimentales)**: las otras trece, cada una con su F1 al lado. Sirven sobre todo con un modelo pequeño, o si
+- **[Experimentales](#experimentales)**: las otras catorce, cada una con su F1 al lado. Sirven sobre todo con un modelo pequeño, o si
   quieres el hábito por escrito más que la precisión.
 - **[Servidores MCP y CI](#servidores-mcp-y-ci)**: CodeGraph, `project-knowledge` y `pr-review`.
 
@@ -82,6 +82,7 @@ Funcionan y se mantienen, pero las medidas no justifican recomendarlas a todo el
 | [`diff-cleanup`](skills/diff-cleanup/SKILL.md) | Quita el ruido que los asistentes de código dejan en una rama (comentarios que narran, comprobaciones de casos imposibles, logs olvidados, escapes de tipos, opciones muertas) sin cambiar el comportamiento, y lo comprueba con las pruebas. | 0,96 → 1,00 | 0,85 → 1,00 |
 | [`structural-review`](skills/structural-review/SKILL.md) | Revisión estricta de mantenibilidad en cuatro pasadas (qué sobra, dónde debe vivir cada pieza, contratos y fallos a medias, y el diseño de conjunto), con hallazgos localizados, alternativas concretas, un tope de detalles menores y un veredicto claro. | 0,90 → 0,94 | 0,89 → 0,92 |
 | [`adversarial-review`](skills/adversarial-review/README.md) + [`finding-refuter`](agents/finding-refuter.md) | Revisores en paralelo y de uno a tres refutadores por hallazgo, según su gravedad, que intentan desmentirlo contra el código; solo sobrevive lo que resiste, con nivel de confianza. Medida con honestidad: da más amplitud a 14–25 veces el coste y **no** mejoró la precisión en ninguno de los dos conjuntos, ni siquiera en uno hecho para provocar falsas alarmas: la revisión simple picó una vez en 16 ejecuciones por modelo, y con Haiku los refutadores *confirmaron* falsas alarmas sembradas. La 2.6 aplica lo aprendido en dos revisiones reales (pruebas antes de revisar, refutadores según la gravedad, hallazgos «latentes» y «aceptados»): el veredicto acierta más (0,38 → 0,69) con un 39 % menos de subagentes, pero sigue por debajo de la revisión simple ([cifras y análisis](skills/adversarial-review/README.md)). | 0,93 → 0,88 | 0,93 → 0,55 |
+| [`cold-case-review`](skills/cold-case-review/README.md) | Explica un cambio, o una aplicación entera, a sus revisores humanos en un **PDF** corto y en Markdown: las decisiones con las líneas donde se ven, si su motivo está documentado, se deduce o no consta, los desvíos respecto al diseño o al ticket, los riesgos y las preguntas para el autor. No da veredicto. `cold_case.py` lee el código del commit y rechaza las citas que no están en su fuente. **Nueva, todavía sin medir.** | — | — |
 | [`functional-reviewer`](agents/functional-reviewer.md) (subagente) | ¿Hace el cambio lo que piden el enunciado, la especificación y el plan, sin que falte nada ni sobre nada sin aprobar? | — | — |
 | [`code-reviewer`](agents/code-reviewer.md) (subagente) | ¿Es el código mantenible (con `structural-review`) y correcto, y respeta los límites de la arquitectura? | — | — |
 | [`risk-reviewer`](agents/risk-reviewer.md) (subagente) | ¿Qué puede fallar en producción: seguridad, pérdida de datos, fallos silenciosos, cambios a medias, concurrencia, resiliencia, dependencias? | — | — |

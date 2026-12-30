@@ -8,12 +8,12 @@ before it merges.**
 
 ## What is inside
 
-Every skill here was measured with and without it. **Most of them turned out to add little to the larger models**, so
+Every skill here except the newest, `cold-case-review`, was measured with and without it. **Most of them turned out to add little to the larger models**, so
 the repository is ordered by what the numbers say, not by what was written first:
 
 - **[Recommended](#recommended)**: four skills that give the agent something it does not have.
 - **[Tool](#the-tool-skill-evals)**: `skill-evals`, the harness that measured all of them.
-- **[Experimental](#experimental)**: the other thirteen, with their F1 next to each one. Mostly useful with a small model, or
+- **[Experimental](#experimental)**: the other fourteen, with their F1 next to each one. Mostly useful with a small model, or
   when you want the written habit rather than the accuracy.
 - **[MCP servers and CI](#mcp-servers-and-ci)**: CodeGraph, `project-knowledge` and `pr-review`.
 
@@ -88,6 +88,7 @@ They work and they are maintained, but the measurements do not justify recommend
 | [`diff-cleanup`](skills/diff-cleanup/SKILL.md) | Removes the noise code assistants leave in a branch (narrating comments, impossible-case guards, leftover logging, type escapes, dead options) without changing behaviour, and proves it with the tests. | 0.96 → 1.00 | 0.85 → 1.00 |
 | [`structural-review`](skills/structural-review/SKILL.md) | A strict maintainability review in four passes — what could be removed, where each piece should live, contracts and partial failures, the overall design — with located findings, concrete alternatives, a cap on nits and a clear verdict. | 0.90 → 0.94 | 0.89 → 0.92 |
 | [`adversarial-review`](skills/adversarial-review/README.md) + [`finding-refuter`](agents/finding-refuter.md) (subagent) | Reviewers in parallel, then three refuters per finding try to disprove it against the code (find the guard, reproduce it, check the premise); a finding survives only with evidence, and a deterministic tally gives each one a confidence. Measured honestly: it adds breadth (a small model found a bug plain review missed) at 15–25× the tokens, and did **not** raise precision on our set — [the numbers and the analysis](skills/adversarial-review/README.md). | 0.93 → 0.88 | 0.93 → 0.55 |
+| [`cold-case-review`](skills/cold-case-review/README.md) | Explains a change, or a whole application, to its human reviewers in a short **PDF** and Markdown: the decisions behind the code with the lines where each one shows, whether its motive is documented, inferred or unknown, the departures from the design or ticket, the risks and the questions for the author. It gives no verdict. `cold_case.py` reads the code from the commit and refuses any quote that is not in its source. **New, not measured yet.** | — | — |
 | [`functional-reviewer`](agents/functional-reviewer.md) (subagent) | Does the change deliver what the brief, the specification and the plan ask, with nothing missing and no unapproved extra? | — | — |
 | [`code-reviewer`](agents/code-reviewer.md) (subagent) | Is the code maintainable (with `structural-review`) and correct, and does it respect the architecture's boundaries? | — | — |
 | [`risk-reviewer`](agents/risk-reviewer.md) (subagent) | What can go wrong in production: security, data loss, silent failures, half-applied state, concurrency, resilience, supply chain? | — | — |
